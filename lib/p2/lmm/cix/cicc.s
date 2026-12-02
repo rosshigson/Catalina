@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export lmmd_array
-
  alignl ' align long
-C_lmmd_array ' <symbol:lmmd_array>
+C_snfs_6b0f9c58_lmmd_array_L000001 ' <symbol:lmmd_array>
  long $fd900164
  long $fd900dd0
  long $fd9001cc
@@ -813,7 +811,7 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  mov r2, r19 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
  jmp #LODL
- long @C_lmmd_array
+ long @C_snfs_6b0f9c58_lmmd_array_L000001
  mov r20, RI ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
@@ -846,7 +844,7 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  jmp #CALA
  long @C__waitcnt ' CALL addrg
  mov r0, r19 ' CVI, CVU or LOAD
-' C__coginit_C__cog_2 ' (symbol refcount = 0)
+' C__coginit_C__cog_3 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #24 ' framesize
  jmp #RETF

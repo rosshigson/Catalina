@@ -16,9 +16,7 @@ C_atol ' <symbol:atol>
  long $f00000 ' save registers
  mov r23, #0 ' reg <- coni
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_atol_3 ' JUMPV addrg
 C_atol_2
  adds r2, #1 ' ADDP4 coni
@@ -40,9 +38,7 @@ C_atol_6
  cmps r22,  #45 wz
  if_nz jmp #\C_atol_11 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  adds r2, #1 ' ADDP4 coni
  jmp #\@C_atol_11 ' JUMPV addrg
 C_atol_10
@@ -67,9 +63,7 @@ C_atol_11
  subs r22, #48 ' SUBI4 coni
  cmp r22,  #10 wcz 
  if_b jmp #\C_atol_10 ' LTU4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_atol_14 ' EQI4
  neg r21, r23 ' NEGI4

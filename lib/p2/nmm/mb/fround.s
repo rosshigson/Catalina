@@ -15,12 +15,8 @@ C_fround ' <symbol:fround>
  calld PA,#PSHM
  long $f00000 ' save registers
 ' C_fround_3 ' (symbol refcount = 0)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r2, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r23, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r23, PTRB[-8/4] ' reg <- INDIRU4 addrl4
 ' C_fround_4 ' (symbol refcount = 0)
  mov r22, #23 ' reg <- coni
  mov r20, ##$7f800000 ' reg <- con
@@ -43,12 +39,8 @@ C_fround ' <symbol:fround>
 C_fround_8
  mov r22, ##8388607 ' reg <- con
  sar r22, r21 ' RSHI (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  and r22, r23 ' BANDI/U (2)
  cmp r22,  #0 wz
  if_nz jmp #\C_fround_12  ' NEU4
@@ -58,9 +50,7 @@ C_fround_12
  mov r22, ##4194304 ' reg <- con
  sar r22, r21 ' RSHI (1)
  add r23, r22 ' ADDU (1)
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  xor r22, all_1s ' BCOMU4
  and r23, r22 ' BANDI/U (1)
  jmp #\@C_fround_7 ' JUMPV addrg
@@ -76,12 +66,8 @@ C_fround_14
  jmp #\@C_fround_2 ' JUMPV addrg
 C_fround_7
 ' C_fround_16 ' (symbol refcount = 0)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r23, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r2, r22 ' reg <- INDIRF4 reg
+ wrlong r23, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRF4 addrl4
 ' C_fround_17 ' (symbol refcount = 0)
  mov r0, r2 ' CVI, CVU or LOAD
 C_fround_2

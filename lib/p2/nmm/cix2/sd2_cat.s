@@ -296,7 +296,7 @@ C_fio_crc7_3
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s31k_6af551d3_crc7_byte_L000001
+ long @C_s36o_6b0fa21e_crc7_byte_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r19, r22 ' CVI, CVU or LOAD
@@ -314,7 +314,7 @@ C_fio_crc7_4
 
 
  alignl ' align long
-C_s31k_6af551d3_crc7_byte_L000001 ' <symbol:crc7_byte>
+C_s36o_6b0fa21e_crc7_byte_L000001 ' <symbol:crc7_byte>
  calld PA,#PSHM
  long $500000 ' save registers
  mov r22, r3 ' CVUI
@@ -326,7 +326,7 @@ C_s31k_6af551d3_crc7_byte_L000001 ' <symbol:crc7_byte>
  mov r20, ##@C_crc7_syndrome_table ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdbyte r0, r22 ' reg <- CVUI4 INDIRU1 reg
-' C_s31k_6af551d3_crc7_byte_L000001_6 ' (symbol refcount = 0)
+' C_s36o_6b0fa21e_crc7_byte_L000001_6 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -340,20 +340,15 @@ C_S_D__get_kilobytes ' <symbol:SD_get_kilobytes>
  calld PA,#PSHM
  long $500000 ' save registers
  mov r22, ##$20 ' reg <- con
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_S_D__disk_initialize ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-12]   ' ASGNU1 addrl1 reg
  mov r22, #1 ' reg <- coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r20, PTRB[-12]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  and r20, #1 ' BANDI4 coni
  cmps r20, r22 wz
  if_nz jmp #\C_S_D__get_kilobytes_8 ' NEI4
@@ -368,17 +363,11 @@ C_S_D__get_kilobytes_8
  calld PA,#CALA
  long @C_S_D__disk_ioctl
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C_S_D__get_kilobytes_10  ' NEU4
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRU4 addrl4
  mov r0, r22
  shr r0, #1 ' RSHU4 coni
  jmp #\@C_S_D__get_kilobytes_7 ' JUMPV addrg
@@ -405,12 +394,8 @@ C_S_D__disk_status ' <symbol:SD_disk_status>
  calld PA,#CALA
  long @C__short_service
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
 ' C_S_D__disk_status_12 ' (symbol refcount = 0)
@@ -435,12 +420,8 @@ C_S_D__disk_initialize ' <symbol:SD_disk_initialize>
  calld PA,#CALA
  long @C__long_service_2
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
 ' C_S_D__disk_initialize_13 ' (symbol refcount = 0)
@@ -461,9 +442,7 @@ C_S_D__disk_read ' <symbol:SD_disk_read>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  rdlong r22, r21 ' reg <- INDIRU4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r21
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -473,9 +452,7 @@ C_S_D__disk_read ' <symbol:SD_disk_read>
  jmp #\@C_S_D__disk_read_14 ' JUMPV addrg
 C_S_D__disk_read_15
  mov r2, r19 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r3, r22 ' CVI, CVU or LOAD
  mov r22, r23 ' CVI, CVU or LOAD
  mov r20, ##16777216 ' reg <- con
@@ -487,12 +464,8 @@ C_S_D__disk_read_15
  calld PA,#CALA
  long @C__long_service_3
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVI, CVU or LOAD
 C_S_D__disk_read_14
  calld PA,#POPM ' restore registers
@@ -512,9 +485,7 @@ C_S_D__disk_write ' <symbol:SD_disk_write>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  rdlong r22, r21 ' reg <- INDIRU4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r21
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -524,9 +495,7 @@ C_S_D__disk_write ' <symbol:SD_disk_write>
  jmp #\@C_S_D__disk_write_17 ' JUMPV addrg
 C_S_D__disk_write_18
  mov r2, r19 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r3, r22 ' CVI, CVU or LOAD
  mov r22, r23 ' CVI, CVU or LOAD
  mov r20, ##16777216 ' reg <- con
@@ -538,12 +507,8 @@ C_S_D__disk_write_18
  calld PA,#CALA
  long @C__long_service_3
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVI, CVU or LOAD
 C_S_D__disk_write_17
  calld PA,#POPM ' restore registers
@@ -581,8 +546,9 @@ C_S_D__disk_ioctl ' <symbol:SD_disk_ioctl>
  long @C__int64
  add SP, #8 ' CALL addrg
  mov r0, r21 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r19, #0 ' reg <- coni
@@ -609,12 +575,8 @@ C_S_D__disk_deinitialize ' <symbol:SD_disk_deinitialize>
  calld PA,#CALA
  long @C__short_service
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
 ' C_S_D__disk_deinitialize_23 ' (symbol refcount = 0)

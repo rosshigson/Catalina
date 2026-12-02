@@ -18,9 +18,7 @@ C_fseek ' <symbol:fseek>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRI4 reg
@@ -47,9 +45,7 @@ C_fseek ' <symbol:fseek>
  cmps r22,  #0 wz
  if_nz jmp #\C_fseek_4 ' NEI4
  rdlong r22, r23 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_fseek_4
  mov r22, #0 ' reg <- coni
  wrlong r22, r23 ' ASGNI4 reg reg
@@ -69,9 +65,7 @@ C_fseek_6
 ' C_fseek_7 ' (symbol refcount = 0)
 C_fseek_3
  mov r2, r19 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r3, r21 ' SUBI/P
  subs r3, r22 ' SUBI/P (3)
  mov r22, r23
@@ -82,9 +76,7 @@ C_fseek_3
  calld PA,#CALA
  long @C__lseek
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
@@ -109,9 +101,7 @@ C_fseek_8
  adds r20, #16 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  wrlong r20, r22 ' ASGNP4 reg reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r20, ##-1 ' reg <- con
  cmps r22, r20 wz
  if_nz jmp #\C_fseek_11 ' NEI4

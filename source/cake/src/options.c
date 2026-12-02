@@ -3,6 +3,8 @@
  *  https://github.com/thradams/cake
 */
 
+#pragma safety enable
+
 
 #include "cake_compat.h"
 #include "options.h"
@@ -106,7 +108,7 @@ int diagnostic_stack_push_empty(struct diagnostic_stack* diagnostic_stack)
 {
     if (diagnostic_stack->top_index >= _Countof(diagnostic_stack->stack))
     {
-        _Assert(false);
+        assert(false);
         return 0;
     }
 
@@ -126,7 +128,7 @@ void diagnostic_stack_pop(struct diagnostic_stack* diagnostic_stack)
     }
     else
     {
-        _Assert(false);
+        assert(false);
     }
 }
 
@@ -143,10 +145,10 @@ void diagnostic_remove(struct diagnostic* d, enum diagnostic_id w)
 }
 
 
-/* default_nonnull is part of the annotations; without -check-annotations it has no effect */
+/* pointers without _Nullable are non-null when the contracts are checked */
 bool options_default_nonnull(const struct options* options)
 {
-    return options->null_checks_enabled && options->annotations_enabled;
+    return options->safety_enabled;
 }
 
 /* false when the option that emits w is off, so a //lint for it is not unnecessary */
@@ -158,7 +160,8 @@ bool diagnostic_can_happen(const struct options* options, enum diagnostic_id w)
     case W_USING_TEMPORARY_OWNER:
     case W_POINTER_TO_OWNER_EXPECTED:
     case W_OWNER_ALIASED_BY_NON_OWNER_POINTER:
-        return options->annotations_enabled;
+    case W_MOVE_FROM_CONST_OWNER:
+        return options->safety_enabled;
     default:
         break;
     }
@@ -178,6 +181,7 @@ int get_diagnostic_phase(enum diagnostic_id w)
     case W_UNUSED_LABEL:
     case W_SWITCH:
     case W_FLOW_FALLTHROUGH:
+    case W_UNRECHEBABLE_CATCH:
     case C_ERROR_LABEL_NOT_DEFINED:
         return 1;
 
@@ -197,6 +201,12 @@ int get_diagnostic_phase(enum diagnostic_id w)
     case W_FLOW_PARAM_OWNER_CONSUMED_AT_EXIT:
     case W_FLOW_PARAM_UNINITIALIZED_AT_EXIT:
     case W_FLOW_NOT_DONE:
+    case W_FLOW_RETURN_TYPE:
+    case W_FLOW_RESTRICT_ARGUMENTS_ALIAS:
+    case W_FLOW_RESTRICT_PARAMETER_RETURNED:
+    case W_FLOW_ARGUMENT_SMALLER_THAN_ARRAY_PARAMETER:
+    case W_FLOW_VALUE_NOT_TRACKED:
+    case W_FLOW_PARAM_MAY_ALIAS:
     case W_FLOW_CONDITION_KNOWN_AT_COMPILE_TIME:
     case W_COMPILE_ASSERT_UNPROVEM:
 
@@ -256,6 +266,23 @@ static int has_prefix(const char* str, const char* prefix)
 {
     size_t len_prefix = strlen(prefix);
     return strncmp(str, prefix, len_prefix) == 0;
+}
+
+int option_value_count(const char* arg)
+{
+    if (strcmp(arg, "-o") == 0 ||
+        strcmp(arg, "-sarif-path") == 0 ||
+        strcmp(arg, "-I") == 0)
+        return 1;
+
+    if (strcmp(arg, "-find-definition") == 0 || strcmp(arg, "-find-declaration") == 0 ||
+        strcmp(arg, "-find-usages") == 0 || strcmp(arg, "-complete") == 0)
+        return 2; // line and col
+
+    if (strcmp(arg, "-rename") == 0)
+        return 3; // line, col and new name
+
+    return 0;
 }
 
 int fill_options(struct options* options,
@@ -477,6 +504,12 @@ int fill_options(struct options* options,
             continue;
         }
 
+        if (has_prefix(argv[i], "-flow-limit="))
+        {
+            options->flow_max_tracked_objects = atoi(argv[i] + (sizeof("-flow-limit=") - 1));
+            continue;
+        }
+
         if (strcmp(argv[i], "-line-directives") == 0)
         {
             options->line_directives = true;
@@ -490,15 +523,10 @@ int fill_options(struct options* options,
             continue;
         }
 
-        if (strcmp(argv[i], "-check-annotations") == 0)
+        if (strcmp(argv[i], "-safety") == 0)
         {
-            options->annotations_enabled = true;
-            continue;
-        }
-
-        if (strcmp(argv[i], "-default-nonnull") == 0)
-        {
-            options->null_checks_enabled = true;
+            options->safety_enabled = true;
+            options->flow_analysis = true;
             continue;
         }
 
@@ -720,9 +748,6 @@ int fill_options(struct options* options,
     if (options_is_find_request(options))
         options_set_note(options, W_FIND_DEFINITION, true);
 
-    if (options->null_checks_enabled && !options->annotations_enabled)
-        printf("warning: -default-nonnull has no effect without -check-annotations\n");
-
     /* report modes do not need the tokens of inactive #if blocks */
     if (options_is_report_mode(options))
         options->keep_inactive_tokens = false;
@@ -855,8 +880,8 @@ void print_help()
     print_option("-wall", "Enables all warnings");
     print_option("-Werror", "Treats every enabled warning as an error");
     print_option("-flow", "Runs flow analysis, including null checks (same as #pragma flow enable)");
-    print_option("-check-annotations", "_Owner, _Opt, _Out, ... are checked; without it they are ignored (same as #pragma check_annotations enable)");
-    print_option("-default-nonnull", "Pointers without _Opt are non-null; requires -check-annotations (same as #pragma default_nonnull)");
+    print_option("-flow-limit=N", "Objects tracked per function before flow analysis stops (same as #pragma flow limit N)");
+    print_option("-safety", "Checks Cake contracts: _Owner, _Nullable, _Out..., pointers non-null by default; turns on -flow (same as #pragma safety enable)");
     print_option("-sarif ", "Generates sarif files");
     print_option("-H", "Print the name of each header file used");
     print_option("-sarif-path", "Set sarif output dir");

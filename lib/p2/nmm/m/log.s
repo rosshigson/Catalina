@@ -112,17 +112,13 @@ C_log_15
  calld PA,#FSUB ' SUBF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FSUB ' SUBF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r23 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-16/4] ' ASGNF4 addrl4 reg
  jmp #\@C_log_19 ' JUMPV addrg
 C_log_18
  mov r22, ##@C_log_22_L000023
@@ -130,34 +126,20 @@ C_log_18
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FSUB ' SUBF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-16/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  subs r22, #1 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_log_19
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FDIV ' DIVF4
@@ -169,9 +151,7 @@ C_log_19
  mov r0, r21 ' setup r0/r1 (2)
  mov r1, r19 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-20)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-20/4] ' ASGNF4 addrl4 reg
  mov r22, ##@C_log_a_L000003+4+4
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -187,9 +167,7 @@ C_log_19
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-24)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-24/4] ' ASGNF4 addrl4 reg
  mov r22, ##@C_log_b_L000005+4+4+4
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -211,15 +189,11 @@ C_log_19
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FDIV ' DIVF4
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FMUL ' MULF4
@@ -227,9 +201,7 @@ C_log_19
  mov r0, r21 ' setup r0/r1 (1)
  calld PA,#FADD ' ADDF4
  mov r23, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  calld PA,#FLIN ' CVIF4
  mov r21, r0 ' CVI, CVU or LOAD
  mov r22, ##@C_log_33_L000034

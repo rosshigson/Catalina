@@ -4,14 +4,14 @@
 struct X
 {
     int i;
-    void *p;
+    void * _Nonnull p;
 };
-void *_Owner _Opt _Uninitialized malloc(int i, int sz);
-void free(void *_Owner _Opt p);
+_Uninitialized void *_Owner malloc(int i, int sz);
+void free(void *_Owner _Nullable p);
 
 int main()
 {
-    struct X *_Owner _Opt p = malloc(1, sizeof * p);
+    struct X *_Owner p = malloc(1, sizeof * p);
       if (p)
     {
     }

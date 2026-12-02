@@ -192,9 +192,7 @@ C_realloc_19
  calld PA,#CALA
  long @C_malloc ' CALL addrg
  mov r11, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, r0 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
  if_nz jmp #\C_realloc_29  ' NEU4
@@ -225,9 +223,7 @@ C_realloc_29
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C__memory_unlock ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  jmp #\@C_realloc_3 ' JUMPV addrg
 C_realloc_24
  add r21, #8 ' ADDU4 coni

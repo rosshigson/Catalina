@@ -17,14 +17,11 @@ C__long_service_2 ' <symbol:_long_service_2>
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r21, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r19, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
+ wrlong r21, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ wrlong r19, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  neg r3, r23 ' NEGI4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

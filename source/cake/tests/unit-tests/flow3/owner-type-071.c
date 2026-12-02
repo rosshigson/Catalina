@@ -6,14 +6,14 @@
 
 struct item {
   int i;
-  struct item * _Owner _Opt next;
-  struct item * _Opt previous;
+  struct item * _Owner next;
+  struct item * previous;
 };
 
 struct list
 {
-    struct item* _Owner _Opt head;
-    struct item* _Opt tail;
+    struct item* _Owner head;
+    struct item* tail;
 };
 void list_push(struct list* list, struct item* _Owner pnew)
 {
@@ -24,10 +24,8 @@ void list_push(struct list* list, struct item* _Owner pnew)
     }
     else
     {
-        _Assert(list->tail != NULL);
-        _Assert(list->tail->next == NULL); // -> operator applied to a null pointer
         pnew->previous = list->tail;
-        list->tail->next = pnew; // move pnew into the list
+        list->tail->next = pnew; //lint 33 26 tail may be null, tail->next may own
         list->tail = pnew; // ok: tail is a view (not a second ownership transfer)
     }
     

@@ -1,3 +1,5 @@
+#pragma safety enable
+
 
 
 #include "flow_alternative.h"
@@ -17,13 +19,13 @@
 union flow_alt_pool_node
 {
     struct flow_alternative alt;
-    union flow_alt_pool_node* _Opt next;
+    union flow_alt_pool_node* next;
 };
 
 struct flow_alt_pool
 {
-    union flow_alt_pool_node* _Opt free_list;
-    union flow_alt_pool_node* _Owner _Opt* _Owner _Opt blocks;
+    union flow_alt_pool_node* free_list;
+    union flow_alt_pool_node* _Owner _Nullable* _Owner blocks;
     int blocks_size;
     int blocks_capacity;
     int live_count; /* nodes handed out and not yet returned */
@@ -31,11 +33,11 @@ struct flow_alt_pool
 
 static struct flow_alt_pool g_flow_alt_pool = { 0 };
 
-static struct flow_alternative* _Opt _Owner flow_alt_pool_alloc(struct flow_alt_pool* pool)
+static struct flow_alternative* _Owner flow_alt_pool_alloc(struct flow_alt_pool* pool)
 {
     if (pool->free_list == NULL)
     {
-        union flow_alt_pool_node* _Owner _Opt block =
+        union flow_alt_pool_node* _Owner block =
             calloc(FLOW_ALT_POOL_BLOCK_NODES, sizeof(union flow_alt_pool_node));
         if (block == NULL)
             return NULL;
@@ -43,7 +45,7 @@ static struct flow_alternative* _Opt _Owner flow_alt_pool_alloc(struct flow_alt_
         if (pool->blocks_size == pool->blocks_capacity)
         {
             int new_capacity = pool->blocks_capacity == 0 ? 8 : pool->blocks_capacity * 2;
-            union flow_alt_pool_node* _Owner _Opt* _Owner _Opt new_blocks =
+            union flow_alt_pool_node* _Owner _Nullable* _Owner new_blocks =
                 realloc(pool->blocks, new_capacity * sizeof(union flow_alt_pool_node*));
             if (new_blocks == NULL)
             {
@@ -53,7 +55,7 @@ static struct flow_alternative* _Opt _Owner flow_alt_pool_alloc(struct flow_alt_
             pool->blocks = new_blocks;
             pool->blocks_capacity = new_capacity;
         }
-        pool->blocks[pool->blocks_size++] = block;
+        pool->blocks[pool->blocks_size++] = block; //lint 33
 
         /* Thread every node in this block onto the free list. */
         for (int i = 0; i < FLOW_ALT_POOL_BLOCK_NODES - 1; i++)
@@ -77,18 +79,17 @@ static struct flow_alternative* _Opt _Owner flow_alt_pool_alloc(struct flow_alt_
     pool->live_count++;
     /*
         Not actually heap-owned -- recycled from the pool above and returned
-        to it by flow_alt_pool_release, never freed individually. The _Owner
-        cast is the established idiom (see free-opt-owner-cast.c) for opting
-        a pointer into the ownership contract at the use site.
+        to it by flow_alt_pool_release, never freed individually. It enters the ownership
+        contract here, at the use site, with the lint below.
     */
-    return (struct flow_alternative* _Opt _Owner) & node->alt;
+    return &node->alt; //lint 78
 }
 
 static void flow_alt_pool_free_all(_Clear struct flow_alt_pool* pool)
 {
     for (int i = 0; i < pool->blocks_size; i++)
     {
-        free(pool->blocks[i]);
+        free(pool->blocks[i]); //lint 33
     }
     free(pool->blocks); //lint 29
 
@@ -105,7 +106,7 @@ void flow_alternatives_pool_shutdown(void)
     flow_alt_pool_free_all(&g_flow_alt_pool);
 }
 
-static void flow_alt_pool_free(struct flow_alt_pool* pool, struct flow_alternative* _Owner _Opt p)
+static void flow_alt_pool_free(struct flow_alt_pool* pool, struct flow_alternative* _Owner _Nullable p)
 {
     if (p == NULL)
         return;
@@ -138,7 +139,7 @@ static bool flow_alternatives_grow(struct flow_alternatives* vs)
         else
             new_capacity = vs->capacity + vs->capacity / 2; /* +50% */
 
-        struct flow_alternative* _Owner _Opt* _Owner _Opt p =
+        struct flow_alternative* _Owner _Nullable* _Owner p =
             realloc(vs->data, (size_t)new_capacity * sizeof(struct flow_alternative*));
 
         if (p == NULL) throw;
@@ -168,7 +169,7 @@ void flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alter
                     vs->data[i]->imaginary == p_alternative->imaginary &&
                     vs->data[i]->p_origin_map == p_alternative->p_origin_map &&
                     vs->data[i]->p_narrowed_from == p_alternative->p_narrowed_from &&
-                    vs->data[i]->contradicted == p_alternative->contradicted)
+                    vs->data[i]->contradicted == p_alternative->contradicted) //lint 33 33 33 33 33 33
             {
                 return;
             }
@@ -179,14 +180,14 @@ void flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alter
             throw;
         }
 
-        struct flow_alternative* _Opt _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
+        struct flow_alternative* _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
         if (p_new == NULL)
         {
             throw;
         }
         *p_new = *p_alternative;
         vs->data[vs->size] = p_new; /*MOVED*/
-        vs->size++;
+        vs->size++; //lint 33 assert
     }
     catch
     {
@@ -202,14 +203,14 @@ void flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alte
             throw;
         }
 
-        struct flow_alternative* _Opt _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
+        struct flow_alternative* _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
         if (p_new == NULL)
         {
             throw;
         }
         *p_new = *p_alternative;
         vs->data[vs->size] = p_new; /*MOVED*/
-        vs->size++;
+        vs->size++; //lint 33 assert
     }
     catch
     {
@@ -218,11 +219,11 @@ void flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alte
 
 struct flow_alt_sort_item
 {
-    const struct flow_alternative* p_alternative;
+    const struct flow_alternative* _Nonnull p_alternative;
     int index;
 };
 
-static int flow_alt_compare_ptr(const void* _Opt p_left, const void* _Opt p_right)
+static int flow_alt_compare_ptr(const void* _Nullable p_left, const void* _Nullable p_right)
 {
     int result = 0;
     if ((uintptr_t)p_left < (uintptr_t)p_right)
@@ -293,7 +294,7 @@ static int flow_alt_sort_item_compare(const void* p_left_void, const void* p_rig
     return result;
 }
 
-static int flow_branch_depth(const struct flow_branch* _Opt p)
+static int flow_branch_depth(const struct flow_branch* _Nullable p)
 {
     int depth = 0;
     for (; p; p = p->p_parent_map)
@@ -302,7 +303,7 @@ static int flow_branch_depth(const struct flow_branch* _Opt p)
 }
 
 /* The deepest map both a and b are under (NULL when they share none). */
-static const struct flow_branch* _Opt flow_branch_common_ancestor(const struct flow_branch* _Opt a, const struct flow_branch* _Opt b)
+static const struct flow_branch* flow_branch_common_ancestor(const struct flow_branch* _Nullable a, const struct flow_branch* _Nullable b)
 {
     int depth_a = flow_branch_depth(a);
     int depth_b = flow_branch_depth(b);
@@ -342,8 +343,8 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
         O(n log n): sort (alternative, index) pairs, mark every entry that equals
         its sorted predecessor, then compact keeping the original order.
     */
-    struct flow_alt_sort_item* _Owner _Opt items = NULL;
-    bool* _Owner _Opt is_duplicate = NULL;
+    struct flow_alt_sort_item* _Owner items = NULL;
+    bool* _Owner is_duplicate = NULL;
     try
     {
         if (vs->size < 2)
@@ -360,7 +361,7 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
 
         for (int i = 0; i < vs->size; i++)
         {
-            items[i].p_alternative = vs->data[i];
+            items[i].p_alternative = vs->data[i]; //lint 33
             items[i].index = i;
         }
         qsort(items, (size_t)vs->size, sizeof(struct flow_alt_sort_item), flow_alt_sort_item_compare);
@@ -388,7 +389,7 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
             if (origins > FLOW_ALT_MAX_ORIGINS_PER_VALUE)
             {
                 int keep = items[group_begin].index;
-                const struct flow_branch* _Opt p_common = items[group_begin].p_alternative->p_origin_map;
+                const struct flow_branch* p_common = items[group_begin].p_alternative->p_origin_map;
                 for (int k = group_begin + 1; k < i; k++)
                 {
                     p_common = flow_branch_common_ancestor(p_common, items[k].p_alternative->p_origin_map);
@@ -399,7 +400,7 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
                 {
                     is_duplicate[items[k].index] = items[k].index != keep;
                 }
-                vs->data[keep]->p_origin_map = p_common;
+                vs->data[keep]->p_origin_map = p_common; //lint 33
             }
             group_begin = i;
         }
@@ -409,12 +410,12 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
         {
             if (is_duplicate[i])
             {
-                flow_alt_pool_free(&g_flow_alt_pool, vs->data[i]);
+                flow_alt_pool_free(&g_flow_alt_pool, vs->data[i]); //lint 33
             }
             else
             {
                 vs->data[new_size] = vs->data[i]; /*MOVED*/
-                new_size++;
+                new_size++; //lint 33 33 assert
             }
         }
         vs->size = new_size;
@@ -437,14 +438,14 @@ void flow_alternatives_append(struct flow_alternatives* dst, const struct flow_a
     {
         for (int i = 0; i < src->size; i++)
         {
-            flow_alternatives_add(dst, src->data[i]);
+            flow_alternatives_add(dst, src->data[i]); //lint 33
         }
     }
     else
     {
         for (int i = 0; i < src->size; i++)
         {
-            flow_alternatives_push(dst, src->data[i]);
+            flow_alternatives_push(dst, src->data[i]); //lint 33
         }
         flow_alternatives_remove_duplicates(dst);
     }
@@ -454,7 +455,7 @@ void flow_alternatives_clear(_Clear struct flow_alternatives* vs)
 {
     for (int i = 0; i < vs->size; i++)
     {
-        flow_alt_pool_free(&g_flow_alt_pool, vs->data[i]);
+        flow_alt_pool_free(&g_flow_alt_pool, vs->data[i]); //lint 33
     }
     free(vs->data); //lint 29
     vs->data = NULL;
@@ -485,7 +486,7 @@ bool flow_alternative_is_dead(const struct flow_alternative* alt)
         usually recorded in a map nested inside the dead arm (the assignment's
         own map), which is not flagged -- only the arm the fold killed is.
     */
-    for (const struct flow_branch* _Opt m = alt->p_origin_map; m != NULL; m = m->p_parent_map)
+    for (const struct flow_branch* m = alt->p_origin_map; m != NULL; m = m->p_parent_map)
     {
         if (m->is_unreachable)
         {
@@ -550,108 +551,6 @@ bool flow_value_is_false(const struct flow_alternative* a)
         break;
     }
     return false;
-}
-
-void flow_alternative_sprint(struct osstream* ss, const struct flow_alternative* alt)
-{
-    switch (alt->value_relation)
-    {
-        case FLOW_RELATION_EQUAL:
-            ss_fprintf(ss, "== ");
-        break;
-        case FLOW_RELATION_NOT_EQUAL:
-            ss_fprintf(ss, "!= ");
-        break;
-        case FLOW_RELATION_ANY:
-            ss_fprintf(ss, "ANY ");
-        break;
-        case FLOW_RELATION_UNINITIALIZED:
-            ss_fprintf(ss, "UNINIT ");
-        break;
-        case FLOW_RELATION_GREATER:
-            ss_fprintf(ss, "> ");
-        break;
-        case FLOW_RELATION_GREATER_EQUAL:
-            ss_fprintf(ss, ">= ");
-        break;
-        case FLOW_RELATION_LESS:
-            ss_fprintf(ss, "< ");
-        break;
-        case FLOW_RELATION_LESS_EQUAL:
-            ss_fprintf(ss, "<= ");
-        break;
-    }
-
-    switch (alt->value_kind)
-    {
-        case FLOW_VALUE_KIND_SIGNED:
-        {
-            if (alt->value.i == UNINITIALIZED_VALUE ||
-            alt->value.i == ANY_VALUE)
-            {
-                //ss_fprintf(ss, "%llx", alt->value.i);
-            }
-            else
-            {
-                ss_fprintf(ss, "%lld", alt->value.i);
-            }
-        }
-        break;
-        case FLOW_VALUE_KIND_UNSIGNED:
-        {
-            ss_fprintf(ss, "%lluu", alt->value.u);
-        }
-        break;
-
-        case FLOW_VALUE_KIND_PTR:
-        {
-            print_object_ptr(ss, alt->value.p, false);
-            break;
-        }
-        case FLOW_VALUE_KIND_REF:
-        {
-            ss_fprintf(ss, "ref ");
-            print_object_ptr(ss, alt->value.p, false);
-            break;
-        }
-    }
-
-    if (alt->imaginary == FLOW_IMAGINARY_MOVED)
-    {
-        ss_fprintf(ss, " MOVED");
-    }
-
-    if (alt->imaginary == FLOW_IMAGINARY_ENDED)
-    {
-        ss_fprintf(ss, " ENDED");
-    }
-
-    ss_fprintf(ss, " line %d", flow_alternative_line(alt));
-
-    if (alt->p_origin_map)
-    {
-        struct osstream name_ss = { 0 };
-        flow_branch_name_to_string(alt->p_origin_map, &name_ss);
-        ss_fprintf(ss, " \"%s\"", name_ss.c_str ? name_ss.c_str : "");
-        ss_close(&name_ss);
-    }
-}
-
-void flow_alternative_print(const struct flow_alternative* alt)
-{
-    struct osstream ss = { 0 };
-    flow_alternative_sprint(&ss, alt);
-    printf("%s", ss.c_str);
-    ss_close(&ss);
-}
-
-void flow_alternatives_print(const struct flow_alternatives* alternatives)
-{
-    for (int i = 0; i < alternatives->size; i++)
-    {
-        printf("  ");
-        flow_alternative_print(alternatives->data[i]);
-    }
 }
 
 bool flow_alt_to_interval(const struct flow_alternative* alt, long long* lo, long long* hi)
@@ -787,6 +686,10 @@ bool flow_alt_negate(const struct flow_alternative* in,
 
 bool flow_alternative_can_be_zero(const struct flow_alternative* alt)
 {
+    /* no path has it (see flow_alternative) */
+    if (alt->contradicted)
+        return false;
+
     if (flow_alternative_is_zero(alt))
     {
         return true;

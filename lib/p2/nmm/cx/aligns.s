@@ -29,23 +29,15 @@ C__align_sbrk ' <symbol:_align_sbrk>
  mov r22, #1 ' reg <- coni
  shl r22, r23 ' LSHI/U (1)
  subs r22, #1 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r20, r17 ' ADDU
  add r20, r22 ' ADDU (3)
  xor r22, all_1s ' BCOMU4
  and r22, r20 ' BANDI/U (2)
  sub r22, r17 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C__sbrk ' CALL addrg

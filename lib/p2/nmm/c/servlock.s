@@ -19,8 +19,9 @@ C__set_service_lock ' <symbol:_set_service_lock>
 C__set_service_lock_3
  mov r22, r19
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-68) ' reg <- addrli
+ mov r20, ##-68
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, ##-1 ' reg <- con
  wrlong r20, r22 ' ASGNI4 reg reg
@@ -75,8 +76,9 @@ C__set_service_lock_7
  sar r13, #12 ' RSHI4 coni
  mov r22, r13
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-68) ' reg <- addrli
+ mov r20, ##-68
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
  mov r20, ##-1 ' reg <- con
@@ -86,8 +88,9 @@ C__set_service_lock_7
  if_b jmp #\C__set_service_lock_17 ' LTI4
  mov r22, r13
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-68) ' reg <- addrli
+ mov r20, ##-68
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  wrlong r23, r22 ' ASGNI4 reg reg
  jmp #\@C__set_service_lock_18 ' JUMPV addrg
@@ -97,14 +100,16 @@ C__set_service_lock_17
  long @C__locknew ' CALL addrg
  mov r20, r13
  shl r20, #2 ' LSHI4 coni
- mov r18, FP
- sub r18, #-(-68) ' reg <- addrli
+ mov r18, ##-68
+ adds r18, FP
+ ' reg <- addrl
  adds r20, r18 ' ADDI/P (1)
  wrlong r0, r20 ' ASGNI4 reg reg
  mov r22, r13
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-68) ' reg <- addrli
+ mov r20, ##-68
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
  mov r20, ##-1 ' reg <- con
@@ -119,8 +124,9 @@ C__set_service_lock_15
  shl r22, #12 ' LSHI4 coni
  mov r20, r13
  shl r20, #2 ' LSHI4 coni
- mov r18, FP
- sub r18, #-(-68) ' reg <- addrli
+ mov r18, ##-68
+ adds r18, FP
+ ' reg <- addrl
  adds r20, r18 ' ADDI/P (1)
  rdlong r20, r20 ' reg <- INDIRI4 reg
  shl r20, #7 ' LSHI4 coni

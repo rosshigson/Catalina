@@ -13,7 +13,7 @@ C_g_box ' <symbol:g_box>
  calld PA,#NEWF
  sub SP, #8
  calld PA,#PSHM
- long $faa800 ' save registers
+ long $fea800 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
@@ -29,17 +29,11 @@ C_g_box ' <symbol:g_box>
  mov RI, r15
  sar RI, r22
  mov r22, RI ' RSHI (2)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  subs r22, r15
  neg r22, r22 ' SUBI/P (2)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  adds r23, r22 ' ADDI/P (1)
  adds r21, r22 ' ADDI/P (1)
  mov r22, r23 ' ADDI/P
@@ -87,20 +81,18 @@ C_g_box ' <symbol:g_box>
  calld PA,#CALA
  long @C_g_line
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r2, r22 ' CVI, CVU or LOAD
  mov r20, #0 ' reg <- coni
  mov r3, r20 ' CVI, CVU or LOAD
  mov r4, r20 ' CVI, CVU or LOAD
- mov r20, r13 ' SUBI/P
- subs r20, r23 ' SUBI/P (3)
- mov r5, r20
+ mov r18, r13 ' SUBI/P
+ subs r18, r23 ' SUBI/P (3)
+ mov r5, r18
  shl r5, #16 ' LSHI4 coni
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #0
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r20
+ wrlong RI, --PTRA ' stack ARG
  adds r22, r11 ' ADDI/P (2)
  mov RI, r22
  wrlong RI, --PTRA ' stack ARG
@@ -111,19 +103,17 @@ C_g_box ' <symbol:g_box>
  calld PA,#CALA
  long @C_g_fill
  add SP, #24 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r22, #0 ' reg <- coni
  mov r3, r22 ' CVI, CVU or LOAD
  mov r4, r22 ' CVI, CVU or LOAD
- mov r22, r13 ' SUBI/P
- subs r22, r23 ' SUBI/P (3)
- mov r5, r22
+ mov r20, r13 ' SUBI/P
+ subs r20, r23 ' SUBI/P (3)
+ mov r5, r20
  shl r5, #16 ' LSHI4 coni
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #0
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r21
  wrlong RI, --PTRA ' stack ARG
  mov RI, r23
@@ -138,19 +128,17 @@ C_g_box ' <symbol:g_box>
  mov r22, #0 ' reg <- coni
  mov r3, r22 ' CVI, CVU or LOAD
  mov r4, r22 ' CVI, CVU or LOAD
- mov r22, r13 ' SUBI/P
- subs r22, r23 ' SUBI/P (3)
- adds r22, r15 ' ADDI/P (1)
- mov r5, r22
+ mov r20, r13 ' SUBI/P
+ subs r20, r23 ' SUBI/P (3)
+ adds r20, r15 ' ADDI/P (1)
+ mov r5, r20
  shl r5, #16 ' LSHI4 coni
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #0
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r11
  wrlong RI, --PTRA ' stack ARG
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r22, r23
  neg r22, r22 ' SUBI/P (2)
  mov RI, r22

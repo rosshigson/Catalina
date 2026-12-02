@@ -18,7 +18,7 @@ goto done
 :start
 @echo building P2_DEMO.ZIP ...
 
-call build_all P2_CUSTOM SIMPLE VT100 USE_COLOR OPTIMIZE MHZ_200
+call build_all P2_CUSTOM SIMPLE VT100 USE_COLOR OPTIMIZE MHZ_200 NO_INTERRUPTS
 cat catalina\CATALYST.ENV catalina\P2_DEMO.ENV > image\CATALYST.ENV
 
 del /q P2_DEMO.ZIP

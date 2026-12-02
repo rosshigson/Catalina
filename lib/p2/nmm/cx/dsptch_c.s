@@ -64,13 +64,9 @@ C__dispatch_C__bg_7
  adds r22, r23 ' ADDI/P (1)
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C__dispatch_C__bg_11
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_b jmp #\C__dispatch_C__bg_14 ' LTI4
  cmps r22,  #6 wcz
@@ -113,20 +109,12 @@ C__dispatch_C__bg_15
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRI4 addrl4
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  mov RI, r22
  calld PA,#CALI ' CALL indirect
@@ -150,21 +138,13 @@ C__dispatch_C__bg_16
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRI4 addrl4
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  mov RI, r22
  calld PA,#CALI ' CALL indirect
@@ -188,24 +168,16 @@ C__dispatch_C__bg_17
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov r20, r22
  adds r20, #4 ' ADDP4 coni
  rdlong r2, r20 ' reg <- INDIRI4 reg
  rdlong r3, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  mov RI, r22
@@ -231,37 +203,25 @@ C__dispatch_C__bg_18
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov r20, r22
  adds r20, #4 ' ADDP4 coni
  rdlong r2, r20 ' reg <- INDIRF4 reg
  rdlong r3, r22 ' reg <- INDIRF4 reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  mov RI, r22
  calld PA,#CALI
  add SP, #4 ' CALL indirect
- mov RI, FP
- sub RI, #-(-28)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-28/4] ' ASGNF4 addrl4 reg
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-28) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-28/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
  jmp #\@C__dispatch_C__bg_14 ' JUMPV addrg
 C__dispatch_C__bg_19
@@ -279,37 +239,25 @@ C__dispatch_C__bg_19
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov r20, r22
  adds r20, #4 ' ADDP4 coni
  rdlong r2, r20 ' reg <- INDIRF4 reg
  rdlong r3, r22 ' reg <- INDIRF4 reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  mov RI, r22
  calld PA,#CALI
  add SP, #4 ' CALL indirect
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
  jmp #\@C__dispatch_C__bg_14 ' JUMPV addrg
 C__dispatch_C__bg_20
@@ -327,21 +275,13 @@ C__dispatch_C__bg_20
  adds r22, r23 ' ADDI/P (1)
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, ##16777215 ' reg <- con
  and r22, r17 ' BANDI/U (2)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-24)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-24/4] ' ASGNP4 addrl4 reg
+ rdlong r2, PTRB[-24/4] ' reg <- INDIRP4 addrl4
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  mov RI, r22
  calld PA,#CALI ' CALL indirect

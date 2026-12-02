@@ -4,15 +4,15 @@
 
 
 void free( void* _Owner ptr);
-void* _Owner _Uninitialized malloc(int size);
-struct X { char * _Owner text; };
+_Uninitialized void* _Nonnull _Owner malloc(int size);
+struct X { char * _Nonnull _Owner text; };
 
 void x_destroy(_Dtor struct X*  p)
 {
     free(p->text);
 }
 
-void x_delete(struct X* _Owner _Opt p)
+void x_delete(struct X* _Owner _Nullable p)
 {
     if (p)
     {

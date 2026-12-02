@@ -3,14 +3,17 @@
  *
  *    cp tkarray.p2 tkarray.h
  *
- *    p2_asm  Catalina_lmmtd.spin2
- *    bindump Catalina_lmmtd.bin -p "   0x" -c > lmmtd.inc
+ *    spp -D P2 -D libthreads lmmtd.t > lmmtd.s
+ *    p2_asm  lmmtd.s
+ *    bindump lmmtd.bin -p "   0x" -c > lmmtd.inc
  *
- *    p2_asm  Catalina_cmmtd.spin2
- *    bindump Catalina_cmmtd.bin -p "   0x" -c > cmmtd.inc
+ *    spp -D P2 -D NO_FIFO -D libthreads cmmtd.t > cmmtd.s
+ *    p2_asm  cmmtd.s
+ *    bindump cmmtd.bin -p "   0x" -c > cmmtd.inc
  *
- *    p2_asm  Catalina_nmmtd.spin2
- *    bindump Catalina_nmmtd.bin -p "   0x" -c > nmmtd.inc
+ *    spp -D P2 -D libthreads nmmtd.t > nmmtd.s
+ *    p2_asm  nmmtd.s
+ *    bindump nmmtd.bin -p "   0x" -c > nmmtd.inc
  *
  */
 

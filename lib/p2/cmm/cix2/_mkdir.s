@@ -20,7 +20,7 @@ C__mkdir ' <symbol:_mkdir>
  word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
  alignl_p1
- long I32_CALA + (@C_slks_6af550f0__mkpath_L000001)<<S32
+ long I32_CALA + (@C_s818_6b0fa0ef__mkpath_L000001)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
 ' C__mkdir_3 ' (symbol refcount = 0)
@@ -28,7 +28,7 @@ C__mkdir ' <symbol:_mkdir>
  alignl_p1
 
  alignl_label
-C_slks1_6af550f0__mkleaf_L000002 ' <symbol:_mkleaf>
+C_s8181_6b0fa0ef__mkleaf_L000002 ' <symbol:_mkleaf>
  alignl_p1
  long I32_NEWF + 80<<S32
  alignl_p1
@@ -43,7 +43,7 @@ C_slks1_6af550f0__mkleaf_L000002 ' <symbol:_mkleaf>
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_CMPI + (r0)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BRNZ + (@C_slks1_6af550f0__mkleaf_L000002_5)<<S32 ' NEU4 reg coni
+ long I32_BRNZ + (@C_s8181_6b0fa0ef__mkleaf_L000002_5)<<S32 ' NEU4 reg coni
  word I16B_LODF + ((-84)&$1FF)<<S16B
  word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRLi
  word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
@@ -51,9 +51,9 @@ C_slks1_6af550f0__mkleaf_L000002 ' <symbol:_mkleaf>
  long I32_CALA + (@C_f_closedir)<<S32 ' CALL addrg
  word I16A_MOVI + R0<<D16A + (8)<<S16A ' RET coni
  alignl_p1
- long I32_JMPA + (@C_slks1_6af550f0__mkleaf_L000002_4)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s8181_6b0fa0ef__mkleaf_L000002_4)<<S32 ' JUMPV addrg
  alignl_label
-C_slks1_6af550f0__mkleaf_L000002_5
+C_s8181_6b0fa0ef__mkleaf_L000002_5
  word I16A_MOV + (r2)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
  alignl_p1
@@ -61,23 +61,23 @@ C_slks1_6af550f0__mkleaf_L000002_5
  word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
  word I16A_CMPI + (r22)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BRNZ + (@C_slks1_6af550f0__mkleaf_L000002_8)<<S32 ' NEU4 reg coni
+ long I32_BRNZ + (@C_s8181_6b0fa0ef__mkleaf_L000002_8)<<S32 ' NEU4 reg coni
  word I16A_MOVI + (r21)<<D16A + (1)<<S16A ' reg <- coni
  alignl_p1
- long I32_JMPA + (@C_slks1_6af550f0__mkleaf_L000002_9)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s8181_6b0fa0ef__mkleaf_L000002_9)<<S32 ' JUMPV addrg
  alignl_label
-C_slks1_6af550f0__mkleaf_L000002_8
+C_s8181_6b0fa0ef__mkleaf_L000002_8
  word I16A_MOVI + (r21)<<D16A + (0)<<S16A ' reg <- coni
  alignl_label
-C_slks1_6af550f0__mkleaf_L000002_9
+C_s8181_6b0fa0ef__mkleaf_L000002_9
  word I16A_MOV + (r0)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
  alignl_label
-C_slks1_6af550f0__mkleaf_L000002_4
+C_s8181_6b0fa0ef__mkleaf_L000002_4
  word I16B_POPM + 20<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_slks_6af550f0__mkpath_L000001 ' <symbol:_mkpath>
+C_s818_6b0fa0ef__mkpath_L000001 ' <symbol:_mkpath>
  alignl_p1
  long I32_NEWF + 1108<<S32
  alignl_p1
@@ -90,7 +90,7 @@ C_slks_6af550f0__mkpath_L000001 ' <symbol:_mkpath>
  word I16B_TRN1 + (r22)<<D16B ' zero extend
  word I16A_CMPSI + (r22)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BRNZ + (@C_slks_6af550f0__mkpath_L000001_11)<<S32 ' NEI4 reg coni
+ long I32_BRNZ + (@C_s818_6b0fa0ef__mkpath_L000001_11)<<S32 ' NEI4 reg coni
  word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
  word I16B_LODL + (r3)<<D16B
  alignl_p1
@@ -104,35 +104,35 @@ C_slks_6af550f0__mkpath_L000001 ' <symbol:_mkpath>
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_CMPI + (r0)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BR_Z + (@C_slks_6af550f0__mkpath_L000001_13)<<S32 ' EQU4 reg coni
+ long I32_BR_Z + (@C_s818_6b0fa0ef__mkpath_L000001_13)<<S32 ' EQU4 reg coni
  word I16A_NEGI + (r0)<<D16A + (-($ffffffff)&$1F)<<S16A ' reg <- conn
  alignl_p1
- long I32_JMPA + (@C_slks_6af550f0__mkpath_L000001_10)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s818_6b0fa0ef__mkpath_L000001_10)<<S32 ' JUMPV addrg
  alignl_label
-C_slks_6af550f0__mkpath_L000001_13
+C_s818_6b0fa0ef__mkpath_L000001_13
  alignl_label
-C_slks_6af550f0__mkpath_L000001_11
+C_s818_6b0fa0ef__mkpath_L000001_11
  word I16A_CMPSI + (r21)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BRNZ + (@C_slks_6af550f0__mkpath_L000001_15)<<S32 ' NEI4 reg coni
+ long I32_BRNZ + (@C_s818_6b0fa0ef__mkpath_L000001_15)<<S32 ' NEI4 reg coni
  word I16A_MOV + (r2)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
  alignl_p1
- long I32_CALA + (@C_slks1_6af550f0__mkleaf_L000002)<<S32 ' CALL addrg
+ long I32_CALA + (@C_s8181_6b0fa0ef__mkleaf_L000002)<<S32 ' CALL addrg
  word I16A_MOV + (r15)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
  word I16A_CMPI + (r15)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BR_Z + (@C_slks_6af550f0__mkpath_L000001_17)<<S32 ' EQU4 reg coni
+ long I32_BR_Z + (@C_s818_6b0fa0ef__mkpath_L000001_17)<<S32 ' EQU4 reg coni
  word I16A_MOV + (r0)<<D16A + (r15)<<S16A ' CVI, CVU or LOAD
  alignl_p1
- long I32_JMPA + (@C_slks_6af550f0__mkpath_L000001_10)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s818_6b0fa0ef__mkpath_L000001_10)<<S32 ' JUMPV addrg
  alignl_label
-C_slks_6af550f0__mkpath_L000001_17
+C_s818_6b0fa0ef__mkpath_L000001_17
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
  alignl_p1
- long I32_JMPA + (@C_slks_6af550f0__mkpath_L000001_10)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s818_6b0fa0ef__mkpath_L000001_10)<<S32 ' JUMPV addrg
  alignl_label
-C_slks_6af550f0__mkpath_L000001_15
+C_s818_6b0fa0ef__mkpath_L000001_15
  word I16A_MOVI + (r22)<<D16A + (0)<<S16A ' reg <- coni
  alignl_p1
  long I32_LODF + ((-1032)&$FFFFFF)<<S32
@@ -144,9 +144,9 @@ C_slks_6af550f0__mkpath_L000001_15
  long I32_CALA + (@C_strlen)<<S32 ' CALL addrg
  word I16A_MOV + (r17)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
  alignl_p1
- long I32_JMPA + (@C_slks_6af550f0__mkpath_L000001_20)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s818_6b0fa0ef__mkpath_L000001_20)<<S32 ' JUMPV addrg
  alignl_label
-C_slks_6af550f0__mkpath_L000001_22
+C_s818_6b0fa0ef__mkpath_L000001_22
  alignl_p1
  long I32_LODF + ((-1032)&$FFFFFF)<<S32
  word I16A_MOV + (r22)<<D16A + RI<<S16A ' reg <- addrl32
@@ -157,10 +157,10 @@ C_slks_6af550f0__mkpath_L000001_22
  word I16A_WRBYTE + (r20)<<D16A + (r22)<<S16A ' ASGNU1 reg reg
  word I16A_ADDSI + (r19)<<D16A + (1)<<S16A ' ADDI4 reg coni
  alignl_label
-C_slks_6af550f0__mkpath_L000001_23
+C_s818_6b0fa0ef__mkpath_L000001_23
  word I16A_CMPS + (r19)<<D16A + (r17)<<S16A
  alignl_p1
- long I32_BRAE + (@C_slks_6af550f0__mkpath_L000001_25)<<S32 ' GEI4 reg reg
+ long I32_BRAE + (@C_s818_6b0fa0ef__mkpath_L000001_25)<<S32 ' GEI4 reg reg
  word I16A_MOV + (r22)<<D16A + (r19)<<S16A ' ADDI/P
  word I16A_ADDS + (r22)<<D16A + (r23)<<S16A ' ADDI/P (3)
  word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
@@ -169,9 +169,9 @@ C_slks_6af550f0__mkpath_L000001_23
  long I32_MOVI + RI<<D32 + (47)<<S32
  word I16A_CMPS + (r22)<<D16A + RI<<S16A
  alignl_p1
- long I32_BRNZ + (@C_slks_6af550f0__mkpath_L000001_22)<<S32 ' NEI4 reg coni
+ long I32_BRNZ + (@C_s818_6b0fa0ef__mkpath_L000001_22)<<S32 ' NEI4 reg coni
  alignl_label
-C_slks_6af550f0__mkpath_L000001_25
+C_s818_6b0fa0ef__mkpath_L000001_25
  alignl_p1
  long I32_LODF + ((-1032)&$FFFFFF)<<S32
  word I16A_MOV + (r22)<<D16A + RI<<S16A ' reg <- addrl32
@@ -190,22 +190,22 @@ C_slks_6af550f0__mkpath_L000001_25
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_CMPI + (r0)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BR_Z + (@C_slks_6af550f0__mkpath_L000001_26)<<S32 ' EQU4 reg coni
+ long I32_BR_Z + (@C_s818_6b0fa0ef__mkpath_L000001_26)<<S32 ' EQU4 reg coni
  alignl_p1
  long I32_LODF + ((-1032)&$FFFFFF)<<S32 
  word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRL
  word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
  alignl_p1
- long I32_CALA + (@C_slks1_6af550f0__mkleaf_L000002)<<S32 ' CALL addrg
+ long I32_CALA + (@C_s8181_6b0fa0ef__mkleaf_L000002)<<S32 ' CALL addrg
  word I16A_MOV + (r15)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
  word I16A_CMPI + (r15)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BR_Z + (@C_slks_6af550f0__mkpath_L000001_27)<<S32 ' EQU4 reg coni
+ long I32_BR_Z + (@C_s818_6b0fa0ef__mkpath_L000001_27)<<S32 ' EQU4 reg coni
  word I16A_MOV + (r0)<<D16A + (r15)<<S16A ' CVI, CVU or LOAD
  alignl_p1
- long I32_JMPA + (@C_slks_6af550f0__mkpath_L000001_10)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_s818_6b0fa0ef__mkpath_L000001_10)<<S32 ' JUMPV addrg
  alignl_label
-C_slks_6af550f0__mkpath_L000001_26
+C_s818_6b0fa0ef__mkpath_L000001_26
  alignl_p1
  long I32_LODF + ((-1112)&$FFFFFF)<<S32 
  word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRL
@@ -222,15 +222,15 @@ C_slks_6af550f0__mkpath_L000001_26
  word I16A_WRBYTE + (r20)<<D16A + (r22)<<S16A ' ASGNU1 reg reg
  word I16A_ADDSI + (r19)<<D16A + (1)<<S16A ' ADDI4 reg coni
  alignl_label
-C_slks_6af550f0__mkpath_L000001_27
+C_s818_6b0fa0ef__mkpath_L000001_27
  alignl_label
-C_slks_6af550f0__mkpath_L000001_20
+C_s818_6b0fa0ef__mkpath_L000001_20
  word I16A_CMPS + (r19)<<D16A + (r17)<<S16A
  alignl_p1
- long I32_BR_B + (@C_slks_6af550f0__mkpath_L000001_23)<<S32 ' LTI4 reg reg
+ long I32_BR_B + (@C_s818_6b0fa0ef__mkpath_L000001_23)<<S32 ' LTI4 reg reg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
  alignl_label
-C_slks_6af550f0__mkpath_L000001_10
+C_s818_6b0fa0ef__mkpath_L000001_10
  word I16B_POPM + $180<<S16B ' restore registers, do not pop frame, do not return
  alignl_p1
  long I32_RETF + 1108<<S32
@@ -250,7 +250,7 @@ C__mkdirr ' <symbol:_mkdirr>
  word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
  alignl_p1
- long I32_CALA + (@C_slks_6af550f0__mkpath_L000001)<<S32
+ long I32_CALA + (@C_s818_6b0fa0ef__mkpath_L000001)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
 ' C__mkdirr_30 ' (symbol refcount = 0)

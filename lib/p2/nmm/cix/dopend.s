@@ -213,10 +213,11 @@ C_D_F_S__O_penD_ir_20
  calld PA,#CALA
  long @C_D_F_S__C_anonicalT_oD_ir
  add SP, #4 ' CALL addrg
- mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-36)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
+ mov r20, #0 ' reg <- coni
+ wrbyte r20, r22 ' ASGNU1 reg reg
 C_D_F_S__O_penD_ir_23
  mov r2, FP
  sub r2, #-(-36) ' reg ARG ADDRLi
@@ -257,9 +258,8 @@ C_D_F_S__O_penD_ir_26
  cmps r0,  #0 wz
  if_nz jmp #\C_D_F_S__O_penD_ir_27 ' NEI4
  mov r22, #16 ' reg <- coni
- mov r20, FP
- sub r20, #-(-25) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r20, PTRB[-25]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  and r20, #16 ' BANDI4 coni
  cmps r20, r22 wz
  if_nz jmp #\C_D_F_S__O_penD_ir_27 ' NEI4
@@ -268,33 +268,27 @@ C_D_F_S__O_penD_ir_26
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #2 wz
  if_nz jmp #\C_D_F_S__O_penD_ir_30 ' NEI4
- mov r22, FP
- sub r22, #-(-10) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
- mov r20, FP
- sub r20, #-(-9) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r22, PTRB[-10]   ' reg <- INDIRU1 addrl1
+ and r22, cviu_m1 ' zero extend
+ rdbyte r20, PTRB[-9]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  shl r20, #8 ' LSHU4 coni
  or r22, r20 ' BORI/U (1)
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r20, PTRB[-16]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  shl r20, #16 ' LSHU4 coni
  or r22, r20 ' BORI/U (1)
- mov r20, FP
- sub r20, #-(-15) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r20, PTRB[-15]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  shl r20, #24 ' LSHU4 coni
  or r22, r20 ' BORI/U (1)
  wrlong r22, r19 ' ASGNU4 reg reg
  jmp #\@C_D_F_S__O_penD_ir_31 ' JUMPV addrg
 C_D_F_S__O_penD_ir_30
- mov r22, FP
- sub r22, #-(-10) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
- mov r20, FP
- sub r20, #-(-9) ' reg <- addrli
- rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r22, PTRB[-10]   ' reg <- INDIRU1 addrl1
+ and r22, cviu_m1 ' zero extend
+ rdbyte r20, PTRB[-9]   ' reg <- INDIRU1 addrl1
+ and r20, cviu_m1 ' zero extend
  shl r20, #8 ' LSHU4 coni
  or r22, r20 ' BORI/U (1)
  wrlong r22, r19 ' ASGNU4 reg reg

@@ -183,9 +183,7 @@ C_md_setA_D_S_R_ ' <symbol:md_setADSR>
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #4 wcz
@@ -233,14 +231,10 @@ C_md_setA_D_S_R__21
  wrlong r21, r22 ' ASGNP4 reg reg
 C_md_setA_D_S_R__22
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
 C_md_setA_D_S_R__19
 C_md_setA_D_S_R__17
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
 ' C_md_setA_D_S_R__16 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -293,9 +287,7 @@ C_md_isI_dle ' <symbol:md_isIdle>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r2 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #4 wcz
@@ -322,13 +314,9 @@ C_md_isI_dle_35
  mov r23, #0 ' reg <- coni
 C_md_isI_dle_36
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
 C_md_isI_dle_31
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
 ' C_md_isI_dle_30 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -1368,9 +1356,7 @@ C_md_play_151
  subs r19, r22 ' SUBI/P (3)
 C_md_play_152
  mov r22, r19 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNI1 addrli reg
+ wrbyte r22, PTRB[-8]   ' ASGNI1 addrl1 reg
  mov r22, #28 ' reg <- coni
  mov r20, r23 ' CVUI
  and r20, cviu_m1 ' zero extend
@@ -1385,9 +1371,7 @@ C_md_play_152
  mov r22, ##@C_C_+1 ' reg <- addrg
  adds r22, r0 ' ADDI/P (2)
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdbyte r20, r20 ' reg <- INDIRI1 reg
+ rdbyte r20, PTRB[-8]   ' reg <- INDIRI1 addrl1
  shl r20, #24
  sar r20, #24 ' sign extend
  cmps r22, r20 wz
@@ -2008,12 +1992,9 @@ C_md_setF_requency ' <symbol:md_setFrequency>
   allowi
  #endif
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrword r22, RI ' ASGNU2 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdword r22, r22 ' reg <- CVUI4 INDIRU2 reg
+ wrword r22, PTRB[-8/2] ' ASGNU2 addrl2 reg
+ rdword r22, PTRB[-8/2] ' reg <- INDIRU2 addrl2
+ and r22, cviu_m2 ' zero extend
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r23 ' CVUI
  and r3, cviu_m1 ' zero extend

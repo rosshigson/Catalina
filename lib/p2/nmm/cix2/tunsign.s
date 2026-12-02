@@ -14,14 +14,13 @@ C_t_unsigned ' <symbol:t_unsigned>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r23, r3 ' reg var <- reg arg
- mov RI, FP
- add RI, #12
- wrlong r2, RI ' spill reg
+ wrlong r2, PTRB[12/4] ' spill reg
  mov r22, r23
  and r22, #1 ' BANDU4 coni
  shl r22, #23 ' LSHU4 coni
- mov r20, FP
- add r20, #12 ' reg <- addrfi
+ mov r20, ##12
+ adds r20, FP
+ ' reg <- addrl
  add r22, r20 ' ADDU (1)
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #31 ' reg ARG coni

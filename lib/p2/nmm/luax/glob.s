@@ -112,15 +112,11 @@ C_amatch_30
  cmps r22,  #94 wz
  if_z jmp #\C_amatch_31 ' EQI4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_amatch_32 ' JUMPV addrg
 C_amatch_31
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  adds r21, #1 ' ADDP4 coni
 C_amatch_32
  mov r17, #0 ' reg <- coni
@@ -195,9 +191,7 @@ C_amatch_34
  if_nz jmp #\C_amatch_33 ' NEI4
 C_amatch_56
 C_amatch_35
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22, r17 wz
  if_nz jmp #\C_amatch_60 ' NEI4
  mov r0, #0 ' reg <- coni

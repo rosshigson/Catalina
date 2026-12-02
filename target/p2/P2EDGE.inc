@@ -241,7 +241,13 @@ HYPER_UNREGCLK   = 0 ' 0 disables, 1 enables
 ' RAM latency, burst size and delay
 HYPER_LATENCY_RAM   = 6
 HYPER_BURST_RAM     = $0280
+#if defined(MHZ_297)||defined(MHZ_300)
+HYPER_DELAY_RAM     = 11 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+#elif defined(MHZ_200)||defined(MHZ_220)||defined(MHZ_260)
 HYPER_DELAY_RAM     = 10 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+#else
+HYPER_DELAY_RAM     = 9 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+#endif
 HYPER_LATENCY_FLASH = 16
 HYPER_BURST_FLASH   = $FFF0
 HYPER_DELAY_FLASH   = 8
@@ -262,7 +268,13 @@ PSRAM_MAX_CS_LOW_USEC = 8
 
 ' burst size and delay
 PSRAM_MAXBURST = 512
+#if defined(MHZ_297)||defined(MHZ_300)
+PSRAM_DELAY = 11 ' 8 for <180Mhz, 9 or 10 for 180Mhz-260Mhz, 11 for >260Mhz
+#elif defined(MHZ_200)||defined(MHZ_220)||defined(MHZ_260)
+PSRAM_DELAY = 10 ' 8 for <180Mhz, 9 or 10 for 180Mhz-260Mhz, 11 for >260Mhz
+#else
 PSRAM_DELAY = 9 ' 8 for <180Mhz, 9 or 10 for 180Mhz-260Mhz, 11 for >260Mhz
+#endif
 
 ' optional FLAGS for driver
 PSRAM_OPTIONS = 0

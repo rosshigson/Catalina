@@ -63,9 +63,7 @@ C_getenv ' <symbol:getenv>
  cmp r22,  #0 wz
  if_z jmp #\C_getenv_12 ' EQU4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r21, ##@C_getenv_eaddr_L000007
  rdlong r21, r21 ' reg <- INDIRP4 addrg
  jmp #\@C_getenv_15 ' JUMPV addrg
@@ -74,9 +72,7 @@ C_getenv_14
  cmps r22,  #10 wz
  if_nz jmp #\C_getenv_17 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, #0 ' reg <- coni
  wrbyte r22, r21 ' ASGNU1 reg reg
  jmp #\@C_getenv_18 ' JUMPV addrg
@@ -93,9 +89,7 @@ C_getenv_15
  cmps r22,  #0 wz
  if_nz jmp #\C_getenv_14 ' NEI4
 C_getenv_16
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_getenv_21 ' EQI4
  mov r22, #0 ' reg <- coni

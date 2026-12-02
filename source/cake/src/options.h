@@ -171,14 +171,14 @@ enum diagnostic_id {
     W_UNUSED_EXTERN_FUNCTION = 95, /* -unused-extern-report: external function not used in any of the files */
     W_UNUSED_ENUMERATOR = 96, /* -unused-extern-report: enumerator not used in any of the files */
     W_FLOW_NOT_DONE = 97, /* flow analysis of a function was not done, the message says why */
-    W_UNUSED_WARNING_98 = 98,
-    W_UNUSED_WARNING_99 = 99,
-    W_UNUSED_WARNING_100 = 100,
-    W_UNUSED_WARNING_101 = 101,
-    W_UNUSED_WARNING_102 = 102,
-    W_UNUSED_WARNING_103 = 103,
-    W_UNUSED_WARNING_104 = 104,
-    W_UNUSED_WARNING_105 = 105,
+    W_FLOW_RETURN_TYPE = 98, /* non-void function can reach the end without return */
+    W_MOVE_FROM_CONST_OWNER = 99, /* const object cannot be moved: someone may be pointing to it */
+    W_FLOW_PARAM_MAY_ALIAS = 100, /* the function has an error when two pointer parameters point to the same object */
+    W_FLOW_RESTRICT_ARGUMENTS_ALIAS = 101, /* arguments of a restrict parameter may point to the same object */
+    W_FLOW_RESTRICT_PARAMETER_RETURNED = 102, /* the function returns a pointer into the object of a restrict parameter */
+    W_FLOW_ARGUMENT_SMALLER_THAN_ARRAY_PARAMETER = 103, /* pointer argument reaches fewer elements than the array parameter size */
+    W_FLOW_VALUE_NOT_TRACKED = 104, /* a value of the flow analysis does not fit in 64 bits: it is treated as unknown */
+    W_UNRECHEBABLE_CATCH = 105,
     W_UNUSED_WARNING_106 = 106,
     W_UNUSED_WARNING_107 = 107,
     W_UNUSED_WARNING_108 = 108,
@@ -193,9 +193,9 @@ enum diagnostic_id {
     W_UNUSED_WARNING_117 = 117,
     W_UNUSED_WARNING_118 = 118,
     W_UNUSED_WARNING_119 = 119,
-    W_UNUSED_WARNING_120 = 120,
+    W_CONST_REACHABLE_MODIFIED = 120,
     W_UNUSED_WARNING_121 = 121,
-    W_UNUSED_WARNING_122 = 122,
+    W_REDUNDANT_NULLABILITY = 122,
     W_UNUSED_WARNING_123 = 123,
     W_UNUSED_WARNING_124 = 124,
     W_UNUSED_WARNING_125 = 125,
@@ -347,7 +347,7 @@ enum diagnostic_id {
     C_ERROR_DUPLICATE_ENUMERATOR = 2210,
     C_ERROR_BITINT_ENUM_UNDERLYING_TYPE = 2220,
     C_ERROR_RESTRICT_ON_NON_POINTER_TYPE = 2230,
-    C_ERROR_STATIC_VARIABLE_IN_EXTERN_INLINE_FUNCTION = 2240,
+    C_ERROR_NOT_USED = 2240,
     C_ERROR_FUNCTION_SPECIFIER_ON_NON_FUNCTION = 2250,
     C_ERROR_CAST_TO_NON_SCALAR_TYPE = 2260,
     C_ERROR_NULLPTR_COMPARISON = 2270,
@@ -362,6 +362,8 @@ enum diagnostic_id {
     C_ERROR_FLEXIBLE_ARRAY_MEMBER_IN_UNION = 2360,
     C_ERROR_ARRAY_DESIGNATOR_IN_NON_ARRAY = 2370,
     C_ERROR_CONSTEXPR_POINTER_NOT_NULL = 2380,
+    C_ERROR_CODEGEN_UNSUPPORTED = 2390,
+    C_ERROR_ANNOTATION_IN_CAST = 2400,
 };
 
 
@@ -498,12 +500,11 @@ struct options
 
 
     bool flow_analysis;         /* run flow analysis */
+    int flow_max_tracked_objects; /* objects tracked per function before warning 97: -flow-limit=N, #pragma flow limit N; 0 uses the default */
     bool test_mode;             /* -testmode : reports success with 0 errors/warnings */
     bool clear_error_at_end;    /* used by tests*/
 
-    bool null_checks_enabled;   /* -nullchecks: check nullable pointer */
-
-    bool annotations_enabled;   /* -annotations: _Owner, _Opt, _Out... are checked */
+    bool safety_enabled;        /* -safety: Cake contracts (_Owner, _Nullable, _Out..., non-null default) are checked */
     bool preprocess_only;       /* -E: preprocess only */
 
     bool preprocess_def_macro;  /* -preprocess-def-macro : preprocess #def */
@@ -634,14 +635,14 @@ struct options
     char rename_target_file[FS_MAX_PATH];
     int rename_target_line;
     int rename_target_col;
-    struct rename_list* _Opt p_rename_list;
+    struct rename_list* p_rename_list;
 
     /*
       -unused-extern-report
       Report mode: only the unused functions are reported (see
       options_diagnostic_is_muted), no flow analysis and no output.
     */
-    struct global_unused_list* _Opt p_unused_functions;
+    struct global_unused_list* p_unused_functions;
 };
 
 /* -find-definition, -find-declaration, -rename: the cursor is resolved by the find code */
@@ -649,6 +650,9 @@ bool options_is_find_request(const struct options* options);
 
 /* -find-declaration, -rename: the cursor resolves to the declaration, not the definition */
 bool options_find_wants_declaration(const struct options* options);
+
+/* number of values that follow the option arg (e.g. 3 for -rename: line, col and new name) */
+int option_value_count(const char* arg);
 
 int fill_options(struct options* options,
                  int argc,

@@ -4,6 +4,8 @@
 */
 
 
+#pragma safety enable
+
 
 #include "cake_compat.h"
 #include <stdlib.h>
@@ -39,11 +41,11 @@ static unsigned int string_hash(const char* key)
     return (hash_val);
 }
 
-void map_entry_delete(struct map_entry* _Owner _Opt p)
+void map_entry_delete(struct map_entry* _Owner _Nullable p)
 {
     while (p != NULL)
     {
-        struct map_entry* _Owner _Opt next = p->next;
+        struct map_entry* _Owner next = p->next;
         p->next = NULL;
 
         switch (p->type)
@@ -110,20 +112,20 @@ void hashmap_remove_all(struct hash_map* map)
 void hashmap_destroy(_Dtor struct hash_map* map)
 {
     hashmap_remove_all(map);
-    _Assert(map->table == NULL);
-}
+    assert(map->table == NULL);
+} //lint 29 assert line 115
 
-struct map_entry* _Opt hashmap_find(const struct hash_map* map, const char* key)
+const struct map_entry* hashmap_find_const(const struct hash_map* map, const char* key)
 {
     if (map->table == NULL)
         return NULL;
 
-    _Assert(map->capacity != 0);
+    assert(map->capacity != 0);
 
     const unsigned int hash = string_hash(key);
-    const int index = hash % map->capacity;
+    const int index = hash % map->capacity; //lint 36 assert line 123
 
-    struct map_entry* _Opt pentry = map->table[index];
+    const struct map_entry* pentry = map->table[index];
 
     for (; pentry != NULL; pentry = pentry->next)
     {
@@ -136,7 +138,12 @@ struct map_entry* _Opt hashmap_find(const struct hash_map* map, const char* key)
     return NULL;
 }
 
-void* _Owner _Opt hashmap_remove(struct hash_map* map, const char* key, enum tag* _Opt p_type_opt)
+struct map_entry* hashmap_find(const struct hash_map* map, const char* key)
+{
+    return (struct map_entry*)hashmap_find_const(map, key);
+}
+
+void* _Owner hashmap_remove(struct hash_map* map, const char* key, enum tag* _Nullable p_type_opt)
 {
 #pragma CAKE diagnostic push
 #pragma CAKE diagnostic ignored 29
@@ -144,11 +151,11 @@ void* _Owner _Opt hashmap_remove(struct hash_map* map, const char* key, enum tag
 
     if (map->table != NULL)
     {
-        _Assert(map->capacity != 0);
+        assert(map->capacity != 0);
 
         const unsigned int hash = string_hash(key);
-        struct map_entry* _Owner _Opt* pp_entry = &map->table[hash % map->capacity];
-        struct map_entry* _Opt p_entry = *pp_entry;
+        struct map_entry* _Owner _Nullable* pp_entry = &map->table[hash % map->capacity]; //lint 36 assert line 149
+        struct map_entry* p_entry = *pp_entry;
 
         for (; p_entry != NULL; p_entry = p_entry->next)
         {
@@ -159,10 +166,10 @@ void* _Owner _Opt hashmap_remove(struct hash_map* map, const char* key, enum tag
                 if (p_type_opt)
                     *p_type_opt = p_entry->type;
 
-                void* _Owner _Opt p = p_entry->data.p_declarator; //moved
-                free((void* _Owner)p_entry->key);
+                void* _Owner p = p_entry->data.p_declarator; //moved
+                free(p_entry->key);
 
-                free((void* _Owner)p_entry);
+                free(p_entry); //lint 78
 
                 map->size--;
 
@@ -192,7 +199,7 @@ int hashmap_set(struct hash_map* map, const char* key, struct hash_item_set* ite
 {
     int result = 0;
 
-    void* _Opt p = NULL;
+    void* p = NULL;
     enum tag type = TAG_TYPE_NUMBER;
 
 #pragma CAKE diagnostic push
@@ -272,11 +279,11 @@ int hashmap_set(struct hash_map* map, const char* key, struct hash_item_set* ite
             if (map->table == NULL) throw;
         }
 
-        _Assert(map->capacity != 0);
+        assert(map->capacity != 0);
         unsigned int hash = string_hash(key);
-        int index = hash % map->capacity;
+        int index = hash % map->capacity; //lint 36 assert line 277
 
-        struct map_entry* _Opt pentry = map->table[index];
+        struct map_entry* pentry = map->table[index];
 
         for (; pentry != NULL; pentry = pentry->next)
         {
@@ -288,10 +295,10 @@ int hashmap_set(struct hash_map* map, const char* key, struct hash_item_set* ite
 
         if (pentry == NULL)
         {
-            char* _Opt _Owner temp_key = strdup(key);
+            char* _Owner temp_key = strdup(key);
             if (temp_key == NULL) throw;
 
-            struct map_entry* _Owner _Opt p_new_entry = calloc(1, sizeof(*pentry));
+            struct map_entry* _Owner p_new_entry = calloc(1, sizeof(*pentry));
             if (p_new_entry == NULL)
             {
                 free(temp_key);
@@ -301,7 +308,7 @@ int hashmap_set(struct hash_map* map, const char* key, struct hash_item_set* ite
             p_new_entry->key = temp_key;
             p_new_entry->hash = hash;
 
-            p_new_entry->data.p_declarator = (void* _Owner)p;
+            p_new_entry->data.p_declarator = p; //lint 78
 
             p_new_entry->type = type;
             p_new_entry->next = map->table[index];
@@ -320,49 +327,49 @@ int hashmap_set(struct hash_map* map, const char* key, struct hash_item_set* ite
             case TAG_TYPE_NUMBER:break;
 
             case TAG_TYPE_ENUM_SPECIFIER:
-                _Assert(pentry->data.p_enum_specifier != NULL);
+                assert(pentry->data.p_enum_specifier != NULL);
                 item->p_enum_specifier = pentry->data.p_enum_specifier;
                 break;
                 
             case TAG_TYPE_STRUCT_OR_UNION_SPECIFIER:
-                _Assert(pentry->data.p_struct_or_union_specifier != NULL);
+                assert(pentry->data.p_struct_or_union_specifier != NULL);
                 item->p_struct_or_union_specifier = pentry->data.p_struct_or_union_specifier;
                 break;
 
             case TAG_TYPE_ENUMERATOR:
-                _Assert(pentry->data.p_enumerator != NULL);
+                assert(pentry->data.p_enumerator != NULL);
                 item->p_enumerator = pentry->data.p_enumerator;
                 break;
                 
             case TAG_TYPE_DECLARATOR:
-                _Assert(pentry->data.p_declarator != NULL);
+                assert(pentry->data.p_declarator != NULL);
                 item->p_declarator = pentry->data.p_declarator;
                 break;
                 
             case TAG_TYPE_INIT_DECLARATOR:
-                _Assert(pentry->data.p_init_declarator != NULL);
+                assert(pentry->data.p_init_declarator != NULL);
                 item->p_init_declarator = pentry->data.p_init_declarator;
                 break;
                 
             case TAG_TYPE_MACRO:
-                _Assert(pentry->data.p_macro != NULL);
+                assert(pentry->data.p_macro != NULL);
                 item->p_macro = pentry->data.p_macro;
                 break;
                 
             case TAG_TYPE_STRUCT_ENTRY:
-                _Assert(pentry->data.p_struct_entry != NULL);
+                assert(pentry->data.p_struct_entry != NULL);
                 item->p_struct_entry = pentry->data.p_struct_entry;
                 break;
                 
             case TAG_TYPE_TEXT:
-                _Assert(pentry->data.p_struct_entry != NULL);
+                assert(pentry->data.p_struct_entry != NULL);
                 item->text = pentry->data.p_text;
                 break;
             }
 #pragma CAKE diagnostic pop
 
             result = 1;
-            pentry->data.p_declarator = (void* _Owner)p;
+            pentry->data.p_declarator = p; //lint 78
             pentry->type = type;
         }
     }

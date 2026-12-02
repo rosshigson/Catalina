@@ -109,17 +109,13 @@ C_atan_18
  calld PA,#FSUB ' SUBF4
  mov r1, r23 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
  mov r22, ##@C_atan_29_L000030
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FDIV ' DIVF4
@@ -132,9 +128,7 @@ C_atan_21
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r21 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
  mov r22, ##@C_atan_p_L000003+4+4+4
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -156,15 +150,11 @@ C_atan_21
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNF4 addrl4 reg
  mov r22, ##@C_atan_q_L000005+4+4+4+4
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -192,9 +182,7 @@ C_atan_21
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FDIV ' DIVF4

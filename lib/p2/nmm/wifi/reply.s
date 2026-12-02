@@ -28,9 +28,7 @@ C_wifi_R_E_P_L_Y__2
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRI4 addrf4
  sub SP, #16 ' stack space for reg ARGs
  mov RI, ##@C_wifi_R_E_P_L_Y__4_L000005
  wrlong RI, --PTRA ' stack ARG ADDRG

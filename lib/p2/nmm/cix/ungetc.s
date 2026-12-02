@@ -56,20 +56,14 @@ C_ungetc_5
  mov r18, ##-1 ' reg <- con
  adds r20, r18 ' ADDI/P (1)
  wrlong r20, r22 ' ASGNP4 reg reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r20, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r20, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  mov r20, r3 ' CVI, CVU or LOAD
  and r20, cviu_m1 ' zero extend
  cmps r22, r20 wz
  if_z jmp #\C_ungetc_9 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r20, r3 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
 C_ungetc_9

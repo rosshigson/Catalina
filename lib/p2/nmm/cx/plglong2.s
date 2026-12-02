@@ -18,16 +18,13 @@ C__long_plugin_request_2 ' <symbol:_long_plugin_request_2>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r19, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r17, RI ' ASGNI4 addrli reg
+ wrlong r19, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ wrlong r17, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r21
  shl r22, #24 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
+ mov r20, ##-12
+ adds r20, FP
+ ' reg <- addrl
  mov r2, r22 ' ADDI/P
  adds r2, r20 ' ADDI/P (3)
  mov r3, r23 ' CVI, CVU or LOAD

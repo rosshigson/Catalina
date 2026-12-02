@@ -40,12 +40,9 @@ C_isnumber_2
  calld PA,#CALA
  long @C_tolower ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
+ rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ and r22, cviu_m1 ' zero extend
  subs r22, #48 ' SUBI4 coni
  mov r20, r22 ' CVI, CVU or LOAD
  cmp r20,  #10 wcz 
@@ -53,9 +50,8 @@ C_isnumber_2
  cmps r22, r21 wcz
  if_b jmp #\C_isnumber_11 ' LTI4
 C_isnumber_12
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ and r22, cviu_m1 ' zero extend
  mov r20, ##@C___ctype+1 ' reg <- addrg
  adds r20, r22 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg

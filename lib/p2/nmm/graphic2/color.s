@@ -15,8 +15,9 @@ C_g_color ' <symbol:g_color>
  calld PA,#PSHM
  long $f40000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov r21, FP
- sub r21, #-(-36) ' reg <- addrli
+ mov r21, ##-36
+ adds r21, FP
+ ' reg <- addrl
  mov r22, r21 ' CVI, CVU or LOAD
  mov r21, r22
  adds r21, #4 ' ADDP4 coni
@@ -27,8 +28,9 @@ C_g_color ' <symbol:g_color>
  adds r20, r18 ' ADDI/P (1)
  rdlong r20, r20 ' reg <- INDIRU4 reg
  wrlong r20, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #2 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

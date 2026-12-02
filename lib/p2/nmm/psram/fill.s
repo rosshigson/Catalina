@@ -40,23 +40,17 @@ C_psram_fill_3
 C_psram_fill_7
  mov r22, #12 ' reg <- coni
  shl r22, #28 ' LSHI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_psram_fill_6 ' JUMPV addrg
 C_psram_fill_8
  mov r22, #13 ' reg <- coni
  shl r22, #28 ' LSHI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_psram_fill_6 ' JUMPV addrg
 C_psram_fill_9
  mov r22, #14 ' reg <- coni
  shl r22, #28 ' LSHI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_psram_fill_6 ' JUMPV addrg
 C_psram_fill_5
  mov r0, ##-6 ' RET con
@@ -88,12 +82,8 @@ C_psram_fill_12
  mov r22, r13
  adds r22, #4 ' ADDP4 coni
  wrlong r23, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov r18, ##$fffffff ' reg <- con
  and r20, r18 ' BANDI/U (1)
  add r22, r20 ' ADDU (1)

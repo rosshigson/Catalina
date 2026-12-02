@@ -43,9 +43,7 @@ C_g_justify ' <symbol:g_justify>
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r22, #5 ' reg <- coni
  mov r20, ##@C_G__V_A_R_+8
  rdlong r20, r20 ' reg <- INDIRI4 addrg
@@ -57,14 +55,10 @@ C_g_justify ' <symbol:g_justify>
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  adds r22, r0 ' ADDI/P (1)
  subs r22, #1 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, ##@C_G__V_A_R_+20
  rdlong r22, r22 ' reg <- INDIRI4 addrg
  sar r22, #2 ' RSHI4 coni
@@ -100,17 +94,13 @@ C_g_justify_12
  wrlong r22, r21 ' ASGNI4 reg reg
  jmp #\@C_g_justify_9 ' JUMPV addrg
 C_g_justify_13
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  neg r22, r22 ' NEGI4
  sar r22, #1 ' RSHI4 coni
  wrlong r22, r21 ' ASGNI4 reg reg
  jmp #\@C_g_justify_9 ' JUMPV addrg
 C_g_justify_14
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  neg r22, r22 ' NEGI4
  wrlong r22, r21 ' ASGNI4 reg reg
  jmp #\@C_g_justify_9 ' JUMPV addrg

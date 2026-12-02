@@ -63,19 +63,13 @@ C_sqrt_10
  long @C_frexp
  add SP, #4 ' CALL addrg
  mov r21, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  and r22, #1 ' BANDI4 coni
  cmps r22,  #0 wz
  if_z jmp #\C_sqrt_14 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r22, #1 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, ##@C_sqrt_16_L000017
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -83,9 +77,7 @@ C_sqrt_10
  calld PA,#FMUL ' MULF4
  mov r21, r0 ' CVI, CVU or LOAD
 C_sqrt_14
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r20, #2 ' reg <- coni
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
@@ -105,9 +97,7 @@ C_sqrt_14
  add SP, #4 ' CALL addrg
  mov r21, r0 ' CVI, CVU or LOAD
  mov r22, #4 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_sqrt_20
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r21 ' setup r0/r1 (2)
@@ -121,16 +111,10 @@ C_sqrt_20
  calld PA,#FDIV ' DIVF4
  mov r21, r0 ' CVI, CVU or LOAD
 ' C_sqrt_21 ' (symbol refcount = 0)
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r22, #1 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_ae jmp #\C_sqrt_20 ' GEI4
  mov r0, r21 ' CVI, CVU or LOAD

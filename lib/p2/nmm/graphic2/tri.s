@@ -18,9 +18,7 @@ C_g_tri ' <symbol:g_tri>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
  cmps r22, r21 wcz
  if_b jmp #\C_g_tri_11 ' LTI4
  mov r13, #4 ' reg <- coni
@@ -35,9 +33,7 @@ C_g_tri_12
 C_g_tri_13
  mov r11, #0 ' reg <- coni
 C_g_tri_14
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
  cmps r22, r17 wcz
  if_b jmp #\C_g_tri_15 ' LTI4
  mov r9, #1 ' reg <- coni
@@ -77,128 +73,58 @@ C_g_tri_22_L000024 ' <symbol:22>
 
 DAT ' code segment
 C_g_tri_17
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- add RI,#8
- wrlong r19, RI ' ASGNI4 addrfi reg
- mov RI, FP
- add RI,#12
- wrlong r17, RI ' ASGNI4 addrfi reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r19, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r17, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ wrlong r19, PTRB[8/4] ' ASGNI4 addrf4 reg
+ wrlong r17, PTRB[12/4] ' ASGNI4 addrf4 reg
+ rdlong r19, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r17, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  jmp #\@C_g_tri_6 ' JUMPV addrg
 C_g_tri_18
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r20, FP
- add r20, #12 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r20, RI ' ASGNI4 addrli reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r20, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ wrlong r20, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r19, r23 ' CVI, CVU or LOAD
  mov r17, r21 ' CVI, CVU or LOAD
  mov r23, r22 ' CVI, CVU or LOAD
  mov r21, r20 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r19, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r17, r22 ' reg <- INDIRI4 reg
+ rdlong r19, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r17, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  jmp #\@C_g_tri_6 ' JUMPV addrg
 C_g_tri_19
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- add RI,#8
- wrlong r23, RI ' ASGNI4 addrfi reg
- mov RI, FP
- add RI,#12
- wrlong r21, RI ' ASGNI4 addrfi reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r23, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r21, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ wrlong r23, PTRB[8/4] ' ASGNI4 addrf4 reg
+ wrlong r21, PTRB[12/4] ' ASGNI4 addrf4 reg
+ rdlong r23, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r21, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  jmp #\@C_g_tri_6 ' JUMPV addrg
 C_g_tri_20
- mov RI, FP
- sub RI, #-(-8)
- wrlong r19, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r17, RI ' ASGNI4 addrli reg
+ wrlong r19, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ wrlong r17, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r17, r21 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r23, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r21, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- add RI,#8
- wrlong r22, RI ' ASGNI4 addrfi reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- add RI,#12
- wrlong r22, RI ' ASGNI4 addrfi reg
+ rdlong r23, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ rdlong r21, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ wrlong r22, PTRB[8/4] ' ASGNI4 addrf4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
+ wrlong r22, PTRB[12/4] ' ASGNI4 addrf4 reg
  jmp #\@C_g_tri_6 ' JUMPV addrg
 C_g_tri_21
- mov RI, FP
- sub RI, #-(-8)
- wrlong r23, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r21, RI ' ASGNI4 addrli reg
+ wrlong r23, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ wrlong r21, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r23, r19 ' CVI, CVU or LOAD
  mov r21, r17 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r19, r22 ' reg <- INDIRI4 reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r17, r22 ' reg <- INDIRI4 reg
+ rdlong r19, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r17, PTRB[-12/4] ' reg <- INDIRI4 addrl4
 C_g_tri_5
 C_g_tri_6
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
  mov r20, r22 ' SUBI/P
  subs r20, r17 ' SUBI/P (3)
  mov r2, r20 ' CVI, CVU or LOAD
@@ -215,9 +141,7 @@ C_g_tri_6
  mov r1, r14 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
  mov r4, r0 ' CVI, CVU or LOAD
- mov r16, FP
- add r16, #8 ' reg <- addrfi
- rdlong r16, r16 ' reg <- INDIRI4 reg
+ rdlong r16, PTRB[8/4] ' reg <- INDIRI4 addrf4
  mov r14, r23 ' SUBI/P
  subs r14, r16 ' SUBI/P (3)
  shl r14, #16 ' LSHI4 coni

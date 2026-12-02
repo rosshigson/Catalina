@@ -17,16 +17,10 @@ C_D_F_S__G_etP_tnS_tart ' <symbol:DFS_GetPtnStart>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- add RI,#8
- wrbyte r22, RI ' ASGNU1 addrfi reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ wrbyte r22, PTRB[8]   ' ASGNU1 addrf1 reg
  mov r13, #0 ' reg <- coni
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r15, r22 ' reg <- INDIRP4 reg
+ rdlong r15, PTRB[12/4] ' reg <- INDIRP4 addrf4
  mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #3 wcz
@@ -36,12 +30,10 @@ C_D_F_S__G_etP_tnS_tart ' <symbol:DFS_GetPtnStart>
 C_D_F_S__G_etP_tnS_tart_5
  mov r2, #1 ' reg ARG coni
  mov r3, #0 ' reg ARG coni
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdbyte r5, r22 ' reg <- CVUI4 INDIRU1 reg
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ rdbyte r22, PTRB[8]   ' reg <- INDIRU1 addrf1
+ mov r5, r22 ' CVUI
+ and r5, cviu_m1 ' zero extend
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA

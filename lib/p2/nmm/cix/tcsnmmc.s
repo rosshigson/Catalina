@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sijg_6af551ae_nmmtd_array_L000001 ' <symbol:nmmtd_array>
+C_sgbc_6b0fa1f6_nmmtd_array_L000001 ' <symbol:nmmtd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -823,42 +823,27 @@ C__threaded_cogstart_N_M_M__cog ' <symbol:_threaded_cogstart_NMM_cog>
  calld PA,#CALA
  long @C__registry ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-36)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-32)
- wrlong r23, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-28)
- wrlong r21, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-36/4] ' ASGNU4 addrl4 reg
+ wrlong r23, PTRB[-32/4] ' ASGNU4 addrl4 reg
+ wrlong r21, PTRB[-28/4] ' ASGNU4 addrl4 reg
  mov r22, #137 ' reg <- coni
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNU4 addrl4 reg
  mov r22, ##@C_M_Y__N_M_M__L_U_T__L_I_B_R_A_R_Y__array ' reg <- addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, r19 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
- mov r20, ##@C_sijg_6af551ae_nmmtd_array_L000001 ' reg <- addrg
+ mov r20, ##@C_sgbc_6b0fa1f6_nmmtd_array_L000001 ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
- mov r20, FP
- sub r20, #-(-36) ' reg <- addrli
+ mov r20, ##-36
+ adds r20, FP
+ ' reg <- addrl
  mov r4, r20 ' RSHI
  sar r4, r22 ' RSHI (3)
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12

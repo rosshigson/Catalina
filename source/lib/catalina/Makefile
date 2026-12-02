@@ -6,13 +6,17 @@ all:	darray.h \
 	overlayu.s \
 	servlock.s \
 	csc.s \
+	csfc.s \
 	cscc.s \
+	csfcc.s \
 	cscmm.s \
 	cscmmc.s \
 	cslmm.s \
 	cslmmc.s \
 	csnmm.s \
+	csnmmf.s \
 	csnmmc.s \
+	csnmmfc.s \
 	dsptch_c.s \
 	dsptch_l.s \
 	tcscmmc.s \
@@ -72,7 +76,9 @@ all:	darray.h \
 	gamstart.s \
 	gamstop.s \
 	cic.s \
+	cifc.s \
 	cicc.s \
+	cifcc.s \
 	cis.s \
 	cisc.s \
 	getrand.s \
@@ -162,11 +168,12 @@ else
 endif
 
 clean:
-	-rm -f *.s *.bin *.binary *.lst *.inc
+	-rm darray.h dfarray.h tkarray.h tfkarray.h -f *.s *.bin *.binary *.lst *.inc
 
 darray.h:
 ifeq ($(PROPELLER_2),TRUE)
 	cp darray.p2 darray.h
+	cp dfarray.p2 dfarray.h
 	$(SPINPP) -D P2 -I ../../../target/p2 ../../../target/p2/lmmd.t > lmmd.s
 	$(PASM_ASSEMBLER) lmmd.s
 	$(BINDUMP) lmmd.bin -p "   0x" -c > lmmd.inc
@@ -175,11 +182,11 @@ ifeq ($(PROPELLER_2),TRUE)
 	$(PASM_ASSEMBLER) lmml.s
 	spinc -p2 -B2 -n LMM_LUT_LIBRARY lmml.bin >lmml.inc
 	-rm lmml.bin
-	$(SPINPP) -D P2 -I ../../../target/p2 ../../../target/p2/cmmd.t > cmmd.s
+	$(SPINPP) -D P2 -D NO_FIFO -I ../../../target/p2 ../../../target/p2/cmmd.t > cmmd.s
 	$(PASM_ASSEMBLER) cmmd.s
 	$(BINDUMP) cmmd.bin -p "   0x" -c > cmmd.inc
 	-rm cmmd.bin
-	$(SPINPP) -D P2 -I ../../../target/p2 ../../../target/p2/cmmlib.t > cmml.s
+	$(SPINPP) -D P2 -D NO_FIFO -I ../../../target/p2 ../../../target/p2/cmmlib.t > cmml.s
 	$(PASM_ASSEMBLER) cmml.s
 	spinc -p2 -B2 -n CMM_LUT_LIBRARY cmml.bin >cmml.inc
 	-rm cmml.bin
@@ -191,8 +198,14 @@ ifeq ($(PROPELLER_2),TRUE)
 	$(PASM_ASSEMBLER) nmml.s
 	spinc -p2 -B2 -n NMM_LUT_LIBRARY nmml.bin >nmml.inc
 	-rm nmml.bin
+	cp dfarray.p2 dfarray.h
+	$(SPINPP) -D P2 -D NO_INTERRUPTS -D FAST_SAVE_RESTORE -I ../../../target/p2 ../../../target/p2/nmmd.t > nmmdfast.s
+	$(PASM_ASSEMBLER) nmmdfast.s
+	$(BINDUMP) nmmdfast.bin -p "   0x" -c > nmmdfast.inc
+	-rm nmmdfast.bin
 else
 	cp darray.p1 darray.h
+	cp dfarray.p1 dfarray.h
 	$(PASM_ASSEMBLER)  ../../../target/p1 -b ../../../target/p1/Catalina_LMM_dynamic.spin -o lmmd
 	$(SPINC) lmmd.binary > lmmd.inc
 	- dos2unix lmmd.inc
@@ -220,11 +233,12 @@ endif
 tkarray.h:
 ifeq ($(PROPELLER_2),TRUE)
 	cp tkarray.p2 tkarray.h
-	$(SPINPP) -D P2 -D libthreads -I ../../../target/p2 ../../../target/p2/cmmtd.t > cmmtd.s
+	cp tfkarray.p2 tfkarray.h
+	$(SPINPP) -D P2 -D NO_FIFO -D libthreads -I ../../../target/p2 ../../../target/p2/cmmtd.t > cmmtd.s
 	$(PASM_ASSEMBLER) cmmtd.s
 	$(BINDUMP) cmmtd.bin -p "   0x" -c > cmmtd.inc
 	-rm cmmtd.bin
-	$(SPINPP) -D P2 -D libthreads -I ../../../target/p2 ../../../target/p2/cmmlib.t > cmmtl.s
+	$(SPINPP) -D P2 -D NO_FIFO -D libthreads -I ../../../target/p2 ../../../target/p2/cmmlib.t > cmmtl.s
 	$(PASM_ASSEMBLER) cmmtl.s
 	spinc -p2 -B2 -n CMM_LUT_LIBRARY cmmtl.bin >cmmtl.inc
 	-rm cmmtl.bin
@@ -244,8 +258,13 @@ ifeq ($(PROPELLER_2),TRUE)
 	$(PASM_ASSEMBLER) nmmtl.s
 	spinc -p2 -B2 -n NMM_LUT_LIBRARY nmmtl.bin >nmmtl.inc
 	-rm nmmtl.bin
+	$(SPINPP) -D P2 -D FAST_SAVE_RESTORE  -D libthreads -I ../../../target/p2 ../../../target/p2/nmmtd.t > nmmtdfast.s
+	$(PASM_ASSEMBLER) nmmtdfast.s
+	$(BINDUMP) nmmtdfast.bin -p "   0x" -c > nmmtdfast.inc
+	-rm nmmtdfast.bin
 else
 	cp tkarray.p1 tkarray.h
+	cp tfkarray.p1 tfkarray.h
 	$(PASM_ASSEMBLER)  ../../../target/p1 -b ../../../target/p1/Catalina_LMM_threaded_dynamic.spin -o lmmtd
 	$(SPINC) lmmtd.binary > lmmtd.inc
 	- dos2unix lmmtd.inc

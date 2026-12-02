@@ -30,8 +30,9 @@ C_pthread_cond_wait ' <symbol:pthread_cond_wait>
  long $f00000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
- mov r0, FP
- sub r0, #-(-16) ' reg <- addrli
+ mov r0, ##-16
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_pthread_cond_wait_3_L000004 ' reg <- addrg
  calld PA,#CPYB
  long 12 ' ASGNB
@@ -56,13 +57,12 @@ C_pthread_cond_wait_5
  mov r22, r23
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, r23
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
+ mov r20, ##-16
+ adds r20, FP
+ ' reg <- addrl
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r2, r21 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -74,9 +74,7 @@ C_pthread_cond_wait_9
  calld PA,#CALA
  long @C__thread_yield ' CALL addrg
 C_pthread_cond_wait_10
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_pthread_cond_wait_9 ' EQI4
  mov r2, r21 ' CVI, CVU or LOAD

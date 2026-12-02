@@ -92,6 +92,7 @@ enum ide_event
     EV_PROJ_RENAME_OK, EV_PROJ_RENAME_CANCEL,
     EV_FR_DBLCLICK, EV_FR_CLEAR,
     EV_NEWFILE_OVERWRITE, EV_SAVEAS_OVERWRITE, EV_OPEN_LINK,
+    EV_RECENT_LIST, EV_RECENT_OK, EV_RECENT_CANCEL, EV_RECENT_PLAYGROUND,
     EV_EDITOR_MENU, EV_TOGGLE_READONLY, EV_TOGGLE_DETACH,
 
     EV_FR_TAB_FIND, EV_FR_TAB_REPLACE, EV_FR_FIND, EV_FR_REPLACE,
@@ -354,10 +355,11 @@ struct find_results
 */
 enum look_in
 {
-    LOOK_IN_FILE,
+    /* the "Look in:" items' order */
     LOOK_IN_DIR,
-    LOOK_IN_INCLUDE_DIRS,
     LOOK_IN_PROJECT,
+    LOOK_IN_FILE,
+    LOOK_IN_INCLUDE_DIRS,
 };
 
 /*
@@ -471,6 +473,13 @@ struct search_state
     int selected_only;     /* scope: the text selected when the dialog was used */
     int from_start;        /* origin: the whole scope rather than from the caret */
     int scope_lo, scope_hi;
+};
+
+struct recent_dialog
+{
+    struct gui_node* window;
+    struct gui_node* list;
+    int pending;   /* shown on the first tick, once the main window has its size */
 };
 
 struct rename_dialog
@@ -775,8 +784,8 @@ enum help_id
     HELP_FLAG_FLOW,
     HELP_FLAG_CONST_LITERAL,
     HELP_FLAG_WALL,
-    HELP_FLAG_DEFAULT_NONNULL,
     HELP_FLAG_ANNOTATIONS,
+    HELP_FLAG_IGNORE_LINT,
     HELP_COPTS_OUTPUT,
     HELP_COPTS_OPTIONS,
     HELP_COPTS_CONFIG,
@@ -865,6 +874,7 @@ struct ide
     struct search_state search;
     struct gui_node* editor_menu;
     struct gui_node* folder_menu;
+    struct recent_dialog recent;
     struct rename_dialog rename;
     struct project_rename_dialog project_rename;
     struct edit_string_dialog estr;
@@ -946,10 +956,13 @@ struct ide
     struct macro_buttons macro;
     struct gui_node* tools_menu;
     struct gui_node* config_menu;   /* Build > Configuration: the configuration the Build uses */
+    char active_config[64];   /* the name of the configuration in use, for the project and the Playground alike */
+    struct compiler_settings* config_menu_settings;   /* whose configurations config_menu lists */
     struct gui_node* recent_menu;   /* File > Recent Projects */
     struct ide_compile_job* job;
     struct gui_node* pending_close;   /* the window the Close prompt is about */
     struct gui_node* exit_window;     /* the window the Exit prompt is about */
+    char pending_project[1024];       /* the project to open once the Exit prompt has saved or discarded all; "" to quit */
     const char* labels[EV_COUNT];   /* each menu event's label, for messages */
 };
 
@@ -1296,12 +1309,17 @@ static void folder_refresh(struct ide* ide)
     f->count = n > 0 ? n : 0;
 
     /* As the old IDE: "..\", then folders with a trailing '\', then files. */
-    gui_append(f->list, create(ide, GUI_ITEM, "..\\"));
+    /* a blank marker column, so the names line up with the Project and Git panels' */
+    struct gui_node* up = create(ide, GUI_ITEM, " ..\\");
+    gui_set_colors(up, ide->theme->panel_fg, 0);
+    gui_append(f->list, up);
     for (int i = 0; i < f->count; i++)
     {
         char label[300] = { 0 };
-        snprintf(label, sizeof label, "%s%s", f->entries[i].name, f->entries[i].is_dir ? "\\" : "");
-        gui_append(f->list, create(ide, GUI_ITEM, label));
+        snprintf(label, sizeof label, " %s%s", f->entries[i].name, f->entries[i].is_dir ? "\\" : "");
+        struct gui_node* item = create(ide, GUI_ITEM, label);
+        gui_set_colors(item, ide->theme->panel_fg, 0);
+        gui_append(f->list, item);
     }
     gui_set_selected(f->list, 0);
     gui_set_label(f->window, file_name(f->dir));
@@ -1643,6 +1661,7 @@ static void build_panels(struct ide* ide)
 }
 
 static void build_open(struct ide* ide);
+static void build_recent(struct ide* ide);
 static void build_rename(struct ide* ide);
 static void build_project_rename(struct ide* ide);
 static void build_edit_string(struct ide* ide);
@@ -1743,6 +1762,7 @@ static void build_dialogs(struct ide* ide)
     build_newfile(ide);
     build_wrap(ide);
     build_find(ide);
+    build_recent(ide);
     build_rename(ide);
     build_project_rename(ide);
     build_edit_string(ide);
@@ -1770,6 +1790,12 @@ static void apply_theme(struct ide* ide, int index)
         color_themed(ide, ide->themed.items[i].node, ide->themed.items[i].role, ide->themed.items[i].fg);
     if (ide->project_list)
         project_refresh(ide, gui_get_selected(ide->project_list));   /* the markers' colors */
+    if (ide->folder.list)
+    {
+        int row = gui_get_selected(ide->folder.list);
+        folder_refresh(ide);   /* its items' color too */
+        gui_set_selected(ide->folder.list, row);
+    }
     for (int i = 0; i < ide->doc_count; i++)
     {
         if (ends_with(ide->docs[i].path, ".c") || ends_with(ide->docs[i].path, ".h"))
@@ -2769,6 +2795,72 @@ static void show_folder_of(struct ide* ide, const char* path)
     show_side_panel(ide, ide->folder.window);
 }
 
+/* --- Get Started: 82 x 20, shown at start - Visual Studio's start window --- */
+
+static void build_recent(struct ide* ide)
+{
+    struct recent_dialog* r = &ide->recent;
+    /* the size it opens at; the list takes what a resize adds */
+    enum { W = 82, H = 20 };
+    const int top_right = GUI_ANCHOR_RIGHT | GUI_ANCHOR_TOP;
+    r->window = new_dialog(ide, "Get Started");
+    gui_window_set_resizable(r->window, 1);
+    gui_window_set_min_size(r->window, W, H);
+    add_label(ide, r->window, 2, 1, "Open recent");
+    r->list = add_at(ide, r->window, GUI_LISTBOX, 2, 2, 60, 15, NULL);
+    anchor_in(r->list, GUI_ANCHOR_LEFT | GUI_ANCHOR_TOP | GUI_ANCHOR_RIGHT | GUI_ANCHOR_BOTTOM, 2, 2, 60, 15, W, H);
+    gui_set_id(r->list, EV_RECENT_LIST);
+    static const struct { int id; const char* label; } actions[] = {
+        { EV_RECENT_OK, "Open" },
+        { EV_PROJECT_NEW, "New Project..." },
+        { EV_PROJECT_OPEN, "Open Project..." },
+        { EV_OPEN_FOLDER, "Open Folder..." },
+        { EV_GIT_CLONE, "Git Clone..." },
+        { EV_RECENT_PLAYGROUND, "Playground" },
+    };
+    for (int i = 0; i < COUNT(actions); i++)
+    {
+        struct gui_node* b = add_at(ide, r->window, GUI_BUTTON, 63, 2 + 2 * i, 16, 1, actions[i].label);
+        anchor_in(b, top_right, 63, 2 + 2 * i, 16, 1, W, H);
+        gui_set_id(b, actions[i].id);
+    }
+    struct gui_node* close = add_at(ide, r->window, GUI_BUTTON, 63, 16, 16, 1, "Close");
+    anchor_in(close, GUI_ANCHOR_RIGHT | GUI_ANCHOR_BOTTOM, 63, 16, 16, 1, W, H);
+    gui_set_id(close, EV_RECENT_CANCEL);
+}
+
+/* Rows "name.cakeproj  (full path)", newest first; nothing when there are none. */
+static void show_recent(struct ide* ide)
+{
+    struct recent_dialog* r = &ide->recent;
+    gui_clear_children(r->list);
+    for (int i = 0; i < ide->recent_projects.count; i++)
+    {
+        const char* p = ide->recent_projects.items[i];
+        char label[1400] = { 0 };
+        snprintf(label, sizeof label, "%s  (%s)", file_name(p), p);
+        struct gui_node* item = create(ide, GUI_ITEM, label);
+        gui_set_item_accent(item, (int)strlen(file_name(p)));
+        gui_append(r->list, item);
+    }
+    if (ide->recent_projects.count > 0)
+        gui_set_selected(r->list, 0);
+    show_resizable_dialog(ide, r->window, 82, 20, r->list);
+}
+
+static void project_open(struct ide* ide, const char* path);
+
+static void recent_pick(struct ide* ide)
+{
+    int row = gui_get_selected(ide->recent.list);
+    if (row < 0 || row >= ide->recent_projects.count)
+        return;
+    char path[1024] = { 0 };
+    snprintf(path, sizeof path, "%s", ide->recent_projects.items[row]);   /* project_open may drop it */
+    gui_window_close(ide->app, ide->recent.window);
+    project_open(ide, path);
+}
+
 /* --- Rename: 50 x 8 --- */
 
 static void build_rename(struct ide* ide)
@@ -3255,8 +3347,8 @@ static const char* const copts_headers[] = { "System Headers", "Cake Headers" };
 static const char* const copts_styles[] = { "disabled", "cake", "gnu", "microsoft" };
 static const char* const copts_diags[] = { "cake ide", "gcc", "msvc" };
 static const char* const copts_flags[] = {
-    "-line-directives", "-flow", "-const-literal", "-Wall",
-    "-default-nonnull", "-check-annotations",
+    "-line-directives", "-flow", "-const-literal", "-Wall", "-safety",
+    "-ignore-lint",
 };
 
 static struct gui_node* add_select_of(struct ide* ide, struct gui_node* parent, int col, int row,
@@ -3346,7 +3438,7 @@ static void build_compiler_options(struct ide* ide)
     int first = gui_child_count(c->window);
     /* the Compiler page */
     struct gui_node* cake_target_label = add_label(ide, c->window, 18, 4, "Target");
-    c->cake_target = add_at(ide, c->window, GUI_INPUT, 30, 4, 28, 1, NULL);
+    c->cake_target = add_at(ide, c->window, GUI_SELECT, 30, 4, 28, 1, NULL);   /* filled by copts_fill_targets */
     stretch_right(c->cake_target, 30, 4, 3, 1);
     gui_set_after_label(c->cake_target, cake_target_label);
     struct gui_node* style_label = add_label(ide, c->window, 18, 6, "Style");
@@ -3493,6 +3585,27 @@ static void copts_select_page(struct copts_dialog* c, int page)
 }
 
 /* The dialog shows the options of the selected configuration; each keeps its own. */
+/* The target combo's rows: empty (cake's own default), every target cake knows, and `current` when it is none of them. */
+static void copts_fill_targets(struct ide* ide, const char* current)
+{
+    struct copts_dialog* c = &ide->copts;
+    gui_clear_children(c->cake_target);
+    gui_append(c->cake_target, create(ide, GUI_ITEM, ""));
+    int selected = 0;
+    for (int i = 0; target_name(i); i++)
+    {
+        gui_append(c->cake_target, create(ide, GUI_ITEM, target_name(i)));
+        if (strcmp(current, target_name(i)) == 0)
+            selected = i + 1;
+    }
+    if (current[0] && selected == 0)
+    {
+        selected = gui_child_count(c->cake_target);
+        gui_append(c->cake_target, create(ide, GUI_ITEM, current));
+    }
+    gui_set_selected(c->cake_target, selected);
+}
+
 static void copts_show(struct ide* ide)
 {
     struct copts_dialog* c = &ide->copts;
@@ -3500,7 +3613,7 @@ static void copts_show(struct ide* ide)
     int i = gui_get_selected(c->configs);
     c->shown = c->edit.count > 0 && i >= 0 && i < c->edit.count ? i : -1;
     const struct target_settings* s = c->shown >= 0 ? &c->edit.configurations[c->shown] : &none;
-    gui_set_value(c->cake_target, s->cake_target);
+    copts_fill_targets(ide, s->cake_target);
     gui_set_selected(c->headers, s->headers);
     gui_set_selected(c->style, s->style);
     gui_set_selected(c->diag, s->diag);
@@ -3523,7 +3636,8 @@ static void copts_store(struct ide* ide)
     if (c->shown < 0 || c->shown >= c->edit.count)
         return;
     struct target_settings* s = &c->edit.configurations[c->shown];
-    snprintf(s->cake_target, sizeof s->cake_target, "%s", gui_get_value(c->cake_target));
+    const struct gui_node* target = gui_child_at(c->cake_target, gui_get_selected(c->cake_target));
+    snprintf(s->cake_target, sizeof s->cake_target, "%s", target ? gui_get_label(target) : "");
     s->headers = gui_get_selected(c->headers);
     s->style = gui_get_selected(c->style);
     s->diag = gui_get_selected(c->diag);
@@ -3555,6 +3669,15 @@ static int config_find(const struct compiler_settings* cs, const char* name)
             return i;
     }
     return -1;
+}
+
+/* The row of `cs` the IDE's configuration in use names, else its first; -1 when it has none. */
+static int config_index(const struct ide* ide, const struct compiler_settings* cs)
+{
+    const int i = config_find(cs, ide->active_config);
+    if (i >= 0)
+        return i;
+    return cs->count > 0 ? 0 : -1;
 }
 
 /* The combo's rows: the configurations being edited, `selected` shown. */
@@ -3607,8 +3730,6 @@ static void config_name_accept(struct ide* ide)
             c->edit.configurations[i] = c->edit.configurations[c->shown];
         else
             config_default(&c->edit.configurations[i]);
-        if (c->edit.current < 0)
-            c->edit.current = i;
     }
     snprintf(c->edit.configurations[i].name, sizeof c->edit.configurations[i].name, "%s", name);
     copts_fill_configs(ide, i);
@@ -3638,10 +3759,6 @@ static void config_delete(struct ide* ide)
     memmove(&c->edit.configurations[i], &c->edit.configurations[i + 1],
             (size_t)(c->edit.count - i - 1) * sizeof c->edit.configurations[0]);
     c->edit.count--;
-    if (c->edit.current == i)
-        c->edit.current = c->edit.count > 0 ? 0 : -1;
-    else if (c->edit.current > i)
-        c->edit.current--;
     copts_fill_configs(ide, i < c->edit.count ? i : c->edit.count - 1);
     copts_show(ide);
 }
@@ -3842,8 +3959,6 @@ static void copts_auto_config(struct ide* ide)
             ide_text_printf(&configured, "  %s\n", found.name);
         }
     }
-    if (c->edit.current < 0 && c->edit.count > 0)
-        c->edit.current = 0;
     struct ide_text report = { 0 };
     ide_text_printf(&report, "Configurations created or updated:\n%s",
                     configured.data ? configured.data : "  none - no compiler found on this machine\n");
@@ -3865,7 +3980,8 @@ static void copts_open(struct ide* ide, struct compiler_settings* s, const char*
     c->settings = s;
     c->edit = *s;
     gui_set_label(c->window, title);
-    copts_fill_configs(ide, s->current);
+    gui_window_set_playground(c->window, s == &ide->global_options);
+    copts_fill_configs(ide, config_index(ide, s));
     copts_show(ide);
     show_resizable_dialog(ide, c->window, COPTS_COLS, COPTS_ROWS, c->pages);
 }
@@ -4097,43 +4213,48 @@ static void ext_event(struct ide* ide, int id)
     The Tools menu: one item per external tool, then - when there are any -
     a line, then its own items.
 */
-/* The settings whose configuration Build > Configuration picks: the open project's, else the global ones. */
-static struct compiler_settings* config_settings_in_use(struct ide* ide)
+static int file_uses_project(struct ide* ide, const char* path);
+
+/*
+    The settings of the active screen, as if its project were selected: the open
+    project's for its files, else the Playground's - as Project > Properties chooses.
+*/
+static struct compiler_settings* config_settings_shown(struct ide* ide)
 {
-    return ide_project_is_open(&ide->project) ? &ide->project.compile : &ide->global_options;
+    struct doc* d = active_doc(ide);
+    if (ide_project_is_open(&ide->project) && (!d || file_uses_project(ide, d->path)))
+        return &ide->project.compile;
+    return &ide->global_options;
 }
 
-/* Build > Configuration's rows, the one in use marked. */
+/* Build > Configuration's rows, the one in use marked: the IDE's, else the first. */
 static void config_menu_refresh(struct ide* ide)
 {
-    const struct compiler_settings* cs = config_settings_in_use(ide);
+    struct compiler_settings* cs = config_settings_shown(ide);
+    ide->config_menu_settings = cs;
+    const int in_use = config_index(ide, cs);
     gui_clear_children(ide->config_menu);
     for (int i = 0; i < cs->count; i++)
     {
         struct gui_node* it = create(ide, GUI_ITEM, cs->configurations[i].name);
-        gui_set_mark(it, i == cs->current);
+        gui_set_mark(it, i == in_use);
         gui_set_id(it, EV_CONFIG_ITEM + i);
         gui_append(ide->config_menu, it);
     }
     char right[120] = { 0 };   /* the statusbar's right: the configuration in use */
     snprintf(right, sizeof right, "%s   Cake " CAKE_VERSION,
-             cs->current >= 0 && cs->current < cs->count ? cs->configurations[cs->current].name : "no configuration");
+             in_use >= 0 ? cs->configurations[in_use].name : "no configuration");
     gui_set_label(ide->statusbar, right);
 }
 
-static void project_save(struct ide* ide);
-static void settings_save(struct ide* ide);
-
+/* The choice is the IDE's: session.json keeps it when the IDE closes. */
 static void config_pick(struct ide* ide, int i)
 {
-    struct compiler_settings* cs = config_settings_in_use(ide);
-    if (i < 0 || i >= cs->count)
+    /* the rows the user saw, even if the active screen changed since */
+    const struct compiler_settings* cs = ide->config_menu_settings;
+    if (!cs || i < 0 || i >= cs->count)
         return;
-    cs->current = i;
-    if (cs == &ide->project.compile)
-        project_save(ide);
-    else
-        settings_save(ide);
+    snprintf(ide->active_config, sizeof ide->active_config, "%s", cs->configurations[i].name);
     config_menu_refresh(ide);
 }
 
@@ -4164,7 +4285,7 @@ static void tools_menu_refresh(struct ide* ide)
 
 static const char* platform_for(struct ide* ide, const char* path);
 static int file_uses_project(struct ide* ide, const char* path);
-static const struct target_settings* settings_in_use(const struct compiler_settings* cs);
+static const struct target_settings* settings_in_use(const struct ide* ide, const struct compiler_settings* cs);
 
 /*
     $(TargetFileName): the Build page's Output when set, else the project's
@@ -4174,7 +4295,7 @@ static void target_file_name(struct ide* ide, const char* path, const char* doc_
 {
     int project = file_uses_project(ide, path);
     const struct compiler_settings* cs = project ? &ide->project.compile : &ide->global_options;
-    const struct target_settings* s = settings_in_use(cs);
+    const struct target_settings* s = settings_in_use(ide, cs);
     if (s->output[0])
     {
         snprintf(out, cap, "%s", s->output);
@@ -4419,7 +4540,7 @@ static void expand_macros(struct ide* ide, const char* in, struct ide_text* out,
         {
             /* the project's for its files, else the playground project's (absolute) */
             int project = file_uses_project(ide, path);
-            const struct include_dirs* dirs = &settings_in_use(project ? &p->compile : &ide->global_options)->include_dirs;
+            const struct include_dirs* dirs = &settings_in_use(ide, project ? &p->compile : &ide->global_options)->include_dirs;
             for (int i = 0; i < dirs->count; i++)
             {
                 if (project)
@@ -5293,21 +5414,21 @@ static const struct help_topic help_topics[HELP_COUNT] = {
     [HELP_FLAG_FLOW] = { "flag-flow",
         "## `-flow`\n\nrun Cake's built-in flow analysis\n\n"
         "Checks uninitialized values, null dereference, unreachable code, "
-        "and the annotations when `-check-annotations` is on. "
+        "and the contracts when `-safety` is on. "
         "Same as `#pragma flow enable`." },
     [HELP_FLAG_CONST_LITERAL] = { "flag-const-literal",
         "## `-const-literal`\n\ntreat string literals as `const char[]` "
         "rather than `char[]`" },
     [HELP_FLAG_WALL] = { "flag-wall",
         "## `-Wall`\n\nenable all warnings" },
-    [HELP_FLAG_DEFAULT_NONNULL] = { "flag-default-nonnull",
-        "## `-default-nonnull`\n\npointers without `_Opt` are non-null\n\n"
-        "Requires `-check-annotations`. Same as `#pragma default_nonnull`." },
-    [HELP_FLAG_ANNOTATIONS] = { "flag-annotations",
-        "## `-check-annotations`\n\n`_Owner`, `_View`, `_Dtor`, `_Out`, `_Clear`, `_Opt`... "
-        "are checked\n\n"
-        "Without it they are ignored, like empty macros. "
-        "Same as `#pragma check_annotations enable`." },
+    [HELP_FLAG_ANNOTATIONS] = { "flag-safety",
+        "## `-safety`\n\nCake contracts are checked: `_Owner`, `_View`, `_Dtor`, `_Out`, "
+        "`_Clear`, `_Nullable`... and pointers without `_Nullable` are non-null\n\n"
+        "Without it the annotations are ignored, like empty macros. "
+        "Same as `#pragma safety enable`." },
+    [HELP_FLAG_IGNORE_LINT] = { "flag-ignore-lint",
+        "## `-ignore-lint`\n\n`//lint` comments are ignored, treated as plain comments\n\n"
+        "Every diagnostic they suppressed is reported again." },
     [HELP_COPTS_OUTPUT] = { "copts-output",
         "# Output\n\nName of the built executable. Empty: derived from the "
         "source/project.\n\n"
@@ -5343,17 +5464,16 @@ static const struct help_topic help_topics[HELP_COUNT] = {
         "\n"
         "Suppress a diagnostic on one line with a trailing `lint` comment "
         "listing its number(s): `//lint 35`, `// lint 35`, or `/* lint 81 */`. "
-        "An unnecessary suppression is flagged with warning 59.\n"
+        "An unnecessary suppression is flagged with warning 59. "
+        "`-ignore-lint` ignores these comments.\n"
         "\n"
         "## Analysis\n"
         "\n"
         "| Option | Effect |\n"
         "|---|---|\n"
         "| `-flow` | run flow analysis (`#pragma flow enable`) |\n"
-        "| `-check-annotations` | `_Owner`, `_Opt`, `_Out`... are checked; without it "
-        "they are ignored (`#pragma check_annotations enable`) |\n"
-        "| `-default-nonnull` | pointers without `_Opt` are non-null "
-        "(`#pragma default_nonnull`) |\n"
+        "| `-safety` | Cake contracts (`_Owner`, `_Nullable`, `_Out`..., non-null default) "
+        "are checked (`#pragma safety enable`) |\n"
         "| `-no-discard` | make `[[nodiscard]]` the default for every function "
         "|\n"
         "\n"
@@ -6190,11 +6310,11 @@ static void build_help_texts(struct ide* ide)
              "`-Wall`: enable all warnings",
              HELP_FLAG_WALL);
     set_help(ide, gui_child_at(c->flags, 4),
-             "`-default-nonnull`: pointers without `_Opt` are non-null",
-             HELP_FLAG_DEFAULT_NONNULL);
-    set_help(ide, gui_child_at(c->flags, 5),
-             "`-check-annotations`: `_Owner`, `_Opt`, `_Out`... are checked",
+             "`-safety`: Cake contracts (`_Owner`, `_Nullable`, `_Out`...) are checked",
              HELP_FLAG_ANNOTATIONS);
+    set_help(ide, gui_child_at(c->flags, 5),
+             "`-ignore-lint`: `//lint` comments are ignored (treated as plain comments)",
+             HELP_FLAG_IGNORE_LINT);
     set_help(ide, c->output,
              "Name of the built executable (empty: derived from the source/project)",
              HELP_COPTS_OUTPUT);
@@ -6331,11 +6451,13 @@ static void dock_panel(struct ide* ide, enum gui_dock side)
 static const char* const style_slugs[] = { "", "cake", "gnu", "microsoft" };
 static const char* const diag_slugs[] = { "ide", "gcc", "msvc" };
 
-/* The options Build, Compile and Start Debugging use: the target's and configuration's in use. */
-static const struct target_settings* settings_in_use(const struct compiler_settings* cs)
+/* The options Build, Compile and Start Debugging use: the configuration of `cs`
+ * named as the IDE's in use, else its first. */
+static const struct target_settings* settings_in_use(const struct ide* ide, const struct compiler_settings* cs)
 {
     static const struct target_settings none = { 0 };
-    return cs->current >= 0 && cs->current < cs->count ? &cs->configurations[cs->current] : &none;
+    const int i = config_index(ide, cs);
+    return i >= 0 ? &cs->configurations[i] : &none;
 }
 
 /* New settings: one configuration, every field empty but -line-directives. */
@@ -6343,7 +6465,6 @@ static void compiler_settings_default(struct compiler_settings* s)
 {
     memset(s, 0, sizeof *s);
     s->count = 1;
-    s->current = 0;
     config_default(&s->configurations[0]);
     snprintf(s->configurations[0].name, sizeof s->configurations[0].name, "Default");
 }
@@ -6354,7 +6475,7 @@ static void compiler_settings_default(struct compiler_settings* s)
 */
 static void compile_args(struct ide* ide, const struct compiler_settings* cs)
 {
-    const struct target_settings* s = settings_in_use(cs);
+    const struct target_settings* s = settings_in_use(ide, cs);
     struct ide_compile_job* job = ide->job;
     char flag[1100] = { 0 };
     ide_compile_reset(job);
@@ -6963,7 +7084,7 @@ static void output_goto_source(struct ide* ide, struct gui_node* panel)
 static void playground_args(struct ide* ide)
 {
     const struct compiler_settings* cs = &ide->global_options;
-    const struct include_dirs* dirs = &settings_in_use(cs)->include_dirs;
+    const struct include_dirs* dirs = &settings_in_use(ide, cs)->include_dirs;
     char flag[1200] = { 0 };
     for (int i = 0; i < dirs->count; i++)
     {
@@ -6982,7 +7103,7 @@ static void project_args(struct ide* ide)
     char flag[1200] = { 0 };
     snprintf(flag, sizeof flag, "-output-root=%s", p->dir);
     ide_compile_arg(ide->job, flag);
-    const struct include_dirs* dirs = &settings_in_use(&p->compile)->include_dirs;
+    const struct include_dirs* dirs = &settings_in_use(ide, &p->compile)->include_dirs;
     for (int i = 0; i < dirs->count; i++)
     {
         char abs[1024] = { 0 };
@@ -7188,7 +7309,7 @@ static void format_doc(struct ide* ide)
         return;
     const char* text = gui_get_value(d->editor);
     char options[96] = "-format";
-    int style = settings_in_use(&ide->global_options)->style;
+    int style = settings_in_use(ide, &ide->global_options)->style;
     if (style > 0 && style < COUNT(style_slugs))
         snprintf(options + strlen(options), sizeof options - strlen(options), " -style=%s", style_slugs[style]);
     int lo = 0, hi = 0;
@@ -7396,7 +7517,7 @@ static const struct target_settings* chain_settings(struct ide* ide)
     int project = ide->chain.compile ? d && file_uses_project(ide, d->path)
                                      : ide_project_is_open(&ide->project) && !(d && is_playground(ide, d));
     const struct compiler_settings* cs = project ? &ide->project.compile : &ide->global_options;
-    return settings_in_use(cs);
+    return settings_in_use(ide, cs);
 }
 
 /*
@@ -8169,7 +8290,10 @@ static void open_playground(struct ide* ide)
     open_file(ide, path);
     struct doc* d = find_doc(ide, path);
     if (d)
+    {
         gui_set_label(d->window, "Playground");
+        gui_window_set_playground(d->window, 1);
+    }
 }
 
 /*
@@ -8189,7 +8313,7 @@ static int file_uses_project(struct ide* ide, const char* path)
 /* The platform `path` is compiled for: the target of its project's configuration, or the global one. */
 static const char* platform_for(struct ide* ide, const char* path)
 {
-    const struct target_settings* s = settings_in_use(file_uses_project(ide, path) ? &ide->project.compile : &ide->global_options);
+    const struct target_settings* s = settings_in_use(ide, file_uses_project(ide, path) ? &ide->project.compile : &ide->global_options);
     if (s->cake_target[0])
         return s->cake_target;
     static struct platform host;
@@ -8341,7 +8465,7 @@ static void fif_build(struct ide* ide)
     row += 3;
     fif_label(ide, row++, "Look in:");
     f->look_in = fif_add(ide, GUI_GROUP, row, 4, NULL);
-    static const char* const looks[] = { "Current File", "Current Dir", "Include Dir", "Project" };
+    static const char* const looks[] = { "Current Dir", "Project", "Current File", "Include Dir" };
     for (int i = 0; i < 4; i++)
         gui_append(f->look_in, create(ide, GUI_ITEM, looks[i]));
     gui_set_selected(f->look_in, f->look);
@@ -8349,17 +8473,17 @@ static void fif_build(struct ide* ide)
              "Where to search",
              HELP_FIND_LOOK_IN);
     set_help(ide, gui_child_at(f->look_in, 0),
-             "Current File: the active document",
-             HELP_LOOK_IN_FILE);
-    set_help(ide, gui_child_at(f->look_in, 1),
              "Current Dir: every file in the active document's folder",
              HELP_LOOK_IN_DIR);
-    set_help(ide, gui_child_at(f->look_in, 2),
-             "Include Dir: the directories the compiler searches for headers",
-             HELP_LOOK_IN_INCLUDE_DIRS);
-    set_help(ide, gui_child_at(f->look_in, 3),
+    set_help(ide, gui_child_at(f->look_in, 1),
              "Project: every file in the open project",
              HELP_LOOK_IN_PROJECT);
+    set_help(ide, gui_child_at(f->look_in, 2),
+             "Current File: the active document",
+             HELP_LOOK_IN_FILE);
+    set_help(ide, gui_child_at(f->look_in, 3),
+             "Include Dir: the directories the compiler searches for headers",
+             HELP_LOOK_IN_INCLUDE_DIRS);
     row += 5;
     fif_label(ide, row++, "File Types:");
     f->file_types = fif_add(ide, GUI_SELECT, row, 1, NULL);
@@ -8442,9 +8566,10 @@ static int fif_file(struct ide* ide, const char* path, const char* name, int rep
 
 /*
     The .c/.h... files of one folder (not its subfolders). Returns the count,
-    -1 when the folder cannot be read.
+    -1 when the folder cannot be read. first (optional): the file searched
+    before the others - the active document.
 */
-static int fif_dir(struct ide* ide, const char* dir, int full_names, int replace,
+static int fif_dir(struct ide* ide, const char* dir, const char* first, int full_names, int replace,
                    const struct ide_search* s, struct ide_text* out, int* searched, int* changed)
 {
     struct ide_dir_entry* entries = malloc(sizeof *entries * MAX_FOLDER_ENTRIES);
@@ -8455,12 +8580,21 @@ static int fif_dir(struct ide* ide, const char* dir, int full_names, int replace
         return -1;
     }
     int total = 0;
+    if (first && fif_type_matches(ide->fif.file_type, file_name(first)))
+    {
+        int c = fif_file(ide, first, full_names ? first : file_name(first), replace, s, out, searched);
+        total += c;
+        if (c > 0)
+            (*changed)++;
+    }
     for (int i = 0; i < n; i++)
     {
         if (entries[i].is_dir || !fif_type_matches(ide->fif.file_type, entries[i].name))
             continue;
         char path[1400] = { 0 };
         join_path(path, sizeof path, dir, entries[i].name);
+        if (first && ide_path_equal(path, first))
+            continue;
         int c = fif_file(ide, path, full_names ? path : entries[i].name, replace, s, out, searched);
         total += c;
         if (c > 0)
@@ -8527,7 +8661,7 @@ static void fif_run(struct ide* ide, int replace)
             char dir[1024] = { 0 };
             snprintf(dir, sizeof dir, "%s", d->path);
             parent_dir(dir);
-            total = fif_dir(ide, dir, 0, replace, &s, &out, &searched, &changed);
+            total = fif_dir(ide, dir, d->path, 0, replace, &s, &out, &searched, &changed);
             if (total < 0)
                 ide_text_printf(&out, "Could not open directory: %s\n", dir);
             else if (total == 0)
@@ -8556,7 +8690,7 @@ static void fif_run(struct ide* ide, int replace)
             snprintf(builtin + strlen(builtin), sizeof builtin - strlen(builtin), IDE_PATH_SEP "include");
             struct doc* active = active_doc(ide);
             int project = active ? file_uses_project(ide, active->path) : ide_project_is_open(&ide->project);
-            const struct include_dirs* l = &settings_in_use(project ? &ide->project.compile : &ide->global_options)->include_dirs;
+            const struct include_dirs* l = &settings_in_use(ide, project ? &ide->project.compile : &ide->global_options)->include_dirs;
             int dirs = 0;
             for (int i = -1; i < l->count; i++)
             {
@@ -8566,7 +8700,7 @@ static void fif_run(struct ide* ide, int replace)
                 else
                     snprintf(abs, sizeof abs, "%s", i < 0 ? builtin : l->dirs[i]);
                 const char* dir = abs;
-                int n = fif_dir(ide, dir, 1, 0, &s, &out, &searched, &changed);
+                int n = fif_dir(ide, dir, NULL, 1, 0, &s, &out, &searched, &changed);
                 if (n >= 0)
                 {
                     total += n;
@@ -8593,6 +8727,8 @@ static void fif_run(struct ide* ide, int replace)
         }
         else
         {
+            /* pass 0: the active document, when in the project; pass 1: the others */
+            for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < p->files.count; i++)
             {
                 const char* entry = p->files.items[i];
@@ -8600,6 +8736,8 @@ static void fif_run(struct ide* ide, int replace)
                     continue;
                 char abs[1024] = { 0 };
                 ide_project_absolute(p, entry, abs, sizeof abs);
+                if ((d && ide_path_equal(abs, d->path)) != (pass == 0))
+                    continue;
                 int c = fif_file(ide, abs, entry, replace, &s, &out, &searched);
                 total += c;
                 if (c > 0)
@@ -8756,7 +8894,7 @@ static void settings_path(char* out, size_t cap)
 
 static void get_string(const struct json_value* obj, const char* key, char* out, size_t cap)
 {
-    const struct json_value* v = obj ? json_find_member(obj, key) : NULL;
+    const struct json_value* v = obj ? json_find_member_const(obj, key) : NULL;
     if (v && v->type == JSON_STRING && v->string)
         snprintf(out, cap, "%s", v->string);
 }
@@ -8764,13 +8902,13 @@ static void get_string(const struct json_value* obj, const char* key, char* out,
 /* The string member `key` of `obj`, "" when missing. */
 static const char* get_cstring(const struct json_value* obj, const char* key)
 {
-    const struct json_value* v = obj ? json_find_member(obj, key) : NULL;
+    const struct json_value* v = obj ? json_find_member_const(obj, key) : NULL;
     return v && v->type == JSON_STRING && v->string ? v->string : "";
 }
 
 static int get_int(const struct json_value* obj, const char* key, int fallback)
 {
-    const struct json_value* v = obj ? json_find_member(obj, key) : NULL;
+    const struct json_value* v = obj ? json_find_member_const(obj, key) : NULL;
     if (v && v->type == JSON_NUMBER)
         return (int)v->number;
     if (v && (v->type == JSON_TRUE || v->type == JSON_FALSE))
@@ -8787,7 +8925,7 @@ static int clamp_index(int i, int count)
     The "compile" object, in the old IDE's .cakeproj keys, so both IDEs read
     each other's projects.
 */
-static const char* const flag_keys[] = { "line_directives", "flow", "const_literal", "wall", "default_nonnull", "check_annotations" };
+static const char* const flag_keys[] = { "line_directives", "flow", "const_literal", "wall", "safety" };
 
 static int slug_index(const char* slug, const char* const* slugs, int count);
 
@@ -8838,7 +8976,7 @@ static void dirs_from_json(const struct json_value* dirs, struct include_dirs* l
     size_t n = json_count(dirs);
     for (size_t i = 0; i < n && l->count < MAX_INCLUDE_DIRS; i++)
     {
-        const struct json_value* d = json_item(dirs, i);
+        const struct json_value* d = json_item_const(dirs, i);
         if (d && d->type == JSON_STRING && d->string)
             snprintf(l->dirs[l->count++], sizeof l->dirs[0], "%s", d->string);
     }
@@ -8848,8 +8986,8 @@ static void dirs_from_json(const struct json_value* dirs, struct include_dirs* l
 static void build_from_json(const struct json_value* bld, struct target_settings* s)
 {
     static const char* const keys[] = { "command", "arguments", "directory" };
-    const struct json_value* pre = json_find_member(bld, "pre_build");
-    const struct json_value* post = json_find_member(bld, "post_build");
+    const struct json_value* pre = json_find_member_const(bld, "pre_build");
+    const struct json_value* post = json_find_member_const(bld, "post_build");
     for (int i = 0; i < 3; i++)
     {
         get_string(pre, keys[i], s->pre_build[i], sizeof s->pre_build[i]);
@@ -8882,21 +9020,20 @@ static void target_from_json(const struct json_value* c, struct target_settings*
     for (int i = 0; i < COUNT(flag_keys); i++)
         s->flags[i] = get_int(c, flag_keys[i], s->flags[i]);
     s->headers = get_int(c, "use_cake_headers", s->headers == 1) ? 1 : 0;
-    debug_from_json(json_find_member(c, "debug"), s);   /* the old files' name */
-    debug_from_json(json_find_member(c, "debugger"), s);
-    build_from_json(json_find_member(c, "build"), s);
-    dirs_from_json(json_find_member(c, "include_dirs"), &s->include_dirs);
+    debug_from_json(json_find_member_const(c, "debug"), s);   /* the old files' name */
+    debug_from_json(json_find_member_const(c, "debugger"), s);
+    build_from_json(json_find_member_const(c, "build"), s);
+    dirs_from_json(json_find_member_const(c, "include_dirs"), &s->include_dirs);
 }
 
 /*
-    "compile": the configuration in use, by its name, and "configurations",
-    each with its name and options.
+    "compile": "configurations", each with its name and options. The one in use
+    is the IDE's, in session.json.
 */
 static void compile_to_json(struct json_value* c, const struct compiler_settings* s)
 {
     if (!c)
         return;
-    json_set_string(c, "configuration", s->current >= 0 && s->current < s->count ? s->configurations[s->current].name : "");
     struct json_value* list = json_set_array(c, "configurations");
     for (int i = 0; list && i < s->count; i++)
     {
@@ -8913,14 +9050,14 @@ static void compile_from_json(const struct json_value* c, struct compiler_settin
 {
     if (!c || c->type != JSON_OBJECT)
         return;
-    const struct json_value* list = json_find_member(c, "configurations");
+    const struct json_value* list = json_find_member_const(c, "configurations");
     if (!list || list->type != JSON_ARRAY)
         return;
     s->count = 0;
     size_t n = json_count(list);
     for (size_t i = 0; i < n && s->count < MAX_CONFIGURATIONS; i++)
     {
-        const struct json_value* o = json_item(list, i);
+        const struct json_value* o = json_item_const(list, i);
         if (!o || o->type != JSON_OBJECT)
             continue;
         struct target_settings* t = &s->configurations[s->count++];
@@ -8928,11 +9065,6 @@ static void compile_from_json(const struct json_value* c, struct compiler_settin
         get_string(o, "name", t->name, sizeof t->name);
         target_from_json(o, t);
     }
-    char name[64] = "";
-    get_string(c, "configuration", name, sizeof name);
-    s->current = config_find(s, name);
-    if (s->current < 0 && s->count > 0)
-        s->current = 0;
 }
 
 /*
@@ -8950,7 +9082,7 @@ static void project_refresh(struct ide* ide, int selected)
         /* The old IDE's marker: a letter per file type, in the theme's color for it. */
         const char* f = p->files.items[i];
         char label[600] = { 0 };
-        snprintf(label, sizeof label, "%c %s",
+        snprintf(label, sizeof label, "%c%s",
                  ends_with(f, ".c") ? 'C' : ends_with(f, ".h") ? 'H' : ends_with(f, ".md") ? 'M' : ' ', f);
         struct gui_node* item = create(ide, GUI_ITEM, label);
         if (ends_with(f, ".c"))
@@ -8959,6 +9091,8 @@ static void project_refresh(struct ide* ide, int selected)
             gui_set_colors(item, ide->theme->project_icon_h_fg, 0);
         else if (ends_with(f, ".md"))
             gui_set_colors(item, ide->theme->project_icon_md_fg, 0);
+        else
+            gui_set_colors(item, ide->theme->panel_fg, 0);
         gui_append(ide->project_list, item);
     }
     if (selected >= p->files.count)
@@ -9116,7 +9250,7 @@ static int project_load(struct ide* ide, const char* path, char* why, size_t why
     size_t n = files && files->type == JSON_ARRAY ? json_count(files) : 0;
     for (size_t i = 0; i < n; i++)
     {
-        const struct json_value* f = json_item(files, i);
+        const struct json_value* f = json_item_const(files, i);
         if (f && f->type == JSON_STRING && f->string)
             ide_strings_add(&p->files, f->string);
     }
@@ -9200,25 +9334,44 @@ static int project_switch_busy(struct ide* ide)
 }
 
 /*
-    The open project's files that have no unsaved changes, closed - before
-    another project takes its place, so its tabs do not stay behind.
+    All open files that have no unsaved changes, closed - before another
+    project takes its place, so no tabs stay behind.
 */
 static void project_close_docs(struct ide* ide)
 {
-    if (!ide_project_is_open(&ide->project))
-        return;
     for (int i = ide->doc_count - 1; i >= 0; i--)
     {
-        if (ide_project_contains(&ide->project, ide->docs[i].path) && !gui_editor_get_dirty(ide->docs[i].editor))
+        if (!gui_editor_get_dirty(ide->docs[i].editor))
             close_doc(ide, &ide->docs[i]);
     }
 }
+
+/* Output and Find Results emptied - a new project starts with nothing from the last. */
+static void project_clear_panels(struct ide* ide)
+{
+    gui_set_value(ide->output.editor, "");
+    free(ide->fr.previous);
+    ide->fr.previous = NULL;
+    gui_set_value(ide->fr.editor, "");
+}
+
+static void exit_check(struct ide* ide);
 
 static void project_open(struct ide* ide, const char* path)
 {
     char why[300] = { 0 };
     if (project_switch_busy(ide))
         return;
+    for (int i = 0; i < ide->doc_count; i++)
+    {
+        if (gui_editor_get_dirty(ide->docs[i].editor))
+        {
+            /* the Exit prompt asks about each modified file, then opens it */
+            snprintf(ide->pending_project, sizeof ide->pending_project, "%s", path);
+            exit_check(ide);
+            return;
+        }
+    }
     project_close_docs(ide);
     if (!project_load(ide, path, why, sizeof why))
     {
@@ -9231,6 +9384,10 @@ static void project_open(struct ide* ide, const char* path)
         return;
     }
     recent_project_add(ide, ide->project.file_path);
+    project_clear_panels(ide);
+    snprintf(ide->folder.dir, sizeof ide->folder.dir, "%s", ide->project.dir);   /* the Folder panel - and Git - follow the project */
+    folder_refresh(ide);
+    ide->git.root[0] = '\0';   /* found again from the new folder on the next Git refresh */
     project_refresh(ide, 0);
     project_show_panel(ide);
 }
@@ -9252,6 +9409,7 @@ static void project_create(struct ide* ide, const char* path)
         *dot = '\0';
     project_save(ide);
     recent_project_add(ide, p->file_path);
+    project_clear_panels(ide);
     project_refresh(ide, 0);
     project_show_panel(ide);
 }
@@ -9573,8 +9731,10 @@ static void settings_save(struct ide* ide)
     if (!json_write_file(path, root))
     {
         char msg[1500] = { 0 };
-        snprintf(msg, sizeof msg, "Cannot write %s", path);
-        status(ide, msg);
+        snprintf(msg, sizeof msg, "Cannot save the settings (check the write permission):\n%.1024s", path);
+        static const char* const labels[] = { "OK" };
+        static const int ids[] = { 0 };
+        gui_message_box(ide->app, "Settings", msg, labels, ids, 1);
     }
     json_delete(root);
 }
@@ -9681,7 +9841,7 @@ static void settings_load(struct ide* ide)
     size_t n = tools && tools->type == JSON_ARRAY ? json_count(tools) : 0;
     for (size_t i = 0; i < n && ide->ext_tools.count < MAX_EXT_TOOLS; i++)
     {
-        const struct json_value* t = json_item(tools, i);
+        const struct json_value* t = json_item_const(tools, i);
         ext_tool_init(&ide->ext_tools.tools[ide->ext_tools.count++], get_cstring(t, "title"),
                       get_cstring(t, "command"), get_cstring(t, "arguments"), get_cstring(t, "directory"));
     }
@@ -9731,7 +9891,7 @@ static void session_save(struct ide* ide)
         return;
     root->type = JSON_OBJECT;
     json_set_string(root, "folder_dir", ide->folder.dir);
-    json_set_string(root, "project_path", ide->project.file_path);
+    json_set_string(root, "configuration", ide->active_config);
     struct json_value* recent = json_set_array(root, "recent_projects");
     for (int i = 0; i < ide->recent_projects.count; i++)
         json_add_string(recent, ide->recent_projects.items[i]);
@@ -9767,7 +9927,7 @@ static void session_save(struct ide* ide)
 
 static void load_dock(const struct json_value* root, const char* key, struct gui_node* win)
 {
-    const struct json_value* dock = json_find_member(root, key);
+    const struct json_value* dock = json_find_member_const(root, key);
     if (!dock)
         return;
     int side = get_int(dock, "side", 0);
@@ -9777,7 +9937,7 @@ static void load_dock(const struct json_value* root, const char* key, struct gui
 }
 
 /* 1 when it reopened a document - else the Playground opens. */
-static int session_load(struct ide* ide)
+static int session_load(struct ide* ide, int restore)
 {
     char path[1400] = { 0 };
     session_path(path, sizeof path);
@@ -9807,18 +9967,20 @@ static int session_load(struct ide* ide)
     side_capture(ide);   /* the Folder panel, where the session put it */
     const struct json_value* side_dock = json_find_member(root, "folder_dock");
     int active = get_int(side_dock, "active", 0);
-    char project[1024] = "";
-    get_string(root, "project_path", project, sizeof project);
+    get_string(root, "configuration", ide->active_config, sizeof ide->active_config);
     const struct json_value* recent = json_find_member(root, "recent_projects");
     size_t recent_n = recent && recent->type == JSON_ARRAY ? json_count(recent) : 0;
     for (size_t i = 0; i < recent_n && ide->recent_projects.count < MAX_RECENT_PROJECTS; i++)
     {
-        const struct json_value* r = json_item(recent, i);
+        const struct json_value* r = json_item_const(recent, i);
         if (r && r->type == JSON_STRING && r->string)
             ide_strings_add(&ide->recent_projects, r->string);
     }
-    if (project[0] && ide_file_exists(project))
-        project_open(ide, project);
+    if (!restore)
+    {
+        json_delete(root);
+        return 0;
+    }
     if (active == 2 || (active == 0 && is_open(ide, ide->project_window)))
     {
         if (active == 2)
@@ -9897,7 +10059,8 @@ static void doc_close_request(struct ide* ide)
 
 /*
     File > Exit (and the window's close button): asks about the first
-    modified document, or quits when there is none.
+    modified document, or quits when there is none. With pending_project
+    set, it opens that project instead of quitting.
 */
 static void exit_check(struct ide* ide)
 {
@@ -9912,6 +10075,14 @@ static void exit_check(struct ide* ide)
     }
     if (!ide->exit_window)
     {
+        if (ide->pending_project[0])
+        {
+            char path[1024];
+            snprintf(path, sizeof path, "%s", ide->pending_project);
+            ide->pending_project[0] = '\0';
+            project_open(ide, path);
+            return;
+        }
         session_save(ide);
         gui_quit(ide->app);
         return;
@@ -9922,7 +10093,7 @@ static void exit_check(struct ide* ide)
     snprintf(msg, sizeof msg, "%s has unsaved changes.\nSave them?", file_name(d->path));
     static const char* const labels[] = { "Save", "Discard", "Cancel" };
     static const int ids[] = { EV_EXIT_SAVE, EV_EXIT_DISCARD, 0 };
-    gui_message_box(ide->app, "Exit", msg, labels, ids, 3);
+    gui_message_box(ide->app, ide->pending_project[0] ? "Open Project" : "Exit", msg, labels, ids, 3);
 }
 
 /* --- Events --- */
@@ -10014,10 +10185,9 @@ static void git_refresh(struct ide* ide)
             if (x != ' ' && x != '?')
                 staged = y != ' ' ? "  [partly staged]" : "  [staged]";
             char label[1200] = { 0 };
-            snprintf(label, sizeof label, "%c %s%s", marker, name, staged);
+            snprintf(label, sizeof label, "%c%s%s", marker, name, staged);
             struct gui_node* item = create(ide, GUI_ITEM, label);
-            if (fg)
-                gui_set_colors(item, fg, 0);
+            gui_set_colors(item, fg ? fg : ide->theme->panel_fg, 0);
             gui_append(g->list, item);
             char xy[3] = { x, y, '\0' };
             ide_strings_add(&g->paths, real);
@@ -10792,7 +10962,7 @@ static void debug_start_session(struct ide* ide)
     struct ide_project* p = &ide->project;
     int use_project = file_uses_project(ide, doc->path);
     const struct compiler_settings* cs = use_project ? &p->compile : &ide->global_options;
-    if (!settings_in_use(cs)->flags[0])   /* -line-directives */
+    if (!settings_in_use(ide, cs)->flags[0])   /* -line-directives */
     {
         static const char* const ok[] = { "OK" };
         static const int ok_id[] = { 0 };
@@ -10825,7 +10995,7 @@ static void debug_launch(struct ide* ide)
     const struct compiler_settings* cs = use_project ? &p->compile : &ide->global_options;
     const char* fields[3] = { 0 };
     for (int i = 0; i < 3; i++)
-        fields[i] = settings_in_use(cs)->debug[i];
+        fields[i] = settings_in_use(ide, cs)->debug[i];
     struct ide_text exe = { 0 }, args = { 0 }, dir = { 0 };
     expand_macros(ide, fields[0][0] ? fields[0] : "$(TargetPath)", &exe, 0);
     expand_macros(ide, fields[1], &args, 1);
@@ -11307,11 +11477,26 @@ static void on_event(void* ctx, int id)
     struct doc* doc = active_doc(ide);
     struct gui_node* ed = focused_editor(ide);
 
+    /* the active screen moved between the project and the Playground: Build > Configuration follows */
+    if (!(id >= EV_CONFIG_ITEM && id < EV_CONFIG_ITEM + MAX_CONFIGURATIONS) &&
+        !gui_menu_is_open(ide->app) &&
+        config_settings_shown(ide) != ide->config_menu_settings)
+    {
+        config_menu_refresh(ide);
+    }
+
     if (id > EV_COUNT && id <= EV_COUNT + 3)
     {
         static const enum gui_dock sides[] = { GUI_DOCK_LEFT, GUI_DOCK_RIGHT, GUI_DOCK_BOTTOM };
         dock_panel(ide, sides[id - EV_COUNT - 1]);
         return;
+    }
+
+    /* Get Started's actions: it closes, the command runs as from the menu */
+    if ((id == EV_PROJECT_NEW || id == EV_PROJECT_OPEN || id == EV_OPEN_FOLDER || id == EV_GIT_CLONE) &&
+        is_open(ide, ide->recent.window))
+    {
+        gui_window_close(ide->app, ide->recent.window);
     }
 
     switch (id)
@@ -11362,6 +11547,13 @@ static void on_event(void* ctx, int id)
     }
     case EV_RENAME_OK: rename_run(ide); break;
     case EV_RENAME_CANCEL: gui_window_close(ide->app, ide->rename.window); break;
+    case EV_RECENT_LIST:
+    case EV_RECENT_OK: recent_pick(ide); break;
+    case EV_RECENT_CANCEL: gui_window_close(ide->app, ide->recent.window); break;
+    case EV_RECENT_PLAYGROUND:
+        gui_window_close(ide->app, ide->recent.window);
+        open_playground(ide);
+        break;
     case EV_EDIT_STRING: if (ed) edit_string_open(ide, ed); break;
     case EV_ESTR_OK: edit_string_accept(ide); break;
     case EV_ESTR_CANCEL: gui_window_close(ide->app, ide->estr.window); break;
@@ -11460,6 +11652,13 @@ static void on_event(void* ctx, int id)
     case EV_BUILD: build_then(ide, 0, 0, 0); break;
     case EV_REBUILD: build_then(ide, 1, 0, 0); break;
     case EV_TICK:
+        if (ide->recent.pending)
+        {
+            ide->recent.pending = 0;
+            while (gui_window_count(ide->app) > 0)
+                gui_window_close(ide->app, gui_window_at(ide->app, 0));   /* only Get Started on screen */
+            show_recent(ide);
+        }
         if (is_open(ide, ide->git.diff_window))
             git_diff_counter_refresh(ide);
         if (ide->session.state != DBG_IDLE)
@@ -11670,8 +11869,22 @@ static void on_event(void* ctx, int id)
     case EV_EXT_BROWSE: pick_path(ide, ide->ext.fields[1], 1, ""); break;
     case EV_HELP:
     case EV_MANUAL:
+    {
+        /* F1 in an editor on a standard C name: its cppreference page */
+        struct gui_node* f = gui_focused(ide->app);
+        if (f && gui_get_kind(f) == GUI_EDITOR)
+        {
+            char word[128], url[256];
+            word_at_caret(f, word, sizeof word);
+            if (word[0] && ide_cref_url(word, url, sizeof url))
+            {
+                ide_open_url(url);
+                break;
+            }
+        }
         help_open(ide);
         break;
+    }
     case EV_HELP_CLOSE: gui_window_close(ide->app, ide->help.window); break;
     case EV_HELP_BACK: help_back(ide); break;
 
@@ -11744,7 +11957,10 @@ static void on_event(void* ctx, int id)
                 save_doc(ide, &ide->docs[i]);
         }
         break;
-    case EV_EXIT: exit_check(ide); break;
+    case EV_EXIT:
+        ide->pending_project[0] = '\0';
+        exit_check(ide);
+        break;
     case EV_EXIT_SAVE:
     {
         struct doc* d = doc_of_window(ide, ide->exit_window);
@@ -11967,6 +12183,12 @@ void gui_main(struct gui_app* app, int argc, char** argv)
     */
     for (int i = 1; i < argc; i++)
         open_file(ide, argv[i]);
-    if (argc < 2 && !session_load(ide))
-        open_playground(ide);
+    session_load(ide, 0);   /* sizes, zoom and the recent projects - the documents stay closed */
+    recent_menu_refresh(ide);
+    config_menu_refresh(ide);   /* with the session's configuration in use */
+    if (argc < 2)
+    {
+        ide->recent.pending = 1;
+        gui_set_timer(app, 50, EV_TICK);
+    }
 }

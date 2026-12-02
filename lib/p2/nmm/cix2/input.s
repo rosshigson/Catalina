@@ -16,22 +16,14 @@ C_rhll_S_T_R_D_E_C_ ' <symbol:rhll_STRDEC>
  long $fea000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r21, RI ' ASGNP4 addrli reg
+ wrlong r21, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r19, r21 ' CVI, CVU or LOAD
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r22, #10 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
  wrlong r22, r23 ' ASGNU4 reg reg
  mov r22, r23
@@ -48,9 +40,7 @@ C_rhll_S_T_R_D_E_C__4
  cmps r22,  #45 wz
  if_nz jmp #\C_rhll_S_T_R_D_E_C__9 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  adds r19, #1 ' ADDP4 coni
  jmp #\@C_rhll_S_T_R_D_E_C__9 ' JUMPV addrg
 C_rhll_S_T_R_D_E_C__8
@@ -64,18 +54,21 @@ C_rhll_S_T_R_D_E_C__8
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_skm4_6af551d5___cmemset_L000001
+ long @C_sg14_6b0fa220___cmemset_L000001
  add SP, #8 ' CALL addrg
- mov r0, FP
- sub r0, #-(-36) ' reg <- addrli
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r0, ##-36
+ adds r0, FP
+ ' reg <- addrl
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r2, FP
  sub r2, #-(-36) ' reg ARG ADDRLi
- mov r0, FP
- sub r0, #-(-44) ' reg <- addrli
+ mov r0, ##-44
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r23 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -88,9 +81,7 @@ C_rhll_S_T_R_D_E_C__8
  calld PA,#CALA
  long @C_jsll_mul
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-28) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-28/4] ' reg <- INDIRU4 addrl4
  mov r17, r22 ' ADDU
  add r17, r15 ' ADDU (3)
  cmp r17, r22 wcz 
@@ -102,9 +93,7 @@ C_rhll_S_T_R_D_E_C__13
 C_rhll_S_T_R_D_E_C__14
  mov r22, r23
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRU4 addrl4
  mov r18, r13 ' CVI, CVU or LOAD
  add r20, r18 ' ADDU (1)
  wrlong r20, r22 ' ASGNU4 reg reg
@@ -115,22 +104,16 @@ C_rhll_S_T_R_D_E_C__9
  subs r22, #48 ' SUBI4 coni
  cmp r22,  #10 wcz 
  if_b jmp #\C_rhll_S_T_R_D_E_C__8 ' LTU4
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_rhll_S_T_R_D_E_C__15 ' EQI4
  rdlong r22, r23 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  rdlong r22, r23 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
  wrlong r22, r23 ' ASGNU4 reg reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_rhll_S_T_R_D_E_C__18 ' EQI4
  mov r17, #1 ' reg <- coni
@@ -223,26 +206,26 @@ C_rhll_S_T_R_H_E_X__22
 
 
  alignl ' align long
-C_skm4_6af551d5___cmemset_L000001 ' <symbol:__cmemset>
+C_sg14_6b0fa220___cmemset_L000001 ' <symbol:__cmemset>
  calld PA,#PSHM
  long $e00000 ' save registers
  mov r23, r4 ' CVI, CVU or LOAD
  mov r22, r3 ' CVI, CVU or LOAD
  mov r21, r22 ' CVI, CVU or LOAD
- jmp #\@C_skm4_6af551d5___cmemset_L000001_30 ' JUMPV addrg
-C_skm4_6af551d5___cmemset_L000001_29
+ jmp #\@C_sg14_6b0fa220___cmemset_L000001_30 ' JUMPV addrg
+C_sg14_6b0fa220___cmemset_L000001_29
  mov r22, r23 ' CVI, CVU or LOAD
  mov r23, r22
  adds r23, #1 ' ADDP4 coni
  wrbyte r21, r22 ' ASGNU1 reg reg
-C_skm4_6af551d5___cmemset_L000001_30
+C_sg14_6b0fa220___cmemset_L000001_30
  mov r22, r2 ' CVI, CVU or LOAD
  mov r2, r22
  sub r2, #1 ' SUBU4 coni
  cmp r22,  #0 wz
- if_nz jmp #\C_skm4_6af551d5___cmemset_L000001_29  ' NEU4
+ if_nz jmp #\C_sg14_6b0fa220___cmemset_L000001_29  ' NEU4
  mov r0, r4 ' CVI, CVU or LOAD
-' C_skm4_6af551d5___cmemset_L000001_28 ' (symbol refcount = 0)
+' C_sg14_6b0fa220___cmemset_L000001_28 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 

@@ -5,14 +5,14 @@ struct Z {
 };
 
 struct Y {
-    struct Z* _Opt pZ;
+    struct Z* pZ;
 };
 
 struct X {
-    struct Y* _Opt pY;
+    struct Y* pY;
 };
 
-void f(struct X* _Opt p)
+void f(struct X* _Nullable p)
 {
     if (p && p->pY && p->pY->pZ)
     {

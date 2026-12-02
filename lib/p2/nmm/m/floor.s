@@ -30,9 +30,7 @@ C_floor ' <symbol:floor>
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FCMP
  if_ae jmp #\C_floor_3 ' GEF4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r20, ##@C_floor_7_L000008
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -41,9 +39,7 @@ C_floor ' <symbol:floor>
  mov r21, r0 ' CVI, CVU or LOAD
  jmp #\@C_floor_4 ' JUMPV addrg
 C_floor_3
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r21, r22 ' reg <- INDIRF4 reg
+ rdlong r21, PTRB[-8/4] ' reg <- INDIRF4 addrl4
 C_floor_4
  mov r0, r21 ' CVI, CVU or LOAD
 ' C_floor_1 ' (symbol refcount = 0)

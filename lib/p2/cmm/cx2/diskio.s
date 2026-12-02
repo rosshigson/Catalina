@@ -205,7 +205,6 @@ C_disk_ioctl ' <symbol:disk_ioctl>
  alignl_label
 C_disk_ioctl_29
  word I16A_MOVI + (r17)<<D16A + (4)<<S16A ' reg <- coni
-' C_disk_ioctl_30 ' (symbol refcount = 0)
  word I16A_MOV + (r0)<<D16A + (r17)<<S16A ' CVI, CVU or LOAD
  alignl_label
 C_disk_ioctl_25

@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export nmmd_array
-
  alignl ' align long
-C_nmmd_array ' <symbol:nmmd_array>
+C_spc4_6b0fa24c_nmmd_array_L000001 ' <symbol:nmmd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -761,36 +759,25 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  calld PA,#CALA
  long @C__registry ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNU4 addrl4 reg
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNU4 addrl4 reg
  mov r22, r21 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNU4 addrl4 reg
  mov r22, #106 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, ##@C_N_M_M__L_U_T__L_I_B_R_A_R_Y__array ' reg <- addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r19 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
- mov r20, ##@C_nmmd_array ' reg <- addrg
+ mov r20, ##@C_spc4_6b0fa24c_nmmd_array_L000001 ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
- mov r20, FP
- sub r20, #-(-28) ' reg <- addrli
+ mov r20, ##-28
+ adds r20, FP
+ ' reg <- addrl
  mov r4, r20 ' RSHI
  sar r4, r22 ' RSHI (3)
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -823,7 +810,7 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  calld PA,#CALA
  long @C__waitcnt ' CALL addrg
  mov r0, r19 ' CVI, CVU or LOAD
-' C__coginit_C__cog_2 ' (symbol refcount = 0)
+' C__coginit_C__cog_3 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #24 ' framesize
  calld PA,#RETF

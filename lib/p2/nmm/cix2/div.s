@@ -17,19 +17,13 @@ C_div ' <symbol:div>
  mov r0, r3 ' setup r0/r1 (2)
  mov r1, r2 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r0, r3 ' setup r0/r1 (2)
  mov r1, r2 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov RI, FP
- sub RI, #-(-8)
- wrlong r1, RI ' ASGNI4 addrli reg
+ wrlong r1, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r20, r22 wz
  if_z jmp #\C_div_6 ' EQI4
  cmps r3, r22 wcz
@@ -39,9 +33,7 @@ C_div ' <symbol:div>
 C_div_12
  mov r23, #0 ' reg <- coni
 C_div_13
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_be jmp #\C_div_14 ' LEI4
  mov r21, #1 ' reg <- coni
@@ -51,24 +43,17 @@ C_div_14
 C_div_15
  cmps r23, r21 wz
  if_z jmp #\C_div_6 ' EQI4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  adds r22, #1 ' ADDI4 coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r22, r2 ' SUBI/P (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_div_6
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C_div_3 ' (symbol refcount = 0)

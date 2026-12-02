@@ -5,7 +5,9 @@ CCFLAGS += -C libthreads
 all:	tkarray.h \
 	cog.s \
 	tsc.s \
+	tsfc.s \
 	tsccog.s \
+	tsfccog.s \
 	integer.s \
 	unsigned.s \
 	string.s \
@@ -85,12 +87,13 @@ else
 endif
 
 clean: 
-	-rm -f tkarray.h *.inc *.binary *.bin *.lst *.s
+	-rm -f tkarray.h tfkarray.h *.inc *.binary *.bin *.lst *.s
 
 tkarray.h:
 ifeq ($(PROPELLER_2),TRUE)
 	cp tkarray.p2 tkarray.h
-	$(SPINPP) -D P2 -D libthreads -I ../../../target/p2 ../../../target/p2/cmmtd.t > cmmtd.s
+	cp tfkarray.p2 tfkarray.h
+	$(SPINPP) -D P2 -D NO_FIFO -D libthreads -I ../../../target/p2 ../../../target/p2/cmmtd.t > cmmtd.s
 	$(PASM_ASSEMBLER) cmmtd.s
 	$(BINDUMP) cmmtd.bin -p "   0x" -c > cmmtd.inc
 	-rm cmmtd.bin
@@ -114,8 +117,13 @@ ifeq ($(PROPELLER_2),TRUE)
 	$(PASM_ASSEMBLER) nmmtl.s
 	spinc -p2 -B2 -n NMM_LUT_LIBRARY nmmtl.bin >nmmtl.inc
 	-rm nmmtl.bin
+	$(SPINPP) -D P2 -D FAST_SAVE_RESTORE -I ../../../target/p2 ../../../target/p2/nmmtd.t > nmmtdfast.s
+	$(PASM_ASSEMBLER) nmmtdfast.s
+	$(BINDUMP) nmmtdfast.bin -p "   0x" -c > nmmtdfast.inc
+	-rm nmmtdfast.bin
 else
 	cp tkarray.p1 tkarray.h
+	cp tfkarray.p1 tfkarray.h
 	$(PASM_ASSEMBLER)  ../../../target/p1 -b ../../../target/p1/Catalina_LMM_threaded_dynamic.spin -o lmmtd
 	$(SPINC) lmmtd.binary > lmmtd.inc
 	- dos2unix lmmtd.inc

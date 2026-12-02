@@ -3,11 +3,7 @@
  *  https://github.com/thradams/cake
 */
 
-
-
-/*
-  For performance reasons we will separate expression from preprocessor from compiler.
-*/
+#pragma safety enable
 
 #include "cake_compat.h"
 #include <stdlib.h>
@@ -113,7 +109,7 @@ static int ppnumber_to_longlong(struct preprocessor_ctx* ctx, const struct token
   into another so the head of the input list is the current.
   We could use the same concept here removing current.
 */
-static struct token* _Opt pre_match(struct preprocessor_ctx* ctx)
+static struct token* pre_match(struct preprocessor_ctx* ctx)
 {
     if (ctx->current == NULL)
         return NULL;
@@ -133,9 +129,9 @@ static struct object char_constant_to_value(const char* s, char error_message[ /
 {
     error_message[0] = '\0';
 
-    const unsigned char* _Opt p = (const unsigned char*)s;
+    const unsigned char* p = (const unsigned char*)s;
     const unsigned long long
-    wchar_max_value = target_unsigned_max(target, target->wchar_t_type);
+    wchar_max_value = integer128_to_ull(target_unsigned_max(target, target->wchar_t_type));
 
     try
     {
@@ -562,7 +558,8 @@ static void pre_multiplicative_expression(struct preprocessor_ctx* ctx, struct p
                 }
                 else
                 {
-                    ectx->value = (left_value / ectx->value);
+                    /* LLONG_MIN / -1 overflows, and the host division traps (x64); the wrapped value is used */
+                    ectx->value = (ectx->value == -1) ? (long long)(0ULL - (unsigned long long)left_value) : (left_value / ectx->value);
                 }
             }
             else if (op == '%')
@@ -574,7 +571,7 @@ static void pre_multiplicative_expression(struct preprocessor_ctx* ctx, struct p
                 }
                 else
                 {
-                    ectx->value = (left_value % ectx->value);
+                    ectx->value = (ectx->value == -1) ? 0 : (left_value % ectx->value); /* LLONG_MIN % -1 traps too */
                 }
             }
         }

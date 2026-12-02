@@ -29,13 +29,15 @@ C__getticks ' <symbol:_getticks>
  long $f00000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
- mov r0, FP
- sub r0, #-(-12) ' reg <- addrli
+ mov r0, ##-12
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C__getticks_3_L000004 ' reg <- addrg
  calld PA,#CPYB
  long 8 ' ASGNB
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
  mov r20, ##16777215 ' reg <- con
  mov r2, r22 ' BANDI/U
  and r2, r20 ' BANDI/U (3)
@@ -45,20 +47,12 @@ C__getticks ' <symbol:_getticks>
  calld PA,#CALA
  long @C__sys_plugin
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r0, PTRB[-16/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  wrlong r22, r23 ' ASGNU4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  wrlong r22, r21 ' ASGNU4 reg reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r0, r22 ' CVI, CVU or LOAD
 ' C__getticks_2 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers

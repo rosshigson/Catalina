@@ -15,9 +15,7 @@ C_getlhex ' <symbol:getlhex>
  calld PA,#PSHM
  long $400000 ' save registers
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, #80 ' reg ARG coni
  mov r3, FP
  sub r3, #-(-88) ' reg ARG ADDRLi
@@ -40,9 +38,7 @@ C_getlhex ' <symbol:getlhex>
  calld PA,#CALA
  long @C__scanf_getll
  add SP, #16 ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
 ' C_getlhex_1 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #84 ' framesize

@@ -44,15 +44,11 @@ C_fmod_6
  if_ae jmp #\C_fmod_8 ' GEF4
  xor r23, Bit31 ' NEGF4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_fmod_9 ' JUMPV addrg
 C_fmod_8
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_fmod_9
  mov r2, FP
  sub r2, #-(-12) ' reg ARG ADDRLi
@@ -72,12 +68,8 @@ C_fmod_9
  long @C_frexp
  add SP, #4 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r19, r22 ' SUBI/P
  subs r19, r20 ' SUBI/P (3)
  jmp #\@C_fmod_13 ' JUMPV addrg
@@ -105,9 +97,7 @@ C_fmod_13
  mov r22, #0 ' reg <- coni
  cmps r22, r19 wcz
  if_be jmp #\C_fmod_10 ' LEI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_fmod_17 ' EQI4
  mov r15, r23

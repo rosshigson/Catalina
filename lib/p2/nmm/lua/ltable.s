@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_s6hg_6af5516c_dummynode__L000015 ' <symbol:dummynode_>
+C_sjec_6b0fa19f_dummynode__L000015 ' <symbol:dummynode_>
  long $0
  byte $10
  byte $0
@@ -20,7 +20,7 @@ C_s6hg_6af5516c_dummynode__L000015 ' <symbol:dummynode_>
  long $0
 
  alignl ' align long
-C_s6hg1_6af5516c_absentkey_L000016 ' <symbol:absentkey>
+C_sjec1_6b0fa19f_absentkey_L000016 ' <symbol:absentkey>
  long $0
  byte $20
  byte 0[3]
@@ -30,13 +30,13 @@ C_s6hg1_6af5516c_absentkey_L000016 ' <symbol:absentkey>
 DAT ' code segment
 
  alignl ' align long
-C_s6hg2_6af5516c_hashint_L000017 ' <symbol:hashint>
+C_sjec2_6b0fa19f_hashint_L000017 ' <symbol:hashint>
  calld PA,#PSHM
  long $d40000 ' save registers
  mov r23, r2 ' CVI, CVU or LOAD
  mov r22, ##$7fffffff ' reg <- con
  cmp r23, r22 wcz 
- if_a jmp #\C_s6hg2_6af5516c_hashint_L000017_19 ' GTU4
+ if_a jmp #\C_sjec2_6b0fa19f_hashint_L000017_19 ' GTU4
  mov r22, #1 ' reg <- coni
  mov r20, r23 ' CVI, CVU or LOAD
  mov r18, r3
@@ -55,8 +55,8 @@ C_s6hg2_6af5516c_hashint_L000017 ' <symbol:hashint>
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg2_6af5516c_hashint_L000017_18 ' JUMPV addrg
-C_s6hg2_6af5516c_hashint_L000017_19
+ jmp #\@C_sjec2_6b0fa19f_hashint_L000017_18 ' JUMPV addrg
+C_sjec2_6b0fa19f_hashint_L000017_19
  mov r22, #1 ' reg <- coni
  mov r20, r3
  adds r20, #7 ' ADDP4 coni
@@ -79,13 +79,13 @@ C_s6hg2_6af5516c_hashint_L000017_19
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
-C_s6hg2_6af5516c_hashint_L000017_18
+C_sjec2_6b0fa19f_hashint_L000017_18
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hg3_6af5516c_l_hashfloat_L000021 ' <symbol:l_hashfloat>
+C_sjec3_6b0fa19f_l_hashfloat_L000021 ' <symbol:l_hashfloat>
  calld PA,#NEWF
  sub SP, #12
  calld PA,#PSHM
@@ -100,72 +100,58 @@ C_s6hg3_6af5516c_l_hashfloat_L000021 ' <symbol:l_hashfloat>
  long @C_frexp
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov r20, ##@C_s6hg3_6af5516c_l_hashfloat_L000021_23_L000024
+ mov r20, ##@C_sjec3_6b0fa19f_l_hashfloat_L000021_23_L000024
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r20 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
  mov r23, r0 ' CVI, CVU or LOAD
- mov r22, ##@C_s6hg3_6af5516c_l_hashfloat_L000021_28_L000029
+ mov r22, ##@C_sjec3_6b0fa19f_l_hashfloat_L000021_28_L000029
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_b jmp #\C_s6hg3_6af5516c_l_hashfloat_L000021_30 ' LTF4
- mov r22, ##@C_s6hg3_6af5516c_l_hashfloat_L000021_23_L000024
+ if_b jmp #\C_sjec3_6b0fa19f_l_hashfloat_L000021_30 ' LTF4
+ mov r22, ##@C_sjec3_6b0fa19f_l_hashfloat_L000021_23_L000024
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_ae jmp #\C_s6hg3_6af5516c_l_hashfloat_L000021_30 ' GEF4
+ if_ae jmp #\C_sjec3_6b0fa19f_l_hashfloat_L000021_30 ' GEF4
  mov r0, r23 ' CVI, CVU or LOAD
  calld PA,#INFL ' CVFI4
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r22, #1 ' reg <- coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg3_6af5516c_l_hashfloat_L000021_25 ' NEI4
-C_s6hg3_6af5516c_l_hashfloat_L000021_30
+ if_nz jmp #\C_sjec3_6b0fa19f_l_hashfloat_L000021_25 ' NEI4
+C_sjec3_6b0fa19f_l_hashfloat_L000021_30
  mov r0, #0 ' reg <- coni
- jmp #\@C_s6hg3_6af5516c_l_hashfloat_L000021_22 ' JUMPV addrg
-C_s6hg3_6af5516c_l_hashfloat_L000021_25
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ jmp #\@C_sjec3_6b0fa19f_l_hashfloat_L000021_22 ' JUMPV addrg
+C_sjec3_6b0fa19f_l_hashfloat_L000021_25
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  add r22, r20 ' ADDU (1)
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRU4 addrl4
  mov r20, ##$7fffffff ' reg <- con
  cmp r22, r20 wcz 
- if_a jmp #\C_s6hg3_6af5516c_l_hashfloat_L000021_32 ' GTU4
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r21, r22 ' reg <- INDIRU4 reg
- jmp #\@C_s6hg3_6af5516c_l_hashfloat_L000021_33 ' JUMPV addrg
-C_s6hg3_6af5516c_l_hashfloat_L000021_32
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ if_a jmp #\C_sjec3_6b0fa19f_l_hashfloat_L000021_32 ' GTU4
+ rdlong r21, PTRB[-16/4] ' reg <- INDIRU4 addrl4
+ jmp #\@C_sjec3_6b0fa19f_l_hashfloat_L000021_33 ' JUMPV addrg
+C_sjec3_6b0fa19f_l_hashfloat_L000021_32
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRU4 addrl4
  mov r21, r22
  xor r21, all_1s ' BCOMU4
-C_s6hg3_6af5516c_l_hashfloat_L000021_33
+C_sjec3_6b0fa19f_l_hashfloat_L000021_33
  mov r0, r21 ' CVI, CVU or LOAD
-C_s6hg3_6af5516c_l_hashfloat_L000021_22
+C_sjec3_6b0fa19f_l_hashfloat_L000021_22
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hg6_6af5516c_mainpositionT_V__L000034 ' <symbol:mainpositionTV>
+C_sjec6_6b0fa19f_mainpositionT_V__L000034 ' <symbol:mainpositionTV>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -178,12 +164,12 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034 ' <symbol:mainpositionTV>
  mov r19, r22
  and r19, #63 ' BANDI4 coni
  cmps r19,  #1 wcz
- if_b jmp #\C_s6hg6_6af5516c_mainpositionT_V__L000034_36 ' LTI4
+ if_b jmp #\C_sjec6_6b0fa19f_mainpositionT_V__L000034_36 ' LTI4
  cmps r19,  #4 wcz
- if_a jmp #\C_s6hg6_6af5516c_mainpositionT_V__L000034_47 ' GTI4
+ if_a jmp #\C_sjec6_6b0fa19f_mainpositionT_V__L000034_47 ' GTI4
  mov r22, r19
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s6hg6_6af5516c_mainpositionT_V__L000034_48_L000050-4 ' reg <- addrg
+ mov r20, ##@C_sjec6_6b0fa19f_mainpositionT_V__L000034_48_L000050-4 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong RI, r22
  jmp RI ' JUMPV INDIR reg
@@ -193,23 +179,23 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034 ' <symbol:mainpositionTV>
 DAT ' const data segment
 
  alignl ' align long
-C_s6hg6_6af5516c_mainpositionT_V__L000034_48_L000050 ' <symbol:48>
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_43
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_45
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_39
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_41
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_48_L000050 ' <symbol:48>
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_43
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_45
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_39
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_41
 
 ' Catalina Code
 
 DAT ' code segment
-C_s6hg6_6af5516c_mainpositionT_V__L000034_47
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_47
  cmps r19,  #17 wcz
- if_b jmp #\C_s6hg6_6af5516c_mainpositionT_V__L000034_36 ' LTI4
+ if_b jmp #\C_sjec6_6b0fa19f_mainpositionT_V__L000034_36 ' LTI4
  cmps r19,  #22 wcz
- if_a jmp #\C_s6hg6_6af5516c_mainpositionT_V__L000034_36 ' GTI4
+ if_a jmp #\C_sjec6_6b0fa19f_mainpositionT_V__L000034_36 ' GTI4
  mov r22, r19
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s6hg6_6af5516c_mainpositionT_V__L000034_52_L000054-68 ' reg <- addrg
+ mov r20, ##@C_sjec6_6b0fa19f_mainpositionT_V__L000034_52_L000054-68 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong RI, r22
  jmp RI ' JUMPV INDIR reg
@@ -219,44 +205,36 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_47
 DAT ' const data segment
 
  alignl ' align long
-C_s6hg6_6af5516c_mainpositionT_V__L000034_52_L000054 ' <symbol:52>
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_44
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_36
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_40
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_42
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_36
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034_46
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_52_L000054 ' <symbol:52>
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_44
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_36
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_40
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_42
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_36
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034_46
 
 ' Catalina Code
 
 DAT ' code segment
-C_s6hg6_6af5516c_mainpositionT_V__L000034_39
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_39
  rdlong r22, r21 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg2_6af5516c_hashint_L000017
+ long @C_sjec2_6b0fa19f_hashint_L000017
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_40
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_40
  rdlong r22, r21 ' reg <- INDIRF4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNF4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ wrlong r22, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hg3_6af5516c_l_hashfloat_L000021 ' CALL addrg
+ long @C_sjec3_6b0fa19f_l_hashfloat_L000021 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r20, #1 ' reg <- coni
  mov r18, r23
@@ -275,16 +253,12 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_40
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_41
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_41
  rdlong r22, r21 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, #1 ' reg <- coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r20, #8 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  mov r18, r23
@@ -299,15 +273,11 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_41
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_42
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_42
  rdlong r22, r21 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_luaS__hashlongstr ' CALL addrg
@@ -325,8 +295,8 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_42
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_43
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_43
  mov r22, #0 ' reg <- coni
  shl r22, #4 ' LSHI4 coni
  mov r20, r23
@@ -334,8 +304,8 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_43
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_44
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_44
  mov r22, #1 ' reg <- coni
  mov r20, r23
  adds r20, #7 ' ADDP4 coni
@@ -349,16 +319,12 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_44
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_45
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_45
  rdlong r22, r21 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, #1 ' reg <- coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r18, r23
  adds r18, #7 ' ADDP4 coni
  rdbyte r18, r18 ' reg <- CVUI4 INDIRU1 reg
@@ -380,16 +346,12 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_45
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_46
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_46
  rdlong r22, r21 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, #1 ' reg <- coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r18, r23
  adds r18, #7 ' ADDP4 coni
  rdbyte r18, r18 ' reg <- CVUI4 INDIRU1 reg
@@ -411,16 +373,12 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_46
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
- jmp #\@C_s6hg6_6af5516c_mainpositionT_V__L000034_35 ' JUMPV addrg
-C_s6hg6_6af5516c_mainpositionT_V__L000034_36
+ jmp #\@C_sjec6_6b0fa19f_mainpositionT_V__L000034_35 ' JUMPV addrg
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_36
  rdlong r22, r21 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, #1 ' reg <- coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r18, r23
  adds r18, #7 ' ADDP4 coni
  rdbyte r18, r18 ' reg <- CVUI4 INDIRU1 reg
@@ -442,22 +400,23 @@ C_s6hg6_6af5516c_mainpositionT_V__L000034_36
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r0, r22 ' ADDI/P
  adds r0, r20 ' ADDI/P (3)
-C_s6hg6_6af5516c_mainpositionT_V__L000034_35
+C_sjec6_6b0fa19f_mainpositionT_V__L000034_35
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgb_6af5516c_mainpositionfromnode_L000056 ' <symbol:mainpositionfromnode>
+C_sjecb_6b0fa19f_mainpositionfromnode_L000056 ' <symbol:mainpositionfromnode>
  calld PA,#NEWF
  sub SP, #8
  calld PA,#PSHM
  long $fa0000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
- mov r19, FP
- sub r19, #-(-12) ' reg <- addrli
+ mov r19, ##-12
+ adds r19, FP
+ ' reg <- addrl
  mov r17, r21 ' CVI, CVU or LOAD
  mov r0, r19 ' CVI, CVU or LOAD
  mov r1, r17
@@ -476,17 +435,17 @@ C_s6hgb_6af5516c_mainpositionfromnode_L000056 ' <symbol:mainpositionfromnode>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
-' C_s6hgb_6af5516c_mainpositionfromnode_L000056_57 ' (symbol refcount = 0)
+' C_sjecb_6b0fa19f_mainpositionfromnode_L000056_57 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgc_6af5516c_equalkey_L000058 ' <symbol:equalkey>
+C_sjecc_6b0fa19f_equalkey_L000058 ' <symbol:equalkey>
  calld PA,#NEWF
  calld PA,#PSHM
  long $feaa80 ' save registers
@@ -500,39 +459,39 @@ C_s6hgc_6af5516c_equalkey_L000058 ' <symbol:equalkey>
  adds r20, #5 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  cmps r22, r20 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_60 ' EQI4
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_60 ' EQI4
  mov r18, #0 ' reg <- coni
  cmps r19, r18 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_63 ' EQI4
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_63 ' EQI4
  cmps r20,  #11 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_63 ' NEI4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_63 ' NEI4
  and r22, #64 ' BANDI4 coni
  cmps r22, r18 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_60 ' NEI4
-C_s6hgc_6af5516c_equalkey_L000058_63
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_60 ' NEI4
+C_sjecc_6b0fa19f_equalkey_L000058_63
  mov r0, #0 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_60
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_60
  mov r22, r21
  adds r22, #5 ' ADDP4 coni
  rdbyte r17, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r17,  #17 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_67 ' EQI4
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_67 ' EQI4
  cmps r17,  #19 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_72 ' EQI4
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_72 ' EQI4
  mov r22, #22 ' reg <- coni
  cmps r17, r22 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_80 ' EQI4
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_80 ' EQI4
  cmps r17, r22 wcz
- if_a jmp #\C_s6hgc_6af5516c_equalkey_L000058_89 ' GTI4
-' C_s6hgc_6af5516c_equalkey_L000058_88 ' (symbol refcount = 0)
+ if_a jmp #\C_sjecc_6b0fa19f_equalkey_L000058_89 ' GTI4
+' C_sjecc_6b0fa19f_equalkey_L000058_88 ' (symbol refcount = 0)
  cmps r17,  #0 wcz
- if_b jmp #\C_s6hgc_6af5516c_equalkey_L000058_64 ' LTI4
+ if_b jmp #\C_sjecc_6b0fa19f_equalkey_L000058_64 ' LTI4
  cmps r17,  #3 wcz
- if_a jmp #\C_s6hgc_6af5516c_equalkey_L000058_64 ' GTI4
+ if_a jmp #\C_sjecc_6b0fa19f_equalkey_L000058_64 ' GTI4
  mov r22, r17
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s6hgc_6af5516c_equalkey_L000058_90_L000092 ' reg <- addrg
+ mov r20, ##@C_sjecc_6b0fa19f_equalkey_L000058_90_L000092 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong RI, r22
  jmp RI ' JUMPV INDIR reg
@@ -542,37 +501,37 @@ C_s6hgc_6af5516c_equalkey_L000058_60
 DAT ' const data segment
 
  alignl ' align long
-C_s6hgc_6af5516c_equalkey_L000058_90_L000092 ' <symbol:90>
- long @C_s6hgc_6af5516c_equalkey_L000058_67
- long @C_s6hgc_6af5516c_equalkey_L000058_67
- long @C_s6hgc_6af5516c_equalkey_L000058_76
- long @C_s6hgc_6af5516c_equalkey_L000058_68
+C_sjecc_6b0fa19f_equalkey_L000058_90_L000092 ' <symbol:90>
+ long @C_sjecc_6b0fa19f_equalkey_L000058_67
+ long @C_sjecc_6b0fa19f_equalkey_L000058_67
+ long @C_sjecc_6b0fa19f_equalkey_L000058_76
+ long @C_sjecc_6b0fa19f_equalkey_L000058_68
 
 ' Catalina Code
 
 DAT ' code segment
-C_s6hgc_6af5516c_equalkey_L000058_89
+C_sjecc_6b0fa19f_equalkey_L000058_89
  cmps r17,  #84 wz
- if_z jmp #\C_s6hgc_6af5516c_equalkey_L000058_84 ' EQI4
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_64 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_67
+ if_z jmp #\C_sjecc_6b0fa19f_equalkey_L000058_84 ' EQI4
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_64 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_67
  mov r0, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_68
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_68
  rdlong r22, r23 ' reg <- INDIRI4 reg
  mov r20, r21
  adds r20, #12 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRI4 reg
  cmps r22, r20 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_70 ' NEI4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_70 ' NEI4
  mov r15, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_71 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_70
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_71 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_70
  mov r15, #0 ' reg <- coni
-C_s6hgc_6af5516c_equalkey_L000058_71
+C_sjecc_6b0fa19f_equalkey_L000058_71
  mov r0, r15 ' CVI, CVU or LOAD
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_72
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_72
  rdlong r22, r23 ' reg <- INDIRF4 reg
  mov r20, r21
  adds r20, #12 ' ADDP4 coni
@@ -580,43 +539,43 @@ C_s6hgc_6af5516c_equalkey_L000058_72
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_74 ' NEF4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_74 ' NEF4
  mov r13, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_75 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_74
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_75 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_74
  mov r13, #0 ' reg <- coni
-C_s6hgc_6af5516c_equalkey_L000058_75
+C_sjecc_6b0fa19f_equalkey_L000058_75
  mov r0, r13 ' CVI, CVU or LOAD
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_76
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_76
  rdlong r22, r23 ' reg <- INDIRP4 reg
  mov r20, r21
  adds r20, #12 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  cmp r22, r20 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_78  ' NEU4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_78  ' NEU4
  mov r11, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_79 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_78
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_79 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_78
  mov r11, #0 ' reg <- coni
-C_s6hgc_6af5516c_equalkey_L000058_79
+C_sjecc_6b0fa19f_equalkey_L000058_79
  mov r0, r11 ' CVI, CVU or LOAD
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_80
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_80
  rdlong r22, r23 ' reg <- INDIRP4 reg
  mov r20, r21
  adds r20, #12 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  cmp r22, r20 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_82  ' NEU4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_82  ' NEU4
  mov r9, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_83 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_82
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_83 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_82
  mov r9, #0 ' reg <- coni
-C_s6hgc_6af5516c_equalkey_L000058_83
+C_sjecc_6b0fa19f_equalkey_L000058_83
  mov r0, r9 ' CVI, CVU or LOAD
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_84
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_84
  mov r22, r21
  adds r22, #12 ' ADDP4 coni
  rdlong r2, r22 ' reg <- INDIRP4 reg
@@ -627,21 +586,21 @@ C_s6hgc_6af5516c_equalkey_L000058_84
  long @C_luaS__eqlngstr
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_59 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_64
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_59 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_64
  rdlong r22, r23 ' reg <- INDIRP4 reg
  mov r20, r21
  adds r20, #12 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  cmp r22, r20 wz
- if_nz jmp #\C_s6hgc_6af5516c_equalkey_L000058_86  ' NEU4
+ if_nz jmp #\C_sjecc_6b0fa19f_equalkey_L000058_86  ' NEU4
  mov r7, #1 ' reg <- coni
- jmp #\@C_s6hgc_6af5516c_equalkey_L000058_87 ' JUMPV addrg
-C_s6hgc_6af5516c_equalkey_L000058_86
+ jmp #\@C_sjecc_6b0fa19f_equalkey_L000058_87 ' JUMPV addrg
+C_sjecc_6b0fa19f_equalkey_L000058_86
  mov r7, #0 ' reg <- coni
-C_s6hgc_6af5516c_equalkey_L000058_87
+C_sjecc_6b0fa19f_equalkey_L000058_87
  mov r0, r7 ' CVI, CVU or LOAD
-C_s6hgc_6af5516c_equalkey_L000058_59
+C_sjecc_6b0fa19f_equalkey_L000058_59
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -698,7 +657,7 @@ C_luaH__realasize_93
 
 
  alignl ' align long
-C_s6hgf_6af5516c_ispow2realasize_L000097 ' <symbol:ispow2realasize>
+C_sjecf_6b0fa19f_ispow2realasize_L000097 ' <symbol:ispow2realasize>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r22, r2
@@ -706,7 +665,7 @@ C_s6hgf_6af5516c_ispow2realasize_L000097 ' <symbol:ispow2realasize>
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #128 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hgf_6af5516c_ispow2realasize_L000097_102 ' NEI4
+ if_nz jmp #\C_sjecf_6b0fa19f_ispow2realasize_L000097_102 ' NEI4
  mov r22, r2
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -714,21 +673,21 @@ C_s6hgf_6af5516c_ispow2realasize_L000097 ' <symbol:ispow2realasize>
  sub r20, #1 ' SUBU4 coni
  and r22, r20 ' BANDI/U (1)
  cmp r22,  #0 wz
- if_nz jmp #\C_s6hgf_6af5516c_ispow2realasize_L000097_100  ' NEU4
-C_s6hgf_6af5516c_ispow2realasize_L000097_102
+ if_nz jmp #\C_sjecf_6b0fa19f_ispow2realasize_L000097_100  ' NEU4
+C_sjecf_6b0fa19f_ispow2realasize_L000097_102
  mov r23, #1 ' reg <- coni
- jmp #\@C_s6hgf_6af5516c_ispow2realasize_L000097_101 ' JUMPV addrg
-C_s6hgf_6af5516c_ispow2realasize_L000097_100
+ jmp #\@C_sjecf_6b0fa19f_ispow2realasize_L000097_101 ' JUMPV addrg
+C_sjecf_6b0fa19f_ispow2realasize_L000097_100
  mov r23, #0 ' reg <- coni
-C_s6hgf_6af5516c_ispow2realasize_L000097_101
+C_sjecf_6b0fa19f_ispow2realasize_L000097_101
  mov r0, r23 ' CVI, CVU or LOAD
-' C_s6hgf_6af5516c_ispow2realasize_L000097_98 ' (symbol refcount = 0)
+' C_sjecf_6b0fa19f_ispow2realasize_L000097_98 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hgg_6af5516c_setlimittosize_L000103 ' <symbol:setlimittosize>
+C_sjecg_6b0fa19f_setlimittosize_L000103 ' <symbol:setlimittosize>
  calld PA,#NEWF
  calld PA,#PSHM
  long $d40000 ' save registers
@@ -750,13 +709,13 @@ C_s6hgg_6af5516c_setlimittosize_L000103 ' <symbol:setlimittosize>
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
  rdlong r0, r22 ' reg <- INDIRU4 reg
-' C_s6hgg_6af5516c_setlimittosize_L000103_104 ' (symbol refcount = 0)
+' C_sjecg_6b0fa19f_setlimittosize_L000103_104 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgh_6af5516c_getgeneric_L000105 ' <symbol:getgeneric>
+C_sjech_6b0fa19f_getgeneric_L000105 ' <symbol:getgeneric>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea8000 ' save registers
@@ -768,60 +727,60 @@ C_s6hgh_6af5516c_getgeneric_L000105 ' <symbol:getgeneric>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034
  add SP, #4 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
-C_s6hgh_6af5516c_getgeneric_L000105_107
+C_sjech_6b0fa19f_getgeneric_L000105_107
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r17 ' CVI, CVU or LOAD
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgc_6af5516c_equalkey_L000058
+ long @C_sjecc_6b0fa19f_equalkey_L000058
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
- if_z jmp #\C_s6hgh_6af5516c_getgeneric_L000105_111 ' EQI4
+ if_z jmp #\C_sjech_6b0fa19f_getgeneric_L000105_111 ' EQI4
  mov r0, r17 ' CVI, CVU or LOAD
- jmp #\@C_s6hgh_6af5516c_getgeneric_L000105_106 ' JUMPV addrg
-C_s6hgh_6af5516c_getgeneric_L000105_111
+ jmp #\@C_sjech_6b0fa19f_getgeneric_L000105_106 ' JUMPV addrg
+C_sjech_6b0fa19f_getgeneric_L000105_111
  mov r22, r17
  adds r22, #8 ' ADDP4 coni
  rdlong r15, r22 ' reg <- INDIRI4 reg
  cmps r15,  #0 wz
- if_nz jmp #\C_s6hgh_6af5516c_getgeneric_L000105_113 ' NEI4
- mov r0, ##@C_s6hg1_6af5516c_absentkey_L000016 ' reg <- addrg
- jmp #\@C_s6hgh_6af5516c_getgeneric_L000105_106 ' JUMPV addrg
-C_s6hgh_6af5516c_getgeneric_L000105_113
+ if_nz jmp #\C_sjech_6b0fa19f_getgeneric_L000105_113 ' NEI4
+ mov r0, ##@C_sjec1_6b0fa19f_absentkey_L000016 ' reg <- addrg
+ jmp #\@C_sjech_6b0fa19f_getgeneric_L000105_106 ' JUMPV addrg
+C_sjech_6b0fa19f_getgeneric_L000105_113
  mov r22, r15
  shl r22, #4 ' LSHI4 coni
  adds r17, r22 ' ADDI/P (2)
- jmp #\@C_s6hgh_6af5516c_getgeneric_L000105_107 ' JUMPV addrg
-C_s6hgh_6af5516c_getgeneric_L000105_106
+ jmp #\@C_sjech_6b0fa19f_getgeneric_L000105_107 ' JUMPV addrg
+C_sjech_6b0fa19f_getgeneric_L000105_106
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgi_6af5516c_arrayindex_L000115 ' <symbol:arrayindex>
+C_sjeci_6b0fa19f_arrayindex_L000115 ' <symbol:arrayindex>
  calld PA,#PSHM
  long $500000 ' save registers
  mov r22, r2 ' CVI, CVU or LOAD
  sub r22, #1 ' SUBU4 coni
  mov r20, ##$1fffffff ' reg <- con
  cmp r22, r20 wcz 
- if_ae jmp #\C_s6hgi_6af5516c_arrayindex_L000115_117 ' GEU4
+ if_ae jmp #\C_sjeci_6b0fa19f_arrayindex_L000115_117 ' GEU4
  mov r0, r2 ' CVI, CVU or LOAD
- jmp #\@C_s6hgi_6af5516c_arrayindex_L000115_116 ' JUMPV addrg
-C_s6hgi_6af5516c_arrayindex_L000115_117
+ jmp #\@C_sjeci_6b0fa19f_arrayindex_L000115_116 ' JUMPV addrg
+C_sjeci_6b0fa19f_arrayindex_L000115_117
  mov r0, #0 ' reg <- coni
-C_s6hgi_6af5516c_arrayindex_L000115_116
+C_sjeci_6b0fa19f_arrayindex_L000115_116
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hgj_6af5516c_findindex_L000119 ' <symbol:findindex>
+C_sjecj_6b0fa19f_findindex_L000119 ' <symbol:findindex>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -835,62 +794,56 @@ C_s6hgj_6af5516c_findindex_L000119 ' <symbol:findindex>
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hgj_6af5516c_findindex_L000119_121 ' NEI4
+ if_nz jmp #\C_sjecj_6b0fa19f_findindex_L000119_121 ' NEI4
  mov r0, #0 ' reg <- coni
- jmp #\@C_s6hgj_6af5516c_findindex_L000119_120 ' JUMPV addrg
-C_s6hgj_6af5516c_findindex_L000119_121
+ jmp #\@C_sjecj_6b0fa19f_findindex_L000119_120 ' JUMPV addrg
+C_sjecj_6b0fa19f_findindex_L000119_121
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #3 wz
- if_nz jmp #\C_s6hgj_6af5516c_findindex_L000119_124 ' NEI4
+ if_nz jmp #\C_sjecj_6b0fa19f_findindex_L000119_124 ' NEI4
  rdlong r2, r19 ' reg <- INDIRI4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgi_6af5516c_arrayindex_L000115 ' CALL addrg
+ long @C_sjeci_6b0fa19f_arrayindex_L000115 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r13, r22 ' CVI, CVU or LOAD
- jmp #\@C_s6hgj_6af5516c_findindex_L000119_125 ' JUMPV addrg
-C_s6hgj_6af5516c_findindex_L000119_124
+ jmp #\@C_sjecj_6b0fa19f_findindex_L000119_125 ' JUMPV addrg
+C_sjecj_6b0fa19f_findindex_L000119_124
  mov r13, #0 ' reg <- coni
-C_s6hgj_6af5516c_findindex_L000119_125
+C_sjecj_6b0fa19f_findindex_L000119_125
  mov r15, r13 ' CVI, CVU or LOAD
  mov r22, r15
  sub r22, #1 ' SUBU4 coni
  cmp r22, r17 wcz 
- if_ae jmp #\C_s6hgj_6af5516c_findindex_L000119_126 ' GEU4
+ if_ae jmp #\C_sjecj_6b0fa19f_findindex_L000119_126 ' GEU4
  mov r0, r15 ' CVI, CVU or LOAD
- jmp #\@C_s6hgj_6af5516c_findindex_L000119_120 ' JUMPV addrg
-C_s6hgj_6af5516c_findindex_L000119_126
+ jmp #\@C_sjecj_6b0fa19f_findindex_L000119_120 ' JUMPV addrg
+C_sjecj_6b0fa19f_findindex_L000119_126
  mov r2, #1 ' reg ARG coni
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgh_6af5516c_getgeneric_L000105
+ long @C_sjech_6b0fa19f_getgeneric_L000105
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #32 wz
- if_nz jmp #\C_s6hgj_6af5516c_findindex_L000119_128 ' NEI4
- mov r2, ##@C_s6hgj_6af5516c_findindex_L000119_130_L000131 ' reg ARG ADDRG
+ if_nz jmp #\C_sjecj_6b0fa19f_findindex_L000119_128 ' NEI4
+ mov r2, ##@C_sjecj_6b0fa19f_findindex_L000119_130_L000131 ' reg ARG ADDRG
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaG__runerror
  add SP, #4 ' CALL addrg
-C_s6hgj_6af5516c_findindex_L000119_128
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+C_sjecj_6b0fa19f_findindex_L000119_128
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r20, r21
  adds r20, #16 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
@@ -904,7 +857,7 @@ C_s6hgj_6af5516c_findindex_L000119_128
  add r22, #1 ' ADDU4 coni
  mov r0, r22 ' ADDU
  add r0, r17 ' ADDU (3)
-C_s6hgj_6af5516c_findindex_L000119_120
+C_sjecj_6b0fa19f_findindex_L000119_120
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
@@ -932,7 +885,7 @@ C_luaH__next ' <symbol:luaH_next>
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgj_6af5516c_findindex_L000119
+ long @C_sjecj_6b0fa19f_findindex_L000119
  add SP, #12 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
  jmp #\@C_luaH__next_136 ' JUMPV addrg
@@ -1051,7 +1004,7 @@ C_luaH__next_132
 
 
  alignl ' align long
-C_s6hgl_6af5516c_freehash_L000145 ' <symbol:freehash>
+C_sjecl_6b0fa19f_freehash_L000145 ' <symbol:freehash>
  calld PA,#NEWF
  calld PA,#PSHM
  long $f00000 ' save registers
@@ -1061,7 +1014,7 @@ C_s6hgl_6af5516c_freehash_L000145 ' <symbol:freehash>
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  cmp r22,  #0 wz
- if_z jmp #\C_s6hgl_6af5516c_freehash_L000145_147 ' EQU4
+ if_z jmp #\C_sjecl_6b0fa19f_freehash_L000145_147 ' EQU4
  mov r22, #1 ' reg <- coni
  mov r20, r21
  adds r20, #7 ' ADDP4 coni
@@ -1078,14 +1031,14 @@ C_s6hgl_6af5516c_freehash_L000145 ' <symbol:freehash>
  calld PA,#CALA
  long @C_luaM__free_
  add SP, #8 ' CALL addrg
-C_s6hgl_6af5516c_freehash_L000145_147
-' C_s6hgl_6af5516c_freehash_L000145_146 ' (symbol refcount = 0)
+C_sjecl_6b0fa19f_freehash_L000145_147
+' C_sjecl_6b0fa19f_freehash_L000145_146 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgm_6af5516c_computesizes_L000149 ' <symbol:computesizes>
+C_sjecm_6b0fa19f_computesizes_L000149 ' <symbol:computesizes>
  calld PA,#PSHM
  long $fa8000 ' save registers
  mov r21, #0 ' reg <- coni
@@ -1093,8 +1046,8 @@ C_s6hgm_6af5516c_computesizes_L000149 ' <symbol:computesizes>
  mov r15, #0 ' reg <- coni
  mov r19, #0 ' reg <- coni
  mov r23, #1 ' reg <- coni
- jmp #\@C_s6hgm_6af5516c_computesizes_L000149_154 ' JUMPV addrg
-C_s6hgm_6af5516c_computesizes_L000149_151
+ jmp #\@C_sjecm_6b0fa19f_computesizes_L000149_154 ' JUMPV addrg
+C_sjecm_6b0fa19f_computesizes_L000149_151
  mov r22, r19
  shl r22, #2 ' LSHI4 coni
  adds r22, r3 ' ADDI/P (1)
@@ -1103,31 +1056,31 @@ C_s6hgm_6af5516c_computesizes_L000149_151
  mov r22, r23
  shr r22, #1 ' RSHU4 coni
  cmp r21, r22 wcz 
- if_be jmp #\C_s6hgm_6af5516c_computesizes_L000149_155 ' LEU4
+ if_be jmp #\C_sjecm_6b0fa19f_computesizes_L000149_155 ' LEU4
  mov r15, r23 ' CVI, CVU or LOAD
  mov r17, r21 ' CVI, CVU or LOAD
-C_s6hgm_6af5516c_computesizes_L000149_155
-' C_s6hgm_6af5516c_computesizes_L000149_152 ' (symbol refcount = 0)
+C_sjecm_6b0fa19f_computesizes_L000149_155
+' C_sjecm_6b0fa19f_computesizes_L000149_152 ' (symbol refcount = 0)
  adds r19, #1 ' ADDI4 coni
  shl r23, #1 ' LSHU4 coni
-C_s6hgm_6af5516c_computesizes_L000149_154
+C_sjecm_6b0fa19f_computesizes_L000149_154
  cmp r23,  #0 wz
- if_z jmp #\C_s6hgm_6af5516c_computesizes_L000149_157 ' EQU4
+ if_z jmp #\C_sjecm_6b0fa19f_computesizes_L000149_157 ' EQU4
  rdlong r22, r2 ' reg <- INDIRU4 reg
  mov r20, r23
  shr r20, #1 ' RSHU4 coni
  cmp r22, r20 wcz 
- if_a jmp #\C_s6hgm_6af5516c_computesizes_L000149_151 ' GTU4
-C_s6hgm_6af5516c_computesizes_L000149_157
+ if_a jmp #\C_sjecm_6b0fa19f_computesizes_L000149_151 ' GTU4
+C_sjecm_6b0fa19f_computesizes_L000149_157
  wrlong r17, r2 ' ASGNU4 reg reg
  mov r0, r15 ' CVI, CVU or LOAD
-' C_s6hgm_6af5516c_computesizes_L000149_150 ' (symbol refcount = 0)
+' C_sjecm_6b0fa19f_computesizes_L000149_150 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hgn_6af5516c_countint_L000158 ' <symbol:countint>
+C_sjecn_6b0fa19f_countint_L000158 ' <symbol:countint>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -1137,18 +1090,12 @@ C_s6hgn_6af5516c_countint_L000158 ' <symbol:countint>
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgi_6af5516c_arrayindex_L000115 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ long @C_sjeci_6b0fa19f_arrayindex_L000115 ' CALL addrg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  cmp r22,  #0 wz
- if_z jmp #\C_s6hgn_6af5516c_countint_L000158_160 ' EQU4
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ if_z jmp #\C_sjecn_6b0fa19f_countint_L000158_160 ' EQU4
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_luaO__ceillog2 ' CALL addrg
@@ -1159,17 +1106,17 @@ C_s6hgn_6af5516c_countint_L000158 ' <symbol:countint>
  add r20, #1 ' ADDU4 coni
  wrlong r20, r22 ' ASGNU4 reg reg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s6hgn_6af5516c_countint_L000158_159 ' JUMPV addrg
-C_s6hgn_6af5516c_countint_L000158_160
+ jmp #\@C_sjecn_6b0fa19f_countint_L000158_159 ' JUMPV addrg
+C_sjecn_6b0fa19f_countint_L000158_160
  mov r0, #0 ' reg <- coni
-C_s6hgn_6af5516c_countint_L000158_159
+C_sjecn_6b0fa19f_countint_L000158_159
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgo_6af5516c_numusearray_L000162 ' <symbol:numusearray>
+C_sjeco_6b0fa19f_numusearray_L000162 ' <symbol:numusearray>
  calld PA,#PSHM
  long $faa800 ' save registers
  mov r15, #0 ' reg <- coni
@@ -1179,17 +1126,17 @@ C_s6hgo_6af5516c_numusearray_L000162 ' <symbol:numusearray>
  rdlong r17, r22 ' reg <- INDIRU4 reg
  mov r21, #0 ' reg <- coni
  mov r19, #1 ' reg <- coni
- jmp #\@C_s6hgo_6af5516c_numusearray_L000162_167 ' JUMPV addrg
-C_s6hgo_6af5516c_numusearray_L000162_164
+ jmp #\@C_sjeco_6b0fa19f_numusearray_L000162_167 ' JUMPV addrg
+C_sjeco_6b0fa19f_numusearray_L000162_164
  mov r11, #0 ' reg <- coni
  mov r13, r19 ' CVI, CVU or LOAD
  cmp r13, r17 wcz 
- if_be jmp #\C_s6hgo_6af5516c_numusearray_L000162_175 ' LEU4
+ if_be jmp #\C_sjeco_6b0fa19f_numusearray_L000162_175 ' LEU4
  mov r13, r17 ' CVI, CVU or LOAD
  cmp r23, r13 wcz 
- if_be jmp #\C_s6hgo_6af5516c_numusearray_L000162_175 ' LEU4
- jmp #\@C_s6hgo_6af5516c_numusearray_L000162_166 ' JUMPV addrg
-C_s6hgo_6af5516c_numusearray_L000162_172
+ if_be jmp #\C_sjeco_6b0fa19f_numusearray_L000162_175 ' LEU4
+ jmp #\@C_sjeco_6b0fa19f_numusearray_L000162_166 ' JUMPV addrg
+C_sjeco_6b0fa19f_numusearray_L000162_172
  mov r22, r23
  sub r22, #1 ' SUBU4 coni
  shl r22, #3 ' LSHU4 coni
@@ -1201,14 +1148,14 @@ C_s6hgo_6af5516c_numusearray_L000162_172
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_z jmp #\C_s6hgo_6af5516c_numusearray_L000162_176 ' EQI4
+ if_z jmp #\C_sjeco_6b0fa19f_numusearray_L000162_176 ' EQI4
  add r11, #1 ' ADDU4 coni
-C_s6hgo_6af5516c_numusearray_L000162_176
-' C_s6hgo_6af5516c_numusearray_L000162_173 ' (symbol refcount = 0)
+C_sjeco_6b0fa19f_numusearray_L000162_176
+' C_sjeco_6b0fa19f_numusearray_L000162_173 ' (symbol refcount = 0)
  add r23, #1 ' ADDU4 coni
-C_s6hgo_6af5516c_numusearray_L000162_175
+C_sjeco_6b0fa19f_numusearray_L000162_175
  cmp r23, r13 wcz 
- if_be jmp #\C_s6hgo_6af5516c_numusearray_L000162_172 ' LEU4
+ if_be jmp #\C_sjeco_6b0fa19f_numusearray_L000162_172 ' LEU4
  mov r22, r21
  shl r22, #2 ' LSHI4 coni
  adds r22, r2 ' ADDI/P (1)
@@ -1216,21 +1163,21 @@ C_s6hgo_6af5516c_numusearray_L000162_175
  add r20, r11 ' ADDU (1)
  wrlong r20, r22 ' ASGNU4 reg reg
  add r15, r11 ' ADDU (1)
-' C_s6hgo_6af5516c_numusearray_L000162_165 ' (symbol refcount = 0)
+' C_sjeco_6b0fa19f_numusearray_L000162_165 ' (symbol refcount = 0)
  adds r21, #1 ' ADDI4 coni
  shl r19, #1 ' LSHU4 coni
-C_s6hgo_6af5516c_numusearray_L000162_167
+C_sjeco_6b0fa19f_numusearray_L000162_167
  cmps r21,  #31 wcz
- if_be jmp #\C_s6hgo_6af5516c_numusearray_L000162_164 ' LEI4
-C_s6hgo_6af5516c_numusearray_L000162_166
+ if_be jmp #\C_sjeco_6b0fa19f_numusearray_L000162_164 ' LEI4
+C_sjeco_6b0fa19f_numusearray_L000162_166
  mov r0, r15 ' CVI, CVU or LOAD
-' C_s6hgo_6af5516c_numusearray_L000162_163 ' (symbol refcount = 0)
+' C_sjeco_6b0fa19f_numusearray_L000162_163 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hgp_6af5516c_numusehash_L000178 ' <symbol:numusehash>
+C_sjecp_6b0fa19f_numusehash_L000178 ' <symbol:numusehash>
  calld PA,#NEWF
  calld PA,#PSHM
  long $faa800 ' save registers
@@ -1245,8 +1192,8 @@ C_s6hgp_6af5516c_numusehash_L000178 ' <symbol:numusehash>
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  mov r17, r22 ' LSHI/U
  shl r17, r20 ' LSHI/U (3)
- jmp #\@C_s6hgp_6af5516c_numusehash_L000178_181 ' JUMPV addrg
-C_s6hgp_6af5516c_numusehash_L000178_180
+ jmp #\@C_sjecp_6b0fa19f_numusehash_L000178_181 ' JUMPV addrg
+C_sjecp_6b0fa19f_numusehash_L000178_180
  mov r22, r17
  shl r22, #4 ' LSHI4 coni
  mov r20, r23
@@ -1259,12 +1206,12 @@ C_s6hgp_6af5516c_numusehash_L000178_180
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_z jmp #\C_s6hgp_6af5516c_numusehash_L000178_183 ' EQI4
+ if_z jmp #\C_sjecp_6b0fa19f_numusehash_L000178_183 ' EQI4
  mov r22, r11
  adds r22, #5 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #3 wz
- if_nz jmp #\C_s6hgp_6af5516c_numusehash_L000178_185 ' NEI4
+ if_nz jmp #\C_sjecp_6b0fa19f_numusehash_L000178_185 ' NEI4
  mov r2, r21 ' CVI, CVU or LOAD
  mov r22, r11
  adds r22, #12 ' ADDP4 coni
@@ -1272,30 +1219,30 @@ C_s6hgp_6af5516c_numusehash_L000178_180
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgn_6af5516c_countint_L000158
+ long @C_sjecn_6b0fa19f_countint_L000158
  add SP, #4 ' CALL addrg
  adds r13, r0 ' ADDI/P (1)
-C_s6hgp_6af5516c_numusehash_L000178_185
+C_sjecp_6b0fa19f_numusehash_L000178_185
  adds r15, #1 ' ADDI4 coni
-C_s6hgp_6af5516c_numusehash_L000178_183
-C_s6hgp_6af5516c_numusehash_L000178_181
+C_sjecp_6b0fa19f_numusehash_L000178_183
+C_sjecp_6b0fa19f_numusehash_L000178_181
  mov r22, r17 ' CVI, CVU or LOAD
  mov r17, r22
  subs r17, #1 ' SUBI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hgp_6af5516c_numusehash_L000178_180 ' NEI4
+ if_nz jmp #\C_sjecp_6b0fa19f_numusehash_L000178_180 ' NEI4
  rdlong r22, r19 ' reg <- INDIRU4 reg
  mov r20, r13 ' CVI, CVU or LOAD
  add r22, r20 ' ADDU (1)
  wrlong r22, r19 ' ASGNU4 reg reg
  mov r0, r15 ' CVI, CVU or LOAD
-' C_s6hgp_6af5516c_numusehash_L000178_179 ' (symbol refcount = 0)
+' C_sjecp_6b0fa19f_numusehash_L000178_179 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgq_6af5516c_setnodevector_L000187 ' <symbol:setnodevector>
+C_sjecq_6b0fa19f_setnodevector_L000187 ' <symbol:setnodevector>
  calld PA,#NEWF
  calld PA,#PSHM
  long $fea000 ' save registers
@@ -1303,10 +1250,10 @@ C_s6hgq_6af5516c_setnodevector_L000187 ' <symbol:setnodevector>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  cmp r19,  #0 wz
- if_nz jmp #\C_s6hgq_6af5516c_setnodevector_L000187_189  ' NEU4
+ if_nz jmp #\C_sjecq_6b0fa19f_setnodevector_L000187_189  ' NEU4
  mov r22, r21
  adds r22, #16 ' ADDP4 coni
- mov r20, ##@C_s6hg_6af5516c_dummynode__L000015 ' reg <- addrg
+ mov r20, ##@C_sjec_6b0fa19f_dummynode__L000015 ' reg <- addrg
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r22, r21
  adds r22, #7 ' ADDP4 coni
@@ -1316,29 +1263,29 @@ C_s6hgq_6af5516c_setnodevector_L000187 ' <symbol:setnodevector>
  adds r22, #20 ' ADDP4 coni
  mov r20, ##0 ' reg <- con
  wrlong r20, r22 ' ASGNP4 reg reg
- jmp #\@C_s6hgq_6af5516c_setnodevector_L000187_190 ' JUMPV addrg
-C_s6hgq_6af5516c_setnodevector_L000187_189
+ jmp #\@C_sjecq_6b0fa19f_setnodevector_L000187_190 ' JUMPV addrg
+C_sjecq_6b0fa19f_setnodevector_L000187_189
  mov r2, r19 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_luaO__ceillog2 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
  cmps r15,  #30 wcz
- if_a jmp #\C_s6hgq_6af5516c_setnodevector_L000187_193 ' GTI4
+ if_a jmp #\C_sjecq_6b0fa19f_setnodevector_L000187_193 ' GTI4
  mov r22, #1 ' reg <- coni
  shl r22, r15 ' LSHI/U (1)
  mov r20, ##$fffffff ' reg <- con
  cmp r22, r20 wcz 
- if_be jmp #\C_s6hgq_6af5516c_setnodevector_L000187_191 ' LEU4
-C_s6hgq_6af5516c_setnodevector_L000187_193
- mov r2, ##@C_s6hgq_6af5516c_setnodevector_L000187_194_L000195 ' reg ARG ADDRG
+ if_be jmp #\C_sjecq_6b0fa19f_setnodevector_L000187_191 ' LEU4
+C_sjecq_6b0fa19f_setnodevector_L000187_193
+ mov r2, ##@C_sjecq_6b0fa19f_setnodevector_L000187_194_L000195 ' reg ARG ADDRG
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaG__runerror
  add SP, #4 ' CALL addrg
-C_s6hgq_6af5516c_setnodevector_L000187_191
+C_sjecq_6b0fa19f_setnodevector_L000187_191
  mov r22, #1 ' reg <- coni
  shl r22, r15 ' LSHI/U (1)
  mov r19, r22 ' CVI, CVU or LOAD
@@ -1355,8 +1302,8 @@ C_s6hgq_6af5516c_setnodevector_L000187_191
  adds r20, #16 ' ADDP4 coni
  wrlong r0, r20 ' ASGNP4 reg reg
  mov r17, #0 ' reg <- coni
- jmp #\@C_s6hgq_6af5516c_setnodevector_L000187_199 ' JUMPV addrg
-C_s6hgq_6af5516c_setnodevector_L000187_196
+ jmp #\@C_sjecq_6b0fa19f_setnodevector_L000187_199 ' JUMPV addrg
+C_sjecq_6b0fa19f_setnodevector_L000187_196
  mov r22, r17
  shl r22, #4 ' LSHI4 coni
  mov r20, r21
@@ -1376,12 +1323,12 @@ C_s6hgq_6af5516c_setnodevector_L000187_196
  adds r22, #4 ' ADDP4 coni
  mov r20, #16 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
-' C_s6hgq_6af5516c_setnodevector_L000187_197 ' (symbol refcount = 0)
+' C_sjecq_6b0fa19f_setnodevector_L000187_197 ' (symbol refcount = 0)
  adds r17, #1 ' ADDI4 coni
-C_s6hgq_6af5516c_setnodevector_L000187_199
+C_sjecq_6b0fa19f_setnodevector_L000187_199
  mov r22, r19 ' CVI, CVU or LOAD
  cmps r17, r22 wcz
- if_b jmp #\C_s6hgq_6af5516c_setnodevector_L000187_196 ' LTI4
+ if_b jmp #\C_sjecq_6b0fa19f_setnodevector_L000187_196 ' LTI4
  mov r22, r21
  adds r22, #7 ' ADDP4 coni
  mov r20, r15 ' CVI, CVU or LOAD
@@ -1395,14 +1342,14 @@ C_s6hgq_6af5516c_setnodevector_L000187_199
  rdlong r18, r18 ' reg <- INDIRP4 reg
  adds r20, r18 ' ADDI/P (1)
  wrlong r20, r22 ' ASGNP4 reg reg
-C_s6hgq_6af5516c_setnodevector_L000187_190
-' C_s6hgq_6af5516c_setnodevector_L000187_188 ' (symbol refcount = 0)
+C_sjecq_6b0fa19f_setnodevector_L000187_190
+' C_sjecq_6b0fa19f_setnodevector_L000187_188 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgs_6af5516c_reinsert_L000200 ' <symbol:reinsert>
+C_sjecs_6b0fa19f_reinsert_L000200 ' <symbol:reinsert>
  calld PA,#NEWF
  sub SP, #8
  calld PA,#PSHM
@@ -1417,8 +1364,8 @@ C_s6hgs_6af5516c_reinsert_L000200 ' <symbol:reinsert>
  mov r15, r22 ' LSHI/U
  shl r15, r20 ' LSHI/U (3)
  mov r17, #0 ' reg <- coni
- jmp #\@C_s6hgs_6af5516c_reinsert_L000200_205 ' JUMPV addrg
-C_s6hgs_6af5516c_reinsert_L000200_202
+ jmp #\@C_sjecs_6b0fa19f_reinsert_L000200_205 ' JUMPV addrg
+C_sjecs_6b0fa19f_reinsert_L000200_202
  mov r22, r17
  shl r22, #4 ' LSHI4 coni
  mov r20, r21
@@ -1431,9 +1378,10 @@ C_s6hgs_6af5516c_reinsert_L000200_202
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_z jmp #\C_s6hgs_6af5516c_reinsert_L000200_206 ' EQI4
- mov r11, FP
- sub r11, #-(-12) ' reg <- addrli
+ if_z jmp #\C_sjecs_6b0fa19f_reinsert_L000200_206 ' EQI4
+ mov r11, ##-12
+ adds r11, FP
+ ' reg <- addrl
  mov r9, r13 ' CVI, CVU or LOAD
  mov r0, r11 ' CVI, CVU or LOAD
  mov r1, r9
@@ -1456,20 +1404,20 @@ C_s6hgs_6af5516c_reinsert_L000200_202
  calld PA,#CALA
  long @C_luaH__set
  add SP, #12 ' CALL addrg
-C_s6hgs_6af5516c_reinsert_L000200_206
-' C_s6hgs_6af5516c_reinsert_L000200_203 ' (symbol refcount = 0)
+C_sjecs_6b0fa19f_reinsert_L000200_206
+' C_sjecs_6b0fa19f_reinsert_L000200_203 ' (symbol refcount = 0)
  adds r17, #1 ' ADDI4 coni
-C_s6hgs_6af5516c_reinsert_L000200_205
+C_sjecs_6b0fa19f_reinsert_L000200_205
  cmps r17, r15 wcz
- if_b jmp #\C_s6hgs_6af5516c_reinsert_L000200_202 ' LTI4
-' C_s6hgs_6af5516c_reinsert_L000200_201 ' (symbol refcount = 0)
+ if_b jmp #\C_sjecs_6b0fa19f_reinsert_L000200_202 ' LTI4
+' C_sjecs_6b0fa19f_reinsert_L000200_201 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hgt_6af5516c_exchangehashpart_L000208 ' <symbol:exchangehashpart>
+C_sject_6b0fa19f_exchangehashpart_L000208 ' <symbol:exchangehashpart>
  calld PA,#NEWF
  sub SP, #12
  calld PA,#PSHM
@@ -1477,21 +1425,15 @@ C_s6hgt_6af5516c_exchangehashpart_L000208 ' <symbol:exchangehashpart>
  mov r22, r3
  adds r22, #7 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- INDIRU1 reg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
  mov r22, r3
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
  mov r22, r3
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNP4 addrl4 reg
  mov r22, r3
  adds r22, #7 ' ADDP4 coni
  mov r20, r2
@@ -1512,23 +1454,17 @@ C_s6hgt_6af5516c_exchangehashpart_L000208 ' <symbol:exchangehashpart>
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r22, r2
  adds r22, #7 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdbyte r20, r20 ' reg <- INDIRU1 reg
+ rdbyte r20, PTRB[-8]   ' reg <- INDIRU1 addrl1
  wrbyte r20, r22 ' ASGNU1 reg reg
  mov r22, r2
  adds r22, #16 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r22, r2
  adds r22, #20 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  wrlong r20, r22 ' ASGNP4 reg reg
-' C_s6hgt_6af5516c_exchangehashpart_L000208_209 ' (symbol refcount = 0)
+' C_sject_6b0fa19f_exchangehashpart_L000208_209 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize
  calld PA,#RETF
@@ -1549,7 +1485,7 @@ C_luaH__resize ' <symbol:luaH_resize>
  mov r2, r21 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgg_6af5516c_setlimittosize_L000103 ' CALL addrg
+ long @C_sjecg_6b0fa19f_setlimittosize_L000103 ' CALL addrg
  mov r13, r0 ' CVI, CVU or LOAD
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, FP
@@ -1558,7 +1494,7 @@ C_luaH__resize ' <symbol:luaH_resize>
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgq_6af5516c_setnodevector_L000187
+ long @C_sjecq_6b0fa19f_setnodevector_L000187
  add SP, #8 ' CALL addrg
  cmp r19, r13 wcz 
  if_ae jmp #\C_luaH__resize_211 ' GEU4
@@ -1571,7 +1507,7 @@ C_luaH__resize ' <symbol:luaH_resize>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgt_6af5516c_exchangehashpart_L000208
+ long @C_sject_6b0fa19f_exchangehashpart_L000208
  add SP, #4 ' CALL addrg
  mov r15, r19 ' CVI, CVU or LOAD
  jmp #\@C_luaH__resize_216 ' JUMPV addrg
@@ -1619,7 +1555,7 @@ C_luaH__resize_216
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgt_6af5516c_exchangehashpart_L000208
+ long @C_sject_6b0fa19f_exchangehashpart_L000208
  add SP, #4 ' CALL addrg
 C_luaH__resize_211
  mov r2, r19
@@ -1648,7 +1584,7 @@ C_luaH__resize_211
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgl_6af5516c_freehash_L000145
+ long @C_sjecl_6b0fa19f_freehash_L000145
  add SP, #4 ' CALL addrg
  mov r2, #4 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
@@ -1664,7 +1600,7 @@ C_luaH__resize_219
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgt_6af5516c_exchangehashpart_L000208
+ long @C_sject_6b0fa19f_exchangehashpart_L000208
  add SP, #4 ' CALL addrg
  mov r22, r21
  adds r22, #12 ' ADDP4 coni
@@ -1696,7 +1632,7 @@ C_luaH__resize_224
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgs_6af5516c_reinsert_L000200
+ long @C_sjecs_6b0fa19f_reinsert_L000200
  add SP, #8 ' CALL addrg
  mov r2, FP
  sub r2, #-(-36) ' reg ARG ADDRLi
@@ -1704,7 +1640,7 @@ C_luaH__resize_224
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgl_6af5516c_freehash_L000145
+ long @C_sjecl_6b0fa19f_freehash_L000145
  add SP, #4 ' CALL addrg
 ' C_luaH__resize_210 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
@@ -1738,12 +1674,8 @@ C_luaH__resizearray_227
  mov r17, r22 ' LSHI/U
  shl r17, r20 ' LSHI/U (3)
 C_luaH__resizearray_228
- mov RI, FP
- sub RI, #-(-8)
- wrlong r17, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r17, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r21 ' CVI, CVU or LOAD
@@ -1760,44 +1692,47 @@ C_luaH__resizearray_228
 
 
  alignl ' align long
-C_s6hgu_6af5516c_rehash_L000229 ' <symbol:rehash>
+C_sjecu_6b0fa19f_rehash_L000229 ' <symbol:rehash>
  calld PA,#NEWF
  sub SP, #136
  calld PA,#PSHM
- long $fa8000 ' save registers
+ long $fe8000 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov r17, #0 ' reg <- coni
-C_s6hgu_6af5516c_rehash_L000229_231
+C_sjecu_6b0fa19f_rehash_L000229_231
  mov r22, r17
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-132) ' reg <- addrli
+ mov r20, ##-132
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, #0 ' reg <- coni
  wrlong r20, r22 ' ASGNU4 reg reg
-' C_s6hgu_6af5516c_rehash_L000229_232 ' (symbol refcount = 0)
+' C_sjecu_6b0fa19f_rehash_L000229_232 ' (symbol refcount = 0)
  adds r17, #1 ' ADDI4 coni
  cmps r17,  #31 wcz
- if_be jmp #\C_s6hgu_6af5516c_rehash_L000229_231 ' LEI4
+ if_be jmp #\C_sjecu_6b0fa19f_rehash_L000229_231 ' LEI4
  mov r2, r21 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgg_6af5516c_setlimittosize_L000103 ' CALL addrg
+ long @C_sjecg_6b0fa19f_setlimittosize_L000103 ' CALL addrg
  mov r2, FP
  sub r2, #-(-132) ' reg ARG ADDRLi
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgo_6af5516c_numusearray_L000162
+ long @C_sjeco_6b0fa19f_numusearray_L000162
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-136)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-136) ' reg <- addrli
+ mov r20, ##-136
+ adds r20, FP
+ ' reg <- addrl
+ wrlong r0, r20 ' ASGNU4 reg reg
+ mov r22, ##-136
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  mov r15, r22 ' CVI, CVU or LOAD
  mov r2, FP
@@ -1808,31 +1743,33 @@ C_s6hgu_6af5516c_rehash_L000229_231
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgp_6af5516c_numusehash_L000178
+ long @C_sjecp_6b0fa19f_numusehash_L000178
  add SP, #8 ' CALL addrg
  adds r15, r0 ' ADDI/P (1)
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #3 wz
- if_nz jmp #\C_s6hgu_6af5516c_rehash_L000229_235 ' NEI4
+ if_nz jmp #\C_sjecu_6b0fa19f_rehash_L000229_235 ' NEI4
  mov r2, FP
  sub r2, #-(-132) ' reg ARG ADDRLi
  rdlong r3, r19 ' reg <- INDIRI4 reg
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgn_6af5516c_countint_L000158
+ long @C_sjecn_6b0fa19f_countint_L000158
  add SP, #4 ' CALL addrg
- mov r20, FP
- sub r20, #-(-136) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ mov r20, ##-136
+ adds r20, FP
+ ' reg <- addrl
+ mov r18, ##-136
+ adds r18, FP
+ ' reg <- addrl
+ rdlong r18, r18 ' reg <- INDIRU4 reg
  mov r22, r0 ' CVI, CVU or LOAD
- add r22, r20 ' ADDU (2)
- mov RI, FP
- sub RI, #-(-136)
- wrlong r22, RI ' ASGNU4 addrli reg
-C_s6hgu_6af5516c_rehash_L000229_235
+ add r22, r18 ' ADDU (2)
+ wrlong r22, r20 ' ASGNU4 reg reg
+C_sjecu_6b0fa19f_rehash_L000229_235
  adds r15, #1 ' ADDI4 coni
  mov r2, FP
  sub r2, #-(-136) ' reg ARG ADDRLi
@@ -1841,14 +1778,16 @@ C_s6hgu_6af5516c_rehash_L000229_235
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgm_6af5516c_computesizes_L000149
+ long @C_sjecm_6b0fa19f_computesizes_L000149
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-140)
- wrlong r0, RI ' ASGNU4 addrli reg
+ mov r20, ##-140
+ adds r20, FP
+ ' reg <- addrl
+ wrlong r0, r20 ' ASGNU4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-136) ' reg <- addrli
+ mov r20, ##-136
+ adds r20, FP
+ ' reg <- addrl
  rdlong r20, r20 ' reg <- INDIRU4 reg
  mov r2, r22 ' SUBU
  sub r2, r20 ' SUBU (3)
@@ -1862,7 +1801,7 @@ C_s6hgu_6af5516c_rehash_L000229_235
  calld PA,#CALA
  long @C_luaH__resize
  add SP, #12 ' CALL addrg
-' C_s6hgu_6af5516c_rehash_L000229_230 ' (symbol refcount = 0)
+' C_sjecu_6b0fa19f_rehash_L000229_230 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #136 ' framesize
  calld PA,#RETF
@@ -1885,12 +1824,8 @@ C_luaH__new ' <symbol:luaH_new>
  calld PA,#CALA
  long @C_luaC__newobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r21, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r21, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r22, r21
  adds r22, #24 ' ADDP4 coni
  mov r20, ##0 ' reg <- con
@@ -1913,7 +1848,7 @@ C_luaH__new ' <symbol:luaH_new>
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgq_6af5516c_setnodevector_L000187
+ long @C_sjecq_6b0fa19f_setnodevector_L000187
  add SP, #8 ' CALL addrg
  mov r0, r21 ' CVI, CVU or LOAD
 ' C_luaH__new_237 ' (symbol refcount = 0)
@@ -1936,7 +1871,7 @@ C_luaH__free ' <symbol:luaH_free>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgl_6af5516c_freehash_L000145
+ long @C_sjecl_6b0fa19f_freehash_L000145
  add SP, #4 ' CALL addrg
  mov r2, r21 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -1967,16 +1902,16 @@ C_luaH__free ' <symbol:luaH_free>
 
 
  alignl ' align long
-C_s6hgv_6af5516c_getfreepos_L000239 ' <symbol:getfreepos>
+C_sjecv_6b0fa19f_getfreepos_L000239 ' <symbol:getfreepos>
  calld PA,#PSHM
  long $540000 ' save registers
  mov r22, r2
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  cmp r22,  #0 wz
- if_z jmp #\C_s6hgv_6af5516c_getfreepos_L000239_241 ' EQU4
- jmp #\@C_s6hgv_6af5516c_getfreepos_L000239_244 ' JUMPV addrg
-C_s6hgv_6af5516c_getfreepos_L000239_243
+ if_z jmp #\C_sjecv_6b0fa19f_getfreepos_L000239_241 ' EQU4
+ jmp #\@C_sjecv_6b0fa19f_getfreepos_L000239_244 ' JUMPV addrg
+C_sjecv_6b0fa19f_getfreepos_L000239_243
  mov r22, r2
  adds r22, #20 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRP4 reg
@@ -1989,13 +1924,13 @@ C_s6hgv_6af5516c_getfreepos_L000239_243
  adds r22, #5 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hgv_6af5516c_getfreepos_L000239_246 ' NEI4
+ if_nz jmp #\C_sjecv_6b0fa19f_getfreepos_L000239_246 ' NEI4
  mov r22, r2
  adds r22, #20 ' ADDP4 coni
  rdlong r0, r22 ' reg <- INDIRP4 reg
- jmp #\@C_s6hgv_6af5516c_getfreepos_L000239_240 ' JUMPV addrg
-C_s6hgv_6af5516c_getfreepos_L000239_246
-C_s6hgv_6af5516c_getfreepos_L000239_244
+ jmp #\@C_sjecv_6b0fa19f_getfreepos_L000239_240 ' JUMPV addrg
+C_sjecv_6b0fa19f_getfreepos_L000239_246
+C_sjecv_6b0fa19f_getfreepos_L000239_244
  mov r22, r2
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
@@ -2003,16 +1938,16 @@ C_s6hgv_6af5516c_getfreepos_L000239_244
  adds r20, #16 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  cmp r22, r20 wcz 
- if_a jmp #\C_s6hgv_6af5516c_getfreepos_L000239_243 ' GTU4
-C_s6hgv_6af5516c_getfreepos_L000239_241
+ if_a jmp #\C_sjecv_6b0fa19f_getfreepos_L000239_243 ' GTU4
+C_sjecv_6b0fa19f_getfreepos_L000239_241
  mov r0, ##0 ' RET con
-C_s6hgv_6af5516c_getfreepos_L000239_240
+C_sjecv_6b0fa19f_getfreepos_L000239_240
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_s6hg10_6af5516c_luaH__newkey_L000248 ' <symbol:luaH_newkey>
+C_sjec10_6b0fa19f_luaH__newkey_L000248 ' <symbol:luaH_newkey>
  calld PA,#NEWF
  sub SP, #20
  calld PA,#PSHM
@@ -2026,92 +1961,80 @@ C_s6hg10_6af5516c_luaH__newkey_L000248 ' <symbol:luaH_newkey>
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_250 ' NEI4
- mov r2, ##@C_s6hg10_6af5516c_luaH__newkey_L000248_252_L000253 ' reg ARG ADDRG
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_250 ' NEI4
+ mov r2, ##@C_sjec10_6b0fa19f_luaH__newkey_L000248_252_L000253 ' reg ARG ADDRG
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaG__runerror
  add SP, #4 ' CALL addrg
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_251 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_250
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_251 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_250
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #19 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_254 ' NEI4
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_254 ' NEI4
  rdlong r22, r19 ' reg <- INDIRF4 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNF4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNF4 addrl4 reg
  mov r2, #0 ' reg ARG coni
  mov r3, FP
  sub r3, #-(-20) ' reg ARG ADDRLi
- mov RI, FP
- sub RI, #-(-16)
- rdlong r4, RI ' reg ARG INDIR ADDRLi
+ rdlong r4, PTRB[-16/4] ' reg <- INDIRF4 addrl4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaV__flttointeger
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_256 ' EQI4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_256 ' EQI4
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-24/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  mov r20, #3 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
- mov r19, FP
- sub r19, #-(-12) ' reg <- addrli
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_257 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_256
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ mov r19, ##-12
+ adds r19, FP
+ ' reg <- addrl
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_257 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_256
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_258 ' EQF4
- mov r2, ##@C_s6hg10_6af5516c_luaH__newkey_L000248_260_L000261 ' reg ARG ADDRG
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_258 ' EQF4
+ mov r2, ##@C_sjec10_6b0fa19f_luaH__newkey_L000248_260_L000261 ' reg ARG ADDRG
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaG__runerror
  add SP, #4 ' CALL addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_258
-C_s6hg10_6af5516c_luaH__newkey_L000248_257
-C_s6hg10_6af5516c_luaH__newkey_L000248_254
-C_s6hg10_6af5516c_luaH__newkey_L000248_251
+C_sjec10_6b0fa19f_luaH__newkey_L000248_258
+C_sjec10_6b0fa19f_luaH__newkey_L000248_257
+C_sjec10_6b0fa19f_luaH__newkey_L000248_254
+C_sjec10_6b0fa19f_luaH__newkey_L000248_251
  mov r22, r17
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_262 ' NEI4
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_249 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_262
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_262 ' NEI4
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_249 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_262
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg6_6af5516c_mainpositionT_V__L000034
+ long @C_sjec6_6b0fa19f_mainpositionT_V__L000034
  add SP, #4 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
  mov r22, r15
@@ -2119,28 +2042,28 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_262
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_266 ' NEI4
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_266 ' NEI4
  mov r22, r21
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  cmp r22,  #0 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_264  ' NEU4
-C_s6hg10_6af5516c_luaH__newkey_L000248_266
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_264  ' NEU4
+C_sjec10_6b0fa19f_luaH__newkey_L000248_266
  mov r2, r21 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgv_6af5516c_getfreepos_L000239 ' CALL addrg
+ long @C_sjecv_6b0fa19f_getfreepos_L000239 ' CALL addrg
  mov r11, r0 ' CVI, CVU or LOAD
  mov r22, r11 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_267  ' NEU4
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_267  ' NEU4
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgu_6af5516c_rehash_L000229
+ long @C_sjecu_6b0fa19f_rehash_L000229
  add SP, #8 ' CALL addrg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
@@ -2151,28 +2074,28 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_266
  calld PA,#CALA
  long @C_luaH__set
  add SP, #12 ' CALL addrg
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_249 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_267
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_249 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_267
  mov r2, r15 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgb_6af5516c_mainpositionfromnode_L000056
+ long @C_sjecb_6b0fa19f_mainpositionfromnode_L000056
  add SP, #4 ' CALL addrg
  mov r13, r0 ' CVI, CVU or LOAD
  mov r22, r13 ' CVI, CVU or LOAD
  mov r20, r15 ' CVI, CVU or LOAD
  cmp r22, r20 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_269 ' EQU4
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_272 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_271
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_269 ' EQU4
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_272 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_271
  mov r22, r13
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
  shl r22, #4 ' LSHI4 coni
  adds r13, r22 ' ADDI/P (2)
-C_s6hg10_6af5516c_luaH__newkey_L000248_272
+C_sjec10_6b0fa19f_luaH__newkey_L000248_272
  mov r22, r13
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
@@ -2180,7 +2103,7 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_272
  adds r22, r13 ' ADDI/P (1)
  mov r20, r15 ' CVI, CVU or LOAD
  cmp r22, r20 wz
- if_nz jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_271  ' NEU4
+ if_nz jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_271  ' NEU4
  mov r22, r13
  adds r22, #8 ' ADDP4 coni
  mov r20, r11 ' CVI, CVU or LOAD
@@ -2199,7 +2122,7 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_272
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
  cmps r22,  #0 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_274 ' EQI4
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_274 ' EQI4
  mov r22, r11
  adds r22, #8 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRI4 reg
@@ -2216,18 +2139,18 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_272
  adds r22, #8 ' ADDP4 coni
  mov r20, #0 ' reg <- coni
  wrlong r20, r22 ' ASGNI4 reg reg
-C_s6hg10_6af5516c_luaH__newkey_L000248_274
+C_sjec10_6b0fa19f_luaH__newkey_L000248_274
  mov r22, r15
  adds r22, #4 ' ADDP4 coni
  mov r20, #16 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_270 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_269
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_270 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_269
  mov r22, r15
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
  cmps r22,  #0 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_276 ' EQI4
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_276 ' EQI4
  mov r22, r11
  adds r22, #8 ' ADDP4 coni
  mov r20, r15
@@ -2242,8 +2165,8 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_269
  mov r1, r18 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
  wrlong r0, r22 ' ASGNI4 reg reg
-C_s6hg10_6af5516c_luaH__newkey_L000248_276
-' C_s6hg10_6af5516c_luaH__newkey_L000248_277 ' (symbol refcount = 0)
+C_sjec10_6b0fa19f_luaH__newkey_L000248_276
+' C_sjec10_6b0fa19f_luaH__newkey_L000248_277 ' (symbol refcount = 0)
  mov r22, r15
  adds r22, #8 ' ADDP4 coni
  mov r20, r11 ' CVI, CVU or LOAD
@@ -2255,8 +2178,8 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_276
  calld PA,#DIVS ' DIVI
  wrlong r0, r22 ' ASGNI4 reg reg
  mov r15, r11 ' CVI, CVU or LOAD
-C_s6hg10_6af5516c_luaH__newkey_L000248_270
-C_s6hg10_6af5516c_luaH__newkey_L000248_264
+C_sjec10_6b0fa19f_luaH__newkey_L000248_270
+C_sjec10_6b0fa19f_luaH__newkey_L000248_264
  mov r13, r15 ' CVI, CVU or LOAD
  mov r11, r19 ' CVI, CVU or LOAD
  mov r0, r13
@@ -2275,20 +2198,20 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_264
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #64 ' BANDI4 coni
  cmps r22,  #0 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_279 ' EQI4
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_279 ' EQI4
  mov r22, #0 ' reg <- coni
  mov r20, r21
  adds r20, #5 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  and r20, #32 ' BANDI4 coni
  cmps r20, r22 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_279 ' EQI4
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_279 ' EQI4
  rdlong r20, r19 ' reg <- INDIRP4 reg
  adds r20, #5 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  and r20, #24 ' BANDI4 coni
  cmps r20, r22 wz
- if_z jmp #\C_s6hg10_6af5516c_luaH__newkey_L000248_279 ' EQI4
+ if_z jmp #\C_sjec10_6b0fa19f_luaH__newkey_L000248_279 ' EQI4
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -2296,9 +2219,9 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_264
  calld PA,#CALA
  long @C_luaC__barrierback_
  add SP, #4 ' CALL addrg
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_279 ' JUMPV addrg
- jmp #\@C_s6hg10_6af5516c_luaH__newkey_L000248_279 ' JUMPV addrg
-C_s6hg10_6af5516c_luaH__newkey_L000248_279
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_279 ' JUMPV addrg
+ jmp #\@C_sjec10_6b0fa19f_luaH__newkey_L000248_279 ' JUMPV addrg
+C_sjec10_6b0fa19f_luaH__newkey_L000248_279
  mov r13, r15 ' CVI, CVU or LOAD
  mov r11, r17 ' CVI, CVU or LOAD
  mov r0, r13 ' CVI, CVU or LOAD
@@ -2311,7 +2234,7 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_279
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
-C_s6hg10_6af5516c_luaH__newkey_L000248_249
+C_sjec10_6b0fa19f_luaH__newkey_L000248_249
  calld PA,#POPM ' restore registers
  add SP, #20 ' framesize
  calld PA,#RETF
@@ -2376,7 +2299,7 @@ C_luaH__getint_285
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg2_6af5516c_hashint_L000017
+ long @C_sjec2_6b0fa19f_hashint_L000017
  add SP, #4 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
 C_luaH__getint_287
@@ -2405,7 +2328,7 @@ C_luaH__getint_293
  adds r17, r22 ' ADDI/P (2)
  jmp #\@C_luaH__getint_287 ' JUMPV addrg
 C_luaH__getint_289
- mov r0, ##@C_s6hg1_6af5516c_absentkey_L000016 ' reg <- addrg
+ mov r0, ##@C_sjec1_6b0fa19f_absentkey_L000016 ' reg <- addrg
 C_luaH__getint_282
  calld PA,#POPM ' restore registers
  calld PA,#RETF
@@ -2453,7 +2376,7 @@ C_luaH__getshortstr_300
  rdlong r21, r22 ' reg <- INDIRI4 reg
  cmps r21,  #0 wz
  if_nz jmp #\C_luaH__getshortstr_302 ' NEI4
- mov r0, ##@C_s6hg1_6af5516c_absentkey_L000016 ' reg <- addrg
+ mov r0, ##@C_sjec1_6b0fa19f_absentkey_L000016 ' reg <- addrg
  jmp #\@C_luaH__getshortstr_295 ' JUMPV addrg
 C_luaH__getshortstr_302
  mov r22, r21
@@ -2491,28 +2414,17 @@ C_luaH__getstr ' <symbol:luaH_getstr>
  mov r22, r0 ' CVI, CVU or LOAD
  jmp #\@C_luaH__getstr_304 ' JUMPV addrg
 C_luaH__getstr_305
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r21, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-16/4] ' ASGNP4 addrl4 reg
+ wrlong r21, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRP4 addrl4
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  wrlong r20, r22 ' ASGNP4 reg reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  or r20, #64 ' BORI4 coni
@@ -2524,7 +2436,7 @@ C_luaH__getstr_305
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgh_6af5516c_getgeneric_L000105
+ long @C_sjech_6b0fa19f_getgeneric_L000105
  add SP, #8 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 C_luaH__getstr_304
@@ -2582,7 +2494,7 @@ C_luaH__get_312
  mov r22, r0 ' CVI, CVU or LOAD
  jmp #\@C_luaH__get_307 ' JUMPV addrg
 C_luaH__get_313
- mov r0, ##@C_s6hg1_6af5516c_absentkey_L000016 ' reg <- addrg
+ mov r0, ##@C_sjec1_6b0fa19f_absentkey_L000016 ' reg <- addrg
  jmp #\@C_luaH__get_307 ' JUMPV addrg
 C_luaH__get_314
  mov r2, #0 ' reg ARG coni
@@ -2596,9 +2508,7 @@ C_luaH__get_314
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
  if_z jmp #\C_luaH__get_315 ' EQI4
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
@@ -2615,7 +2525,7 @@ C_luaH__get_308
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hgh_6af5516c_getgeneric_L000105
+ long @C_sjech_6b0fa19f_getgeneric_L000105
  add SP, #8 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 C_luaH__get_307
@@ -2644,37 +2554,23 @@ C_luaH__finishset ' <symbol:luaH_finishset>
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg10_6af5516c_luaH__newkey_L000248
+ long @C_sjec10_6b0fa19f_luaH__newkey_L000248
  add SP, #12 ' CALL addrg
  jmp #\@C_luaH__finishset_320 ' JUMPV addrg
 C_luaH__finishset_319
- mov RI, FP
- sub RI, #-(-8)
- wrlong r19, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r17, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r1, r22 ' reg <- INDIRP4 reg
+ wrlong r19, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ wrlong r17, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRP4 addrl4
+ rdlong r1, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  calld PA,#CPYB
  long 4 ' ASGNB
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -2704,13 +2600,9 @@ C_luaH__set ' <symbol:luaH_set>
  calld PA,#CALA
  long @C_luaH__get
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r4, r19 ' CVI, CVU or LOAD
  mov r5, r21 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
@@ -2746,28 +2638,19 @@ C_luaH__setint ' <symbol:luaH_setint>
  calld PA,#CALA
  long @C_luaH__getint
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #32 wz
  if_nz jmp #\C_luaH__setint_323 ' NEI4
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ mov r22, ##-16
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  wrlong r19, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  mov r20, #3 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -2779,34 +2662,20 @@ C_luaH__setint ' <symbol:luaH_setint>
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg10_6af5516c_luaH__newkey_L000248
+ long @C_sjec10_6b0fa19f_luaH__newkey_L000248
  add SP, #12 ' CALL addrg
  jmp #\@C_luaH__setint_324 ' JUMPV addrg
 C_luaH__setint_323
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r17, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r1, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ wrlong r17, PTRB[-16/4] ' ASGNP4 addrl4 reg
+ rdlong r0, PTRB[-12/4] ' reg <- INDIRP4 addrl4
+ rdlong r1, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  calld PA,#CPYB
  long 4 ' ASGNB
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -2818,24 +2687,24 @@ C_luaH__setint_324
 
 
  alignl ' align long
-C_s6hg13_6af5516c_hash_search_L000325 ' <symbol:hash_search>
+C_sjec13_6b0fa19f_hash_search_L000325 ' <symbol:hash_search>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
  cmp r21,  #0 wz
- if_nz jmp #\C_s6hg13_6af5516c_hash_search_L000325_327  ' NEU4
+ if_nz jmp #\C_sjec13_6b0fa19f_hash_search_L000325_327  ' NEU4
  add r21, #1 ' ADDU4 coni
-C_s6hg13_6af5516c_hash_search_L000325_327
-C_s6hg13_6af5516c_hash_search_L000325_329
+C_sjec13_6b0fa19f_hash_search_L000325_327
+C_sjec13_6b0fa19f_hash_search_L000325_329
  mov r19, r21 ' CVI, CVU or LOAD
  mov r22, ##$3fffffff ' reg <- con
  cmp r21, r22 wcz 
- if_a jmp #\C_s6hg13_6af5516c_hash_search_L000325_332 ' GTU4
+ if_a jmp #\C_sjec13_6b0fa19f_hash_search_L000325_332 ' GTU4
  shl r21, #1 ' LSHU4 coni
- jmp #\@C_s6hg13_6af5516c_hash_search_L000325_333 ' JUMPV addrg
-C_s6hg13_6af5516c_hash_search_L000325_332
+ jmp #\@C_sjec13_6b0fa19f_hash_search_L000325_333 ' JUMPV addrg
+C_sjec13_6b0fa19f_hash_search_L000325_332
  mov r21, ##$7fffffff ' reg <- con
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
@@ -2849,13 +2718,13 @@ C_s6hg13_6af5516c_hash_search_L000325_332
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg13_6af5516c_hash_search_L000325_334 ' NEI4
- jmp #\@C_s6hg13_6af5516c_hash_search_L000325_337 ' JUMPV addrg
-C_s6hg13_6af5516c_hash_search_L000325_334
+ if_nz jmp #\C_sjec13_6b0fa19f_hash_search_L000325_334 ' NEI4
+ jmp #\@C_sjec13_6b0fa19f_hash_search_L000325_337 ' JUMPV addrg
+C_sjec13_6b0fa19f_hash_search_L000325_334
  mov r0, r21 ' CVI, CVU or LOAD
- jmp #\@C_s6hg13_6af5516c_hash_search_L000325_326 ' JUMPV addrg
-C_s6hg13_6af5516c_hash_search_L000325_333
-' C_s6hg13_6af5516c_hash_search_L000325_330 ' (symbol refcount = 0)
+ jmp #\@C_sjec13_6b0fa19f_hash_search_L000325_326 ' JUMPV addrg
+C_sjec13_6b0fa19f_hash_search_L000325_333
+' C_sjec13_6b0fa19f_hash_search_L000325_330 ' (symbol refcount = 0)
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -2868,9 +2737,9 @@ C_s6hg13_6af5516c_hash_search_L000325_333
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg13_6af5516c_hash_search_L000325_329 ' NEI4
- jmp #\@C_s6hg13_6af5516c_hash_search_L000325_337 ' JUMPV addrg
-C_s6hg13_6af5516c_hash_search_L000325_336
+ if_nz jmp #\C_sjec13_6b0fa19f_hash_search_L000325_329 ' NEI4
+ jmp #\@C_sjec13_6b0fa19f_hash_search_L000325_337 ' JUMPV addrg
+C_sjec13_6b0fa19f_hash_search_L000325_336
  mov r22, r19 ' ADDU
  add r22, r21 ' ADDU (3)
  mov r17, r22
@@ -2887,29 +2756,29 @@ C_s6hg13_6af5516c_hash_search_L000325_336
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg13_6af5516c_hash_search_L000325_339 ' NEI4
+ if_nz jmp #\C_sjec13_6b0fa19f_hash_search_L000325_339 ' NEI4
  mov r21, r17 ' CVI, CVU or LOAD
- jmp #\@C_s6hg13_6af5516c_hash_search_L000325_340 ' JUMPV addrg
-C_s6hg13_6af5516c_hash_search_L000325_339
+ jmp #\@C_sjec13_6b0fa19f_hash_search_L000325_340 ' JUMPV addrg
+C_sjec13_6b0fa19f_hash_search_L000325_339
  mov r19, r17 ' CVI, CVU or LOAD
-C_s6hg13_6af5516c_hash_search_L000325_340
-C_s6hg13_6af5516c_hash_search_L000325_337
+C_sjec13_6b0fa19f_hash_search_L000325_340
+C_sjec13_6b0fa19f_hash_search_L000325_337
  mov r22, r21 ' SUBU
  sub r22, r19 ' SUBU (3)
  cmp r22,  #1 wcz 
- if_a jmp #\C_s6hg13_6af5516c_hash_search_L000325_336 ' GTU4
+ if_a jmp #\C_sjec13_6b0fa19f_hash_search_L000325_336 ' GTU4
  mov r0, r19 ' CVI, CVU or LOAD
-C_s6hg13_6af5516c_hash_search_L000325_326
+C_sjec13_6b0fa19f_hash_search_L000325_326
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s6hg14_6af5516c_binsearch_L000341 ' <symbol:binsearch>
+C_sjec14_6b0fa19f_binsearch_L000341 ' <symbol:binsearch>
  calld PA,#PSHM
  long $c00000 ' save registers
- jmp #\@C_s6hg14_6af5516c_binsearch_L000341_344 ' JUMPV addrg
-C_s6hg14_6af5516c_binsearch_L000341_343
+ jmp #\@C_sjec14_6b0fa19f_binsearch_L000341_344 ' JUMPV addrg
+C_sjec14_6b0fa19f_binsearch_L000341_343
  mov r22, r3 ' ADDU
  add r22, r2 ' ADDU (3)
  mov r23, r22
@@ -2922,19 +2791,19 @@ C_s6hg14_6af5516c_binsearch_L000341_343
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s6hg14_6af5516c_binsearch_L000341_346 ' NEI4
+ if_nz jmp #\C_sjec14_6b0fa19f_binsearch_L000341_346 ' NEI4
  mov r2, r23 ' CVI, CVU or LOAD
- jmp #\@C_s6hg14_6af5516c_binsearch_L000341_347 ' JUMPV addrg
-C_s6hg14_6af5516c_binsearch_L000341_346
+ jmp #\@C_sjec14_6b0fa19f_binsearch_L000341_347 ' JUMPV addrg
+C_sjec14_6b0fa19f_binsearch_L000341_346
  mov r3, r23 ' CVI, CVU or LOAD
-C_s6hg14_6af5516c_binsearch_L000341_347
-C_s6hg14_6af5516c_binsearch_L000341_344
+C_sjec14_6b0fa19f_binsearch_L000341_347
+C_sjec14_6b0fa19f_binsearch_L000341_344
  mov r22, r2 ' SUBU
  sub r22, r3 ' SUBU (3)
  cmp r22,  #1 wcz 
- if_a jmp #\C_s6hg14_6af5516c_binsearch_L000341_343 ' GTU4
+ if_a jmp #\C_sjec14_6b0fa19f_binsearch_L000341_343 ' GTU4
  mov r0, r3 ' CVI, CVU or LOAD
-' C_s6hg14_6af5516c_binsearch_L000341_342 ' (symbol refcount = 0)
+' C_sjec14_6b0fa19f_binsearch_L000341_342 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -2983,7 +2852,7 @@ C_luaH__getn ' <symbol:luaH_getn>
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgf_6af5516c_ispow2realasize_L000097 ' CALL addrg
+ long @C_sjecf_6b0fa19f_ispow2realasize_L000097 ' CALL addrg
  cmps r0,  #0 wz
  if_z jmp #\C_luaH__getn_353 ' EQI4
  mov r22, r21
@@ -3016,15 +2885,13 @@ C_luaH__getn_351
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg14_6af5516c_binsearch_L000341
+ long @C_sjec14_6b0fa19f_binsearch_L000341
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_s6hgf_6af5516c_ispow2realasize_L000097 ' CALL addrg
+ long @C_sjecf_6b0fa19f_ispow2realasize_L000097 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  cmps r22,  #0 wz
  if_z jmp #\C_luaH__getn_355 ' EQI4
@@ -3032,18 +2899,14 @@ C_luaH__getn_351
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_luaH__realasize ' CALL addrg
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r22, r0
  shr r22, #1 ' RSHU4 coni
  cmp r20, r22 wcz 
  if_be jmp #\C_luaH__getn_355 ' LEU4
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
  mov r22, r23
  adds r22, #6 ' ADDP4 coni
@@ -3051,9 +2914,7 @@ C_luaH__getn_351
  or r20, #128 ' BORI4 coni
  wrbyte r20, r22 ' ASGNU1 reg reg
 C_luaH__getn_355
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  jmp #\@C_luaH__getn_348 ' JUMPV addrg
 C_luaH__getn_349
  mov r22, r23
@@ -3111,20 +2972,14 @@ C_luaH__getn_359
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg14_6af5516c_binsearch_L000341
+ long @C_sjec14_6b0fa19f_binsearch_L000341
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  jmp #\@C_luaH__getn_348 ' JUMPV addrg
 C_luaH__getn_361
 C_luaH__getn_357
@@ -3157,7 +3012,7 @@ C_luaH__getn_363
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_s6hg13_6af5516c_hash_search_L000325
+ long @C_sjec13_6b0fa19f_hash_search_L000325
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 C_luaH__getn_348
@@ -3195,7 +3050,7 @@ C_luaH__getn_348
 DAT ' const data segment
 
  alignl ' align long
-C_s6hg10_6af5516c_luaH__newkey_L000248_260_L000261 ' <symbol:260>
+C_sjec10_6b0fa19f_luaH__newkey_L000248_260_L000261 ' <symbol:260>
  byte 116
  byte 97
  byte 98
@@ -3217,7 +3072,7 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_260_L000261 ' <symbol:260>
  byte 0
 
  alignl ' align long
-C_s6hg10_6af5516c_luaH__newkey_L000248_252_L000253 ' <symbol:252>
+C_sjec10_6b0fa19f_luaH__newkey_L000248_252_L000253 ' <symbol:252>
  byte 116
  byte 97
  byte 98
@@ -3239,7 +3094,7 @@ C_s6hg10_6af5516c_luaH__newkey_L000248_252_L000253 ' <symbol:252>
  byte 0
 
  alignl ' align long
-C_s6hgq_6af5516c_setnodevector_L000187_194_L000195 ' <symbol:194>
+C_sjecq_6b0fa19f_setnodevector_L000187_194_L000195 ' <symbol:194>
  byte 116
  byte 97
  byte 98
@@ -3257,7 +3112,7 @@ C_s6hgq_6af5516c_setnodevector_L000187_194_L000195 ' <symbol:194>
  byte 0
 
  alignl ' align long
-C_s6hgj_6af5516c_findindex_L000119_130_L000131 ' <symbol:130>
+C_sjecj_6b0fa19f_findindex_L000119_130_L000131 ' <symbol:130>
  byte 105
  byte 110
  byte 118
@@ -3282,11 +3137,11 @@ C_s6hgj_6af5516c_findindex_L000119_130_L000131 ' <symbol:130>
  byte 0
 
  alignl ' align long
-C_s6hg3_6af5516c_l_hashfloat_L000021_28_L000029 ' <symbol:28>
+C_sjec3_6b0fa19f_l_hashfloat_L000021_28_L000029 ' <symbol:28>
  long $cf000000 ' float
 
  alignl ' align long
-C_s6hg3_6af5516c_l_hashfloat_L000021_23_L000024 ' <symbol:23>
+C_sjec3_6b0fa19f_l_hashfloat_L000021_23_L000024 ' <symbol:23>
  long $4f000000 ' float
 
 ' Catalina Code

@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sjps_6af54ebf_numsect_L000001 ' <symbol:numsect>
+C_ss8g_6b0f9dc3_numsect_L000001 ' <symbol:numsect>
  long 0
 
 ' Catalina Code

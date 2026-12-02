@@ -2,12 +2,12 @@
 
 
 
-void * _Owner _Opt _Uninitialized malloc(int sz);
-void free( void * _Owner _Opt p);
+_Uninitialized void * _Owner malloc(int sz);
+void free( void * _Owner _Nullable p);
 
 
 void f(int i) {   
-    void * _Owner _Opt p = 0;
+    void * _Owner p = 0;
     if (i)
     {
         if (i)
@@ -16,7 +16,7 @@ void f(int i) {
         }
         else
         {
-            p = malloc(1);
+            p = malloc(1); //lint 68 same condition as the outer if
         }     
     }
     

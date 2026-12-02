@@ -1,16 +1,16 @@
 #pragma safety enable
 
 
-void free(void* _Owner _Opt p);
-char* _Owner _Opt strdup(const char* s);
+void free(void* _Owner _Nullable p);
+char* _Owner strdup(const char* s);
 
 struct X
 {
-    const char* _Owner _Opt text;
+    const char* _Owner text;
     int i;
 };
 
-int hard_clearing(_Out _Clear struct X* p)
+void hard_clearing(_Out _Clear struct X* p)
 {
     p->i = 0;
     p->text = 0;
@@ -37,7 +37,7 @@ void freed_first_is_fine(void)
 {
     struct X x = { 0 };
     x.text = strdup("a");
-    free((void* _Owner _Opt)x.text);
+    free((void*)x.text);
     x.text = 0;
     hard_clearing(&x);
 }

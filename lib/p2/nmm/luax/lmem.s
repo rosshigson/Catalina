@@ -19,15 +19,11 @@ C_luaM__growaux_ ' <symbol:luaM_growaux_>
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
  rdlong r15, r23 ' reg <- INDIRI4 reg
- mov r22, FP
- add r22, #16 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[16/4] ' reg <- INDIRI4 addrf4
  adds r22, #1 ' ADDI4 coni
  cmps r22, r15 wcz
  if_a jmp #\C_luaM__growaux__15 ' GTI4
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[12/4] ' reg <- INDIRP4 addrf4
  jmp #\@C_luaM__growaux__14 ' JUMPV addrg
 C_luaM__growaux__15
  mov r22, #2 ' reg <- coni
@@ -41,9 +37,7 @@ C_luaM__growaux__15
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r17 ' CVI, CVU or LOAD
  mov r4, ##@C_luaM__growaux__21_L000022 ' reg ARG ADDRG
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
@@ -80,24 +74,16 @@ C_luaM__growaux__18
   allowi
  #endif
  mov r3, r0 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaM__saferealloc_
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
  wrlong r15, r23 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRP4 addrl4
 C_luaM__growaux__14
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -126,9 +112,7 @@ C_luaM__shrinkvector_ ' <symbol:luaM_shrinkvector_>
   allowi
  #endif
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -138,31 +122,19 @@ C_luaM__shrinkvector_ ' <symbol:luaM_shrinkvector_>
   allowi
  #endif
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-16)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- sub RI, #-(-12)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
+ rdlong r2, PTRB[-16/4] ' reg <- INDIRU4 addrl4
+ rdlong r3, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaM__saferealloc_
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
  wrlong r19, r21 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRP4 addrl4
 ' C_luaM__shrinkvector__25 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize
@@ -225,7 +197,7 @@ C_luaM__free_ ' <symbol:luaM_free_>
 
 
  alignl ' align long
-C_sjhc2_6af5516b_tryagain_L000030 ' <symbol:tryagain>
+C_sl6k2_6b0fa19e_tryagain_L000030 ' <symbol:tryagain>
  calld PA,#NEWF
  calld PA,#PSHM
  long $fa8000 ' save registers
@@ -242,12 +214,12 @@ C_sjhc2_6af5516b_tryagain_L000030 ' <symbol:tryagain>
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  and r20, #15 ' BANDI4 coni
  cmps r20, r22 wz
- if_nz jmp #\C_sjhc2_6af5516b_tryagain_L000030_32 ' NEI4
+ if_nz jmp #\C_sl6k2_6b0fa19e_tryagain_L000030_32 ' NEI4
  mov r20, r15
  adds r20, #59 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  cmps r20, r22 wz
- if_nz jmp #\C_sjhc2_6af5516b_tryagain_L000030_32 ' NEI4
+ if_nz jmp #\C_sl6k2_6b0fa19e_tryagain_L000030_32 ' NEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -268,10 +240,10 @@ C_sjhc2_6af5516b_tryagain_L000030 ' <symbol:tryagain>
  calld PA,#CALI
  add SP, #12 ' CALL indirect
  mov r22, r0 ' CVI, CVU or LOAD
- jmp #\@C_sjhc2_6af5516b_tryagain_L000030_31 ' JUMPV addrg
-C_sjhc2_6af5516b_tryagain_L000030_32
+ jmp #\@C_sl6k2_6b0fa19e_tryagain_L000030_31 ' JUMPV addrg
+C_sl6k2_6b0fa19e_tryagain_L000030_32
  mov r0, ##0 ' RET con
-C_sjhc2_6af5516b_tryagain_L000030_31
+C_sl6k2_6b0fa19e_tryagain_L000030_31
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -316,7 +288,7 @@ C_luaM__realloc_ ' <symbol:luaM_realloc_>
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sjhc2_6af5516b_tryagain_L000030
+ long @C_sl6k2_6b0fa19e_tryagain_L000030
  add SP, #12 ' CALL addrg
  mov r13, r0 ' CVI, CVU or LOAD
  mov r22, r13 ' CVI, CVU or LOAD
@@ -398,15 +370,11 @@ C_luaM__malloc__43
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, ##0 ' reg ARG con
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r20, r22
  adds r20, #4 ' ADDP4 coni
  rdlong r5, r20 ' reg <- INDIRP4 reg
@@ -416,12 +384,8 @@ C_luaM__malloc__43
  mov RI, r22
  calld PA,#CALI
  add SP, #12 ' CALL indirect
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C_luaM__malloc__45  ' NEU4
  mov r2, r21 ' CVI, CVU or LOAD
@@ -431,14 +395,10 @@ C_luaM__malloc__43
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sjhc2_6af5516b_tryagain_L000030
+ long @C_sl6k2_6b0fa19e_tryagain_L000030
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C_luaM__malloc__47  ' NEU4
  mov r2, #4 ' reg ARG coni
@@ -450,16 +410,12 @@ C_luaM__malloc__43
  add SP, #4 ' CALL addrg
 C_luaM__malloc__47
 C_luaM__malloc__45
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #12 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRI4 reg
  add r20, r21 ' ADDU (1)
  wrlong r20, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[-12/4] ' reg <- INDIRP4 addrl4
 C_luaM__malloc__42
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize

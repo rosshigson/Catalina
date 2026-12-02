@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_s124_6af5516d_udatatypename_L000015 ' <symbol:udatatypename>
+C_sqlc_6b0fa1a0_udatatypename_L000015 ' <symbol:udatatypename>
  byte 117
  byte 115
  byte 101
@@ -30,18 +30,18 @@ DAT ' initialized data segment
 
  alignl ' align long
 C_luaT__typenames_ ' <symbol:luaT_typenames_>
- long @C_s1241_6af5516d_16_L000017
- long @C_s1242_6af5516d_18_L000019
- long @C_s1243_6af5516d_20_L000021
- long @C_s124_6af5516d_udatatypename_L000015
- long @C_s1244_6af5516d_22_L000023
- long @C_s1245_6af5516d_24_L000025
- long @C_s1246_6af5516d_26_L000027
- long @C_s1247_6af5516d_28_L000029
- long @C_s124_6af5516d_udatatypename_L000015
- long @C_s1248_6af5516d_30_L000031
- long @C_s1249_6af5516d_32_L000033
- long @C_s124a_6af5516d_34_L000035
+ long @C_sqlc1_6b0fa1a0_16_L000017
+ long @C_sqlc2_6b0fa1a0_18_L000019
+ long @C_sqlc3_6b0fa1a0_20_L000021
+ long @C_sqlc_6b0fa1a0_udatatypename_L000015
+ long @C_sqlc4_6b0fa1a0_22_L000023
+ long @C_sqlc5_6b0fa1a0_24_L000025
+ long @C_sqlc6_6b0fa1a0_26_L000027
+ long @C_sqlc7_6b0fa1a0_28_L000029
+ long @C_sqlc_6b0fa1a0_udatatypename_L000015
+ long @C_sqlc8_6b0fa1a0_30_L000031
+ long @C_sqlc9_6b0fa1a0_32_L000033
+ long @C_sqlca_6b0fa1a0_34_L000035
 
 ' Catalina Cnst
 
@@ -147,12 +147,8 @@ C_luaT__gettm ' <symbol:luaT_gettm>
  calld PA,#CALA
  long @C_luaH__getshortstr
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
@@ -169,9 +165,7 @@ C_luaT__gettm ' <symbol:luaT_gettm>
  mov r0, ##0 ' RET con
  jmp #\@C_luaT__gettm_93 ' JUMPV addrg
 C_luaT__gettm_94
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRP4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRP4 addrl4
 C_luaT__gettm_93
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -203,17 +197,13 @@ C_luaT__gettmbyobj_100
  rdlong r22, r21 ' reg <- INDIRP4 reg
  adds r22, #24 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  jmp #\@C_luaT__gettmbyobj_98 ' JUMPV addrg
 C_luaT__gettmbyobj_101
  rdlong r22, r21 ' reg <- INDIRP4 reg
  adds r22, #12 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  jmp #\@C_luaT__gettmbyobj_98 ' JUMPV addrg
 C_luaT__gettmbyobj_97
  mov r22, r21
@@ -227,13 +217,9 @@ C_luaT__gettmbyobj_97
  adds r20, #252 ' ADDP4 coni
  adds r22, r20 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
 C_luaT__gettmbyobj_98
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  cmp r22,  #0 wz
  if_z jmp #\C_luaT__gettmbyobj_103 ' EQU4
  mov r22, r19
@@ -244,9 +230,7 @@ C_luaT__gettmbyobj_98
  adds r20, #152 ' ADDP4 coni
  adds r22, r20 ' ADDI/P (1)
  rdlong r2, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
@@ -287,9 +271,7 @@ C_luaT__objtypename ' <symbol:luaT_objtypename>
  rdlong r22, r21 ' reg <- INDIRP4 reg
  adds r22, #24 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  cmp r22,  #0 wz
  if_nz jmp #\C_luaT__objtypename_108  ' NEU4
 C_luaT__objtypename_109
@@ -301,9 +283,7 @@ C_luaT__objtypename_109
  rdlong r22, r21 ' reg <- INDIRP4 reg
  adds r22, #12 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  cmp r22,  #0 wz
  if_z jmp #\C_luaT__objtypename_106 ' EQU4
 C_luaT__objtypename_108
@@ -316,29 +296,21 @@ C_luaT__objtypename_108
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r2, r22 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaH__getshortstr
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNP4 addrl4 reg
  mov r22, #4 ' reg <- coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  and r20, #15 ' BANDI4 coni
  cmps r20, r22 wz
  if_nz jmp #\C_luaT__objtypename_112 ' NEI4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  rdlong r22, r22 ' reg <- INDIRP4 reg
  mov r0, r22
  adds r0, #16 ' ADDP4 coni
@@ -370,9 +342,7 @@ C_luaT__callT_M_ ' <symbol:luaT_callTM>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #12 ' ADDP4 coni
  rdlong r15, r22 ' reg <- INDIRP4 reg
  mov r13, r15 ' CVI, CVU or LOAD
@@ -426,16 +396,12 @@ C_luaT__callT_M_ ' <symbol:luaT_callTM>
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #12 ' ADDP4 coni
  mov r20, r15
  adds r20, #32 ' ADDP4 coni
  wrlong r20, r22 ' ASGNP4 reg reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  adds r22, #34 ' ADDP4 coni
@@ -445,9 +411,7 @@ C_luaT__callT_M_ ' <symbol:luaT_callTM>
  if_nz jmp #\C_luaT__callT_M__116 ' NEI4
  mov r2, #0 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
@@ -457,9 +421,7 @@ C_luaT__callT_M_ ' <symbol:luaT_callTM>
 C_luaT__callT_M__116
  mov r2, #0 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
@@ -484,18 +446,12 @@ C_luaT__callT_M_res ' <symbol:luaT_callTMres>
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
  mov r22, r17 ' CVI, CVU or LOAD
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, #28 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #12 ' ADDP4 coni
  rdlong r15, r22 ' reg <- INDIRP4 reg
  mov r13, r15 ' CVI, CVU or LOAD
@@ -536,16 +492,12 @@ C_luaT__callT_M_res ' <symbol:luaT_callTMres>
  adds r20, #4 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #12 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRP4 reg
  adds r20, #24 ' ADDP4 coni
  wrlong r20, r22 ' ASGNP4 reg reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #20 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  adds r22, #34 ' ADDP4 coni
@@ -555,9 +507,7 @@ C_luaT__callT_M_res ' <symbol:luaT_callTMres>
  if_nz jmp #\C_luaT__callT_M_res_119 ' NEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
@@ -567,29 +517,21 @@ C_luaT__callT_M_res ' <symbol:luaT_callTMres>
 C_luaT__callT_M_res_119
  mov r2, #1 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaD__callnoyield
  add SP, #8 ' CALL addrg
 C_luaT__callT_M_res_120
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, #28 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  mov r17, r22 ' ADDI/P
  adds r17, r20 ' ADDI/P (3)
  mov r13, r17 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #12 ' ADDP4 coni
  rdlong r20, r22 ' reg <- INDIRP4 reg
  mov r18, ##-8 ' reg <- con
@@ -613,7 +555,7 @@ C_luaT__callT_M_res_120
 
 
  alignl ' align long
-C_s12416_6af5516d_callbinT_M__L000121 ' <symbol:callbinTM>
+C_sqlc16_6b0fa1a0_callbinT_M__L000121 ' <symbol:callbinTM>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea8000 ' save registers
@@ -623,9 +565,7 @@ C_s12416_6af5516d_callbinT_M__L000121 ' <symbol:callbinTM>
  mov r17, r2 ' reg var <- reg arg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
@@ -637,34 +577,33 @@ C_s12416_6af5516d_callbinT_M__L000121 ' <symbol:callbinTM>
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s12416_6af5516d_callbinT_M__L000121_123 ' NEI4
+ if_nz jmp #\C_sqlc16_6b0fa1a0_callbinT_M__L000121_123 ' NEI4
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaT__gettmbyobj
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
-C_s12416_6af5516d_callbinT_M__L000121_123
+C_sqlc16_6b0fa1a0_callbinT_M__L000121_123
  mov r22, r15
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_s12416_6af5516d_callbinT_M__L000121_125 ' NEI4
+ if_nz jmp #\C_sqlc16_6b0fa1a0_callbinT_M__L000121_125 ' NEI4
  mov r0, #0 ' reg <- coni
- jmp #\@C_s12416_6af5516d_callbinT_M__L000121_122 ' JUMPV addrg
-C_s12416_6af5516d_callbinT_M__L000121_125
+ jmp #\@C_sqlc16_6b0fa1a0_callbinT_M__L000121_122 ' JUMPV addrg
+C_sqlc16_6b0fa1a0_callbinT_M__L000121_125
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
  mov r5, r15 ' CVI, CVU or LOAD
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
@@ -672,7 +611,7 @@ C_s12416_6af5516d_callbinT_M__L000121_125
  long @C_luaT__callT_M_res
  add SP, #16 ' CALL addrg
  mov r0, #1 ' reg <- coni
-C_s12416_6af5516d_callbinT_M__L000121_122
+C_sqlc16_6b0fa1a0_callbinT_M__L000121_122
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -692,13 +631,14 @@ C_luaT__trybinT_M_ ' <symbol:luaT_trybinTM>
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r21 ' CVI, CVU or LOAD
  mov r5, r23 ' CVI, CVU or LOAD
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
  calld PA,#CALA
- long @C_s12416_6af5516d_callbinT_M__L000121
+ long @C_sqlc16_6b0fa1a0_callbinT_M__L000121
  add SP, #16 ' CALL addrg
  cmps r0,  #0 wz
  if_nz jmp #\C_luaT__trybinT_M__128 ' NEI4
@@ -747,9 +687,7 @@ C_luaT__trybinT_M__133
  if_nz jmp #\C_luaT__trybinT_M__134 ' NEI4
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
@@ -760,9 +698,7 @@ C_luaT__trybinT_M__134
  mov r2, ##@C_luaT__trybinT_M__136_L000137 ' reg ARG ADDRG
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
@@ -773,9 +709,7 @@ C_luaT__trybinT_M__130
  mov r2, ##@C_luaT__trybinT_M__138_L000139 ' reg ARG ADDRG
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
@@ -812,7 +746,7 @@ C_luaT__tryconcatT_M_ ' <symbol:luaT_tryconcatTM>
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
  calld PA,#CALA
- long @C_s12416_6af5516d_callbinT_M__L000121
+ long @C_sqlc16_6b0fa1a0_callbinT_M__L000121
  add SP, #16 ' CALL addrg
  cmps r0,  #0 wz
  if_nz jmp #\C_luaT__tryconcatT_M__145 ' NEI4
@@ -840,7 +774,7 @@ C_luaT__tryconcatT_M__145
 C_luaT__trybinassocT_M_ ' <symbol:luaT_trybinassocTM>
  calld PA,#NEWF
  calld PA,#PSHM
- long $aa0000 ' save registers
+ long $ea0000 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
@@ -849,12 +783,11 @@ C_luaT__trybinassocT_M_ ' <symbol:luaT_trybinassocTM>
  if_z jmp #\C_luaT__trybinassocT_M__148 ' EQI4
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
  mov r5, r23 ' CVI, CVU or LOAD
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
@@ -866,11 +799,10 @@ C_luaT__trybinassocT_M__148
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #12
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r5, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
@@ -895,8 +827,9 @@ C_luaT__trybiniT_M_ ' <symbol:luaT_trybiniTM>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r15, FP
- sub r15, #-(-12) ' reg <- addrli
+ mov r15, ##-12
+ adds r15, FP
+ ' reg <- addrl
  wrlong r23, r15 ' ASGNI4 reg reg
  mov r22, r15
  adds r22, #4 ' ADDP4 coni
@@ -907,10 +840,12 @@ C_luaT__trybiniT_M_ ' <symbol:luaT_trybiniTM>
  mov r4, r21 ' CVI, CVU or LOAD
  mov r5, FP
  sub r5, #-(-12) ' reg ARG ADDRLi
+ rdlong r22, PTRB[12/4] ' reg <- INDIRP4 addrf4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long 12 ' stack ARG INDIR ADDRFi
- calld PA,#PSHF
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
  add SP, #4 ' correct for new kernel !!! 
@@ -946,7 +881,7 @@ C_luaT__callorderT_M_ ' <symbol:luaT_callorderTM>
  mov BC, #20 ' arg size, rpsize = 0, spsize = 20
  add SP, #4 ' correct for new kernel !!! 
  calld PA,#CALA
- long @C_s12416_6af5516d_callbinT_M__L000121
+ long @C_sqlc16_6b0fa1a0_callbinT_M__L000121
  add SP, #16 ' CALL addrg
  cmps r0,  #0 wz
  if_z jmp #\C_luaT__callorderT_M__152 ' EQI4
@@ -996,72 +931,50 @@ C_luaT__callorderiT_M_ ' <symbol:luaT_callorderiTM>
  mov r17, r2 ' reg var <- reg arg
  cmps r19,  #0 wz
  if_z jmp #\C_luaT__callorderiT_M__158 ' EQI4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  mov r0, r23 ' CVI, CVU or LOAD
  calld PA,#FLIN ' CVIF4
  wrlong r0, r22 ' ASGNF4 reg reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  mov r20, #19 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
  jmp #\@C_luaT__callorderiT_M__159 ' JUMPV addrg
 C_luaT__callorderiT_M__158
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  wrlong r23, r22 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  mov r20, #3 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
 C_luaT__callorderiT_M__159
  cmps r21,  #0 wz
  if_z jmp #\C_luaT__callorderiT_M__160 ' EQI4
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- add RI,#12
- wrlong r22, RI ' ASGNP4 addrfi reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ wrlong r22, PTRB[-16/4] ' ASGNP4 addrl4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[12/4] ' ASGNP4 addrf4 reg
  jmp #\@C_luaT__callorderiT_M__161 ' JUMPV addrg
 C_luaT__callorderiT_M__160
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNP4 addrli reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-16/4] ' ASGNP4 addrl4 reg
 C_luaT__callorderiT_M__161
  mov r2, r17 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-16)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
- mov RI, FP
- add RI, #8
- rdlong r5, RI ' reg ARG INDIR ADDRFi
+ rdlong r3, PTRB[-16/4] ' reg <- INDIRP4 addrl4
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ rdlong r5, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
@@ -1099,14 +1012,10 @@ C_luaT__adjustvarargs ' <symbol:luaT_adjustvarargs>
  subs r13, #1 ' SUBI4 coni
  mov r22, r13 ' SUBI/P
  subs r22, r21 ' SUBI/P (3)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r19
  adds r22, #24 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r23
  adds r22, #24 ' ADDP4 coni
@@ -1251,9 +1160,7 @@ C_luaT__getvarargs ' <symbol:luaT_getvarargs>
  adds r20, #28 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
@@ -1274,9 +1181,7 @@ C_luaT__getvarargs_174
  calld PA,#CALA
  long @C_luaD__growstack
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r20, r23
  adds r20, #28 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
@@ -1676,7 +1581,7 @@ C_luaT__init_39_L000040 ' <symbol:39>
  byte 0
 
  alignl ' align long
-C_s124a_6af5516d_34_L000035 ' <symbol:34>
+C_sqlca_6b0fa1a0_34_L000035 ' <symbol:34>
  byte 112
  byte 114
  byte 111
@@ -1685,7 +1590,7 @@ C_s124a_6af5516d_34_L000035 ' <symbol:34>
  byte 0
 
  alignl ' align long
-C_s1249_6af5516d_32_L000033 ' <symbol:32>
+C_sqlc9_6b0fa1a0_32_L000033 ' <symbol:32>
  byte 117
  byte 112
  byte 118
@@ -1696,7 +1601,7 @@ C_s1249_6af5516d_32_L000033 ' <symbol:32>
  byte 0
 
  alignl ' align long
-C_s1248_6af5516d_30_L000031 ' <symbol:30>
+C_sqlc8_6b0fa1a0_30_L000031 ' <symbol:30>
  byte 116
  byte 104
  byte 114
@@ -1706,7 +1611,7 @@ C_s1248_6af5516d_30_L000031 ' <symbol:30>
  byte 0
 
  alignl ' align long
-C_s1247_6af5516d_28_L000029 ' <symbol:28>
+C_sqlc7_6b0fa1a0_28_L000029 ' <symbol:28>
  byte 102
  byte 117
  byte 110
@@ -1718,7 +1623,7 @@ C_s1247_6af5516d_28_L000029 ' <symbol:28>
  byte 0
 
  alignl ' align long
-C_s1246_6af5516d_26_L000027 ' <symbol:26>
+C_sqlc6_6b0fa1a0_26_L000027 ' <symbol:26>
  byte 116
  byte 97
  byte 98
@@ -1727,7 +1632,7 @@ C_s1246_6af5516d_26_L000027 ' <symbol:26>
  byte 0
 
  alignl ' align long
-C_s1245_6af5516d_24_L000025 ' <symbol:24>
+C_sqlc5_6b0fa1a0_24_L000025 ' <symbol:24>
  byte 115
  byte 116
  byte 114
@@ -1737,7 +1642,7 @@ C_s1245_6af5516d_24_L000025 ' <symbol:24>
  byte 0
 
  alignl ' align long
-C_s1244_6af5516d_22_L000023 ' <symbol:22>
+C_sqlc4_6b0fa1a0_22_L000023 ' <symbol:22>
  byte 110
  byte 117
  byte 109
@@ -1747,7 +1652,7 @@ C_s1244_6af5516d_22_L000023 ' <symbol:22>
  byte 0
 
  alignl ' align long
-C_s1243_6af5516d_20_L000021 ' <symbol:20>
+C_sqlc3_6b0fa1a0_20_L000021 ' <symbol:20>
  byte 98
  byte 111
  byte 111
@@ -1758,14 +1663,14 @@ C_s1243_6af5516d_20_L000021 ' <symbol:20>
  byte 0
 
  alignl ' align long
-C_s1242_6af5516d_18_L000019 ' <symbol:18>
+C_sqlc2_6b0fa1a0_18_L000019 ' <symbol:18>
  byte 110
  byte 105
  byte 108
  byte 0
 
  alignl ' align long
-C_s1241_6af5516d_16_L000017 ' <symbol:16>
+C_sqlc1_6b0fa1a0_16_L000017 ' <symbol:16>
  byte 110
  byte 111
  byte 32

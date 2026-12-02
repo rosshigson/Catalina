@@ -786,34 +786,23 @@ C__cogstart_L_M_M__cog ' <symbol:_cogstart_LMM_cog>
  calld PA,#CALA
  long @C__registry ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r23, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r21, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNU4 addrl4 reg
+ wrlong r23, PTRB[-24/4] ' ASGNU4 addrl4 reg
+ wrlong r21, PTRB[-20/4] ' ASGNU4 addrl4 reg
  mov r22, #122 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, ##@C_L_M_M__L_U_T__L_I_B_R_A_R_Y__array ' reg <- addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r19 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
  mov r20, ##@C_lmmd_array ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
- mov r20, FP
- sub r20, #-(-28) ' reg <- addrli
+ mov r20, ##-28
+ adds r20, FP
+ ' reg <- addrl
  mov r4, r20 ' RSHI
  sar r4, r22 ' RSHI (3)
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12

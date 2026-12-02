@@ -13,9 +13,11 @@ HMI options. For example:
 or
    build_all P2_EVAL TINY
 or
-   build_all P2_EDGE COMPACT
+   build_all P2_EDGE COMPACT NO_FIFO
 or
    build_all P2_EVAL VGA
+
+Note that NO_FIFO is required to use interrupts in COMPACT mode.
 
 The script will build the following programs:
 
@@ -36,7 +38,7 @@ library (int) on the command line (e.g. -lint). For example:
 
 If the program uses threads, also include the threads library. For example:
 
-   catalina -p2 -lc -lint -lthreads my_program.c -C P2_EVAL -C COMPACT
+   catalina -p2 -lc -lint -lthreads my_program.c -C P2_EVAL -C TINY
 
 See the Catalina Reference Manual for the Propeller 2 for more details on
 interrupts, or the file README.Interrupts for a summary.

@@ -15,12 +15,8 @@ C_ftrunc ' <symbol:ftrunc>
  calld PA,#PSHM
  long $f80000 ' save registers
 ' C_ftrunc_3 ' (symbol refcount = 0)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r2, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r23, r22 ' CVI, CVU or LOAD
 ' C_ftrunc_4 ' (symbol refcount = 0)
  mov r22, r23 ' CVI, CVU or LOAD
@@ -38,12 +34,8 @@ C_ftrunc ' <symbol:ftrunc>
  if_ae jmp #\C_ftrunc_8 ' GEI4
 ' C_ftrunc_10 ' (symbol refcount = 0)
  mov r22, r21 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r2, r22 ' reg <- INDIRF4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  jmp #\@C_ftrunc_7 ' JUMPV addrg
 C_ftrunc_8
 ' C_ftrunc_13 ' (symbol refcount = 0)
@@ -52,12 +44,8 @@ C_ftrunc_8
  xor r22, all_1s ' BCOMI4
  and r22, r23 ' BANDI/U (2)
  or r22, r21 ' BORI/U (2)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r2, r22 ' reg <- INDIRF4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  jmp #\@C_ftrunc_7 ' JUMPV addrg
 C_ftrunc_6
  cmps r19,  #128 wz

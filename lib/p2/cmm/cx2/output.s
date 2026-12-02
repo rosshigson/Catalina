@@ -269,7 +269,7 @@ C_jsll_udecstr_8
 DAT ' initialized data segment
 
  alignl_label
-C_spc41_6af5511d___chexdigit_L000032 ' <symbol:__chexdigit>
+C_ss6k1_6b0fa130___chexdigit_L000032 ' <symbol:__chexdigit>
  byte 48
  byte 49
  byte 50
@@ -338,7 +338,7 @@ C_jsll_hexstr_38
  word I16A_AND + (r20)<<D16A + (r17)<<S16A ' BANDI/U (2)
  word I16B_LODL + (r18)<<D16B
  alignl_p1
- long @C_spc41_6af5511d___chexdigit_L000032 ' reg <- addrg
+ long @C_ss6k1_6b0fa130___chexdigit_L000032 ' reg <- addrg
  word I16A_ADDS + (r20)<<D16A + (r18)<<S16A ' ADDI/P (1)
  word I16A_RDBYTE + (r20)<<D16A + (r20)<<S16A ' reg <- INDIRU1 reg
  word I16A_WRBYTE + (r20)<<D16A + (r22)<<S16A ' ASGNU1 reg reg
@@ -361,7 +361,7 @@ C_jsll_hexstr_42
  word I16A_AND + (r20)<<D16A + (r17)<<S16A ' BANDI/U (2)
  word I16B_LODL + (r18)<<D16B
  alignl_p1
- long @C_spc41_6af5511d___chexdigit_L000032 ' reg <- addrg
+ long @C_ss6k1_6b0fa130___chexdigit_L000032 ' reg <- addrg
  word I16A_ADDS + (r20)<<D16A + (r18)<<S16A ' ADDI/P (1)
  word I16A_RDBYTE + (r20)<<D16A + (r20)<<S16A ' reg <- INDIRU1 reg
  word I16A_WRBYTE + (r20)<<D16A + (r22)<<S16A ' ASGNU1 reg reg

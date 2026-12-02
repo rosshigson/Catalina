@@ -1,10 +1,9 @@
-#pragma default_nonnull
-#pragma check_annotations enable
+#pragma safety enable
 #pragma flow enable
 
-struct X { char* name; };
+struct X { char* _Nonnull name; };
 
-struct X * f()
+struct X * _Nonnull f()
 {
     struct X* p;
     {

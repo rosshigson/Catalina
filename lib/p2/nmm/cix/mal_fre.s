@@ -58,17 +58,11 @@ C_free_6
  shl r22, #2 ' LSHU4 coni
  mov r20, ##@C__malloc_store ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  rdlong r22, r22 ' reg <- INDIRP4 reg
  wrlong r22, r21 ' ASGNP4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  wrlong r21, r22 ' ASGNP4 reg reg
  mov r22, ##-4 ' reg <- con
  adds r22, r21 ' ADDI/P (2)

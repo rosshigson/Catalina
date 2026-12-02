@@ -61,9 +61,7 @@ C_D_F_S__G_etF_A_T__8
  calld PA,#CALA
  long @C_ldiv
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r20, r23
  adds r20, #40 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
@@ -99,9 +97,7 @@ C_D_F_S__G_etF_A_T__11
  calld PA,#CALA
  long @C_ldiv
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r15, r22 ' CVI, CVU or LOAD
  mov r22, #1 ' reg <- coni
  mov r20, r23

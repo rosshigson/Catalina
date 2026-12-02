@@ -825,49 +825,30 @@ C__threadstart_C__cog ' <symbol:_threadstart_C_cog>
  calld PA,#CALA
  long @C__registry ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-36)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-32)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-36/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ wrlong r22, PTRB[-32/4] ' ASGNU4 addrl4 reg
  mov r22, r21 ' CVI, CVU or LOAD
  add r22, r19 ' ADDU (1)
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNU4 addrl4 reg
  mov r22, #137 ' reg <- coni
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNU4 addrl4 reg
  mov r22, ##@C_N_M_M__L_U_T__L_I_B_R_A_R_Y__array ' reg <- addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
  mov r20, ##@C_nmmtd_array ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
- mov r20, FP
- sub r20, #-(-36) ' reg <- addrli
+ mov r20, ##-36
+ adds r20, FP
+ ' reg <- addrl
  mov r4, r20 ' RSHI
  sar r4, r22 ' RSHI (3)
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12

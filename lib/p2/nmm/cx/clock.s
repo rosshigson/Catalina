@@ -24,9 +24,7 @@ C_clock ' <symbol:clock>
  long @C__getticks
  add SP, #4 ' CALL addrg
  mov r22, ##1000 ' reg <- con
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -35,9 +33,7 @@ C_clock ' <symbol:clock>
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  add r0, r22 ' ADDU (1)
 ' C_clock_2 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers

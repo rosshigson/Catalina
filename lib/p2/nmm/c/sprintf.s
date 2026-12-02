@@ -28,51 +28,30 @@ C_sprintf ' <symbol:sprintf>
  sub BC, #4
  cmp BC, RI wcz
  if_ae wrlong r5, BC ' spill reg (varadic)
- mov r22, FP
- add r22, #16 ' reg <- addrfi
- mov RI, FP
- sub RI, #-(-32)
- wrlong r22, RI ' ASGNP4 addrli reg
+ mov r22, ##16
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-32/4] ' ASGNP4 addrl4 reg
  mov r22, ##-1 ' reg <- con
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  mov r22, #262 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, ##2147483647 ' reg <- con
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNI4 addrl4 reg
  mov r2, FP
  sub r2, #-(-28) ' reg ARG ADDRLi
- mov RI, FP
- sub RI, #-(-32)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ rdlong r3, PTRB[-32/4] ' reg <- INDIRP4 addrl4
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C__doprnt
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-36)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-36/4] ' ASGNI4 addrl4 reg
  mov r2, FP
  sub r2, #-(-28) ' reg ARG ADDRLi
  mov r3, #0 ' reg ARG coni
@@ -81,9 +60,7 @@ C_sprintf ' <symbol:sprintf>
  calld PA,#CALA
  long @C_putc
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-36/4] ' reg <- INDIRI4 addrl4
 ' C_sprintf_1 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #32 ' framesize

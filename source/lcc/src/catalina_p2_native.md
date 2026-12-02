@@ -487,8 +487,14 @@ con: CNSTU4   "%a"
 con: CNSTP4   "%a"
 con: CNSTF4   "%a"
 
-addrli: ADDRLP4 "%a" range (a, -511, 0)
-addrfi: ADDRFP4 "%a" range (a, 0, 511)
+addrl4: ADDRLP4 "%a" range (a, -128, 124)
+addrf4: ADDRFP4 "%a" range (a, -128, 124)
+
+addrl2: ADDRLP4 "%a" range (a, -64, 62)
+addrf2: ADDRFP4 "%a" range (a, -64, 62)
+
+addrl1: ADDRLP4 "%a" range (a, -32, 31)
+addrf1: ADDRFP4 "%a" range (a, -32, 31)
 
 addrg: ADDRGP4  "%a"   (special(a)?LBURG_MAX:0)
 
@@ -496,9 +502,6 @@ special: ADDRGP4  "%a"   (special(a)?0:LBURG_MAX)
 
 addrl: ADDRLP4  "%a"
 addrl: ADDRFP4  "%a"
-
-reg: addrli " mov %c, FP\n sub %c, #-(%a) ' reg <- addrli\n" 2
-reg: addrfi " mov %c, FP\n add %c, #%a ' reg <- addrfi\n" 2
 
 reg: addrl  " mov %c, ##%a\n adds %c, FP\n ' reg <- addrl\n" 3
 
@@ -539,23 +542,23 @@ reg: INDIRU4(special) " mov %c, %0 ' reg <- INDIRU4 addrg special\n" 0
 reg: INDIRF4(special) " mov %c, %0 ' reg <- INDIRF4 addrg special\n" 0
 reg: INDIRP4(special) " mov %c, %0 ' reg <- INDIRP4 addrg special\n" 0
 
-reg: INDIRI1(addrl) " mov %c, ##%0\n adds %c, FP\n rdbyte %c, %c ' reg <- INDIRI1 addrl\n" 4
-reg: INDIRI2(addrl) " mov %c, ##%0\n adds %c, FP\n rdword %c, %c ' reg <- INDIRI2 addrl\n" 4
-reg: INDIRI4(addrl) " mov %c, ##%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRI4 addrl\n" 4
-reg: INDIRU1(addrl) " mov %c, ##%0\n adds %c, FP\n rdbyte %c, %c ' reg <- INDIRU1 addrl\n" 4
-reg: INDIRU2(addrl) " mov %c, ##%0\n adds %c, FP\n rdword %c, %c ' reg <- INDIRU2 addrl\n" 4
-reg: INDIRU4(addrl) " mov %c, ##%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRU4 addrl\n" 4
-reg: INDIRF4(addrl) " mov %c, ##%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRF4 addrl\n" 4
-reg: INDIRP4(addrl) " mov %c, ##%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRP4 addrl\n" 4
+reg: INDIRI1(addrl1) " rdbyte %c, PTRB[%0]   ' reg <- INDIRI1 addrl1\n" 1
+reg: INDIRI2(addrl2) " rdword %c, PTRB[%0/2] ' reg <- INDIRI2 addrl2\n" 1
+reg: INDIRI4(addrl4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRI4 addrl4\n" 1
+reg: INDIRU1(addrl1) " rdbyte %c, PTRB[%0]   ' reg <- INDIRU1 addrl1\n" 1
+reg: INDIRU2(addrl2) " rdword %c, PTRB[%0/2] ' reg <- INDIRU2 addrl2\n" 1
+reg: INDIRU4(addrl4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRU4 addrl4\n" 1
+reg: INDIRF4(addrl4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRF4 addrl4\n" 1
+reg: INDIRP4(addrl4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRP4 addrl4\n" 1
 
-reg: INDIRI1(addrli) " mov %c, #%0\n adds %c, FP\n rdbyte %c, %c ' reg <- INDIRI1 addrli\n" 3
-reg: INDIRI2(addrli) " mov %c, #%0\n adds %c, FP\n rdword %c, %c ' reg <- INDIRI2 addrli\n" 3
-reg: INDIRI4(addrli) " mov %c, #%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRI4 addrli\n" 3
-reg: INDIRU1(addrli) " mov %c, #%0\n adds %c, FP\n rdbyte %c, %c ' reg <- INDIRU1 addrli\n" 3
-reg: INDIRU2(addrli) " mov %c, #%0\n adds %c, FP\n rdword %c, %c ' reg <- INDIRU2 addrli\n" 3
-reg: INDIRU4(addrli) " mov %c, #%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRU4 addrli\n" 3
-reg: INDIRF4(addrli) " mov %c, #%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRF4 addrli\n" 3
-reg: INDIRP4(addrli) " mov %c, #%0\n adds %c, FP\n rdlong %c, %c ' reg <- INDIRP4 addrli\n" 3
+reg: INDIRI1(addrf1) " rdbyte %c, PTRB[%0]   ' reg <- INDIRI1 addrf1\n" 1
+reg: INDIRI2(addrf2) " rdword %c, PTRB[%0/2] ' reg <- INDIRI2 addrf2\n" 1
+reg: INDIRI4(addrf4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRI4 addrf4\n" 1
+reg: INDIRU1(addrf1) " rdbyte %c, PTRB[%0]   ' reg <- INDIRU1 addrf1\n" 1
+reg: INDIRU2(addrf2) " rdword %c, PTRB[%0/2] ' reg <- INDIRU2 addrf2\n" 1
+reg: INDIRU4(addrf4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRU4 addrf4\n" 1
+reg: INDIRF4(addrf4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRF4 addrf4\n" 1
+reg: INDIRP4(addrf4) " rdlong %c, PTRB[%0/4] ' reg <- INDIRP4 addrf4\n" 1
 
 reg: CVUU1(INDIRU1(reg)) " rdbyte %c, %0 ' reg <- CVUU1 INDIRU1 reg\n" 1
 reg: CVUU2(INDIRU1(reg)) " rdbyte %c, %0 ' reg <- CVUU2 INDIRU1 reg\n" 1
@@ -597,69 +600,60 @@ stmt: ASGNU4(special,coni)   " mov %0, #%1 ' ASGNU4 special coni\n" 1
 stmt: ASGNF4(special,coni)   " mov %0, #%1 ' ASGNF4 special coni\n" 1
 stmt: ASGNP4(special,coni)   " mov %0, #%1 ' ASGNP4 special coni\n" 1
 
-stmt: ASGNI1(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrbyte %1, RI ' ASGNI1 addrl reg\n" 4
-stmt: ASGNI2(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrword %1, RI ' ASGNI2 addrl reg\n" 4
-stmt: ASGNI4(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrlong %1, RI ' ASGNI4 addrl reg\n" 4
-stmt: ASGNU1(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrbyte %1, RI ' ASGNU1 addrl reg\n" 4
-stmt: ASGNU2(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrword %1, RI ' ASGNU2 addrl reg\n" 4
-stmt: ASGNU4(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrlong %1, RI ' ASGNU4 addrl reg\n" 4
-stmt: ASGNF4(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrlong %1, RI ' ASGNF4 addrl reg\n" 4
-stmt: ASGNP4(addrl,reg)   " mov RI, ##%0\n adds RI, FP\n wrlong %1, RI ' ASGNP4 addrl reg\n" 4
+stmt: ASGNI1(addrl1,reg)   " wrbyte %1, PTRB[%0]   ' ASGNI1 addrl1 reg\n" 1
+stmt: ASGNI2(addrl2,reg)   " wrword %1, PTRB[%0/2] ' ASGNI2 addrl2 reg\n" 1
+stmt: ASGNI4(addrl4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNI4 addrl4 reg\n" 1
+stmt: ASGNU1(addrl1,reg)   " wrbyte %1, PTRB[%0]   ' ASGNU1 addrl1 reg\n" 1
+stmt: ASGNU2(addrl2,reg)   " wrword %1, PTRB[%0/2] ' ASGNU2 addrl2 reg\n" 1
+stmt: ASGNU4(addrl4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNU4 addrl4 reg\n" 1
+stmt: ASGNF4(addrl4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNF4 addrl4 reg\n" 1
+stmt: ASGNP4(addrl4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNP4 addrl4 reg\n" 1
 
-stmt: ASGNI1(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrbyte %1, RI ' ASGNI1 addrli reg\n" 3
-stmt: ASGNI2(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrword %1, RI ' ASGNI2 addrli reg\n" 3
-stmt: ASGNI4(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrlong %1, RI ' ASGNI4 addrli reg\n" 3
-stmt: ASGNU1(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrbyte %1, RI ' ASGNU1 addrli reg\n" 3
-stmt: ASGNU2(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrword %1, RI ' ASGNU2 addrli reg\n" 3
-stmt: ASGNU4(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrlong %1, RI ' ASGNU4 addrli reg\n" 3
-stmt: ASGNF4(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrlong %1, RI ' ASGNF4 addrli reg\n" 3
-stmt: ASGNP4(addrli,reg)   " mov RI, FP\n sub RI, #-(%0)\n wrlong %1, RI ' ASGNP4 addrli reg\n" 3
+stmt: ASGNI1(addrf1,reg)   " wrbyte %1, PTRB[%0]   ' ASGNI1 addrf1 reg\n" 1
+stmt: ASGNI2(addrf2,reg)   " wrword %1, PTRB[%0/2] ' ASGNI2 addrf2 reg\n" 1
+stmt: ASGNI4(addrf4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNI4 addrf4 reg\n" 1
+stmt: ASGNU1(addrf1,reg)   " wrbyte %1, PTRB[%0]   ' ASGNU1 addrf1 reg\n" 1
+stmt: ASGNU2(addrf2,reg)   " wrword %1, PTRB[%0/2] ' ASGNU2 addrf2 reg\n" 1
+stmt: ASGNU4(addrf4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNU4 addrf4 reg\n" 1
+stmt: ASGNF4(addrf4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNF4 addrf4 reg\n" 1
+stmt: ASGNP4(addrf4,reg)   " wrlong %1, PTRB[%0/4] ' ASGNP4 addrf4 reg\n" 1
 
-stmt: ASGNI1(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrbyte %1, RI ' ASGNI1 addrfi reg\n" 3
-stmt: ASGNI2(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrword %1, RI ' ASGNI2 addrfi reg\n" 3
-stmt: ASGNI4(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrlong %1, RI ' ASGNI4 addrfi reg\n" 3
-stmt: ASGNU1(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrbyte %1, RI ' ASGNU1 addrfi reg\n" 3
-stmt: ASGNU2(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrword %1, RI ' ASGNU2 addrfi reg\n" 3
-stmt: ASGNU4(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrlong %1, RI ' ASGNU4 addrfi reg\n" 3
-stmt: ASGNF4(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrlong %1, RI ' ASGNF4 addrfi reg\n" 3
-stmt: ASGNP4(addrfi,reg)   " mov RI, FP\n add RI,#%0\n wrlong %1, RI ' ASGNP4 addrfi reg\n" 3
+stmt: ASGNI1(addrl1,addrg)   " mov RI, ##@%1\n wrbyte RI, PTRB[%0]   ' ASGNI1 addrl1 addrg\n" 2
+stmt: ASGNI2(addrl2,addrg)   " mov RI, ##@%1\n wrword RI, PTRB[%0/2] ' ASGNI2 addrl2 addrg\n" 2
+stmt: ASGNI4(addrl4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNI4 addrl4 addrg\n" 3
+stmt: ASGNU1(addrl1,addrg)   " mov RI, ##@%1\n wrbyte RI, PTRB[%0]   ' ASGNU1 addrl1 addrg\n" 4
+stmt: ASGNU2(addrl2,addrg)   " mov RI, ##@%1\n wrword RI, PTRB[%0/2] ' ASGNU2 addrl2 addrg\n" 3
+stmt: ASGNU4(addrl4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNU4 addrl4 addrg\n" 2
+stmt: ASGNF4(addrl4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNF4 addrl4 addrg\n" 2
+stmt: ASGNP4(addrl4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNP4 addrl4 addrg\n" 2
 
-stmt: ASGNI1(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrbyte RI, BC ' ASGNI1 addrli addrg\n" 5
-stmt: ASGNI2(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrword RI, BC ' ASGNI2 addrli addrg\n" 5
-stmt: ASGNI4(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrlong RI, BC ' ASGNI4 addrli addrg\n" 5
-stmt: ASGNU1(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrbyte RI, BC ' ASGNU1 addrli addrg\n" 5
-stmt: ASGNU2(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrword RI, BC ' ASGNU2 addrli addrg\n" 5
-stmt: ASGNU4(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrlong RI, BC ' ASGNU4 addrli addrg\n" 5
-stmt: ASGNF4(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrlong RI, BC ' ASGNF4 addrli addrg\n" 5
-stmt: ASGNP4(addrli,addrg)   " mov RI, ##@%1\n mov BC, FP\n sub BC, #-(%0)\n wrlong RI, BC ' ASGNP4 addrli addrg\n" 5
+stmt: ASGNI1(addrf1,addrg)   " mov RI, ##@%1\n wrbyte RI, PTRB[%0]   ' ASGNI1 addrf1 addrg\n" 2
+stmt: ASGNI2(addrf2,addrg)   " mov RI, ##@%1\n wrword RI, PTRB[%0/2] ' ASGNI2 addrf2 addrg\n" 2
+stmt: ASGNI4(addrf4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNI4 addrf4 addrg\n" 3
+stmt: ASGNU1(addrf1,addrg)   " mov RI, ##@%1\n wrbyte RI, PTRB[%0]   ' ASGNU1 addrf1 addrg\n" 4
+stmt: ASGNU2(addrf2,addrg)   " mov RI, ##@%1\n wrword RI, PTRB[%0/2] ' ASGNU2 addrf2 addrg\n" 3
+stmt: ASGNU4(addrf4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNU4 addrf4 addrg\n" 2
+stmt: ASGNF4(addrf4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNF4 addrf4 addrg\n" 2
+stmt: ASGNP4(addrf4,addrg)   " mov RI, ##@%1\n wrlong RI, PTRB[%0/4] ' ASGNP4 addrf4 addrg\n" 2
 
-stmt: ASGNI1(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrbyte RI, BC ' ASGNI1 addrfi addrg\n" 5
-stmt: ASGNI2(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrword RI, BC ' ASGNI2 addrfi addrg\n" 5
-stmt: ASGNI4(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrlong RI, BC ' ASGNI4 addrfi addrg\n" 5
-stmt: ASGNU1(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrbyte RI, BC ' ASGNU1 addrfi addrg\n" 5
-stmt: ASGNU2(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrword RI, BC ' ASGNU2 addrfi addrg\n" 5
-stmt: ASGNU4(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrlong RI, BC ' ASGNU4 addrfi addrg\n" 5
-stmt: ASGNF4(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrlong RI, BC ' ASGNF4 addrfi addrg\n" 5
-stmt: ASGNP4(addrfi,addrg)   " mov RI, ##@%1\n mov BC, FP\n add BC, %0\n wrlong RI, BC ' ASGNP4 addrfi addrg\n" 5
-
-stmt: ASGNI1(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNI1 addrli special\n" 0
-stmt: ASGNI2(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNI2 addrli special\n" 0
-stmt: ASGNI4(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNI4 addrli special\n" 0
-stmt: ASGNU1(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNU1 addrli special\n" 0
-stmt: ASGNU2(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNU2 addrli special\n" 0
-stmt: ASGNU4(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNU4 addrli special\n" 0
-stmt: ASGNF4(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNF4 addrli special\n" 0
-stmt: ASGNP4(addrli,special)   " mov BC, FP\n sub BC, #-(%0)\n wrlong %1, BC ' ASGNP4 addrli special\n" 0
+stmt: ASGNI1(addrl1,special)   " wrbyte %1, PTRB[%0] ' ASGNI1 addrl1 special\n" 0
+stmt: ASGNI2(addrl2,special)   " wrword %1, PTRB[%0] ' ASGNI2 addrl2 special\n" 0
+stmt: ASGNI4(addrl4,special)   " wrlong %1, PTRB[%0] ' ASGNI4 addrl4 special\n" 0
+stmt: ASGNU1(addrl1,special)   " wrbyte %1, PTRB[%0] ' ASGNU1 addrl1 special\n" 0
+stmt: ASGNU2(addrl2,special)   " wrword %1, PTRB[%0] ' ASGNU2 addrl2 special\n" 0
+stmt: ASGNU4(addrl4,special)   " wrlong %1, PTRB[%0] ' ASGNU4 addrl4 special\n" 0
+stmt: ASGNF4(addrl4,special)   " wrlong %1, PTRB[%0] ' ASGNF4 addrl4 special\n" 0
+stmt: ASGNP4(addrl4,special)   " wrlong %1, PTRB[%0] ' ASGNP4 addrl4 special\n" 0
                                                                                      
-stmt: ASGNI1(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNI1 addrfi special\n" 0
-stmt: ASGNI2(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNI2 addrfi special\n" 0
-stmt: ASGNI4(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNI4 addrfi special\n" 0
-stmt: ASGNU1(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNU1 addrfi special\n" 0
-stmt: ASGNU2(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNU2 addrfi special\n" 0
-stmt: ASGNU4(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNU4 addrfi special\n" 0
-stmt: ASGNF4(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNF4 addrfi special\n" 0
-stmt: ASGNP4(addrfi,special)   " mov BC, FP\n add BC, %0\n wrlong %1, BC ' ASGNP4 addrfi special\n" 0
-
+stmt: ASGNI1(addrf1,special)   " wrbyte %1, PTRB[%0] ' ASGNI1 addrf1 special\n" 0
+stmt: ASGNI2(addrf2,special)   " wrword %1, PTRB[%0] ' ASGNI2 addrf2 special\n" 0
+stmt: ASGNI4(addrf4,special)   " wrlong %1, PTRB[%0] ' ASGNI4 addrf4 special\n" 0
+stmt: ASGNU1(addrf1,special)   " wrbyte %1, PTRB[%0] ' ASGNU1 addrf1 special\n" 0
+stmt: ASGNU2(addrf2,special)   " wrword %1, PTRB[%0] ' ASGNU2 addrf2 special\n" 0
+stmt: ASGNU4(addrf4,special)   " wrlong %1, PTRB[%0] ' ASGNU4 addrf4 special\n" 0
+stmt: ASGNF4(addrf4,special)   " wrlong %1, PTRB[%0] ' ASGNF4 addrf4 special\n" 0
+stmt: ASGNP4(addrf4,special)   " wrlong %1, PTRB[%0] ' ASGNP4 addrf4 special\n" 0
+                                                                                     
 stmt: ASGNI1(reg,reg)   " wrbyte %1, %0 ' ASGNI1 reg reg\n" 99
 stmt: ASGNI2(reg,reg)   " wrword %1, %0 ' ASGNI2 reg reg\n" 99
 stmt: ASGNI4(reg,reg)   " wrlong %1, %0 ' ASGNI4 reg reg\n" 99
@@ -853,50 +847,50 @@ stmt:  JUMPV(addrg)           " jmp #\\@%0 ' JUMPV addrg\n" 6
 
 stmt:  LABELV "# %a\n"
 
-stmt: ARGI4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGI4 con\n"  1
-stmt: ARGU4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGU4 con\n"  1
-stmt: ARGP4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGP4 con\n"  1
-stmt: ARGF4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGF4 con\n"  1
+stmt: ARGI4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGI4 con\n"  2
+stmt: ARGU4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGU4 con\n"  2
+stmt: ARGP4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGP4 con\n"  2
+stmt: ARGF4(con)  "# mov RI, ##%0\n wrlong RI, --PTRA ' ARGF4 con\n"  2
 
-stmt: ARGI4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGI4 coni\n"  1
-stmt: ARGU4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGU4 coni\n"  1
-stmt: ARGP4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGP4 coni\n"  1
-stmt: ARGF4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGF4 coni\n"  1
+stmt: ARGI4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGI4 coni\n"  2
+stmt: ARGU4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGU4 coni\n"  2
+stmt: ARGP4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGP4 coni\n"  2
+stmt: ARGF4(coni)  "# mov RI, #%0\n wrlong RI, --PTRA ' ARGF4 coni\n"  2
 
 stmt: ARGI4(reg)  "# wrlong %0, --PTRA ' ARGI4 reg\n"  1
 stmt: ARGU4(reg)  "# wrlong $0, --PTRA ' ARGU4 reg\n"  1
 stmt: ARGP4(reg)  "# wrlong $0, --PTRA ' ARGP4 reg\n"  1
 stmt: ARGF4(reg)  "# wrlong $0, --PTRA ' ARGF4 reg\n"  1
 
-stmt: ARGI4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGI4 ADDRGP4\n"  1
-stmt: ARGU4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGU4 ADDRGP4\n"  1
-stmt: ARGP4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGP4 ADDRGP4\n"  1
-stmt: ARGF4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGF4 ADDRGP4\n"  1
+stmt: ARGI4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGI4 ADDRGP4\n"  2
+stmt: ARGU4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGU4 ADDRGP4\n"  2
+stmt: ARGP4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGP4 ADDRGP4\n"  2
+stmt: ARGF4(ADDRGP4)  "# mov RI, ##@%0\n wrlong RI, --PTRA ' ARGF4 ADDRGP4\n"  2
 
-stmt: ARGI4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGI4 ADDRLP4\n"  1
-stmt: ARGU4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGU4 ADDRLP4\n"  1
-stmt: ARGP4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGP4 ADDRLP4\n"  1
-stmt: ARGF4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGF4 ADDRLP4\n"  1
+stmt: ARGI4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGI4 ADDRLP4\n"  2
+stmt: ARGU4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGU4 ADDRLP4\n"  2
+stmt: ARGP4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGP4 ADDRLP4\n"  2
+stmt: ARGF4(ADDRLP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGF4 ADDRLP4\n"  2
 
-stmt: ARGI4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGI4 ADDRFP4\n"  1
-stmt: ARGU4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGU4 ADDRFP4\n"  1
-stmt: ARGP4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGP4 ADDRFP4\n"  1
-stmt: ARGF4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGF4 ADDRFP4\n"  1
+stmt: ARGI4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGI4 ADDRFP4\n"  2
+stmt: ARGU4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGU4 ADDRFP4\n"  2
+stmt: ARGP4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGP4 ADDRFP4\n"  2
+stmt: ARGF4(ADDRFP4)  "# mov RI, ##%0\n adds RI, FP\n wrlong RI, --PTRA ' ARGF4 ADDRFP4\n"  2
 
-stmt: ARGI4(INDIRI4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGI4 INDIRI4 ADDRGP4\n"  1
-stmt: ARGU4(INDIRU4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGU4 INDIRU4 ADDRGP4\n"  1
-stmt: ARGP4(INDIRP4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGP4 INDIRP4 ADDRGP4\n"  1
-stmt: ARGF4(INDIRF4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGF4 INDIRF4 ADDRGP4\n"  1
+stmt: ARGI4(INDIRI4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGI4 INDIRI4 ADDRGP4\n"  2
+stmt: ARGU4(INDIRU4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGU4 INDIRU4 ADDRGP4\n"  2
+stmt: ARGP4(INDIRP4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGP4 INDIRP4 ADDRGP4\n"  2
+stmt: ARGF4(INDIRF4(ADDRGP4))  "# rdlong RI, ##@%0\n wrlong RI, --PTRA ' ARGF4 INDIRF4 ADDRGP4\n"  2
 
-stmt: ARGI4(INDIRI4(ADDRLP4))  "# calld PA,#PSHF\n long %0 ' ARGI4 INDIRI4 ADDRLP4\n"  1
-stmt: ARGU4(INDIRU4(ADDRLP4))  "# calld PA,#PSHF\n long %0 ' ARGU4 INDIRU4 ADDRLP4\n"  1
-stmt: ARGP4(INDIRP4(ADDRLP4))  "# calld PA,#PSHF\n long %0 ' ARGP4 INDIRP4 ADDRLP4\n"  1
-stmt: ARGF4(INDIRF4(ADDRLP4))  "# calld PA,#PSHF\n long %0 ' ARGF4 INDIRF4 ADDRLP4\n"  1
+stmt: ARGI4(INDIRI4(ADDRLP4))  "# calld PA, #PSHF\n long %0 ' ARGI4 INDIRI4 ADDRLP4\n"  2
+stmt: ARGU4(INDIRU4(ADDRLP4))  "# calld PA, #PSHF\n long %0 ' ARGU4 INDIRU4 ADDRLP4\n"  2
+stmt: ARGP4(INDIRP4(ADDRLP4))  "# calld PA, #PSHF\n long %0 ' ARGP4 INDIRP4 ADDRLP4\n"  2
+stmt: ARGF4(INDIRF4(ADDRLP4))  "# calld PA, #PSHF\n long %0 ' ARGF4 INDIRF4 ADDRLP4\n"  2
 
-stmt: ARGI4(INDIRI4(ADDRFP4))  "# calld PA,#PSHF\n long %0 ' ARGI4 INDIRI4 ADDRFP4\n"  1
-stmt: ARGU4(INDIRU4(ADDRFP4))  "# calld PA,#PSHF\n long %0 ' ARGU4 INDIRU4 ADDRFP4\n"  1
-stmt: ARGP4(INDIRP4(ADDRFP4))  "# calld PA,#PSHF\n long %0 ' ARGP4 INDIRP4 ADDRFP4\n"  1
-stmt: ARGF4(INDIRF4(ADDRFP4))  "# calld PA,#PSHF\n long %0 ' ARGF4 INDIRF4 ADDRFP4\n"  1
+stmt: ARGI4(INDIRI4(ADDRFP4))  "# calld PA, #PSHF\n long %0 ' ARGI4 INDIRI4 ADDRFP4\n"  2
+stmt: ARGU4(INDIRU4(ADDRFP4))  "# calld PA, #PSHF\n long %0 ' ARGU4 INDIRU4 ADDRFP4\n"  2
+stmt: ARGP4(INDIRP4(ADDRFP4))  "# calld PA, #PSHF\n long %0 ' ARGP4 INDIRP4 ADDRFP4\n"  2
+stmt: ARGF4(INDIRF4(ADDRFP4))  "# calld PA, #PSHF\n long %0 ' ARGF4 INDIRF4 ADDRFP4\n"  2
 
 
 %%
@@ -1505,16 +1499,16 @@ static void my_stabline(Coordinate *cp) {
        * subdirectory. In that case we must remove the debug path from
        * the file name, or BlackBox will not find the file.
        */
-   if (cp->file && cp->file != currentfile) {
-      lab = genlabel(1);
+      if (cp->file && cp->file != currentfile) {
+         lab = genlabel(1);
          fprintf(debug_file, ".stabs \"%s\",0x%x,0,0,%s%s%d\n", (&cp->file[pathlen+1]), N_SOL, stabprefix, stablabel, lab);
          printf("%s%s%d\n\n", stabprefix, stablabel, lab);
-      currentfile = cp->file;
-   }
-   lab = genlabel(1);
-   fprintf(debug_file, ".stabn 0x%x,0,%d,%s%s_%d-%s\n", N_SLINE, cp->y,
-      stabprefix, stablabel, lab, cfunc->x.name);
-   printf("%s%s_%d\n\n", stabprefix, stablabel, lab);
+         currentfile = cp->file;
+      }
+      lab = genlabel(1);
+      fprintf(debug_file, ".stabn 0x%x,0,%d,%s%s_%d-%s\n", N_SLINE, cp->y,
+         stabprefix, stablabel, lab, cfunc->x.name);
+      printf("%s%s_%d\n\n", stabprefix, stablabel, lab);
    }
    else {
       /*
@@ -2366,11 +2360,9 @@ static void emit2(Node p) {
          if (strcmp(src, "C___builtin_alloca") == 0) {
             calls_alloca = 1;
             print("' call to alloca replaced with ...\n");
-            print(" mov RI, FP         ' if ...\n");
-            print(" sub RI, #4         ' ... we have not yet ...\n");
-            print(" rdlong r0, RI      ' ... saved a pre-alloca SP ...\n");
+            print(" rdlong r0, PTRB[-1] ' if we have not yet saved a pre-alloca SP ...\n");
             print(" cmp r0, Bit31 wz   ' ... then ...\n");
-            print(" if_z wrlong SP, RI ' ... save it now (first alloca)\n");
+            print(" if_z wrlong SP, PTRB[-1] ' then save it now (first alloca)\n");
             print(" add r2, #3         ' round up size in r2 ...\n");
             print(" andn r2, #3        ' ... to be a multiple of 4 bytes\n");
             print(" sub SP, r2         ' allocate space on stack ...\n");
@@ -2596,10 +2588,10 @@ static void emit2(Node p) {
                src = kkp->syms[0]->x.name;
                offs = kkp->syms[0]->x.offset;
                if ((offs <= 0) && (offs > -512)) {
-                  print(" calld PA,#PSHF\n long %s ' stack ARG INDIR ADDRLi\n", src); 
+                  print(" calld PA, #PSHF\n long %s ' stack ARG INDIR ADDRLi\n", src); 
                }
                else {
-                  print(" calld PA,#PSHF\n long %s ' stack ARG INDIR ADDRL\n", src); 
+                  print(" calld PA, #PSHF\n long %s ' stack ARG INDIR ADDRL\n", src); 
                }
             }
             else if (generic(kkop) == ADDRF) {
@@ -2610,10 +2602,10 @@ static void emit2(Node p) {
                src = kkp->syms[0]->x.name;
                offs = kkp->syms[0]->x.offset;
                if ((offs >= 0) && (offs < 512)) {
-                  print(" calld PA,#PSHF\n long %s ' stack ARG INDIR ADDRFi\n", src); 
+                  print(" calld PA, #PSHF\n long %s ' stack ARG INDIR ADDRFi\n", src); 
                }
                else {
-                  print(" calld PA,#PSHF\n long %s ' stack ARG INDIR ADDRF\n", src); 
+                  print(" calld PA, #PSHF\n long %s ' stack ARG INDIR ADDRF\n", src); 
                }
             }
             else if (kkop == VREG+P) {
@@ -2744,7 +2736,11 @@ static void emit2(Node p) {
                assert(kkp->syms[0] && kkp->syms[0]->x.name);
                src = kkp->syms[0]->x.name;
                offs = kkp->syms[0]->x.offset;
-               if ((offs <= 0) && (offs > -512)) {
+               if ((offs <= 124) && (offs >= -128)) {
+                  /* do nothing - handled by the instruction templates */
+                  /* print(" rdlong %s, PTRB[%s/4] ' reg ARG INDIR ADDRl4\n", q->name, src); */
+               }
+               else if ((offs <= 0) && (offs > -512)) {
                   print(" mov RI, FP\n sub RI, #-(%s)\n rdlong %s, RI ' reg ARG INDIR ADDRLi\n", src, q->name); 
                }
                else {
@@ -2758,7 +2754,11 @@ static void emit2(Node p) {
                assert(kkp->syms[0] && kkp->syms[0]->x.name);
                src = kkp->syms[0]->x.name;
                offs = kkp->syms[0]->x.offset;
-               if ((offs >= 0) && (offs < 512)) {
+               if ((offs <= 124) && (offs >= -128)) {
+                  /* do nothing - handled by the instruction templates */
+                  /* print(" rdlong %s, PTRB[%s/4] ' reg ARG INDIR ADDRl4\n", q->name, src); */
+               }
+               else if ((offs >= 0) && (offs < 512)) {
                   print(" mov RI, FP\n add RI, #%s\n rdlong %s, RI ' reg ARG INDIR ADDRFi\n", src, q->name); 
                }
                else {
@@ -3359,9 +3359,13 @@ static void function(Symbol f, Symbol caller[], Symbol callee[], int n) {
                   move_if_required(outs, ins, "reg var <- reg arg");
                }
                else {
-                  if (out->x.offset < 512) {
+                  if ((out->x.offset <= 124) && (out->x.offset >= -128)) {
+                     print(" wrlong %s, PTRB[%d/4] ' spill reg\n", 
+                           ins, out->x.offset);
+                  }
+                  else if (out->x.offset < 512) {
                      print(" mov RI, FP\n add RI, #%d\n wrlong %s, RI ' spill reg\n", 
-                     out->x.offset, ins);
+                           out->x.offset, ins);
                   }
                   else {
                      print(" mov RI, FP\n add RI, ##%d\n wrlong %s, RI ' spill reg\n",
@@ -3386,9 +3390,7 @@ static void function(Symbol f, Symbol caller[], Symbol callee[], int n) {
 #endif
 #ifdef SUPPORT_ALLOCA
       if (calls_alloca) {
-         print (" mov RI, FP    ' restore SP ... \n");
-         print (" sub RI, #4    ' ... from SP stored in frame ...\n");
-         print (" rdlong SP, RI ' ... because alloca was used\n");
+         print (" rdlong SP,PTRB[-1] ' restore SP from SP stored in frame because alloca was used\n");
       }
 #endif
       if (((saveimask | savefmask) & 0xfffffffe) != 0) {
@@ -3705,3 +3707,4 @@ Interface catalina_native_p2IR = {
       clobber,
    }
 };
+

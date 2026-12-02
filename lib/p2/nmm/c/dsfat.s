@@ -21,9 +21,7 @@ C_D_F_S__S_etF_A_T_ ' <symbol:DFS_SetFAT>
  mov r15, #0 ' reg <- coni
  mov r11, #0 ' reg <- coni
  mov r13, #0 ' reg <- coni
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #0 wz
@@ -32,9 +30,7 @@ C_D_F_S__S_etF_A_T_ ' <symbol:DFS_SetFAT>
  jmp #\@C_D_F_S__S_etF_A_T__4 ' JUMPV addrg
 C_D_F_S__S_etF_A_T__5
  mov r22, #1 ' reg <- coni
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, #1 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  cmps r20, r22 wz
@@ -45,9 +41,7 @@ C_D_F_S__S_etF_A_T__5
  and r17, r22 ' BANDI/U (1)
  jmp #\@C_D_F_S__S_etF_A_T__8 ' JUMPV addrg
 C_D_F_S__S_etF_A_T__7
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #2 wz
@@ -71,12 +65,8 @@ C_D_F_S__S_etF_A_T__8
  calld PA,#CALA
  long @C_ldiv
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, #40 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  mov r11, r22 ' ADDU
@@ -87,9 +77,7 @@ C_D_F_S__S_etF_A_T__8
  mov r2, #1 ' reg ARG coni
  mov r3, r11 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  rdbyte r5, r22 ' reg <- CVUI4 INDIRU1 reg
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
@@ -114,14 +102,10 @@ C_D_F_S__S_etF_A_T__11
  calld PA,#CALA
  long @C_ldiv
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r15, r22 ' CVI, CVU or LOAD
  mov r22, #1 ' reg <- coni
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, #1 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  cmps r20, r22 wz
@@ -141,9 +125,7 @@ C_D_F_S__S_etF_A_T__11
  mov r2, #1 ' reg ARG coni
  rdlong r3, r21 ' reg <- INDIRU4 reg
  mov r4, r23 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  rdbyte r5, r22 ' reg <- CVUI4 INDIRU1 reg
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
@@ -154,9 +136,7 @@ C_D_F_S__S_etF_A_T__11
  cmp r13,  #0 wz
  if_nz jmp #\C_D_F_S__S_etF_A_T__17  ' NEU4
  mov r2, #1 ' reg ARG coni
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  rdlong r20, r21 ' reg <- INDIRU4 reg
  mov r18, r22
  adds r18, #28 ' ADDP4 coni
@@ -173,9 +153,7 @@ C_D_F_S__S_etF_A_T__11
  mov r13, r0 ' CVI, CVU or LOAD
  jmp #\@C_D_F_S__S_etF_A_T__17 ' JUMPV addrg
 C_D_F_S__S_etF_A_T__16
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #2 wz
@@ -212,9 +190,7 @@ C_D_F_S__S_etF_A_T__16
  mov r2, #1 ' reg ARG coni
  rdlong r3, r21 ' reg <- INDIRU4 reg
  mov r4, r23 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  rdbyte r5, r22 ' reg <- CVUI4 INDIRU1 reg
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
@@ -225,9 +201,7 @@ C_D_F_S__S_etF_A_T__16
  cmp r13,  #0 wz
  if_nz jmp #\C_D_F_S__S_etF_A_T__21  ' NEU4
  mov r2, #1 ' reg ARG coni
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  rdlong r20, r21 ' reg <- INDIRU4 reg
  mov r18, r22
  adds r18, #28 ' ADDP4 coni

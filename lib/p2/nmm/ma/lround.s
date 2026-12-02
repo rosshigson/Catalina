@@ -15,12 +15,8 @@ C_lround ' <symbol:lround>
  calld PA,#PSHM
  long $fa0000 ' save registers
 ' C_lround_3 ' (symbol refcount = 0)
- mov RI, FP
- sub RI, #-(-16)
- wrlong r2, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r23, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[-16/4] ' ASGNF4 addrl4 reg
+ rdlong r23, PTRB[-16/4] ' reg <- INDIRU4 addrl4
 ' C_lround_4 ' (symbol refcount = 0)
  mov r22, ##$7f800000 ' reg <- con
  and r22, r23 ' BANDI/U (2)
@@ -36,9 +32,7 @@ C_lround ' <symbol:lround>
 C_lround_7
  mov r19, #1 ' reg <- coni
 C_lround_8
- mov RI, FP
- sub RI, #-(-8)
- wrlong r19, RI ' ASGNI4 addrli reg
+ wrlong r19, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, ##$7fffff ' reg <- con
  and r23, r22 ' BANDI/U (1)
  mov r22, ##$800000 ' reg <- con
@@ -53,9 +47,7 @@ C_lround_8
  mov r17, #0 ' reg <- coni
  jmp #\@C_lround_15 ' JUMPV addrg
 C_lround_14
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r17, r22 ' reg <- INDIRI4 reg
+ rdlong r17, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 C_lround_15
  mov r0, r17 ' CVI, CVU or LOAD
  jmp #\@C_lround_2 ' JUMPV addrg
@@ -66,9 +58,7 @@ C_lround_11
  mov r20, r21
  subs r20, #23 ' SUBI4 coni
  shl r22, r20 ' LSHI/U (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  jmp #\@C_lround_10 ' JUMPV addrg
 C_lround_16
  mov r22, ##4194304 ' reg <- con
@@ -79,21 +69,15 @@ C_lround_16
  mov RI, r23
  shr RI, r22
  mov r22, RI ' RSHU (2)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  jmp #\@C_lround_10 ' JUMPV addrg
 C_lround_9
  mov r0, r2 ' CVI, CVU or LOAD
  calld PA,#INFL ' CVFI4
  jmp #\@C_lround_2 ' JUMPV addrg
 C_lround_10
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif

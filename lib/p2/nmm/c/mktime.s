@@ -174,19 +174,13 @@ C_mktime_10
  if_nz jmp #\C_mktime_14 ' NEI4
 C_mktime_16
  mov r22, #366 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_15 ' JUMPV addrg
 C_mktime_14
  mov r22, #365 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_mktime_15
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  adds r21, r22 ' ADDI/P (1)
  mov r22, r23
  adds r22, #20 ' ADDP4 coni
@@ -224,19 +218,13 @@ C_mktime_17
  if_nz jmp #\C_mktime_22 ' NEI4
 C_mktime_24
  mov r22, #366 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_23 ' JUMPV addrg
 C_mktime_22
  mov r22, #365 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_mktime_23
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r21, r22 ' SUBI/P (1)
  mov r22, r23
  adds r22, #20 ' ADDP4 coni
@@ -270,19 +258,13 @@ C_mktime_18
  if_nz jmp #\C_mktime_25 ' NEI4
 C_mktime_27
  mov r22, #366 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_26 ' JUMPV addrg
 C_mktime_25
  mov r22, #365 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_mktime_26
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r21, r22 wcz
  if_ae jmp #\C_mktime_17 ' GEI4
  jmp #\@C_mktime_29 ' JUMPV addrg
@@ -313,24 +295,18 @@ C_mktime_28
  if_nz jmp #\C_mktime_33 ' NEI4
 C_mktime_35
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_34 ' JUMPV addrg
 C_mktime_33
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_mktime_34
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
  shl r22, #2 ' LSHI4 coni
  mov r20, #48 ' reg <- coni
- mov r18, FP
- sub r18, #-(-12) ' reg <- addrli
- rdlong r18, r18 ' reg <- INDIRI4 reg
+ rdlong r18, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -388,24 +364,18 @@ C_mktime_29
  if_nz jmp #\C_mktime_38 ' NEI4
 C_mktime_40
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_39 ' JUMPV addrg
 C_mktime_38
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_mktime_39
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
  shl r22, #2 ' LSHI4 coni
  mov r20, #48 ' reg <- coni
- mov r18, FP
- sub r18, #-(-12) ' reg <- addrli
- rdlong r18, r18 ' reg <- INDIRI4 reg
+ rdlong r18, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -494,15 +464,11 @@ C_mktime_45
  cmps r22, r1 wcz
  if_ae jmp #\C_mktime_48 ' GEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_49 ' JUMPV addrg
 C_mktime_48
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
 C_mktime_49
  mov r22, r17 ' SUBI/P
  subs r22, r19 ' SUBI/P (3)
@@ -510,9 +476,7 @@ C_mktime_49
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  adds r22, r0 ' ADDI/P (2)
  adds r21, r22 ' ADDI/P (1)
  mov r22, #100 ' reg <- coni
@@ -529,15 +493,11 @@ C_mktime_49
  cmps r22, r1 wcz
  if_ae jmp #\C_mktime_51 ' GEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_52 ' JUMPV addrg
 C_mktime_51
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
 C_mktime_52
  mov r22, r17 ' SUBI/P
  subs r22, r19 ' SUBI/P (3)
@@ -545,9 +505,7 @@ C_mktime_52
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRI4 addrl4
  adds r22, r0 ' ADDI/P (2)
  subs r21, r22 ' SUBI/P (1)
  mov r22, #400 ' reg <- coni
@@ -564,15 +522,11 @@ C_mktime_52
  cmps r22, r1 wcz
  if_ae jmp #\C_mktime_54 ' GEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_55 ' JUMPV addrg
 C_mktime_54
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
 C_mktime_55
  mov r22, r17 ' SUBI/P
  subs r22, r19 ' SUBI/P (3)
@@ -580,9 +534,7 @@ C_mktime_55
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  adds r22, r0 ' ADDI/P (2)
  adds r21, r22 ' ADDI/P (1)
  mov r22, #0 ' reg <- coni
@@ -611,22 +563,16 @@ C_mktime_56
  if_nz jmp #\C_mktime_60 ' NEI4
 C_mktime_62
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNI4 addrl4 reg
  jmp #\@C_mktime_61 ' JUMPV addrg
 C_mktime_60
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNI4 addrl4 reg
 C_mktime_61
  mov r22, r13
  shl r22, #2 ' LSHI4 coni
  mov r20, #48 ' reg <- coni
- mov r18, FP
- sub r18, #-(-28) ' reg <- addrli
- rdlong r18, r18 ' reg <- INDIRI4 reg
+ rdlong r18, PTRB[-28/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif

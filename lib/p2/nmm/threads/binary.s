@@ -35,9 +35,7 @@ C__thread_bin_3
  calld PA,#CALA
  long @C_t_bin
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r2, r21 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -45,9 +43,7 @@ C__thread_bin_3
  calld PA,#CALA
  long @C__thread_lockclr
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 ' C__thread_bin_2 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize

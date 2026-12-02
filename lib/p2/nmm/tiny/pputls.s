@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_siak_6af55167_digits_L000001 ' <symbol:digits>
+C_sn14_6b0fa198_digits_L000001 ' <symbol:digits>
  byte 48
  byte 49
  byte 50
@@ -45,11 +45,10 @@ C__printf_putls ' <symbol:_printf_putls>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-5)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov r17, FP
- sub r17, #-(-6) ' reg <- addrli
+ wrbyte r22, PTRB[-5]   ' ASGNU1 addrl1 reg
+ mov r17, ##-6
+ adds r17, FP
+ ' reg <- addrl
  cmps r19,  #0 wz
  if_z jmp #\C__printf_putls_5 ' EQI4
  cmps r21,  #10 wz
@@ -89,7 +88,7 @@ C__printf_putls_7
  mov r20, ##-1 ' reg <- con
  mov r17, r22 ' ADDI/P
  adds r17, r20 ' ADDI/P (3)
- mov r20, ##@C_siak_6af55167_digits_L000001 ' reg <- addrg
+ mov r20, ##@C_sn14_6b0fa198_digits_L000001 ' reg <- addrg
  adds r20, r15 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg

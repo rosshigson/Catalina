@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl_label
-C_sei0_6af5511b_uc437_L000001 ' <symbol:uc437>
+C_sk44_6b0fa12d_uc437_L000001 ' <symbol:uc437>
  word $c7
  word $fc
  word $e9
@@ -154,7 +154,7 @@ C_ff_uni2oem ' <symbol:ff_uni2oem>
  word I16A_MOVI + (r23)<<D16A + (0)<<S16A ' reg <- coni
  word I16B_LODL + (r21)<<D16B
  alignl_p1
- long @C_sei0_6af5511b_uc437_L000001 ' reg <- addrg
+ long @C_sk44_6b0fa12d_uc437_L000001 ' reg <- addrg
  alignl_p1
  long I32_MOVI + RI<<D32 + (128)<<S32
  word I16A_CMP + (r3)<<D16A + RI<<S16A
@@ -238,7 +238,7 @@ C_ff_oem2uni ' <symbol:ff_oem2uni>
  word I16A_WRWORD + (r22)<<D16A + RI<<S16A ' ASGNU2 addrl16 reg
  word I16B_LODL + (r22)<<D16B
  alignl_p1
- long @C_sei0_6af5511b_uc437_L000001 ' reg <- addrg
+ long @C_sk44_6b0fa12d_uc437_L000001 ' reg <- addrg
  word I16B_LODF + ((-12)&$1FF)<<S16B
  word I16A_WRLONG + (r22)<<D16A + RI<<S16A ' ASGNP4 addrl16 reg
  word I16A_MOV + (r22)<<D16A + (r3)<<S16A ' CVUI
@@ -299,7 +299,7 @@ C_ff_oem2uni_14
 DAT ' initialized data segment
 
  alignl_label
-C_sei01_6af5511b___ccvt1_L000019 ' <symbol:__ccvt1>
+C_sk441_6b0fa12d___ccvt1_L000019 ' <symbol:__ccvt1>
  word $61
  word $31a
  word $e0
@@ -551,7 +551,7 @@ C_sei01_6af5511b___ccvt1_L000019 ' <symbol:__ccvt1>
  word $0
 
  alignl_label
-C_sei02_6af5511b___ccvt2_L000020 ' <symbol:__ccvt2>
+C_sk442_6b0fa12d___ccvt2_L000020 ' <symbol:__ccvt2>
  word $1d7d
  word $1
  word $2c63
@@ -673,14 +673,14 @@ C_ff_wtoupper ' <symbol:ff_wtoupper>
  long I32_BRAE + (@C_ff_wtoupper_25)<<S32 ' GEI4 reg reg
  word I16B_LODL + (r13)<<D16B
  alignl_p1
- long @C_sei01_6af5511b___ccvt1_L000019 ' reg <- addrg
+ long @C_sk441_6b0fa12d___ccvt1_L000019 ' reg <- addrg
  alignl_p1
  long I32_JMPA + (@C_ff_wtoupper_26)<<S32 ' JUMPV addrg
  alignl_label
 C_ff_wtoupper_25
  word I16B_LODL + (r13)<<D16B
  alignl_p1
- long @C_sei02_6af5511b___ccvt2_L000020 ' reg <- addrg
+ long @C_sk442_6b0fa12d___ccvt2_L000020 ' reg <- addrg
  alignl_label
 C_ff_wtoupper_26
  word I16A_MOV + (r17)<<D16A + (r13)<<S16A ' CVI, CVU or LOAD

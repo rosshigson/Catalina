@@ -18,6 +18,8 @@ Original Author: Shay Gal-on
 #include "coremark.h"
 #include "core_portme.h"
 #include <time.h>
+#include <int64.h>
+#include <prop2.h>
 
 #if (MEM_METHOD == MEM_MALLOC)
 #include <stdlib.h>
@@ -46,10 +48,30 @@ volatile ee_s32 seed5_volatile = 0;
    cpu clock cycles performance counter etc. Sample implementation for standard
    time.h and windows.h definitions included.
 */
+
+static Uint64 zero_ticks;
+static CORETIMETYPE ticks_per_sec;
+
+/*
+ * _cnt64() : Return the system counter as a Uint64. 
+ *            Uses the existing _cnthl() function, but this
+ *            version allows 64 bit arithmetic, comparison
+ *            and bitwise operations to be performed on the 
+ *            result. Works in all memory models.
+ */
+Uint64 _cnt64() {
+   counter64_t cnt = _cnthl();
+   return _int64(cnt.high, cnt.low);
+}
+
+
 CORETIMETYPE
 barebones_clock()
 {
-  return clock();
+  Uint64 current_ticks = _cnt64();
+  CORETIMETYPE time;
+  time = _low(_div64(_sub64(current_ticks, zero_ticks), _int32(ticks_per_sec)));
+  return time;
 }
 /* Define : TIMER_RES_DIVIDER
         Divider to trade off timer resolution and total time that can be
@@ -137,6 +159,9 @@ portable_init(core_portable *p, int *argc, char *argv[])
     (void)argc; // prevent unused warning
     (void)argv; // prevent unused warning
 
+    zero_ticks = _cnt64();
+    ticks_per_sec = _clockfreq() / 1000;
+
     if (sizeof(ee_ptr_int) != sizeof(ee_u8 *))
     {
         ee_printf(
@@ -195,12 +220,18 @@ unsigned long stacks[STACK_SIZE* 8]; // MUST BE IN HUB RAM!!!
 void
 cog_iterate(void *res) {
   core_results *r = res;
-  //printf("iterating %d times on cog %d starting\n", r->iterations, _cogid());
+  //ee_printf("iterating %d times on cog %d starting\n", r->iterations, _cogid());
   iterate(r);
-  //printf("iterating on cog %d complete\n", _cogid());
+  //ee_printf("iterating on cog %d complete\n", _cogid());
   r->port.done = 1;
   while(1); // never return!
 }
+
+#if defined(__CATALINA_NO_INTERRUPTS) && defined(__CATALINA_FAST_SAVE_RESTORE)
+#define cogstart _cogstart_fast_C // can use fast kernel
+#else
+#define cogstart _cogstart_C // use normal kernel
+#endif
 
 ee_u8
 core_start_parallel(core_results *res)
@@ -208,12 +239,14 @@ core_start_parallel(core_results *res)
     res->port.id  = ++id;
     res->port.res = 0;
     res->port.done = 0;
-    res->port.cog = _cogstart_C(&cog_iterate, res, &stacks[STACK_SIZE*(res->port.id)], STACK_SIZE);
+    res->port.cog = cogstart(&cog_iterate, res, &stacks[STACK_SIZE*(res->port.id)], STACK_SIZE);
     if (res->port.cog < 0) {
-       printf("no more cogs - reduce MULTITHREAD from %d\n", MULTITHREAD);
+       //ee_printf("cog %d started (this cog)\n", _cogid());
+       iterate(res);
+       res->port.done = 1;
     }
     else {
-       //printf("cog %d started\n", res->port.cog);
+       //ee_printf("cog %d started\n", res->port.cog);
     }
     return res->port.cog;
 }
@@ -222,7 +255,7 @@ ee_u8
 core_stop_parallel(core_results *res)
 {
     do {} while (res->port.done == 0); // wait till done!
-    //printf("cog %d stopped\n", res->port.cog);
+    //ee_printf("cog %d stopped\n", res->port.cog);
     return res->port.res;
 }
 
@@ -261,5 +294,4 @@ portable_free(void *p)
     p = NULL;
 }
 #endif
-
 

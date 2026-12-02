@@ -20,9 +20,7 @@ C_D_F_S__G_etF_reeD_irE_nt ' <symbol:DFS_GetFreeDirEnt>
  mov r17, r2 ' reg var <- reg arg
  mov r15, #0 ' reg <- coni
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
@@ -94,9 +92,7 @@ C_D_F_S__G_etF_reeD_irE_nt_16
  long @C_memset
  add SP, #8 ' CALL addrg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  jmp #\@C_D_F_S__G_etF_reeD_irE_nt_21 ' JUMPV addrg
 C_D_F_S__G_etF_reeD_irE_nt_18
  mov r2, #1 ' reg ARG coni
@@ -117,9 +113,7 @@ C_D_F_S__G_etF_reeD_irE_nt_18
   allowi
  #endif
  add r22, r0 ' ADDU (1)
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r3, r22 ' ADDU
  add r3, r20 ' ADDU (3)
  mov r22, r19
@@ -137,26 +131,18 @@ C_D_F_S__G_etF_reeD_irE_nt_18
  jmp #\@C_D_F_S__G_etF_reeD_irE_nt_4 ' JUMPV addrg
 C_D_F_S__G_etF_reeD_irE_nt_22
 ' C_D_F_S__G_etF_reeD_irE_nt_19 ' (symbol refcount = 0)
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  add r22, #1 ' ADDU4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
 C_D_F_S__G_etF_reeD_irE_nt_21
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r20, r23
  adds r20, #20 ' ADDP4 coni
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  cmp r22, r20 wcz 
  if_b jmp #\C_D_F_S__G_etF_reeD_irE_nt_18 ' LTU4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r15 ' CVI, CVU or LOAD
  rdlong r3, r19 ' reg <- INDIRU4 reg
  mov r4, FP

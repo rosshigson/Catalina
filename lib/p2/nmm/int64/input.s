@@ -34,16 +34,13 @@ C_rhll_S_T_R_D_E_C_ ' <symbol:rhll_STRDEC>
  long $fea000 ' save registers
  mov r23, r3 ' reg var <- reg arg
  mov r21, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r21, RI ' ASGNP4 addrli reg
+ wrlong r21, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r19, r21 ' CVI, CVU or LOAD
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r0, FP
- sub r0, #-(-12) ' reg <- addrli
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
+ mov r0, ##-12
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_rhll_S_T_R_D_E_C__3_L000004 ' reg <- addrg
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -63,30 +60,32 @@ C_rhll_S_T_R_D_E_C__5
  cmps r22,  #45 wz
  if_nz jmp #\C_rhll_S_T_R_D_E_C__10 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  adds r19, #1 ' ADDP4 coni
  jmp #\@C_rhll_S_T_R_D_E_C__10 ' JUMPV addrg
 C_rhll_S_T_R_D_E_C__9
  rdbyte r22, r19 ' reg <- CVUI4 INDIRU1 reg
  subs r22, #48 ' SUBI4 coni
  mov r15, r22 ' CVI, CVU or LOAD
- mov r0, FP
- sub r0, #-(-28) ' reg <- addrli
+ mov r0, ##-28
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_rhll_S_T_R_D_E_C__12_L000013 ' reg <- addrg
  calld PA,#CPYB
  long 8 ' ASGNB
- mov r0, FP
- sub r0, #-(-36) ' reg <- addrli
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r0, ##-36
+ adds r0, FP
+ ' reg <- addrl
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r2, FP
  sub r2, #-(-36) ' reg ARG ADDRLi
- mov r0, FP
- sub r0, #-(-44) ' reg <- addrli
+ mov r0, ##-44
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r23 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -99,9 +98,7 @@ C_rhll_S_T_R_D_E_C__9
  calld PA,#CALA
  long @C_jsll_mul
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-28) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-28/4] ' reg <- INDIRU4 addrl4
  mov r17, r22 ' ADDU
  add r17, r15 ' ADDU (3)
  cmp r17, r22 wcz 
@@ -113,9 +110,7 @@ C_rhll_S_T_R_D_E_C__16
 C_rhll_S_T_R_D_E_C__17
  mov r22, r23
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRU4 addrl4
  mov r18, r13 ' CVI, CVU or LOAD
  add r20, r18 ' ADDU (1)
  wrlong r20, r22 ' ASGNU4 reg reg
@@ -126,22 +121,16 @@ C_rhll_S_T_R_D_E_C__10
  subs r22, #48 ' SUBI4 coni
  cmp r22,  #10 wcz 
  if_b jmp #\C_rhll_S_T_R_D_E_C__9 ' LTU4
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_rhll_S_T_R_D_E_C__18 ' EQI4
  rdlong r22, r23 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  rdlong r22, r23 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
  wrlong r22, r23 ' ASGNU4 reg reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_rhll_S_T_R_D_E_C__21 ' EQI4
  mov r17, #1 ' reg <- coni

@@ -79,6 +79,12 @@ void ide_exe_dir(char* buf, int cap);
 /* Opens `url` in the default browser. */
 void ide_open_url(const char* url);
 
+/* --- ide_cref.c - cppreference URL of a standard C name --- */
+int ide_cref_url(const char* name, char* url, int cap);
+
+/* --- ide_cref.c - cppreference URL of a standard C name --- */
+int ide_cref_url(const char* name, char* url, int cap);
+
 /* A terminal window of the system's, in `dir`. */
 void ide_open_terminal(const char* dir);
 
@@ -205,12 +211,11 @@ struct target_settings
 #define MAX_CONFIGURATIONS 32
 
 /*
-    Properties: a project's or the Playground project's - its configurations
-    and the one in use.
+    Properties: a project's or the Playground project's configurations. The one
+    in use is the IDE's choice (Build > Configuration), not theirs.
 */
 struct compiler_settings
 {
-    int current;   /* the configuration in use, -1 none */
     int count;
     struct target_settings configurations[MAX_CONFIGURATIONS];
 };

@@ -127,6 +127,8 @@ struct gui_theme
 
     uint32_t window_border_fg, window_border_bg, window_border_fg_dragging,
         window_border_fg_unfocused, window_close_bg;
+    uint32_t window_border_fg_docked;  /* a focused docked window's frame */
+    uint32_t window_border_fg_playground;  /* a focused window marked by gui_window_set_playground */
     enum gui_border_style window_border_style;  /* a focused/dragging <window>'s
                                                  * frame */
     enum gui_border_style window_border_style_unfocused;  /* an unfocused
@@ -427,6 +429,14 @@ void gui_set_change_id(struct gui_node* n, int id);
 */
 void gui_set_shortcut(struct gui_node* n, const char* shortcut);
 
+/*
+    A <listbox> item drawn in two tones: its label's first `bytes` bytes in
+    the theme's keyword color (editor_keyword_fg), the rest in the list's own
+    (already dimmer) listbox_fg -
+    "name.cakeproj" stands out of "  (C:\full\path)". 0: plain.
+*/
+void gui_set_item_accent(struct gui_node* n, int bytes);
+
 void gui_set_enabled(struct gui_node* n, int enabled);  /* default 1 */
 void gui_set_separator(struct gui_node* n, int separator);  /* a menu item drawn as a line */
 void gui_set_mark(struct gui_node* item, int marked);  /* a menu item with a dot column: its menu's labels stay aligned; marked: the dot */
@@ -522,6 +532,8 @@ void gui_window_free(struct gui_app* app, struct gui_node* win);
     top window.
 */
 void gui_window_set_ask_close(struct gui_node* win, int ask);
+/* win's focused frame uses the theme's window_border_fg_playground. */
+void gui_window_set_playground(struct gui_node* win, int playground);
 int gui_window_count(const struct gui_app* app);           /* open windows */
 struct gui_node* gui_window_at(const struct gui_app* app, int i);  /* 0 = bottom */
 
@@ -577,6 +589,9 @@ void gui_set_context_menu(struct gui_node* n, struct gui_node* menu);
     already set - so the app can update its items (labels, enabled).
 */
 struct gui_node* gui_context_target(const struct gui_app* app);
+
+/* A menu (of the menubar or a context menu) is open: its items must not be rebuilt now. */
+int gui_menu_is_open(const struct gui_app* app);
 
 /*
     Opens `menu` right below the node `below` (a button, say), as if it were

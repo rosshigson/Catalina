@@ -319,28 +319,19 @@ C_t_printf ' <symbol:t_printf>
  sub BC, #4
  cmp BC, RI wcz
  if_ae wrlong r5, BC ' spill reg (varadic)
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- add RI, #8
- rdlong r3, RI ' reg ARG INDIR ADDRFi
+ mov r22, ##12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRP4 addrl4
+ rdlong r3, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_t_vprintf
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r0, PTRB[-12/4] ' reg <- INDIRI4 addrl4
 ' C_t_printf_44 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize

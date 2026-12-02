@@ -18,35 +18,28 @@ C_g_arc ' <symbol:g_arc>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r15, FP
- sub r15, #-(-36) ' reg <- addrli
+ mov r15, ##-36
+ adds r15, FP
+ ' reg <- addrl
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
  adds r15, #4 ' ADDP4 coni
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[8/4] ' reg <- INDIRI4 addrf4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
  adds r15, #4 ' ADDP4 coni
- mov r20, FP
- add r20, #12 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[12/4] ' reg <- INDIRI4 addrf4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
  adds r15, #4 ' ADDP4 coni
- mov r20, FP
- add r20, #16 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[16/4] ' reg <- INDIRI4 addrf4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
  adds r15, #4 ' ADDP4 coni
- mov r20, FP
- add r20, #20 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[20/4] ' reg <- INDIRI4 addrf4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
@@ -61,8 +54,9 @@ C_g_arc ' <symbol:g_arc>
  adds r15, #4 ' ADDP4 coni
  wrlong r19, r22 ' ASGNI4 reg reg
  wrlong r17, r15 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #6 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

@@ -1,0 +1,54 @@
+/* 
+ * The files included here are created using p2_asm and bindump
+ * NOTE: Currently only the NATIVE kernel has a fast version
+ * (which is made with NO_INTERRUPTS and FAST_SAVE_RESTORE defined)
+ * (see the Makefile for full details): 
+ *
+ *    cp dfarray.p2 dfarray.h
+ *
+ *    spp -D P2 lmmd.t > lmmd.s
+ *    p2_asm  lmmd.s
+ *    bindump lmmd.bin -p "   0x" -c > lmmd.inc
+ *
+ *    spp -D P2 -D NO_FIFO cmmd.t > cmmd.s
+ *    p2_asm  cmmd.s
+ *    bindump cmmd.bin -p "   0x" -c > cmmd.inc
+ *
+ *    spp -D P2 -D NO_INTERRUPTS -D FAST_SAVE_RESTORE nmmdfast.t > nmmdfast.s
+ *    p2_asm  nmmdfast.s
+ *    bindump nmmdfast.bin -p "   0x" -c > nmmdfast.inc
+ *
+ */
+
+#if defined(__CATALINA_COMPACT)
+
+// cmmd kernel goes here ...
+
+static unsigned long cmmd_array[] = {
+
+#include "cmmd.inc"
+
+};
+
+#elif defined (__CATALINA_NATIVE)
+
+// nmmd fast kernel goes here ...
+
+static unsigned long nmmd_array[] = {
+
+#include "nmmdfast.inc"
+
+};
+
+#else
+
+// lmmd kernel goes here ...
+
+static unsigned long lmmd_array[] = {
+
+#include "lmmd.inc"
+
+};
+
+#endif
+

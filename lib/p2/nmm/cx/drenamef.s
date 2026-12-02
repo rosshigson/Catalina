@@ -28,10 +28,11 @@ C_D_F_S__R_enameF_ile ' <symbol:DFS_RenameFile>
  calld PA,#CALA
  long @C_strncpy
  add SP, #8 ' CALL addrg
- mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-37)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ mov r22, ##-37
+ adds r22, FP
+ ' reg <- addrl
+ mov r20, #0 ' reg <- coni
+ wrbyte r20, r22 ' ASGNU1 reg reg
  mov r2, FP
  sub r2, #-(-100) ' reg ARG ADDRLi
  mov r3, r21 ' CVI, CVU or LOAD
@@ -55,13 +56,15 @@ C_D_F_S__R_enameF_ile_8
  long @C_strcpy
  add SP, #4 ' CALL addrg
 C_D_F_S__R_enameF_ile_9
- mov r22, FP
- sub r22, #-(-100) ' reg <- addrli
+ mov r22, ##-100
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #47 wz
  if_z jmp #\C_D_F_S__R_enameF_ile_8 ' EQI4
- mov r15, FP
- sub r15, #-(-100) ' reg <- addrli
+ mov r15, ##-100
+ adds r15, FP
+ ' reg <- addrl
 C_D_F_S__R_enameF_ile_12
 ' C_D_F_S__R_enameF_ile_13 ' (symbol refcount = 0)
  mov r22, r15 ' CVI, CVU or LOAD
@@ -78,8 +81,9 @@ C_D_F_S__R_enameF_ile_15
  adds r15, r22 ' ADDI/P (1)
 C_D_F_S__R_enameF_ile_16
  mov r22, r15 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-100) ' reg <- addrli
+ mov r20, ##-100
+ adds r20, FP
+ ' reg <- addrl
  cmp r22, r20 wcz 
  if_be jmp #\C_D_F_S__R_enameF_ile_18 ' LEU4
  rdbyte r22, r15 ' reg <- CVUI4 INDIRU1 reg
@@ -108,8 +112,9 @@ C_D_F_S__R_enameF_ile_19
  long @C_D_F_S__C_anonicalT_oD_ir
  add SP, #4 ' CALL addrg
  mov r22, r15 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-100) ' reg <- addrli
+ mov r20, ##-100
+ adds r20, FP
+ ' reg <- addrl
  cmp r22, r20 wcz 
  if_be jmp #\C_D_F_S__R_enameF_ile_21 ' LEU4
  mov r22, ##-1 ' reg <- con
@@ -119,17 +124,16 @@ C_D_F_S__R_enameF_ile_21
  cmps r22,  #47 wz
  if_z jmp #\C_D_F_S__R_enameF_ile_25 ' EQI4
  mov r22, r15 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-100) ' reg <- addrli
+ mov r20, ##-100
+ adds r20, FP
+ ' reg <- addrl
  cmp r22, r20 wz
  if_nz jmp #\C_D_F_S__R_enameF_ile_23  ' NEU4
 C_D_F_S__R_enameF_ile_25
  mov r22, #0 ' reg <- coni
  wrbyte r22, r15 ' ASGNU1 reg reg
 C_D_F_S__R_enameF_ile_23
- mov RI, FP
- sub RI, #-(-108)
- wrlong r17, RI ' ASGNP4 addrli reg
+ wrlong r17, PTRB[-108/4] ' ASGNP4 addrl4 reg
  mov r2, FP
  sub r2, #-(-116) ' reg ARG ADDRLi
  mov r3, FP
@@ -200,9 +204,8 @@ C_D_F_S__R_enameF_ile_36
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
  if_nz jmp #\C_D_F_S__R_enameF_ile_39 ' NEI4
- mov r22, FP
- sub r22, #-(-25) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ rdbyte r22, PTRB[-25]   ' reg <- INDIRU1 addrl1
+ and r22, cviu_m1 ' zero extend
  and r22, #16 ' BANDI4 coni
  cmps r22,  #0 wz
  if_z jmp #\C_D_F_S__R_enameF_ile_41 ' EQI4
@@ -220,39 +223,26 @@ C_D_F_S__R_enameF_ile_41
  long @C_memcpy
  add SP, #8 ' CALL addrg
  mov r22, #17 ' reg <- coni
- mov RI, FP
- sub RI, #-(-18)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-18]   ' ASGNU1 addrl1 reg
  mov r22, #52 ' reg <- coni
- mov RI, FP
- sub RI, #-(-17)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-17]   ' ASGNU1 addrl1 reg
  mov r22, #32 ' reg <- coni
- mov RI, FP
- sub RI, #-(-14)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-14]   ' ASGNU1 addrl1 reg
  mov r22, #8 ' reg <- coni
- mov RI, FP
- sub RI, #-(-13)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-13]   ' ASGNU1 addrl1 reg
  mov r22, #17 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-12]   ' ASGNU1 addrl1 reg
  mov r22, #52 ' reg <- coni
- mov RI, FP
- sub RI, #-(-11)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-116) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrbyte r22, PTRB[-11]   ' ASGNU1 addrl1 reg
+ rdlong r22, PTRB[-116/4] ' reg <- INDIRU4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C_D_F_S__R_enameF_ile_50  ' NEU4
  mov r22, r23
  adds r22, #44 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
- mov r20, FP
- sub r20, #-(-112) ' reg <- addrli
+ mov r20, ##-112
+ adds r20, FP
+ ' reg <- addrl
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  mov r13, r22 ' ADDU
  add r13, r20 ' ADDU (3)
@@ -261,9 +251,7 @@ C_D_F_S__R_enameF_ile_50
  mov r22, r23
  adds r22, #48 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
- mov r20, FP
- sub r20, #-(-116) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-116/4] ' reg <- INDIRU4 addrl4
  sub r20, #2 ' SUBU4 coni
  mov r18, r23
  adds r18, #20 ' ADDP4 coni
@@ -277,8 +265,9 @@ C_D_F_S__R_enameF_ile_50
   allowi
  #endif
  add r22, r0 ' ADDU (1)
- mov r20, FP
- sub r20, #-(-112) ' reg <- addrli
+ mov r20, ##-112
+ adds r20, FP
+ ' reg <- addrl
  rdbyte r20, r20 ' reg <- CVUI4 INDIRU1 reg
  mov r13, r22 ' ADDU
  add r13, r20 ' ADDU (3)
@@ -286,8 +275,9 @@ C_D_F_S__R_enameF_ile_51
  mov r2, #32 ' reg ARG coni
  mov r3, FP
  sub r3, #-(-36) ' reg ARG ADDRLi
- mov r22, FP
- sub r22, #-(-111) ' reg <- addrli
+ mov r22, ##-111
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  shl r22, #5 ' LSHI4 coni
  subs r22, #32 ' SUBI4 coni

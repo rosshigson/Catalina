@@ -203,107 +203,87 @@ documents folder.
 New Functionality
 -----------------
 
-1. A new SD plugin has been added, which is faster than the old SD plugin. 
-e
-   It uses smart pins, so is supported on the Propeller 2 only. To use it in 
-   place of the old SD card plugin, define the Catalina symbol SD2. 
-   For example:
+1. Added a general purpose format utility to FatCat.
 
-     catalina -p2 program.c -lcx -C SD2
+2. Added an MBR/Boot Record/Directory dump program to FatFs.
 
-   A demo directory (demos/sd2_plugin) is provided, which contains a speed
-   test program that tests the speed of the old SD plugin, the new SD plugin,
-   and the same functionality implemented as inline C/PASM. See the README.TXT
-   file in that directory for more details.
+3. The demo versions of both FatFs and FatCat can now be built using either 
+   the version of FatFs in the same directory, or the version in the standard
+   C libraries that use FatFs in place of DosFs (i.e. using -lcx2 or -lcix2).
 
-2. Two new library variants have been added, which use FatFs in place of
-   DosFs to access SD card file systems. This allows the used of exFAT
-   partitions as well as FAT partitions, and long file names. The new 
-   library variants are supported on the Propeller 2 only. To use them, 
-   specify -lcx2 or -lcix2 in place of -lcx or -lcix (FatFs also requires
-   one of the floating point options, such as -lm). For example:
+4. Enable file time stamping in FatCat. This is only useful when an RTC add-on
+   board is installed. It can be disabled if required by setting FF_FS_NORTC 
+   to 1 in ffconf.h. It is always disabled in the version of FatFs in all the
+   standard Catalina C libraries (i.e. stdio).
 
-     catalina -p2 program.c -lcx2 -lm
+5. Add the Catalyst time utility to FatCat (to allow time to be set/changed
+   for correct file time stamping). Only useful if FF_FS_NORTC is set to 0
+   (e.g. when building FatCat using the version of FatFs in demos/fatcat).
 
-   Note that because FatFs requires the int64 functions, these are built 
-   into the new library variants, so it is unnecessary to add -lint64 when
-   using them - doing so will result in the relevant functions being multiply
-   defined.
+6. Use LUT execution to allow the C/PASM RTC drivers (i.e. rtc_driver.c and 
+   i2c_driver.c) to be used in programs built in any mode, not just NATIVE 
+   mode.
 
-   Note also that both FatFs vs DosFs work with either the old or new SD card 
-   plugins (see point 1). This means that there are now four combinations that
-   can be used when specified for Propeller 2 programs that use the SD card. 
-   For example:
+7. Add a #error to lut_exec.h to issue an error if a program is compiled to 
+   use LUT execution mode in XMM mode (SMALL or LARGE) without also adding 
+   NO_LUT (which is required to prevent the XMM cache using the LUT).
 
-     catalina -p2 program.c -lcx        <-- use DosFs and old SD plugin
-     catalina -p2 program.c -lcx -SD2   <-- use DosFs and new SD plugin
-     catalina -p2 program.c -lcx2       <-- use FatFs and old SD plugin
-     catalina -p2 program.c -lcx2 -SD2  <-- use FatFs and new SD plugin
+8. Cake has been updated to version 1.0.2 (no functional differences for
+   Catalina).
 
-   DosFs will remain supported for compatibility with the Propeller 1 (which 
-   does not currently support FatFs), and also because in most cases DosFs is
-   both smaller and faster than FatFs.
+9. Catalina's NATIVE code generator has been revised to generate smaller 
+   and faster code. The speed improvements are modest, but code sizes are 
+   typically reduced by 10% to 15%.
 
-   Similarly to DosFs, there are two ways FatFs can be used. The first is
-   by linking to the FatFs library variants, but FatFs can also be compiled
-   and used "stand-alone". Examples of this are provided in the folders
-   demos/fatfs and demo/sd2_plugin. There are two main reasons why a 
-   stand-alone version of FatFs might be preferable to the one in the 
-   Catalina libraries (which has been configured to match DosFs as closely 
-   as possible). These are:
+10. Catalina's dynamically loaded kernels can now have "fast" versions, 
+    which implement some of the more significant performance enhancements.
+    Currently, only the NATIVE threaded and non-threaded kernels have fast 
+    versions. See the section on Performance Affecting Options in the 
+    Catalina Reference Manual for the Propeller 2 for full details.
 
-   - To use different FatFs configuration options (typically, specified in 
-     the file ffconf.h)
+11. The NO_INTERRUPTS and FAST_SAVE_RESTORE options have been added to the 
+    benchmark programs which do not use interrupts. The coremark benchmark 
+    already recommended doing so, but did not fully implement doing so, and 
+    the other benchmarks did not use them at all. Doing so improves the 
+    whetstone and dhrystone results by about 20%, and the ackerman and fibo 
+    results by about 50%.
 
-   - To use a different logical volume table to the one used by the Catalina
-     library functions (typically, contained in vol2par.c).
+12. The coremark benchmark (see demos/coremark) has been updated to not 
+    require a CLOCK plugin. This allows for up to 7 cogs to be used to run 
+    the benchmark. Also, the benchmark has been updated to use the fast
+    versions of the dynamically loaded kernel if FAST_SAVE_RESTORE is enabled
+    and the threaded kernel is in use, or if both FAST_SAVE_RESTORE and
+    NO_INTERRUPTS are enabled and the non-threaded kernel is in use.
 
-   The demos/sd2_plugin folder contains a stand-alone version of FatFs so
-   that it can compile a demo program (fftime) that shows a possible way
-   of adding real time stamps to FatSd. The demos/fatfs folder contains an
-   example (testpar0) of both using the version of FatFs built-in to the 
-   Catalina library, and the same program (standalone_testpar0) compiled 
-   using the stand-alone version of FatFs in this directory.
-
-3. FatCat has been added. FatCat is a version of Catalyst core utilities 
-   that uses FatFs instead of DosFs, so it can use exFat format SD cards. 
-   For more details see the README.TXT file in the demos/fatcat folder.
-
+13. If the pre-defined Catalina symbols for selecting a clock frequency 
+    (e.g. MHZ_300, MHZ_297, MHZ_260, MHZ_220, MHZ_200) are defined then the 
+    HYPER and PSRAM delays specified in the P2_EDGE, P2_EVAL and P2_CUSTOM
+    platform configuration files will be set appropriately. If other means 
+    are used to set the clock frequency (such as using -f on the command line, 
+    or by defining values for the _CLOCK_XDIV, _CLOCK_MULT and _CLOCK_DIVP) 
+    symbols then the HYPER and PSRAM delays will have to be adjusted manually
+    in the platform configuration files.
 
 Other Changes
 -------------
 
-1. The Catalyst cp and mv commands will now not delete the target file (if
-   it exists) before moving or copying files unless the -f command line
-   option is added.
+1. Bug fixes to both the SD and SD2 plugins, to correctly interpret the CSD
+   register for cards that use CSD version 1.0. Affected the Propeller 2 only.
 
-2. The time demos (in the folder demos\time) were using a hardcoded pin number
-   for the RTC add-on board. These programs now correctly use the pin numbers
-   defined in the platform configuration files.
+2. Bug fixes to the SD plugin detection logic (to automatically select one
+   of SD or SD2 when -lcx2 or -lcix2 is specified). Affected the Propeller 2
+   only.
 
-3. The Service definition SVC_SD_IOCTL has replaced SVC_SD_BYTE_IO, which was
-   never used. This service is now used to request low-level IOCTRL services
-   from the SD and SD2 plugins.
+3. Tidy up frequency change logic in the SD2 plugin. Affected the Propeller 2
+   only.
 
-4. The file lut_exec.h contained some errors that prevented it being used in
-   memory models other than NATIVE. It should now also work in COMPACT and
-   TINY mode programs.
+4. Fixed a bug in the RTC plugin that could lead to time apparently going 
+   backwards. Affected the Propeller 2 only.
 
-5. A new utility service function _long_service_3() has been added, for
-   invoking services that accept three long parameters, which the Propeller 2
-   SD card plugins now do.
+5. Add testing of both FatFs and DosFs, and both the SD and SD2 plugins, to 
+   the validation scripts. Affected the Propeller 2 only.
 
-6. The stdio internal function _close() was not correctly allowing for the 
-   possibility that the Hub malloc functions were in use.
-
-7. p2asm had a bug that could cause a segmentation fault on Linux when 
-   reporting errors in the PASM code. Affected Linux only.
-
-8. The old SD card plugin  (cogsd.t) has been modified slightly to implement 
-   the same IOCTL functions as the new SD card plugin (cogsd2.t). Previously, 
-   these functions were simulated in the support code as required. Adding
-   them to the plugin allows both the old and new SD card driver to be used 
-   with FatFs interchangeably.
-
-
-
+6. Some build scripts in the Catalina library were not adding NO_FIFO when
+   building the dynamically loadable COMPACT kernel. This meant interrupts 
+   would not work on dynamically loaded COMPACT mode programs. Affected the 
+   Propeller 2 only.

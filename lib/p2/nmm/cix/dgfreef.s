@@ -18,9 +18,7 @@ C_D_F_S__G_etF_reeF_A_T_ ' <symbol:DFS_GetFreeFAT>
  mov r21, r2 ' reg var <- reg arg
  mov r17, ##$ffffffff ' reg <- con
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r19, #2 ' reg <- coni
  jmp #\@C_D_F_S__G_etF_reeF_A_T__8 ' JUMPV addrg
 C_D_F_S__G_etF_reeF_A_T__5

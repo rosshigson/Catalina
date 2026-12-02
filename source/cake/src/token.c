@@ -3,8 +3,7 @@
  *  https://github.com/thradams/cake
 */
 
-
-
+#pragma safety enable
 
 #include "cake_compat.h"
 #include <assert.h>
@@ -34,7 +33,7 @@
 #endif
 
 
-bool token_is_newline(const struct token* _Opt token)
+bool token_is_newline(const struct token* _Nullable token)
 {
     if (token == NULL)
         return false;
@@ -42,7 +41,7 @@ bool token_is_newline(const struct token* _Opt token)
     return token->type == TK_NEWLINE;
 }
 
-bool token_is_one_space(const struct token* _Opt token)
+bool token_is_one_space(const struct token* _Nullable token)
 {
     if (token == NULL)
         return false;
@@ -57,10 +56,10 @@ void print_literal2(const char* s);
 
 void token_list_clear(_Clear struct token_list* list)
 {
-    struct token* _Owner _Opt p = list->head;
+    struct token* _Owner p = list->head;
     while (p)
     {
-        struct token* _Owner _Opt next = p->next;
+        struct token* _Owner next = p->next;
         p->next = NULL;
         token_delete(p);
         p = next;
@@ -83,26 +82,26 @@ void token_list_pop_back(struct token_list* list)
     }
     else
     {
-        _Assert(list->tail != NULL);
-        _Assert(list->tail->prev != NULL);
-        list->tail = list->tail->prev;
-        token_delete(list->tail->next);
-        list->tail->next = NULL;
+        assert(list->tail != NULL && list->tail->prev != NULL);
+        
+        list->tail = list->tail->prev;  //lint 33 
+        token_delete(list->tail->next); //lint 33
+        list->tail->next = NULL;        //lint 33
         if (list->tail == list->head)
         {
             list->tail->prev = NULL;
         }
     }
-    _Assert(list->head == NULL || list->head->prev == NULL);
+    assert(list->head == NULL || list->head->prev == NULL);
 }
 
-void token_list_pop_front(struct token_list* list) /*unchecked*/
+void token_list_pop_front(struct token_list* list)
 {
     if (list->head == NULL)
         return;
 
-    struct token* _Owner _Opt p = list->head;
-    _Assert(p->prev == NULL);
+    struct token* _Owner p = list->head;
+    assert(p->prev == NULL);
 
     if (list->head == list->tail)
     {
@@ -119,15 +118,15 @@ void token_list_pop_front(struct token_list* list) /*unchecked*/
     p->prev = NULL;
     token_delete(p);
 
-    _Assert(list->head == NULL || list->head->prev == NULL);
+    assert(list->head == NULL || list->head->prev == NULL);
 }
 
-struct token* _Owner _Opt token_list_pop_front_get(struct token_list* list)
+struct token* _Owner token_list_pop_front_get(struct token_list* list)
 {
     if (list->head == NULL)
         return NULL;
 
-    struct token* _Owner _Opt old_head = list->head;
+    struct token* _Owner old_head = list->head;
 
     list->head = old_head->next; // move head forward
 
@@ -140,7 +139,7 @@ struct token* _Owner _Opt token_list_pop_front_get(struct token_list* list)
         list->tail = NULL;
     }
 
-    _Assert(list->head == NULL || list->head->prev == NULL);
+    assert(list->head == NULL || list->head->prev == NULL);
 
     old_head->prev = NULL;
     old_head->next = NULL;
@@ -154,7 +153,7 @@ void token_list_swap(struct token_list* a, struct token_list* b)
     *b = temp;
 }
 
-void token_delete(_Dtor struct token* _Owner _Opt p)
+void token_delete(_Dtor struct token* _Owner _Nullable p)
 {
     if (p)
     {
@@ -162,15 +161,15 @@ void token_delete(_Dtor struct token* _Owner _Opt p)
          * ownership warning here is about the p->next
          * we need a way to remove only this specific warning
         */
-        _Assert(p->next == NULL);
+        assert(p->next == NULL);
         free(p->lexeme);
-        free(p);
+        free(p); //lint 29 assert line 167
     }
 }
 
-void token_list_set_file(struct token_list* list, const struct token* _Opt filetoken, int line, int col)
+void token_list_set_file(struct token_list* list, const struct token* _Nullable filetoken, int line, int col)
 {
-    struct token* _Opt p = list->head;
+    struct token* p = list->head;
     while (p)
     {
         p->token_origin = filetoken;
@@ -180,25 +179,25 @@ void token_list_set_file(struct token_list* list, const struct token* _Opt filet
     }
 }
 
-void token_list_destroy(_Opt _Dtor struct token_list* list)
+void token_list_destroy(_Dtor struct token_list* list)
 {
-    struct token* _Owner _Opt p = list->head;
+    struct token* _Owner p = list->head;
     while (p)
     {
-        struct token* _Owner _Opt next = p->next;
+        struct token* _Owner next = p->next;
         p->next = NULL;
         token_delete(p);
         p = next;
     }
 }
 
-char* _Owner _Opt token_list_join_tokens(struct token_list* list, bool bliteral)
+char* _Owner token_list_join_tokens(struct token_list* list, bool bliteral)
 {
     struct osstream ss = { 0 };
     if (bliteral)
         ss_fprintf(&ss, "\"");
     bool has_space = false;
-    struct token* _Opt current = list->head;
+    struct token* current = list->head;
 
     while (current)
     {
@@ -233,7 +232,7 @@ char* _Owner _Opt token_list_join_tokens(struct token_list* list, bool bliteral)
     if (bliteral)
         ss_fprintf(&ss, "\"");
 
-    char* _Owner _Opt cstr = ss.c_str;
+    char* _Owner cstr = ss.c_str;
     ss.c_str = NULL; /*MOVED*/
 
     ss_close(&ss);
@@ -243,8 +242,8 @@ char* _Owner _Opt token_list_join_tokens(struct token_list* list, bool bliteral)
 
 bool token_list_is_equal(const struct token_list* list_a, const struct token_list* list_b)
 {
-    struct token* _Opt p_tka = list_a->head;
-    struct token* _Opt p_tkb = list_b->head;
+    const struct token* p_tka = list_a->head;
+    const struct token* p_tkb = list_b->head;
 
     while (p_tka && p_tkb)
     {
@@ -261,31 +260,29 @@ bool token_list_is_equal(const struct token_list* list_a, const struct token_lis
     return p_tka == NULL && p_tkb == NULL;
 }
 
-struct token* token_list_add(struct token_list* list, struct token* _Owner pnew) /*unchecked*/
+struct token* _Nonnull token_list_add(struct token_list* list, struct token* _Owner pnew)
 {
-    _Assert(pnew->next == NULL);
-    _Assert(pnew->prev == NULL);
+    assert(pnew->next == NULL);
+    assert(pnew->prev == NULL);
 
     if (list->head == NULL)
     {
         pnew->prev = NULL;
-        pnew->next = NULL;
+        pnew->next = NULL; //lint 26 assert line 268
         list->head = pnew;
         list->tail = pnew;
     }
     else
     {
-        _Assert(list->tail != NULL);
-        _Assert(list->tail->next == NULL);
+        assert(list->tail != NULL && list->tail->next == NULL);
 
         pnew->prev = list->tail;
-        list->tail->next = pnew;
+        list->tail->next = pnew; //lint 26 33 assert line 280
         list->tail = pnew;
     }
-    _Assert(list->tail != NULL);
-    _Assert(list->tail->next == NULL);
+    assert(list->tail != NULL && list->tail->next == NULL);
 
-    _Assert(list->head == NULL || list->head->prev == NULL);
+    assert(list->head == NULL || list->head->prev == NULL);
 
     return list->tail;
 
@@ -332,6 +329,7 @@ bool token_is_identifier_or_keyword(enum token_type t)
     case TK_KEYWORD_MSVC__INT16:
     case TK_KEYWORD_MSVC__INT32:
     case TK_KEYWORD_MSVC__INT64:
+    case TK_KEYWORD_GCC__INT128:
 
     case TK_KEYWORD_REGISTER:
     case TK_KEYWORD_RESTRICT:
@@ -390,7 +388,8 @@ bool token_is_identifier_or_keyword(enum token_type t)
     case TK_KEYWORD_CAKE_UNINITIALIZED:
     case TK_KEYWORD_CAKE_CLEAR:
     case TK_KEYWORD_CAKE_VIEW:
-    case TK_KEYWORD_CAKE_OPT:
+    case TK_KEYWORD_CAKE_NULLABLE:
+    case TK_KEYWORD_CAKE_NONNULL:
 
 
         /*extension compile time functions*/
@@ -420,7 +419,7 @@ bool token_is_identifier_or_keyword(enum token_type t)
 
 
 
-bool token_is_final(const struct token* _Opt p)
+bool token_is_final(const struct token* _Nullable p)
 {
     if (p == NULL)
         return false;
@@ -436,9 +435,9 @@ bool token_is_blank(const struct token* p)
         p->type == TK_COMMENT;
 }
 
-struct token* _Opt token_list_clone_and_add(struct token_list* list, const struct token* pnew)
+struct token* token_list_clone_and_add(struct token_list* list, const struct token* pnew)
 {
-    struct token* _Owner _Opt clone = clone_token(pnew);
+    struct token* _Owner clone = clone_token(pnew);
 
     if (clone == NULL)
         return NULL;
@@ -446,7 +445,7 @@ struct token* _Opt token_list_clone_and_add(struct token_list* list, const struc
     return token_list_add(list, clone);
 }
 
-void token_list_append_list_at_beginning(struct token_list* dest, struct token_list* source)
+void token_list_append_list_at_beginning(struct token_list* restrict dest, struct token_list* restrict source)
 {
     if (source->head == NULL)
     {
@@ -460,23 +459,22 @@ void token_list_append_list_at_beginning(struct token_list* dest, struct token_l
     }
     else
     {
-        _Assert(source->tail != NULL);
-        _Assert(source->tail->next == NULL);
-        source->tail->next = dest->head;
+        assert(source->tail != NULL && source->tail->next == NULL);
+        source->tail->next = dest->head; //lint 26 33 assert line 463
         dest->head = source->head;
     }
 
     source->head = NULL;
     source->tail = NULL;
-    _Assert(dest->head == NULL || dest->head->prev == NULL);
+    assert(dest->head == NULL || dest->head->prev == NULL);
 }
 
-void token_list_append_list(struct token_list* dest, _Clear struct token_list* source)
+void token_list_append_list(struct token_list* restrict dest, _Clear struct token_list* restrict source)
 {
     if (source->head == NULL)
     {
-        _Assert(source->tail == NULL);
-        return;
+        assert(source->tail == NULL);
+        return; //lint 69 assert line 477
     }
 
     if (dest->head == NULL)
@@ -486,32 +484,31 @@ void token_list_append_list(struct token_list* dest, _Clear struct token_list* s
     }
     else
     {
-        _Assert(dest->tail != NULL);
-        _Assert(dest->tail->next == NULL);
-        dest->tail->next = source->head;
+        assert(dest->tail != NULL && dest->tail->next == NULL);
+        dest->tail->next = source->head; //lint 26 33 assert line 488
         source->head->prev = dest->tail;
         dest->tail = source->tail;
     }
     source->head = NULL;
     source->tail = NULL;
-    _Assert(dest->head == NULL || dest->head->prev == NULL);
+    assert(dest->head == NULL || dest->head->prev == NULL);
 }
 
 
-struct token* _Owner _Opt clone_token(const struct token* p)
+struct token* _Owner clone_token(const struct token* p)
 {
-    _Opt struct token* _Owner _Opt token = calloc(1, sizeof * token);
+    _Nullable struct token* _Owner token = calloc(1, sizeof * token);
     if (token == NULL)
         return NULL;
 
-    char* _Owner _Opt lexeme = strdup(p->lexeme);
+    char* _Owner lexeme = strdup(p->lexeme);
     if (lexeme == NULL)
     {
         free(token);
         return NULL;
     }
 
-    *token = *p;
+    *token = *p; //lint 120 shallow clone, not playing with the rules
     token->lexeme = lexeme; //lint 26
     token->next = NULL; //lint 26
     token->prev = NULL;
@@ -530,8 +527,8 @@ struct token_list token_list_remove_get(struct token_list* list, struct token* f
 
     struct token_list r = { 0 };
 
-    struct token* _Opt before_first = first->prev;
-    struct token* _Owner _Opt after_last = last->next; /*MOVED*/
+    struct token* before_first = first->prev;
+    struct token* _Owner after_last = last->next; /*MOVED*/
 
     if (before_first)
     {
@@ -553,12 +550,12 @@ struct token_list token_list_remove_get(struct token_list* list, struct token* f
 
     last->next = NULL; /*MOVED*/
 
-    r.head = (struct token* _Owner)first;
+    r.head = first; //lint 78
     first->prev = NULL;
     r.tail = last;
 
 
-    return r; //lint 29 not playing with the rules
+    return r;
 }
 
 void token_list_remove(struct token_list* list, struct token* first, struct token* last)
@@ -570,7 +567,7 @@ void token_list_remove(struct token_list* list, struct token* first, struct toke
 
 bool token_list_is_empty(const struct token_list* p)
 {
-    _Assert((p->head == NULL && p->tail == NULL) ||
+    assert((p->head == NULL && p->tail == NULL) ||
         (p->head != NULL && p->tail != NULL));
 
     return p->head == NULL;
@@ -653,14 +650,14 @@ void print_token(bool color_enabled, const struct token* p_token)
         printf(COLOR_RESET);
 }
 
-void print_tokens(bool color_enabled, const struct token* _Opt p_token)
+void print_tokens(bool color_enabled, const struct token* _Nullable p_token)
 {
     printf("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n");
 
     if (color_enabled)
         printf(COLOR_RESET);
 
-    const struct token* _Opt current = p_token;
+    const struct token* current = p_token;
     while (current)
     {
         print_token(color_enabled, current);
@@ -718,7 +715,7 @@ bool token_is_find_definition_cursor(const struct token* p_token, const struct o
     return token_is_in_find_definition_file(p_token, options);
 }
 
-void print_position(const char* _Opt path, int line, int col, enum diagnostic_ouput_format format, bool color_enabled, bool fullpath)
+void print_position(const char* _Nullable path, int line, int col, enum diagnostic_ouput_format format, bool color_enabled, bool fullpath)
 {
     struct osstream ss = { 0 };
     ss_print_position(&ss,
@@ -741,13 +738,20 @@ void print_line_and_token(struct marker* p_marker, bool color_enabled)
     ss_close(&ss);
 }
 
+/* expanded tokens are not followed by blank tokens; their spacing is only a flag */
+static bool expanded_has_space(const struct token* p_token)
+{
+    return (p_token->flags & TK_FLAG_MACRO_EXPANDED) &&
+           (p_token->flags & (TK_FLAG_HAS_SPACE_BEFORE | TK_FLAG_HAS_NEWLINE_BEFORE));
+}
+
 static void ss_print_path(struct osstream* ss, const char* path, bool fullpath)
 {
     const char* p = path;
 
     if (!fullpath)
     {
-        const char* _Opt last = NULL;
+        const char* last = NULL;
         while (*p)
         {
             if (*p == '/' || *p == '\\')
@@ -772,7 +776,7 @@ static void ss_print_path(struct osstream* ss, const char* path, bool fullpath)
 }
 
 void ss_print_position(struct osstream* ss,
-                       const char* _Opt path,
+                       const char* _Nullable path,
                        int line, int col,
                        enum diagnostic_ouput_format format,
                        bool color_enabled,
@@ -801,7 +805,7 @@ void ss_print_position(struct osstream* ss,
 }
 
 void ss_print_diagnostic_header(struct osstream* ss,
-                                const char* _Opt path,
+                                const char* _Nullable path,
                                 int line, int col,
                                 enum diagnostic_ouput_format format,
                                 bool color_enabled,
@@ -858,7 +862,7 @@ void ss_print_line_and_token(struct osstream* ss,
 {
     try
     {
-        const struct token* _Opt p_token = p_marker->p_token_caret ? p_marker->p_token_caret : p_marker->p_token_begin;
+        const struct token* p_token = p_marker->p_token_caret ? p_marker->p_token_caret : p_marker->p_token_begin;
 
         if (p_token == NULL)
             throw;
@@ -879,8 +883,8 @@ void ss_print_line_and_token(struct osstream* ss,
             p_line_begin = p_line_begin->prev;
         }
 
-        const struct token* _Opt p_token_begin = p_marker->p_token_begin ? p_marker->p_token_begin : p_marker->p_token_caret;
-        const struct token* _Opt p_token_end = p_marker->p_token_end ? p_marker->p_token_end : p_marker->p_token_caret;
+        const struct token* p_token_begin = p_marker->p_token_begin ? p_marker->p_token_begin : p_marker->p_token_caret;
+        const struct token* p_token_end = p_marker->p_token_end ? p_marker->p_token_end : p_marker->p_token_caret;
 
         if (p_token_begin == NULL)
             throw;
@@ -896,7 +900,7 @@ void ss_print_line_and_token(struct osstream* ss,
             ss_fprintf(ss, LIGHTBLUE);
 
         bool in_expansion = false;
-        const struct token* _Opt p_item = p_line_begin;
+        const struct token* p_item = p_line_begin;
         while (p_item)
         {
             if (mark_expansion)
@@ -929,6 +933,9 @@ void ss_print_line_and_token(struct osstream* ss,
 
             if (!(p_item->flags & TK_FLAG_MACRO_EXPANDED) || expand_macro)
             {
+                if (expanded_has_space(p_item))
+                    ss_fprintf(ss, " ");
+
                 const char* p = p_item->lexeme;
 
                 if (p_item->type == TK_LINE_COMMENT)
@@ -1006,6 +1013,9 @@ void ss_print_line_and_token(struct osstream* ss,
 
             if (!expanded || expand_macro)
             {
+                if (expanded_has_space(p_item))
+                    ss_fprintf(ss, "%c", onoff && p_item != p_token_begin ? '~' : ' ');
+
                 const char* p = p_item->lexeme;
                 while (*p)
                 {
@@ -1129,7 +1139,7 @@ static void hexadecimal_digit_sequence(struct stream* stream)
     /*
      hexadecimal-digit-sequence:
      hexadecimal-digit
-     hexadecimal-digit ’_Opt hexadecimal-digit
+     hexadecimal-digit ’_Nullable hexadecimal-digit
     */
 
     stream_match(stream);
@@ -1568,7 +1578,7 @@ enum token_type parse_number(const char* lexeme, char suffix[4], _Out char errms
     U+10000 65536 | U+10FFFF 69631 | 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx
 */
 
-const unsigned char* _Opt str_utf8_decode(const unsigned char* s, _Out unsigned int* c)
+const unsigned char* str_utf8_decode(const unsigned char* s, _Out unsigned int* c)
 {
     *c = 0; /* out */
 
@@ -1578,18 +1588,18 @@ const unsigned char* _Opt str_utf8_decode(const unsigned char* s, _Out unsigned 
         return NULL; /* end */
     }
 
-    const unsigned char* _Opt next = NULL;
+    const unsigned char* next = NULL;
     if (s[0] < 0x80)
     {
         *c = s[0];
-        _Assert(*c <= 0x007F);
+        assert(*c <= 0x007F);
         next = s + 1;
     }
     else if ((s[0] & 0xe0) == 0xc0)
     {
         *c = ((int)(s[0] & 0x1f) << 6) |
             ((int)(s[1] & 0x3f) << 0);
-        _Assert(*c >= 0x0080 && *c <= 0x07FF);
+        assert(*c >= 0x0080 && *c <= 0x07FF);
         next = s + 2;
     }
     else if ((s[0] & 0xf0) == 0xe0)
@@ -1597,7 +1607,7 @@ const unsigned char* _Opt str_utf8_decode(const unsigned char* s, _Out unsigned 
         *c = ((int)(s[0] & 0x0f) << 12) |
             ((int)(s[1] & 0x3f) << 6) |
             ((int)(s[2] & 0x3f) << 0);
-        _Assert(*c >= 0x0800 && *c <= 0xFFFF);
+        assert(*c >= 0x0800 && *c <= 0xFFFF);
         next = s + 3;
     }
     else if ((s[0] & 0xf8) == 0xf0 && (s[0] <= 0xf4))
@@ -1606,7 +1616,7 @@ const unsigned char* _Opt str_utf8_decode(const unsigned char* s, _Out unsigned 
             ((int)(s[1] & 0x3f) << 12) |
             ((int)(s[2] & 0x3f) << 6) |
             ((int)(s[3] & 0x3f) << 0);
-        _Assert(*c >= 0x10000 && *c <= 0x10FFFF);
+        assert(*c >= 0x10000 && *c <= 0x10FFFF);
         next = s + 4;
     }
     else
@@ -1634,7 +1644,7 @@ static bool is_hex_digit(unsigned char c)
     return false;
 }
 
-const unsigned char* _Opt escape_sequences_decode_opt(const unsigned char* p, unsigned int* out_value)
+const unsigned char* escape_sequences_decode_opt(const unsigned char* p, unsigned int* out_value)
 {
     /*
       caller must skip the / before calling this function
@@ -1698,17 +1708,14 @@ const unsigned char* _Opt escape_sequences_decode_opt(const unsigned char* p, un
     }
     else if (*p >= '0' && *p <= '7')
     {
-        // octal digit
+        /* octal-escape-sequence: one to three octal digits (6.4.4.5), "\1012" is 'A' '2' */
         unsigned int result = 0;
-        bool overflow = false;
-        while ((*p >= '0' && *p <= '7'))
+        for (int i = 0; i < 3 && (*p >= '0' && *p <= '7'); i++)
         {
-            if (result > (UINT_MAX >> 3))
-                overflow = true;
             result = (result << 3) | (unsigned int)(*p - '0');
             p++;
         }
-        *out_value = overflow ? UINT_MAX : result;
+        *out_value = result;
     }
     else
     {
@@ -1780,7 +1787,7 @@ void token_list_remove_get_test()
     struct token_list r = {0};
     try
     {
-        struct token* _Opt _Owner pnew = calloc(1, sizeof * pnew);
+        struct token* _Owner pnew = calloc(1, sizeof * pnew);
         if (pnew == NULL) throw;
         
         token_list_add(&list, pnew); //lint 35 
@@ -1801,11 +1808,11 @@ void token_list_remove_get_test2()
     struct token_list r = {0};
     try
     {
-        struct token* _Owner _Opt pnew1 = calloc(1, sizeof * pnew1);
+        struct token* _Owner pnew1 = calloc(1, sizeof * pnew1);
         if (pnew1 == NULL) throw;
 
         token_list_add(&list, pnew1); //35 35 35 35 35 35 35
-        struct token* _Owner _Opt pnew2 = calloc(1, sizeof * pnew2);
+        struct token* _Owner pnew2 = calloc(1, sizeof * pnew2);
         if (pnew2 == NULL) throw;
 
         token_list_add(&list, pnew2); //lint 35 35
@@ -1876,14 +1883,14 @@ void rename_list_clear(_Clear struct rename_list* p)
 {
     for (int i = 0; i < p->size; i++)
     {
-        rename_item_free(&p->data[i]);
+        rename_item_free(&p->data[i]); //lint 33
     }
     free(p->data); //lint 29
 
     for (int i = 0; i < p->pending_size; i++)
     {
-        rename_item_free(&p->pending[i].item);
-        rename_item_free(&p->pending[i].declaration);
+        rename_item_free(&p->pending[i].item); //lint 33
+        rename_item_free(&p->pending[i].declaration); //lint 33
     }
     free(p->pending); //lint 29 29
     *p = (struct rename_list){ 0 };
@@ -1899,7 +1906,7 @@ static bool rename_list_contains(const struct rename_list* list, const struct re
     bool found = false;
     for (int i = 0; i < list->size; i++)
     {
-        if (rename_item_is(&list->data[i], p->file, p->line, p->col))
+        if (rename_item_is(&list->data[i], p->file, p->line, p->col)) //lint 33
         {
             found = true;
             break;
@@ -1908,9 +1915,9 @@ static bool rename_list_contains(const struct rename_list* list, const struct re
     return found;
 }
 
-void rename_record(const struct options* options, const struct token* p_token, const struct token* _Opt p_declaration_name)
+void rename_record(struct options* options, const struct token* p_token, const struct token* _Nullable p_declaration_name)
 {
-    struct rename_list* _Opt list = options->p_rename_list;
+    struct rename_list* list = options->p_rename_list;
     if (list == NULL || p_declaration_name == NULL ||
         p_declaration_name->token_origin == NULL || p_token->token_origin == NULL ||
         (p_token->flags & TK_FLAG_MACRO_EXPANDED) ||
@@ -1922,15 +1929,15 @@ void rename_record(const struct options* options, const struct token* p_token, c
     if (list->pending_size == list->pending_capacity)
     {
         const int capacity = list->pending_capacity == 0 ? 16 : list->pending_capacity * 2;
-        struct rename_pending* _Owner _Opt p = realloc(list->pending, capacity * sizeof(struct rename_pending));
+        struct rename_pending* _Owner p = realloc(list->pending, capacity * sizeof(struct rename_pending));
         if (p == NULL)
             return;
         list->pending = p; //lint 26
         list->pending_capacity = capacity;
     }
 
-    char* _Owner _Opt file_copy = strdup(p_token->token_origin->lexeme);
-    char* _Owner _Opt declaration_file_copy = strdup(p_declaration_name->token_origin->lexeme);
+    char* _Owner file_copy = strdup(p_token->token_origin->lexeme);
+    char* _Owner declaration_file_copy = strdup(p_declaration_name->token_origin->lexeme);
     if (file_copy == NULL || declaration_file_copy == NULL)
     {
         free(file_copy);
@@ -1954,7 +1961,7 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
     /* the declarations this file gives to the target or to an occurrence already kept (a header seen by many files) */
     for (int i = 0; i < list->pending_size; i++)
     {
-        struct rename_pending* p_pending = &list->pending[i];
+        struct rename_pending* p_pending = &list->pending[i]; //lint 33
         if (p_pending->item.file == NULL)
             continue; /* already kept with its declaration */
 
@@ -1967,7 +1974,7 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
 
         for (int j = 0; j < list->pending_size; j++)
         {
-            struct rename_pending* p_other = &list->pending[j];
+            struct rename_pending* p_other = &list->pending[j]; //lint 33
             if (p_other->item.file == NULL ||
                 !rename_item_is(&p_other->declaration, p_pending->declaration.file,
                     p_pending->declaration.line, p_pending->declaration.col) ||
@@ -1979,14 +1986,14 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
             if (list->size == list->capacity)
             {
                 const int capacity = list->capacity == 0 ? 16 : list->capacity * 2;
-                struct rename_item* _Owner _Opt p = realloc(list->data, capacity * sizeof(struct rename_item));
+                struct rename_item* _Owner p = realloc(list->data, capacity * sizeof(struct rename_item));
                 if (p == NULL)
                     break;
                 list->data = p; //lint 26
                 list->capacity = capacity;
             }
 
-            list->data[list->size] = p_other->item;
+            list->data[list->size] = p_other->item; //lint 33
             list->size++;
             p_other->item.file = NULL;
         }
@@ -1998,8 +2005,8 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
 
     for (int i = 0; i < list->pending_size; i++)
     {
-        rename_item_free(&list->pending[i].item);
-        rename_item_free(&list->pending[i].declaration);
+        rename_item_free(&list->pending[i].item); //lint 33
+        rename_item_free(&list->pending[i].declaration); //lint 33
     }
     list->pending_size = 0;
     return true;
@@ -2007,7 +2014,7 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
 
 static void rename_pairs_swap(struct rename_list* list, struct rename_pairs* pairs)
 {
-    struct rename_pending* _Owner _Opt data = list->pending;
+    struct rename_pending* _Owner data = list->pending;
     const int size = list->pending_size;
     const int capacity = list->pending_capacity;
     list->pending = pairs->data;
@@ -2038,8 +2045,8 @@ void rename_pairs_clear(_Clear struct rename_pairs* p)
 {
     for (int i = 0; i < p->size; i++)
     {
-        rename_item_free(&p->data[i].item);
-        rename_item_free(&p->data[i].declaration);
+        rename_item_free(&p->data[i].item); //lint 33
+        rename_item_free(&p->data[i].declaration); //lint 33
     }
     free(p->data); //lint 29 29
     p->data = NULL;

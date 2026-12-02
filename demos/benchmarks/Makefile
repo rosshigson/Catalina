@@ -54,7 +54,7 @@ endif
 
 #set up default options if none specified
 ifeq ("$(CATALINA_OPTIONS)", "")
-	CFLAGS += -lci -ltiny -C $(CLOCK) -C NO_REBOOT -O5
+	CFLAGS += -lci -ltiny -C $(CLOCK) -C NO_REBOOT -O5 -C NO_INTERRUPTS -C FAST_SAVE_RESTORE
 else
 	CFLAGS += $(CATALINA_OPTIONS)
 endif
@@ -70,15 +70,15 @@ CC=catalina
 #set up pattern rules
 %.binary : %.c
 	-@catalina_env
-	$(CC) $(CFLAGS) -o $@ $<
+	$(CC) $(CFLAGS) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -o $@ $<
 
 %.eeprom : %.c
 	-@catalina_env
-	$(CC) -e $(CFLAGS) -o $@ $<
+	$(CC) -e $(CFLAGS) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -o $@ $<
 
 %.bin : %.c
 	-@catalina_env
-	$(CC) $(CFLAGS) -p2 -o $@ $<
+	$(CC) $(CFLAGS) -p2 -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -o $@ $<
 
 #
 # Named Targets
@@ -118,10 +118,10 @@ all :: ackerman_2
 dhry : dhry$B
 
 dhry.binary : dhry.h dhry_1.c dhry_2.c 
-	$(CC) -lc -lmb -Dprintf=t_printf -C $(CLOCK) -C NO_REBOOT -O5 dhry_1.c dhry_2.c -D MSC_CLOCK -DCLK_TCK=1000 -o $@
+	$(CC) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -lc -lmb -Dprintf=t_printf -C $(CLOCK) -C NO_REBOOT -O5 dhry_1.c dhry_2.c -D MSC_CLOCK -DCLK_TCK=1000 -o $@
 
 dhry.bin : dhry.h dhry_1.c dhry_2.c 
-	$(CC) -lc -lmc -C $(CLOCK) -C NO_REBOOT -O5 -p2 dhry_1.c dhry_2.c -D MSC_CLOCK -DCLK_TCK=1000 -o $@
+	$(CC) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -lc -lmc -C $(CLOCK) -C NO_REBOOT -O5 -p2 dhry_1.c dhry_2.c -D MSC_CLOCK -DCLK_TCK=1000 -o $@
 
 
 # add this to the 'all' target
@@ -133,10 +133,10 @@ all :: dhry
 whet : whet$B
 
 whet.binary : whetstone.c
-	$(CC) -lc -lmb -C $(CLOCK) -C NO_REBOOT -O5 whetstone.c -DPRINTSTART -o $@
+	$(CC) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -lc -lmb -C $(CLOCK) -C NO_REBOOT -O5 whetstone.c -DPRINTSTART -o $@
 
 whet.bin : whetstone.c 
-	$(CC) -lc -lmc -C $(CLOCK) -C NO_REBOOT -O5 -p2 whetstone.c -DPRINTSTART -o $@
+	$(CC) -C NO_INTERRUPTS -C FAST_SAVE_RESTORE -lc -lmc -C $(CLOCK) -C NO_REBOOT -O5 -p2 whetstone.c -DPRINTSTART -o $@
 
 
 # add this to the 'all' target

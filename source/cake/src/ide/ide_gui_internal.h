@@ -62,6 +62,7 @@ struct gui_node
     int multi;                 /* GUI_GROUP: check boxes */
     int checked;               /* GUI_ITEM of a check-box group */
     int tab;                   /* GUI_BUTTON: drawn as a tab; 2 = the selected tab */
+    int accent_bytes;          /* LISTBOX item: gui_set_item_accent; 0: none */
     int has_colors;            /* GUI_TEXT/BOX: fg/bg below were set */
     uint32_t fg, bg;
     struct editor_data* editor;  /* GUI_EDITOR only, else NULL - see ide_gui_editor.c */
@@ -83,6 +84,7 @@ struct window_props
     int modal;                 /* blocks input to everything under it */
     int free_on_close;         /* a message box: freed when it closes */
     int ask_close;             /* the close icon fires the id and does not close */
+    int playground;            /* framed in window_border_fg_playground */
 };
 
 /* The open windows, bottom to top. */
@@ -295,6 +297,8 @@ int core_utf8_width(const struct gui_app* app, enum gui_font font, const char* s
 int core_draw_utf8(const struct paint* p, int x, int y, const char* s, int bytes,
                    uint32_t fg, uint32_t bg);
 int core_line_weight(const struct gui_app* app);
+/* A filled dot of diameter `d` centered at (cx, cy) - the menu mark and the radio mark. */
+void core_fill_dot(struct frame_recorder* c, int cx, int cy, int d, uint32_t rgb);
 enum gui_font core_node_font(const struct gui_node* n);   /* its own, or inherited */
 const struct gui_metrics* core_font_metrics(const struct gui_app* app, enum gui_font font);
 const struct gui_metrics* core_node_metrics(const struct gui_app* app, const struct gui_node* n);

@@ -43,7 +43,7 @@ C_cond_no_active_lp ' <symbol:cond_no_active_lp>
  long $0
 
  alignl ' align long
-C_sags_6af5516d_workerls_L000005 ' <symbol:workerls>
+C_sqps_6b0fa1a0_workerls_L000005 ' <symbol:workerls>
  long $0
 
 ' Catalina Export lpcount
@@ -98,7 +98,7 @@ C_workermain ' <symbol:workermain>
  calld PA,#CALA
  long @C_pthread_mutex_lock ' CALL addrg
  mov r2, ##@C_workermain_8_L000009 ' reg ARG ADDRG
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -107,7 +107,7 @@ C_workermain ' <symbol:workermain>
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
  mov r2, r17 ' CVI, CVU or LOAD
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -116,7 +116,7 @@ C_workermain ' <symbol:workermain>
  long @C_lua_pushlightuserdata
  add SP, #4 ' CALL addrg
  mov r2, #1 ' reg ARG coni
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -125,7 +125,7 @@ C_workermain ' <symbol:workermain>
  long @C_lua_pushboolean
  add SP, #4 ' CALL addrg
  mov r2, ##-3 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -134,7 +134,7 @@ C_workermain ' <symbol:workermain>
  long @C_lua_rawset
  add SP, #4 ' CALL addrg
  mov r2, ##-2 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -190,7 +190,7 @@ C_workermain_16
  subs r22, #1 ' SUBI4 coni
  wrlong r22, ##@C_workerscount ' ASGNI4 addrg reg
  mov r2, ##@C_workermain_8_L000009 ' reg ARG ADDRG
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -199,7 +199,7 @@ C_workermain_16
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
  mov r2, r17 ' CVI, CVU or LOAD
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -207,14 +207,14 @@ C_workermain_16
  calld PA,#CALA
  long @C_lua_pushlightuserdata
  add SP, #4 ' CALL addrg
- mov r2, ##@C_sags_6af5516d_workerls_L000005
+ mov r2, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r2, r2
  ' reg ARG INDIR ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_lua_pushnil ' CALL addrg
  mov r2, ##-3 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -223,7 +223,7 @@ C_workermain_16
  long @C_lua_rawset
  add SP, #4 ' CALL addrg
  mov r2, ##-2 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -296,7 +296,7 @@ C_workermain_17
  long @C_luathread_recycle_insert ' CALL addrg
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
- long @C_sags1_6af5516d_sched_dec_lpcount_L000006 ' CALL addrg
+ long @C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006 ' CALL addrg
  jmp #\@C_workermain_20 ' JUMPV addrg
 C_workermain_19
  cmps r19,  #1 wz
@@ -393,7 +393,7 @@ C_workermain_21
  long @C_lua_close ' CALL addrg
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
- long @C_sags1_6af5516d_sched_dec_lpcount_L000006 ' CALL addrg
+ long @C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006 ' CALL addrg
 C_workermain_22
 C_workermain_20
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
@@ -409,7 +409,7 @@ C_workermain_11
 
 
  alignl ' align long
-C_sags1_6af5516d_sched_dec_lpcount_L000006 ' <symbol:sched_dec_lpcount>
+C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006 ' <symbol:sched_dec_lpcount>
  calld PA,#NEWF
  calld PA,#PSHM
  long $500000 ' save registers
@@ -423,17 +423,17 @@ C_sags1_6af5516d_sched_dec_lpcount_L000006 ' <symbol:sched_dec_lpcount>
  wrlong r20, ##@C_lpcount ' ASGNI4 addrg reg
  rdlong r22, r22 ' reg <- INDIRI4 reg
  cmps r22,  #0 wz
- if_nz jmp #\C_sags1_6af5516d_sched_dec_lpcount_L000006_30 ' NEI4
+ if_nz jmp #\C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006_30 ' NEI4
  mov r2, ##@C_cond_no_active_lp ' reg ARG ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_pthread_cond_signal ' CALL addrg
-C_sags1_6af5516d_sched_dec_lpcount_L000006_30
+C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006_30
  mov r2, ##@C_mutex_lp_count ' reg ARG ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_pthread_mutex_unlock ' CALL addrg
-' C_sags1_6af5516d_sched_dec_lpcount_L000006_29 ' (symbol refcount = 0)
+' C_sqps1_6b0fa1a0_sched_dec_lpcount_L000006_29 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -482,8 +482,9 @@ C_sched_init ' <symbol:sched_init>
  sub SP, #52
  calld PA,#PSHM
  long $f00000 ' save registers
- mov r0, FP
- sub r0, #-(-56) ' reg <- addrli
+ mov r0, ##-56
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_sched_init_34_L000035 ' reg <- addrg
  calld PA,#CPYB
  long 4 ' ASGNB
@@ -538,11 +539,11 @@ C_sched_init ' <symbol:sched_init>
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_luaL__newstate ' CALL addrg
- wrlong r0, ##@C_sags_6af5516d_workerls_L000005 ' ASGNP4 addrg reg
+ wrlong r0, ##@C_sqps_6b0fa1a0_workerls_L000005 ' ASGNP4 addrg reg
  mov r22, #0 ' reg <- coni
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r22 ' CVI, CVU or LOAD
- mov r4, ##@C_sags_6af5516d_workerls_L000005
+ mov r4, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r4, r4
  ' reg ARG INDIR ADDRG
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -551,7 +552,7 @@ C_sched_init ' <symbol:sched_init>
  long @C_lua_createtable
  add SP, #8 ' CALL addrg
  mov r2, ##@C_workermain_8_L000009 ' reg ARG ADDRG
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -589,9 +590,7 @@ C_sched_init_41
  mov r20, ##@C_factory-8 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r2, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
@@ -705,9 +704,7 @@ C_sched_set_numworkers_53
  mov r20, ##@C_factory-8 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r2, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-52)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-52/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
@@ -796,16 +793,12 @@ C_sched_get_numworkers ' <symbol:sched_get_numworkers>
  long @C_pthread_mutex_lock ' CALL addrg
  mov r22, ##@C_workerscount
  rdlong r22, r22 ' reg <- INDIRI4 addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r2, ##@C_mutex_sched ' reg ARG ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_pthread_mutex_unlock ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 ' C_sched_get_numworkers_60 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -866,9 +859,7 @@ C_sched_set_numfactories_70
  shl r22, #3 ' LSHI4 coni
  mov r20, ##@C_factory ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNI4 reg reg
  mov r22, r19
  shl r22, #3 ' LSHI4 coni
@@ -902,9 +893,7 @@ C_sched_set_numfactories_64
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_sched_get_numworkers ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r2, #0 ' reg ARG coni
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
@@ -958,9 +947,7 @@ C_sched_set_numfactories_87
  cmps r19, r22 wcz
  if_b jmp #\C_sched_set_numfactories_84 ' LTI4
  wrlong r23, ##@C_factories ' ASGNI4 addrg reg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_sched_set_numworkers ' CALL addrg
@@ -997,31 +984,21 @@ C_sched_set_factory ' <symbol:sched_set_factory>
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_sched_get_factory ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r23
  shl r22, #3 ' LSHI4 coni
  mov r20, ##@C_factory-8 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22, r23 wz
  if_z jmp #\C_sched_set_factory_93 ' EQI4
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_pthread_self ' CALL addrg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-16/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  mov r20, ##$ffffffff ' reg <- con
  cmp r22, r20 wz
  if_nz jmp #\C_sched_set_factory_95  ' NEU4
@@ -1029,50 +1006,36 @@ C_sched_set_factory ' <symbol:sched_set_factory>
  calld PA,#CALA
  long @C__thread_id ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r3, r22 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C__thread_affinity_change
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-20/4] ' ASGNI4 addrl4 reg
  cmps r0,  #0 wz
  if_z jmp #\C_sched_set_factory_97 ' EQI4
  mov r0, r23 ' CVI, CVU or LOAD
  jmp #\@C_sched_set_factory_91 ' JUMPV addrg
 C_sched_set_factory_97
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  jmp #\@C_sched_set_factory_91 ' JUMPV addrg
 C_sched_set_factory_95
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- sub RI, #-(-16)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRI4 addrl4
+ rdlong r3, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_pthread_setaffinity
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-20/4] ' ASGNI4 addrl4 reg
  cmps r0,  #0 wz
  if_nz jmp #\C_sched_set_factory_99 ' NEI4
  mov r0, r23 ' CVI, CVU or LOAD
  jmp #\@C_sched_set_factory_91 ' JUMPV addrg
 C_sched_set_factory_99
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  jmp #\@C_sched_set_factory_91 ' JUMPV addrg
 C_sched_set_factory_93
  mov r0, #1 ' reg <- coni
@@ -1202,7 +1165,7 @@ C_sched_join_workers ' <symbol:sched_join_workers>
  calld PA,#CALA
  long @C_pthread_mutex_lock ' CALL addrg
  mov r2, ##@C_workermain_8_L000009 ' reg ARG ADDRG
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1210,7 +1173,7 @@ C_sched_join_workers ' <symbol:sched_join_workers>
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r2, ##@C_sags_6af5516d_workerls_L000005
+ mov r2, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r2, r2
  ' reg ARG INDIR ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -1219,7 +1182,7 @@ C_sched_join_workers ' <symbol:sched_join_workers>
  jmp #\@C_sched_join_workers_113 ' JUMPV addrg
 C_sched_join_workers_112
  mov r2, ##-2 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1250,7 +1213,7 @@ C_sched_join_workers_112
  long @C_lua_rawset
  add SP, #4 ' CALL addrg
  mov r2, ##-2 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1260,7 +1223,7 @@ C_sched_join_workers_112
  add SP, #4 ' CALL addrg
 C_sched_join_workers_113
  mov r2, ##-2 ' reg ARG con
- mov r3, ##@C_sags_6af5516d_workerls_L000005
+ mov r3, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r3, r3
  ' reg ARG INDIR ADDRG
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1340,7 +1303,7 @@ C_sched_join_workers_116
  calld PA,#CALA
  long @C_lua_settop
  add SP, #4 ' CALL addrg
- mov r2, ##@C_sags_6af5516d_workerls_L000005
+ mov r2, ##@C_sqps_6b0fa1a0_workerls_L000005
  rdlong r2, r2
  ' reg ARG INDIR ADDRG
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4

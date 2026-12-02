@@ -93,6 +93,11 @@ BEGIN {
             uses_BC(f);
             done = 1;
          }
+         else if (index($0, "PTRB[,") != 0) {
+            /* pretend this function uses BC - actually it uses FP (PTRB) */
+            uses_BC(f);
+            done = 1;
+         }
          else if (left($0, 2) == "C_") {
             /* pretend this function uses BC - acutally it defines a label */
             uses_BC(f);
@@ -200,6 +205,11 @@ BEGIN {
          }
          else if (index($0, "\tFP,") != 0) {
             /* pretend this function uses BC - actually it uses FP */
+            uses_BC(f);
+            done = 1;
+         }
+         else if (index($0, "PTRB[,") != 0) {
+            /* pretend this function uses BC - actually it uses FP (PTRB) */
             uses_BC(f);
             done = 1;
          }

@@ -85,6 +85,7 @@
     <ClCompile Include="..\..\src\ide\ide_themes.c" />
     <ClCompile Include="..\..\src\ide\ide_highlight.c" />
     <ClCompile Include="..\..\src\ide\ide_services.c" />
+    <ClCompile Include="..\..\src\ide\ide_cref.c" />
     <ClCompile Include="..\..\src\ide\ide_compile.c" />
     <ClCompile Include="..\..\src\ide\ide_project.c" />
     <ClCompile Include="..\..\src\ide\ide_search.c" />
@@ -140,6 +141,10 @@
       <DisableSpecificWarnings>4996;4100;4068;4146</DisableSpecificWarnings>
     </ClCompile>
     <ClCompile Include="..\..\src\json.c">
+      <WarningLevel>Level3</WarningLevel>
+      <DisableSpecificWarnings>4996;4100;4068;4146</DisableSpecificWarnings>
+    </ClCompile>
+    <ClCompile Include="..\..\src\integer128.c">
       <WarningLevel>Level3</WarningLevel>
       <DisableSpecificWarnings>4996;4100;4068;4146</DisableSpecificWarnings>
     </ClCompile>

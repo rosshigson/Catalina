@@ -84,13 +84,13 @@ C_opendir_14
  sub r4, #-(-84) ' reg ARG ADDRLi
  mov r22, #0 ' reg <- coni
  mov r5, r22 ' CVI, CVU or LOAD
- mov r22, r21
- adds r22, #100 ' ADDP4 coni
+ mov r20, r21
+ adds r20, #100 ' ADDP4 coni
  sub SP, #16 ' stack space for reg ARGs
+ mov RI, r20
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r22
  wrlong RI, --PTRA ' stack ARG
- mov RI, #0
- wrlong RI, --PTRA ' stack ARG coni
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
  add SP, #4 ' correct for new kernel !!! 
  calld PA,#CALA
@@ -128,25 +128,21 @@ C_opendir_16
  calld PA,#CALA
  long @C_strlen ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-76)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-76) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-76/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-76/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_be jmp #\C_opendir_18 ' LEI4
- mov r20, FP
- sub r20, #-(-73) ' reg <- addrli
+ mov r20, ##-73
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #47 wz
  if_nz jmp #\C_opendir_18 ' NEI4
- mov r22, FP
- sub r22, #-(-76) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- sub r20, #-(-73) ' reg <- addrli
+ rdlong r22, PTRB[-76/4] ' reg <- INDIRI4 addrl4
+ mov r20, ##-73
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg

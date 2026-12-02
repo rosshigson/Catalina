@@ -20,7 +20,7 @@ C__mkdir ' <symbol:_mkdir>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  jmp #CALA
- long @C_sp44_6af54de5__mkpath_L000001
+ long @C_sqgo_6b0f9c88__mkpath_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 ' C__mkdir_3 ' (symbol refcount = 0)
@@ -29,7 +29,7 @@ C__mkdir ' <symbol:_mkdir>
 
 
  alignl ' align long
-C_sp441_6af54de5__mkleaf_L000002 ' <symbol:_mkleaf>
+C_sqgo1_6b0f9c88__mkleaf_L000002 ' <symbol:_mkleaf>
  jmp #NEWF
  sub SP, #80
  jmp #PSHM
@@ -45,7 +45,7 @@ C_sp441_6af54de5__mkleaf_L000002 ' <symbol:_mkleaf>
  add SP, #4 ' CALL addrg
  cmp r0,  #0 wz
  jmp #BRNZ
- long @C_sp441_6af54de5__mkleaf_L000002_5 ' NEU4
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002_5 ' NEU4
  mov r2, FP
  sub r2, #-(-84) ' reg ARG ADDRLi
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -53,8 +53,8 @@ C_sp441_6af54de5__mkleaf_L000002 ' <symbol:_mkleaf>
  long @C_f_closedir ' CALL addrg
  mov r0, #8 ' RET coni
  jmp #JMPA
- long @C_sp441_6af54de5__mkleaf_L000002_4 ' JUMPV addrg
-C_sp441_6af54de5__mkleaf_L000002_5
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002_4 ' JUMPV addrg
+C_sqgo1_6b0f9c88__mkleaf_L000002_5
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  jmp #CALA
@@ -62,22 +62,22 @@ C_sp441_6af54de5__mkleaf_L000002_5
  mov r22, r0 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
  jmp #BRNZ
- long @C_sp441_6af54de5__mkleaf_L000002_8 ' NEU4
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002_8 ' NEU4
  mov r21, #1 ' reg <- coni
  jmp #JMPA
- long @C_sp441_6af54de5__mkleaf_L000002_9 ' JUMPV addrg
-C_sp441_6af54de5__mkleaf_L000002_8
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002_9 ' JUMPV addrg
+C_sqgo1_6b0f9c88__mkleaf_L000002_8
  mov r21, #0 ' reg <- coni
-C_sp441_6af54de5__mkleaf_L000002_9
+C_sqgo1_6b0f9c88__mkleaf_L000002_9
  mov r0, r21 ' CVI, CVU or LOAD
-C_sp441_6af54de5__mkleaf_L000002_4
+C_sqgo1_6b0f9c88__mkleaf_L000002_4
  jmp #POPM ' restore registers
  add SP, #80 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_sp44_6af54de5__mkpath_L000001 ' <symbol:_mkpath>
+C_sqgo_6b0f9c88__mkpath_L000001 ' <symbol:_mkpath>
  jmp #NEWF
  jmp #LODL
  long 1108
@@ -92,7 +92,7 @@ C_sp44_6af54de5__mkpath_L000001 ' <symbol:_mkpath>
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
- long @C_sp44_6af54de5__mkpath_L000001_11 ' NEI4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_11 ' NEI4
  mov r2, #1 ' reg ARG coni
  jmp #LODL
  long @C___vol
@@ -107,33 +107,33 @@ C_sp44_6af54de5__mkpath_L000001 ' <symbol:_mkpath>
  add SP, #8 ' CALL addrg
  cmp r0,  #0 wz
  jmp #BR_Z
- long @C_sp44_6af54de5__mkpath_L000001_13 ' EQU4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_13 ' EQU4
  jmp #LODL
  long $ffffffff
  mov r0, RI ' reg <- con
  jmp #JMPA
- long @C_sp44_6af54de5__mkpath_L000001_10 ' JUMPV addrg
-C_sp44_6af54de5__mkpath_L000001_13
-C_sp44_6af54de5__mkpath_L000001_11
+ long @C_sqgo_6b0f9c88__mkpath_L000001_10 ' JUMPV addrg
+C_sqgo_6b0f9c88__mkpath_L000001_13
+C_sqgo_6b0f9c88__mkpath_L000001_11
  cmps r21,  #0 wz
  jmp #BRNZ
- long @C_sp44_6af54de5__mkpath_L000001_15 ' NEI4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_15 ' NEI4
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  jmp #CALA
- long @C_sp441_6af54de5__mkleaf_L000002 ' CALL addrg
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
  cmp r15,  #0 wz
  jmp #BR_Z
- long @C_sp44_6af54de5__mkpath_L000001_17 ' EQU4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_17 ' EQU4
  mov r0, r15 ' CVI, CVU or LOAD
  jmp #JMPA
- long @C_sp44_6af54de5__mkpath_L000001_10 ' JUMPV addrg
-C_sp44_6af54de5__mkpath_L000001_17
+ long @C_sqgo_6b0f9c88__mkpath_L000001_10 ' JUMPV addrg
+C_sqgo_6b0f9c88__mkpath_L000001_17
  mov r0, #0 ' RET coni
  jmp #JMPA
- long @C_sp44_6af54de5__mkpath_L000001_10 ' JUMPV addrg
-C_sp44_6af54de5__mkpath_L000001_15
+ long @C_sqgo_6b0f9c88__mkpath_L000001_10 ' JUMPV addrg
+C_sqgo_6b0f9c88__mkpath_L000001_15
  mov r22, #0 ' reg <- coni
  jmp #LODF
  long -1032
@@ -145,8 +145,8 @@ C_sp44_6af54de5__mkpath_L000001_15
  long @C_strlen ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
  jmp #JMPA
- long @C_sp44_6af54de5__mkpath_L000001_20 ' JUMPV addrg
-C_sp44_6af54de5__mkpath_L000001_22
+ long @C_sqgo_6b0f9c88__mkpath_L000001_20 ' JUMPV addrg
+C_sqgo_6b0f9c88__mkpath_L000001_22
  jmp #LODF
  long -1032
  mov r22, RI ' reg <- addrl
@@ -156,18 +156,18 @@ C_sp44_6af54de5__mkpath_L000001_22
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
  adds r19, #1 ' ADDI4 coni
-C_sp44_6af54de5__mkpath_L000001_23
+C_sqgo_6b0f9c88__mkpath_L000001_23
  cmps r19, r17 wcz
  jmp #BRAE
- long @C_sp44_6af54de5__mkpath_L000001_25 ' GEI4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_25 ' GEI4
  mov r22, r19 ' ADDI/P
  adds r22, r23 ' ADDI/P (3)
  rdbyte r22, r22 ' reg <- INDIRU1 reg
  and r22, cviu_m1 ' zero extend
  cmps r22,  #47 wz
  jmp #BRNZ
- long @C_sp44_6af54de5__mkpath_L000001_22 ' NEI4
-C_sp44_6af54de5__mkpath_L000001_25
+ long @C_sqgo_6b0f9c88__mkpath_L000001_22 ' NEI4
+C_sqgo_6b0f9c88__mkpath_L000001_25
  jmp #LODF
  long -1032
  mov r22, RI ' reg <- addrl
@@ -187,21 +187,21 @@ C_sp44_6af54de5__mkpath_L000001_25
  add SP, #4 ' CALL addrg
  cmp r0,  #0 wz
  jmp #BR_Z
- long @C_sp44_6af54de5__mkpath_L000001_26 ' EQU4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_26 ' EQU4
  jmp #LODF
  long -1032
  mov r2, RI ' reg ARG ADDRL
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  jmp #CALA
- long @C_sp441_6af54de5__mkleaf_L000002 ' CALL addrg
+ long @C_sqgo1_6b0f9c88__mkleaf_L000002 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
  cmp r15,  #0 wz
  jmp #BR_Z
- long @C_sp44_6af54de5__mkpath_L000001_27 ' EQU4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_27 ' EQU4
  mov r0, r15 ' CVI, CVU or LOAD
  jmp #JMPA
- long @C_sp44_6af54de5__mkpath_L000001_10 ' JUMPV addrg
-C_sp44_6af54de5__mkpath_L000001_26
+ long @C_sqgo_6b0f9c88__mkpath_L000001_10 ' JUMPV addrg
+C_sqgo_6b0f9c88__mkpath_L000001_26
  jmp #LODF
  long -1112
  mov r2, RI ' reg ARG ADDRL
@@ -217,13 +217,13 @@ C_sp44_6af54de5__mkpath_L000001_26
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
  adds r19, #1 ' ADDI4 coni
-C_sp44_6af54de5__mkpath_L000001_27
-C_sp44_6af54de5__mkpath_L000001_20
+C_sqgo_6b0f9c88__mkpath_L000001_27
+C_sqgo_6b0f9c88__mkpath_L000001_20
  cmps r19, r17 wcz
  jmp #BR_B
- long @C_sp44_6af54de5__mkpath_L000001_23 ' LTI4
+ long @C_sqgo_6b0f9c88__mkpath_L000001_23 ' LTI4
  mov r0, #0 ' RET coni
-C_sp44_6af54de5__mkpath_L000001_10
+C_sqgo_6b0f9c88__mkpath_L000001_10
  jmp #POPM ' restore registers
  jmp #LODL
  long 1108
@@ -245,7 +245,7 @@ C__mkdirr ' <symbol:_mkdirr>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  jmp #CALA
- long @C_sp44_6af54de5__mkpath_L000001
+ long @C_sqgo_6b0f9c88__mkpath_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 ' C__mkdirr_30 ' (symbol refcount = 0)

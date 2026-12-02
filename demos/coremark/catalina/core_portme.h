@@ -71,10 +71,10 @@ Original Author: Shay Gal-on
         Initialize these strings per platform
 */
 #ifndef COMPILER_VERSION
-#define COMPILER_VERSION "Catalina 8.8.6"
+#define COMPILER_VERSION "Catalina 9.4"
 #endif
 #ifndef COMPILER_FLAGS
-#define COMPILER_FLAGS "-p2 -C99 -O5 -C CLOCK -lc -lm"
+#define COMPILER_FLAGS "-p2 -C99 -lc -lm -lint64 -O5"
 #endif
 #ifndef MEM_LOCATION
 #if defined(__CATALINA_SMALL) || defined(__CATALINA_LARGE)

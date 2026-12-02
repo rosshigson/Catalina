@@ -19,11 +19,10 @@ C__setcommand ' <symbol:_setcommand>
  mov r22, r23
  shl r22, #24 ' LSHI4 coni
  adds r22, r21 ' ADDI/P (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #69 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

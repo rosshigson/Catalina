@@ -36,17 +36,12 @@ C_tiny_scanf ' <symbol:tiny_scanf>
  calld PA,#CALA
  long @C_safe_gets
  add SP, #4 ' CALL addrg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- add RI, #8
- rdlong r3, RI ' reg ARG INDIR ADDRFi
+ mov r22, ##12
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRP4 addrl4
+ rdlong r3, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov r4, FP
  sub r4, #-(-88) ' reg ARG ADDRLi
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -54,12 +49,8 @@ C_tiny_scanf ' <symbol:tiny_scanf>
  calld PA,#CALA
  long @C__doscanf
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-92)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-92) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-92/4] ' ASGNI4 addrl4 reg
+ rdlong r0, PTRB[-92/4] ' reg <- INDIRI4 addrl4
 ' C_tiny_scanf_1 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #88 ' framesize

@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export nmmd_array
-
  alignl_label
-C_nmmd_array ' <symbol:nmmd_array>
+C_sg8g_6b0fa120_nmmd_array_L000001 ' <symbol:nmmd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -782,7 +780,7 @@ C__cogstart_N_M_M__cog ' <symbol:_cogstart_NMM_cog>
  word I16A_MOV + (r2)<<D16A + (r17)<<S16A ' CVI, CVU or LOAD
  word I16B_LODL + (r22)<<D16B
  alignl_p1
- long @C_nmmd_array ' reg <- addrg
+ long @C_sg8g_6b0fa120_nmmd_array_L000001 ' reg <- addrg
  word I16A_MOV + (r3)<<D16A + (r22)<<S16A
  word I16A_SARI + (r3)<<D16A + (2)<<S16A ' SHRI4 reg coni
  word I16B_LODF + ((-28)&$1FF)<<S16B
@@ -811,7 +809,7 @@ C__cogstart_N_M_M__cog ' <symbol:_cogstart_NMM_cog>
  alignl_p1
  long I32_CALA + (@C__waitcnt)<<S32 ' CALL addrg
  word I16A_MOV + (r0)<<D16A + (r17)<<S16A ' CVI, CVU or LOAD
-' C__cogstart_N_M_M__cog_2 ' (symbol refcount = 0)
+' C__cogstart_N_M_M__cog_3 ' (symbol refcount = 0)
  word I16B_POPM + 6<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 

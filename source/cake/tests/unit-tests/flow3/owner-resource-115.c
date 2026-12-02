@@ -1,18 +1,18 @@
 #pragma safety enable
 
-void free(void* _Owner _Opt p);
-char* _Owner _Opt strdup(const char* s);
+void free(void* _Owner _Nullable p);
+char* _Owner strdup(const char* s);
 
 struct Y {
-    char* _Owner _Opt text;
+    char* _Owner text;
 };
 
 struct X {
     
-    struct Y* _Owner pY;
+    struct Y* _Nonnull _Owner pY;
 };
 
-void f(struct X* _Opt pX)
+void f(struct X* _Nullable pX)
 {
     if (pX)
     {

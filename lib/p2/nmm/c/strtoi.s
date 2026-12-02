@@ -23,9 +23,7 @@ C__strtoi ' <symbol:_strtoi>
  cmps r22,  #45 wz
  if_nz jmp #\C__strtoi_4 ' NEI4
  mov r22, ##-1 ' reg <- con
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  adds r23, #1 ' ADDP4 coni
  jmp #\@C__strtoi_9 ' JUMPV addrg
 C__strtoi_4
@@ -33,16 +31,12 @@ C__strtoi_4
  cmps r22,  #43 wz
  if_nz jmp #\C__strtoi_6 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  adds r23, #1 ' ADDP4 coni
  jmp #\@C__strtoi_9 ' JUMPV addrg
 C__strtoi_6
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C__strtoi_9 ' JUMPV addrg
 C__strtoi_8
  adds r23, #1 ' ADDP4 coni
@@ -102,9 +96,7 @@ C__strtoi_19
  if_z jmp #\C__strtoi_21 ' EQI4
  mov r17, ##2147483647 ' reg <- con
 C__strtoi_21
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif

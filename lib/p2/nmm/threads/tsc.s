@@ -24,7 +24,8 @@ C__threadstart_C_ ' <symbol:_threadstart_C>
  sub SP, #16 ' stack space for reg ARGs
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
- calld PA,#PSHF
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ calld PA, #PSHF
  long 8 ' stack ARG INDIR ADDRFi
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
  add SP, #4 ' correct for new kernel !!! 

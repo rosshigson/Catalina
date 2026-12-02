@@ -185,16 +185,22 @@ nmm_init
 '          frame variable onto the stack
 '
 push_i
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong RI,PA         ' load the long value
        adds   RI,PTRB       ' add the frame pointer
 push_x
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong RI,RI         ' read the value at that address
        wrlong RI,--PTRA     ' save value on stack
        add    PA,#4         ' increment PC ...
 returni
+#ifndef NO_INTERRUPTS
        allowi               ' ... enable interrupts ...
+#endif
        jmp    PA            ' ... and return
 
 '
@@ -309,7 +315,9 @@ pop_nxt
 '          onto the stack, decrementing the SP (PTRA). 
 '
 push_b
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong BC,PA         ' load the byte count
        add    PA,#4         ' increment the PC
        mov    t3,BC         ' round up the count ...
@@ -324,7 +332,9 @@ push_b
 '          from the address in R1 to the address in R0
 '
 copy_b
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong BC,PA         ' load the byte count
        add    PA,#4         ' increment the PC
        mov    t1,R1         ' source is in R1
@@ -342,7 +352,9 @@ copy_bytes
 ' also calculate what SP (PTRA) was before data was pushed and save it in BC
 '
 new_fp
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        wrlong PTRB,--PTRA   ' save FP (PTRB) to stack
        mov    PTRB,PTRA     ' set up new FP (PTRB)
        add    BC,#8         ' calculate what SP (PTRA) was ...
@@ -357,11 +369,15 @@ new_fp
 ' f_ret -  just restore the previous program counter
 '
 fp_ret
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        add    PTRA,#4       ' allow for alloca
        rdlong PTRB,PTRA++   ' restore previous FP (PTRB)
 f_ret
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong PA,PTRA       ' read the PC
        add    PTRA,#8       ' increment the SP (PTRA)
        jmp    #returni
@@ -370,14 +386,20 @@ f_ret
 ' f_cali - call the routine whose address is in RI
 '
 f_call                    
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        rdlong RI,PA         ' get the address to call
        add    PA,#4         ' increment the PC (this is the return address)
 f_cali
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        sub    PTRA,#8       ' decrement the SP (PTRA)
        wrlong PA,PTRA       ' save current PC to stack
+#ifndef NO_INTERRUPTS
        allowi               ' enable interrupts
+#endif
        jmp    RI            ' execute next instruction
 
 'fd_32s - Signed 32 bit division
@@ -387,7 +409,9 @@ f_cali
 '                    Remainder in r1
 
 f_d32s
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        call   #\signed_d32  ' perform signed division
        jmp    #returni
 
@@ -406,7 +430,9 @@ f_d32s
 '       R0 = result
 
 plugin
+#ifndef NO_INTERRUPTS
        stalli               ' disable interrupts
+#endif
        call   #\do_plugin   ' do_plugin does all the work
        jmp    #returni
 
@@ -458,7 +484,10 @@ DAT
 '------------------------------------------------------------------------------
 
 flt_sub                 xor     r1, Bit31               ' negate B
-flt_add                 stalli
+flt_add                 
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
                         call    #_Unpack2               ' unpack two variables
           if_c_or_z     jmp     #returni                ' check for NaN or B = 0
 
@@ -489,7 +518,10 @@ pack_rtni               call    #_Pack
 ' changes: r0, flagA, expA, manA, r1, flagB, expB, manB, t1, t2
 '------------------------------------------------------------------------------
 
-flt_mul                 stalli
+flt_mul                 
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
                         call    #_Unpack2               ' unpack two variables
           if_nc         jmp     #flt_mul2               ' multiply if neither is NaN
                         cmp     expA, #255 wz           ' NaN, so check for r0 = Inf
@@ -514,7 +546,10 @@ flt_mul2                xor     flagA, flagB            ' get sign of result
 ' changes: r0, flagA, expA, manA, r1, flagB, expB, manB, t1, t2
 '------------------------------------------------------------------------------
 
-flt_div                 stalli
+flt_div          
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
                         call    #_Unpack2               ' unpack two variables
           if_c_or_z     mov     r0, NaN                 ' check for NaN or divide by 0
           if_c_or_z     jmp     #returni
@@ -534,7 +569,10 @@ flt_div                 stalli
 ' changes: r0, flagA, expA, manA
 '------------------------------------------------------------------------------
 
-flt_int                 stalli  
+flt_int            
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
                         mov     flagA, r0               ' get integer value
                         mov     r0, #0                  ' set initial result to zero
                         abs     manA, flagA wz          ' get absolute value of integer
@@ -553,7 +591,10 @@ normalize_1             shl     manA, #1 wc             ' normalize the mantissa
 ' changes: r0, flagA, expA, manA, t1
 '------------------------------------------------------------------------------
 
-int_flt                 stalli 
+int_flt                
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
 fix                     call    #_Unpack                ' unpack floating point value
           if_c          jmp     #returni                ' check for NaN
                         shl     manA, #2                ' left justify mantissa
@@ -574,7 +615,10 @@ fix                     call    #_Unpack                ' unpack floating point 
 ' changes: status, t1
 '------------------------------------------------------------------------------
 
-flt_cmp                 stalli
+flt_cmp                 
+#ifndef NO_INTERRUPTS
+                        stalli               ' disable interrupts
+#endif
                         mov     t1, r0               ' compare signs
                         xor     t1, r1
                         and     t1, Bit31 wz

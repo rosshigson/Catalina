@@ -18,8 +18,9 @@ C_g_pix ' <symbol:g_pix>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r15, FP
- sub r15, #-(-36) ' reg <- addrli
+ mov r15, ##-36
+ adds r15, FP
+ ' reg <- addrl
  mov r22, r15 ' CVI, CVU or LOAD
  mov r15, r22
  adds r15, #4 ' ADDP4 coni
@@ -34,8 +35,9 @@ C_g_pix ' <symbol:g_pix>
  wrlong r19, r22 ' ASGNI4 reg reg
  mov r22, r17 ' CVI, CVU or LOAD
  wrlong r22, r15 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #9 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

@@ -5,6 +5,7 @@
  *  struct object is used to compute the compile time expressions (including constexpr)
  *
  */
+#pragma safety enable
 
 
 #include "cake_compat.h"
@@ -34,9 +35,9 @@
 #include "codegen.h"
 #include <time.h>
 
-static char* _Opt strrchr2(const char* s, int c)
+static char* strrchr2(const char* s, int c)
 {
-    const char* _Opt last = NULL;
+    const char* last = NULL;
     unsigned char ch = (unsigned char)c;
 
     while (*s)
@@ -68,13 +69,13 @@ int fill_preprocessor_options(int argc, const char* const* argv, struct preproce
         if (argv[i][1] == 'I')
         {
             const char* dir = argv[i] + 2;
-            if (*dir == '\0' && i + 1 < argc)
+            if (*dir == '\0' && i + 1 < argc) //lint 33 
             {
                 /* `-I dir` (space-separated), same as `-Idir` */
                 i++;
                 dir = argv[i];
             }
-            include_dir_add(&prectx->include_dir, dir);
+            include_dir_add(&prectx->include_dir, dir); //lint 35
             continue;
         }
         if (argv[i][1] == 'D')
@@ -126,9 +127,9 @@ static int collect_system_include_dirs(struct json_value* dirs)
 
     /* built by tcc (default target is a tcc target): its own dirs, the indented lines after "include:" in -print-search-dirs */
 #ifdef _WIN32
-    FILE* _Owner _Opt fp = _popen("tcc -print-search-dirs", "r");
+    FILE* _Owner fp = _popen("tcc -print-search-dirs", "r");
 #else
-    FILE* _Owner _Opt fp = popen("tcc -print-search-dirs", "r");
+    FILE* _Owner fp = popen("tcc -print-search-dirs", "r");
 #endif
     if (fp == NULL)
         return errno;
@@ -233,7 +234,7 @@ static int collect_system_include_dirs(struct json_value* dirs)
     const char* command = "echo | clang -v -E - 2>&1";
 #endif
 
-    FILE* _Owner _Opt fp = popen(command, "r");
+    FILE* _Owner fp = popen(command, "r");
     if (fp == NULL)
         return errno;
 
@@ -262,7 +263,7 @@ static int collect_system_include_dirs(struct json_value* dirs)
                 clang labels macOS framework search paths with a trailing
                 " (framework directory)" - it is not part of the path.
             */
-            char* _Opt framework_tag = strstr(p, " (framework directory)");
+            char* framework_tag = strstr(p, " (framework directory)");
             if (framework_tag != NULL)
                 *framework_tag = '\0';
 
@@ -339,12 +340,12 @@ static int collect_system_include_dirs(struct json_value* dirs)
     ide.c) - is read back and written out unchanged, so re-running auto-config
     never costs the user their compiler options.
 */
-int generate_config_file(const char* configpath)
+int generate_config_file(const char* configpath, bool color_disabled)
 {
-    struct json_value* _Opt _Owner root = NULL;
+    struct json_value* _Owner root = NULL;
 
     /* Start from whatever is already there, so only include_dirs changes. */
-    char* _Owner _Opt existing = read_file(configpath, true);
+    char* _Owner existing = read_file(configpath, true);
     if (existing)
     {
         root = json_parse(existing, NULL);
@@ -365,10 +366,19 @@ int generate_config_file(const char* configpath)
     }
 
     /*
+        "diagnostics-color" is written once so the key is always visible and
+        the user only has to change the value. An existing value is preserved.
+    */
+    if (json_find_member(root, "diagnostics-color") == NULL)
+    {
+        json_set_bool(root, "diagnostics-color", color_disabled ? 0 : 1);
+    }
+
+    /*
         Replaces any existing array - json_set_array() overwrites a member of
         the same name rather than adding a second one.
     */
-    struct json_value* _Opt dirs = json_set_array(root, "include_dirs");
+    struct json_value* dirs = json_set_array(root, "include_dirs");
     if (dirs == NULL)
     {
         json_delete(root);
@@ -406,7 +416,7 @@ int generate_config_file(const char* configpath)
 */
 static void find_definition_to_report(const struct parser_ctx* ctx, struct report* report)
 {
-    const struct token* _Opt p = ctx->p_find_definition;
+    const struct token* p = ctx->p_find_definition;
     if (p == NULL)
         return;
 
@@ -457,11 +467,19 @@ int compile_one_file(const char* file_name,
         /* optional */
     }
 
+    /*
+        cake.json may set "diagnostics-color". preprocessor_load_config()
+        works on a copy of the options. Only publish a config *disable* so an
+        explicit -fdiagnostics-color=never on the command line always wins.
+    */
+    if (prectx.options.color_disabled)
+        options->color_disabled = true;
+
     struct ast ast = { 0 };
 
-    const char* _Owner _Opt p_output_string = NULL;
+    const char* _Owner p_output_string = NULL;
 
-    _Opt struct parser_ctx ctx = { .p_input_list = &ast.token_list };
+    _Nullable struct parser_ctx ctx = { .p_input_list = &ast.token_list };
 
     struct tokenizer_ctx tctx = { 0 };
     struct token_list tokens = { 0 };
@@ -469,7 +487,7 @@ int compile_one_file(const char* file_name,
     tctx.options = *options;
     ctx.options = *options;
     ctx.p_report = report;
-    char* _Owner _Opt content = NULL;
+    char* _Owner content = NULL;
 
     try
     {
@@ -504,7 +522,7 @@ int compile_one_file(const char* file_name,
                 snprintf(sarif_file_name, sizeof sarif_file_name, "%s.cake.sarif", file_name);
             }
 
-            ctx.sarif_file = (FILE * _Owner _Opt) fopen(sarif_file_name, "w");
+            ctx.sarif_file = fopen(sarif_file_name, "w");
             if (ctx.sarif_file)
             {
                 const char* begin_sarif =
@@ -531,8 +549,8 @@ int compile_one_file(const char* file_name,
         if (tctx.n_errors > 0)
             throw;
 
-        const char* builtin = ctx.options.platform.builtins;
-        if (builtin[0] != '\0')
+        const char* builtin = ctx.options.platform.dialect_builtins;
+        if (builtin && builtin[0] != '\0')
         {
             struct token_list builtin_tokens = tokenizer(&tctx, builtin, "builtins", 1, TK_FLAG_NONE);
             token_list_append_list_at_beginning(&tokens, &builtin_tokens);
@@ -578,7 +596,7 @@ int compile_one_file(const char* file_name,
                 if (p_output_string)
                     printf("%s", p_output_string);
 
-                FILE* _Owner _Opt outfile = fopen(out_file_name, "w");
+                FILE* _Owner outfile = fopen(out_file_name, "w");
                 if (outfile)
                 {
                     if (p_output_string)
@@ -639,6 +657,7 @@ int compile_one_file(const char* file_name,
                 struct codegen_ctx ctx2 = { 0 };
                 ctx2.p_ast = &ast;
                 ctx2.options = ctx.options;
+                ctx2.p_report = report;
                 const int codegen_error = codegen_visit(&ctx2, &ss);
                 p_output_string = ss.c_str; // MOVE
                 codegen_visit_ctx_destroy(&ctx2);
@@ -650,7 +669,7 @@ int compile_one_file(const char* file_name,
                     throw;
                 }
 
-                FILE* _Owner _Opt outfile = fopen(out_file_name, "w");
+                FILE* _Owner outfile = fopen(out_file_name, "w");
                 if (outfile)
                 {
 #if defined(__CATALINA__)
@@ -736,7 +755,7 @@ int compile_one_file(const char* file_name,
     token_list_destroy(&tokens);
 
     parser_ctx_destroy(&ctx);
-    free((void* _Owner _Opt)p_output_string);
+    free(p_output_string);
     free(content);
     ast_destroy(&ast);
     preprocessor_ctx_destroy(&prectx);
@@ -767,11 +786,11 @@ static int compile_many_files(const char* file_name,
     struct report* report)
 {
     const char* const file_name_name = basename(file_name);
-    const char* _Opt const file_name_extension = strrchr2((char*)file_name_name, '.');
+    const char* const file_name_extension = strrchr2((char*)file_name_name, '.');
 
     if (file_name_extension == NULL)
     {
-        _Assert(false);
+        assert(false);
     }
 
     int num_files = 0;
@@ -779,14 +798,14 @@ static int compile_many_files(const char* file_name,
     char path[FS_MAX_PATH] = { 0 };
     snprintf(path, sizeof path, "%s", file_name);
     dirname(path);
-    DIR* _Owner _Opt dir = opendir(path);
+    DIR* _Owner dir = opendir(path);
 
     if (dir == NULL)
     {
         return errno;
     }
 
-    struct dirent* _Opt dp;
+    struct dirent* dp;
     while ((dp = readdir(dir)) != NULL)
     {
         if (strcmp(dp->d_name, ".") == 0 || strcmp(dp->d_name, "..") == 0)
@@ -802,7 +821,7 @@ static int compile_many_files(const char* file_name,
         else
         {
             const char* const file_name_iter = basename(dp->d_name);
-            const char* _Opt const file_extension = strrchr2((char*)file_name_iter, '.');
+            const char* const file_extension = strrchr2((char*)file_name_iter, '.');
 
             if (file_name_extension &&
                 file_extension &&
@@ -854,65 +873,36 @@ static void full_path_or_copy(const char* path, char resolved[FS_MAX_PATH])
 static void longest_common_path(int argc, const char* const* argv, char root_dir[FS_MAX_PATH])
 {
     /*
-     * find the longest common path
+     * find the longest common path of the input files (option values are not files)
      */
+    bool first = true;
     for (int i = 1; i < argc; i++)
     {
-        if (strcmp(argv[i], "-o") == 0 ||
-            strcmp(argv[i], "-sarif-path") == 0 ||
-            strcmp(argv[i], "-I") == 0)
-        {
-            // ignore these files and consume next.
-            i++;
-            continue;
-        }
-
-        if (strcmp(argv[i], "-find-definition") == 0 || strcmp(argv[i], "-find-declaration") == 0 ||
-            strcmp(argv[i], "-find-usages") == 0 || strcmp(argv[i], "-complete") == 0)
-        {
-            // consumes line and col
-            i += 2;
-            continue;
-        }
-
-        if (strcmp(argv[i], "-rename") == 0)
-        {
-            // consumes line, col and new name
-            i += 3;
-            continue;
-        }
-
         if (argv[i][0] == '-')
+        {
+            i += option_value_count(argv[i]);
             continue;
+        }
 
         char fullpath_i[FS_MAX_PATH] = { 0 };
         full_path_or_copy(argv[i], fullpath_i);
-        strcpy(root_dir, fullpath_i);
-        dirname(root_dir);
-
-        for (int k = 0; k < FS_MAX_PATH; k++)
+        if (first)
         {
-            const char ch = fullpath_i[k];
-            for (int j = 2; j < argc; j++)
-            {
-                if (argv[j][0] == '-')
-                    continue;
+            strcpy(root_dir, fullpath_i);
+            dirname(root_dir);
+            first = false;
+            continue;
+        }
 
-                char fullpath_j[FS_MAX_PATH] = { 0 };
-                full_path_or_copy(argv[j], fullpath_j);
-                if (fullpath_j[k] != ch)
-                {
-                    memcpy(root_dir, fullpath_j, k);
-                    root_dir[k] = '\0';
-                    dirname(root_dir);
-                    goto exit;
-                }
-            }
-            if (ch == '\0')
-                break;
+        /* go up until the file is under root_dir */
+        while (root_dir[0] != '\0' && !path_is_under(fullpath_i, root_dir))
+        {
+            const size_t len = strlen(root_dir);
+            dirname(root_dir);
+            if (strlen(root_dir) == len)
+                break; /* drive or filesystem root */
         }
     }
-exit:;
 }
 
 void print_report(const struct report* report)
@@ -951,7 +941,7 @@ void print_report(const struct report* report)
 
 static bool path_is_header(const char* path)
 {
-    const char* _Opt dot = strrchr(path, '.');
+    const char* dot = strrchr(path, '.');
     return dot && (strcmp(dot, ".h") == 0 || strcmp(dot, ".H") == 0);
 }
 
@@ -999,7 +989,7 @@ static bool find_definition_sibling(const char* file, char* out, int out_size)
         return false;
     strcpy(dot, ".c");
 
-    FILE* _Owner _Opt f = fopen(out, "rb");
+    FILE* _Owner f = fopen(out, "rb");
     if (f == NULL)
         return false;
     fclose(f);
@@ -1133,8 +1123,8 @@ static int rename_item_compare(const void* a, const void* b)
 */
 static bool rename_apply_file(const struct rename_list* list, int begin, int end, const char* new_name)
 {
-    const char* file = list->data[begin].file;
-    char* _Owner _Opt content = read_file_binary(file);
+    const char* file = list->data[begin].file; //lint 33
+    char* _Owner content = read_file_binary(file);
     if (content == NULL)
     {
         printf("rename: cannot read '%s'\n", file);
@@ -1150,15 +1140,15 @@ static bool rename_apply_file(const struct rename_list* list, int begin, int end
 
     for (int i = begin; i < end && ok; i++)
     {
-        while (line < list->data[i].line && *line_start)
+        while (line < list->data[i].line && *line_start) //lint 33
         {
             const char* eol = strchr(line_start, '\n');
             line_start = eol ? eol + 1 : line_start + strlen(line_start);
             line++;
         }
 
-        const char* p = line_start + (list->data[i].col - 1);
-        if (line != list->data[i].line || p < copied || strncmp(p, list->old_name, old_len) != 0)
+        const char* p = line_start + (list->data[i].col - 1); //lint 33
+        if (line != list->data[i].line || p < copied || strncmp(p, list->old_name, old_len) != 0) //lint 33
         {
             ok = false;
             break;
@@ -1172,7 +1162,7 @@ static bool rename_apply_file(const struct rename_list* list, int begin, int end
     if (ok)
     {
         ss_fprintf(&out, "%s", copied);
-        FILE* _Owner _Opt f = fopen(file, "wb");
+        FILE* _Owner f = fopen(file, "wb");
         if (f)
         {
             written = fwrite(out.c_str ? out.c_str : "", 1, (size_t)out.size, f) == (size_t)out.size;
@@ -1198,25 +1188,25 @@ static bool rename_apply_file(const struct rename_list* list, int begin, int end
 */
 static void find_usages_print_file(const struct rename_list* list, int begin, int end, const struct options* options)
 {
-    const char* file = list->data[begin].file;
-    char* _Owner _Opt content = read_file_binary(file);
+    const char* file = list->data[begin].file; //lint 33
+    char* _Owner content = read_file_binary(file);
 
     char text[300];
     snprintf(text, sizeof text, "usage of '%s'", list->old_name);
 
     struct osstream ss = { 0 };
-    const char* _Opt line_start = content;
+    const char* line_start = content;
     int line = 1;
     for (int i = begin; i < end; i++)
     {
         ss_print_diagnostic_header(&ss, file, list->data[i].line, list->data[i].col,
             options->diagnostic_ouput_format, !options->color_disabled, true,
-            W_FIND_DEFINITION, false, false, true, text);
+            W_FIND_DEFINITION, false, false, true, text); //lint 33 33
 
         if (line_start == NULL)
             continue;
 
-        while (line < list->data[i].line && *line_start)
+        while (line < list->data[i].line && *line_start) //lint 33
         {
             const char* eol = strchr(line_start, '\n');
             line_start = eol ? eol + 1 : line_start + strlen(line_start);
@@ -1322,7 +1312,10 @@ static void rename_run(const char* const* files, int count, struct options* opti
 
     /* declared outside the project (e.g. printf in stdio.h): cannot be renamed */
     char root_dir[FS_MAX_PATH] = { 0 };
-    longest_common_path(argc, argv, root_dir);
+    if (options->output_root[0] != '\0')
+        full_path_or_copy(options->output_root, root_dir);
+    else
+        longest_common_path(argc, argv, root_dir);
     if (!find_usages && !path_is_under(report.find_definition_file, root_dir))
     {
         printf("rename: '%s' is declared outside the project (%s)\n",
@@ -1350,7 +1343,7 @@ static void rename_run(const char* const* files, int count, struct options* opti
       a file is undecided when its occurrences only link to positions kept by
       files after it: its pairs are kept and decided again in phase 3
     */
-    struct rename_pairs* _Owner _Opt undecided = calloc(count, sizeof(struct rename_pairs));
+    struct rename_pairs* _Owner undecided = calloc(count, sizeof(struct rename_pairs));
     for (int i = 0; i < count; i++)
     {
         if (only_cursor_file && i != cursor_index)
@@ -1374,7 +1367,7 @@ static void rename_run(const char* const* files, int count, struct options* opti
         progress = false;
         for (int i = 0; i < count; i++)
         {
-            if (undecided[i].size > 0 && rename_list_commit_saved(&list, &undecided[i], options))
+            if (undecided[i].size > 0 && rename_list_commit_saved(&list, &undecided[i], options)) //lint 33
                 progress = true;
         }
     }
@@ -1393,7 +1386,7 @@ static void rename_run(const char* const* files, int count, struct options* opti
     for (int begin = 0; begin < list.size;)
     {
         int end = begin + 1;
-        while (end < list.size && strcmp(list.data[end].file, list.data[begin].file) == 0)
+        while (end < list.size && strcmp(list.data[end].file, list.data[begin].file) == 0) //lint 33 33
             end++;
         if (find_usages)
             find_usages_print_file(&list, begin, end, options);
@@ -1435,7 +1428,7 @@ int compile(int argc, const char** argv, struct report* report)
     if (options.auto_config) // -autoconfig
     {
         report->ignore_this_report = true;
-        return generate_config_file(cakeconfig_path);
+        return generate_config_file(cakeconfig_path, options.color_disabled);
     }
 
     report->test_mode = options.test_mode;
@@ -1445,7 +1438,7 @@ int compile(int argc, const char** argv, struct report* report)
     int no_files = 0;
 
     /* -find-definition: the files are compiled by find_definition_run() after the loop */
-    const char* find_definition_files[256] = { 0 };
+    const char* _Nullable find_definition_files[256] = { 0 };
     int find_definition_count = 0;
 
     struct global_unused_list unused_functions_state = { 0 };
@@ -1533,7 +1526,7 @@ int compile(int argc, const char** argv, struct report* report)
 
                 strcpy(output_file, file_root);
                 strcat(output_file, "/");
-                strcat(output_file, options.platform.name);
+                strcat(output_file, options.platform.name ? options.platform.name : "");
 
                 strcat(output_file, fullpath + strlen(file_root));
 
@@ -1544,6 +1537,7 @@ int compile(int argc, const char** argv, struct report* report)
                 {
                     report->error_count++;
                     printf("error creating directory\n");
+                    free(unused_functions_state.root_dir);
                     return 1;
                 }
             }
@@ -1571,7 +1565,7 @@ int compile(int argc, const char** argv, struct report* report)
             compile_one_file(fullpath, &options, output_file, argc, argv, &report_local);
 
             if (report->include_listener && report->include_listener->file_done)
-                report->include_listener->file_done(report->include_listener->data, fullpath, report_local.error_count);
+                report->include_listener->file_done((void*)report->include_listener->data, fullpath, report_local.error_count);
 
             report->error_count += report_local.error_count;
             report->warnings_count += report_local.warnings_count;
@@ -1591,7 +1585,7 @@ int compile(int argc, const char** argv, struct report* report)
         if (find_definition_count > 0)
         {
             char fullpath[FS_MAX_PATH] = { 0 };
-            full_path_or_copy(find_definition_files[0], fullpath);
+            full_path_or_copy(find_definition_files[0], fullpath); //lint 35 (find_definition_count > 0)
             snprintf(options.find_definition_file, sizeof options.find_definition_file, "%s", fullpath);
             struct report report_local = { 0 };
             compile_one_file(fullpath, &options, "", argc, argv, &report_local);
@@ -1634,7 +1628,7 @@ int compile(int argc, const char** argv, struct report* report)
  * given a string s, produce argv by modifying the input string
  * return argc
  */
-static int strtoargv(char* s, int n, const char* _Opt  argv[ /* n */])
+static int strtoargv(char* s, int n, const char* _Nullable argv[ /* n */])
 {
     int argvc = 0;
     char* p = s;
@@ -1658,15 +1652,15 @@ static int strtoargv(char* s, int n, const char* _Opt  argv[ /* n */])
     return argvc;
 }
 
-const char* _Owner _Opt compile_source(const char* pszoptions, const char* content, struct report* report)
+const char* _Owner compile_source(const char* pszoptions, const char* content, struct report* report)
 {
-    const char* argv[100] = { 0 };
+    const char* _Nullable argv[100] = { 0 };
     char string[200] = { 0 };
     snprintf(string, sizeof string, "exepath %s", pszoptions);
 
     const int argc = strtoargv(string, 100, argv);
 
-    const char* _Owner _Opt s = NULL;
+    const char* _Owner s = NULL;
 
     struct preprocessor_ctx prectx = { 0 };
     struct ast ast = { 0 };
@@ -1713,6 +1707,7 @@ const char* _Owner _Opt compile_source(const char* pszoptions, const char* conte
             struct codegen_ctx ctx2 = { 0 };
             ctx2.p_ast = &ast;
             ctx2.options = options;
+            ctx2.p_report = report;
             const int codegen_error = codegen_visit(&ctx2, &ss);
             s = ss.c_str; // MOVED
             codegen_visit_ctx_destroy(&ctx2);
@@ -1720,7 +1715,7 @@ const char* _Owner _Opt compile_source(const char* pszoptions, const char* conte
             if (codegen_error != 0)
             {
                 report->error_count++;
-                free((void* _Owner _Opt)s);
+                free(s);
                 s = NULL;
                 throw;
             }
@@ -1737,7 +1732,7 @@ const char* _Owner _Opt compile_source(const char* pszoptions, const char* conte
     return s;
 }
 
-const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt path, const char* content, struct report* report)
+const char* _Owner cake_format(const char* pszoptions, const char* _Nullable path, const char* content, struct report* report)
 {
     const char* real_filename = (path != NULL && path[0] != '\0') ? path : "c:/main.c";
 
@@ -1750,7 +1745,7 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
      * that trusts report->error_count == 0, like this one used to, would
      * then print that truncated token list instead of bailing out.
      */
-    const char* argv[100] = { 0 };
+    const char* _Nullable argv[100] = { 0 };
     char string[200] = { 0 };
     snprintf(string, sizeof string, "exepath %s", pszoptions);
     const int argc = strtoargv(string, 100, argv);
@@ -1766,7 +1761,7 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
     tctx.options = options;
     struct preprocessor_ctx prectx = { 0 };
     struct token_list list = { 0 };
-    const char* _Owner _Opt s = NULL;
+    const char* _Owner s = NULL;
 
     try
     {
@@ -1774,8 +1769,8 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
         if (tctx.n_errors > 0)
             throw;
 
-        const char* builtin = options.platform.builtins;
-        if (builtin[0] != '\0')
+        const char* builtin = options.platform.dialect_builtins;
+        if (builtin && builtin[0] != '\0')
         {
             /* level 1 - see the identical comment in compile_one_file() above. */
             struct token_list builtin_tokens = tokenizer(&tctx, builtin, "builtins", 1, TK_FLAG_NONE);
@@ -1791,6 +1786,8 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
         {
             // cake.json is optional
         }
+        if (prectx.options.color_disabled)
+            options.color_disabled = true;
 
         ast.token_list = preprocessor(&prectx, &list, 0);
         report->warnings_count += prectx.n_warnings;
@@ -1798,7 +1795,7 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
         if (prectx.n_errors > 0)
             throw;
 
-        _Opt struct parser_ctx ctx = { .p_input_list = &ast.token_list };
+        _Nullable struct parser_ctx ctx = { .p_input_list = &ast.token_list };
         ctx.options = options;
         ctx.p_report = report;
 
@@ -1821,7 +1818,7 @@ const char* _Owner _Opt cake_format(const char* pszoptions, const char* _Opt pat
     return s;
 }
 
-char* _Owner _Opt CompileText(const char* pszoptions, const char* content)
+char* _Owner CompileText(const char* pszoptions, const char* content)
 {
     /*
      * This function is called by the web playground
@@ -1831,7 +1828,7 @@ char* _Owner _Opt CompileText(const char* pszoptions, const char* content)
     printf(WHITE "Cake " CAKE_VERSION COLOR_RESET "\n");
 
     struct report report = { 0 };
-    char* _Owner _Opt s = (char* _Owner _Opt)compile_source(pszoptions, content, &report);
+    char* _Owner s = (char*)compile_source(pszoptions, content, &report);
 
     return s;
 }

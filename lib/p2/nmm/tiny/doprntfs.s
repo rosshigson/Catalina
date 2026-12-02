@@ -91,11 +91,10 @@ C__doprintf_s_11
 C__doprintf_s_16
  mov r22, r17 ' CVI, CVU or LOAD
  and r22, cviu_m1 ' zero extend
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  mov r17, r22 ' CVI, CVU or LOAD
 C__doprintf_s_17
  mov r2, r17 ' CVI, CVU or LOAD

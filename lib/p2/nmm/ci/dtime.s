@@ -18,9 +18,7 @@ C_D_F_S__F_A_T_time ' <symbol:DFS_FATtime>
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_time ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, FP
  sub r2, #-(-8) ' reg ARG ADDRLi
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4

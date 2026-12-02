@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export nmmd_array
-
  alignl ' align long
-C_nmmd_array ' <symbol:nmmd_array>
+C_s87o_6b0fa1f5_nmmd_array_L000001 ' <symbol:nmmd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -762,39 +760,26 @@ C__cogstart_C__cog ' <symbol:_cogstart_C_cog>
  calld PA,#CALA
  long @C__registry ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ wrlong r22, PTRB[-24/4] ' ASGNU4 addrl4 reg
  mov r22, r21 ' CVI, CVU or LOAD
  add r22, r19 ' ADDU (1)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNU4 addrl4 reg
  mov r22, #106 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, ##@C_N_M_M__L_U_T__L_I_B_R_A_R_Y__array ' reg <- addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
- mov r20, ##@C_nmmd_array ' reg <- addrg
+ mov r20, ##@C_s87o_6b0fa1f5_nmmd_array_L000001 ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
- mov r20, FP
- sub r20, #-(-28) ' reg <- addrli
+ mov r20, ##-28
+ adds r20, FP
+ ' reg <- addrl
  mov r4, r20 ' RSHI
  sar r4, r22 ' RSHI (3)
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -827,7 +812,7 @@ C__cogstart_C__cog ' <symbol:_cogstart_C_cog>
  calld PA,#CALA
  long @C__waitcnt ' CALL addrg
  mov r0, r17 ' CVI, CVU or LOAD
-' C__cogstart_C__cog_2 ' (symbol refcount = 0)
+' C__cogstart_C__cog_3 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #24 ' framesize
  calld PA,#RETF

@@ -81,17 +81,11 @@ C__read_13
  calld PA,#CALA
  long @C_f_read
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C__read_15  ' NEU4
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  mov r0, r22 ' CVI, CVU or LOAD
  jmp #\@C__read_1 ' JUMPV addrg
 C__read_15

@@ -73,7 +73,7 @@ C_rhll_S_T_R_D_E_C__8
  word I16A_MOV + (r4)<<D16A + RI<<S16A ' reg ARG ADDRLi
  word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
  alignl_p1
- long I32_CALA + (@C_sf7c_6af550f1___cmemset_L000001)<<S32
+ long I32_CALA + (@C_sl44_6b0fa0ef___cmemset_L000001)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16B_LODF + ((-36)&$1FF)<<S16B
  word I16A_MOV + (r0)<<D16A + RI<<S16A ' reg <- addrl16
@@ -260,30 +260,30 @@ C_rhll_S_T_R_H_E_X__22
  alignl_p1
 
  alignl_label
-C_sf7c_6af550f1___cmemset_L000001 ' <symbol:__cmemset>
+C_sl44_6b0fa0ef___cmemset_L000001 ' <symbol:__cmemset>
  alignl_p1
  long I32_PSHM + $e00000<<S32 ' save registers
  word I16A_MOV + (r23)<<D16A + (r4)<<S16A ' CVI, CVU or LOAD
  word I16A_MOV + (r22)<<D16A + (r3)<<S16A ' CVI, CVU or LOAD
  word I16A_MOV + (r21)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
  alignl_p1
- long I32_JMPA + (@C_sf7c_6af550f1___cmemset_L000001_30)<<S32 ' JUMPV addrg
+ long I32_JMPA + (@C_sl44_6b0fa0ef___cmemset_L000001_30)<<S32 ' JUMPV addrg
  alignl_label
-C_sf7c_6af550f1___cmemset_L000001_29
+C_sl44_6b0fa0ef___cmemset_L000001_29
  word I16A_MOV + (r22)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16A_MOV + (r23)<<D16A + (r22)<<S16A
  word I16A_ADDSI + (r23)<<D16A + (1)<<S16A ' ADDP4 reg coni
  word I16A_WRBYTE + (r21)<<D16A + (r22)<<S16A ' ASGNU1 reg reg
  alignl_label
-C_sf7c_6af550f1___cmemset_L000001_30
+C_sl44_6b0fa0ef___cmemset_L000001_30
  word I16A_MOV + (r22)<<D16A + (r2)<<S16A ' CVI, CVU or LOAD
  word I16A_MOV + (r2)<<D16A + (r22)<<S16A
  word I16A_SUBI + (r2)<<D16A + (1)<<S16A ' SUBU4 reg coni
  word I16A_CMPI + (r22)<<D16A + (0)<<S16A
  alignl_p1
- long I32_BRNZ + (@C_sf7c_6af550f1___cmemset_L000001_29)<<S32 ' NEU4 reg coni
+ long I32_BRNZ + (@C_sl44_6b0fa0ef___cmemset_L000001_29)<<S32 ' NEU4 reg coni
  word I16A_MOV + (r0)<<D16A + (r4)<<S16A ' CVI, CVU or LOAD
-' C_sf7c_6af550f1___cmemset_L000001_28 ' (symbol refcount = 0)
+' C_sl44_6b0fa0ef___cmemset_L000001_28 ' (symbol refcount = 0)
  word I16B_POPM + $80<<S16B ' restore registers, do not pop frame, do return
  alignl_p1
 

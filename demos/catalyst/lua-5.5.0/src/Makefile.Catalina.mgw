@@ -153,7 +153,7 @@ else
 endif
 
 CFLAGS= $(MYCFLAGS) -W-w
-#CFLAGS= $(MYCFLAGS) -W-w -C99
+#CFLAGS= $(MYCFLAGS) -W-w -W-Wp-wd7 -W-Wp-wd20 -W-Wp-wd43 -W-Wp-wd57 -W-Wp-wd82 -W-Wp-wd44 -W-Wp-wd120 -W-Wp-wd61 -W-Wp-wd88 -C99
 
 # note that this enables Lua code storage into PSRAM - it is not the
 # same as enabling XMM mode (SMALL or LARGE), which affects C code

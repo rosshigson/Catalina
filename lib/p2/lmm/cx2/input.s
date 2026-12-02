@@ -71,7 +71,7 @@ C_rhll_S_T_R_D_E_C__8
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  jmp #CALA
- long @C_siso_6af54e16___cmemset_L000001
+ long @C_srnk_6b0f9cd1___cmemset_L000001
  add SP, #8 ' CALL addrg
  mov r0, FP
  sub r0, #-(-36) ' reg <- addrli
@@ -246,28 +246,28 @@ C_rhll_S_T_R_H_E_X__22
 
 
  alignl ' align long
-C_siso_6af54e16___cmemset_L000001 ' <symbol:__cmemset>
+C_srnk_6b0f9cd1___cmemset_L000001 ' <symbol:__cmemset>
  jmp #PSHM
  long $e00000 ' save registers
  mov r23, r4 ' CVI, CVU or LOAD
  mov r22, r3 ' CVI, CVU or LOAD
  mov r21, r22 ' CVI, CVU or LOAD
  jmp #JMPA
- long @C_siso_6af54e16___cmemset_L000001_30 ' JUMPV addrg
-C_siso_6af54e16___cmemset_L000001_29
+ long @C_srnk_6b0f9cd1___cmemset_L000001_30 ' JUMPV addrg
+C_srnk_6b0f9cd1___cmemset_L000001_29
  mov r22, r23 ' CVI, CVU or LOAD
  mov r23, r22
  adds r23, #1 ' ADDP4 coni
  wrbyte r21, r22 ' ASGNU1 reg reg
-C_siso_6af54e16___cmemset_L000001_30
+C_srnk_6b0f9cd1___cmemset_L000001_30
  mov r22, r2 ' CVI, CVU or LOAD
  mov r2, r22
  sub r2, #1 ' SUBU4 coni
  cmp r22,  #0 wz
  jmp #BRNZ
- long @C_siso_6af54e16___cmemset_L000001_29 ' NEU4
+ long @C_srnk_6b0f9cd1___cmemset_L000001_29 ' NEU4
  mov r0, r4 ' CVI, CVU or LOAD
-' C_siso_6af54e16___cmemset_L000001_28 ' (symbol refcount = 0)
+' C_srnk_6b0f9cd1___cmemset_L000001_28 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETN
 

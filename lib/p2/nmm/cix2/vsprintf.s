@@ -18,23 +18,13 @@ C_vsprintf ' <symbol:vsprintf>
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov r22, ##-1 ' reg <- con
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  mov r22, #262 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r23, RI ' ASGNP4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r23, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
+ wrlong r23, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ wrlong r23, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, ##2147483647 ' reg <- con
- mov RI, FP
- sub RI, #-(-28)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-28/4] ' ASGNI4 addrl4 reg
  mov r2, FP
  sub r2, #-(-28) ' reg ARG ADDRLi
  mov r3, r19 ' CVI, CVU or LOAD
@@ -44,9 +34,7 @@ C_vsprintf ' <symbol:vsprintf>
  calld PA,#CALA
  long @C__doprnt
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-32)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-32/4] ' ASGNI4 addrl4 reg
  mov r2, FP
  sub r2, #-(-28) ' reg ARG ADDRLi
  mov r3, #0 ' reg ARG coni
@@ -55,9 +43,7 @@ C_vsprintf ' <symbol:vsprintf>
  calld PA,#CALA
  long @C_putc
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-32) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-32/4] ' reg <- INDIRI4 addrl4
 ' C_vsprintf_1 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #28 ' framesize

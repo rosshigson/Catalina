@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_snn0_6af551d3_uc437_L000001 ' <symbol:uc437>
+C_spj8_6b0fa21e_uc437_L000001 ' <symbol:uc437>
  word $c7
  word $fc
  word $e9
@@ -152,7 +152,7 @@ C_ff_uni2oem ' <symbol:ff_uni2oem>
  calld PA,#PSHM
  long $e00000 ' save registers
  mov r23, #0 ' reg <- coni
- mov r21, ##@C_snn0_6af551d3_uc437_L000001 ' reg <- addrg
+ mov r21, ##@C_spj8_6b0fa21e_uc437_L000001 ' reg <- addrg
  cmp r3,  #128 wcz 
  if_ae jmp #\C_ff_uni2oem_3 ' GEU4
  mov r23, r3 ' CVI, CVU or LOAD
@@ -207,20 +207,14 @@ C_ff_oem2uni ' <symbol:ff_oem2uni>
  calld PA,#PSHM
  long $500000 ' save registers
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrword r22, RI ' ASGNU2 addrli reg
- mov RI, ##@C_snn0_6af551d3_uc437_L000001
- mov BC, FP
- sub BC, #-(-12)
- wrlong RI, BC ' ASGNP4 addrli addrg
+ wrword r22, PTRB[-8/2] ' ASGNU2 addrl2 reg
+ mov RI, ##@C_spj8_6b0fa21e_uc437_L000001
+ wrlong RI, PTRB[-12/4] ' ASGNP4 addrl4 addrg
  mov r22, r3 ' CVUI
  and r22, cviu_m2 ' zero extend
  cmps r22,  #128 wcz
  if_ae jmp #\C_ff_oem2uni_13 ' GEI4
- mov RI, FP
- sub RI, #-(-8)
- wrword r3, RI ' ASGNU2 addrli reg
+ wrword r3, PTRB[-8/2] ' ASGNU2 addrl2 reg
  jmp #\@C_ff_oem2uni_14 ' JUMPV addrg
 C_ff_oem2uni_13
  mov r22, r2 ' CVUI
@@ -235,20 +229,16 @@ C_ff_oem2uni_13
  and r22, cviu_m2 ' zero extend
  shl r22, #1 ' LSHI4 coni
  subs r22, #256 ' SUBI4 coni
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  adds r22, r20 ' ADDI/P (1)
  rdword r22, r22 ' reg <- INDIRU2 reg
- mov RI, FP
- sub RI, #-(-8)
- wrword r22, RI ' ASGNU2 addrli reg
+ wrword r22, PTRB[-8/2] ' ASGNU2 addrl2 reg
 C_ff_oem2uni_17
 C_ff_oem2uni_15
 C_ff_oem2uni_14
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdword r0, r22 ' reg <- CVUI4 INDIRU2 reg
+ rdword r22, PTRB[-8/2] ' reg <- INDIRU2 addrl2
+ mov r0, r22 ' CVUI
+ and r0, cviu_m2 ' zero extend
 ' C_ff_oem2uni_12 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize
@@ -260,7 +250,7 @@ C_ff_oem2uni_14
 DAT ' initialized data segment
 
  alignl ' align long
-C_snn01_6af551d3___ccvt1_L000019 ' <symbol:__ccvt1>
+C_spj81_6b0fa21e___ccvt1_L000019 ' <symbol:__ccvt1>
  word $61
  word $31a
  word $e0
@@ -512,7 +502,7 @@ C_snn01_6af551d3___ccvt1_L000019 ' <symbol:__ccvt1>
  word $0
 
  alignl ' align long
-C_snn02_6af551d3___ccvt2_L000020 ' <symbol:__ccvt2>
+C_spj82_6b0fa21e___ccvt2_L000020 ' <symbol:__ccvt2>
  word $1d7d
  word $1
  word $2c63
@@ -627,10 +617,10 @@ C_ff_wtoupper ' <symbol:ff_wtoupper>
  mov r20, ##4096 ' reg <- con
  cmps r22, r20 wcz
  if_ae jmp #\C_ff_wtoupper_25 ' GEI4
- mov r13, ##@C_snn01_6af551d3___ccvt1_L000019 ' reg <- addrg
+ mov r13, ##@C_spj81_6b0fa21e___ccvt1_L000019 ' reg <- addrg
  jmp #\@C_ff_wtoupper_26 ' JUMPV addrg
 C_ff_wtoupper_25
- mov r13, ##@C_snn02_6af551d3___ccvt2_L000020 ' reg <- addrg
+ mov r13, ##@C_spj82_6b0fa21e___ccvt2_L000020 ' reg <- addrg
 C_ff_wtoupper_26
  mov r17, r13 ' CVI, CVU or LOAD
 C_ff_wtoupper_27

@@ -300,7 +300,7 @@ C_fio_crc7_3
  word I16B_TRN1 + (r3)<<D16B ' zero extend
  word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
  alignl_p1
- long I32_CALA + (@C_sp0k_6af5511b_crc7_byte_L000001)<<S32
+ long I32_CALA + (@C_skvc_6b0fa12e_crc7_byte_L000001)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
  word I16A_MOV + (r19)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
@@ -319,7 +319,7 @@ C_fio_crc7_4
  alignl_p1
 
  alignl_label
-C_sp0k_6af5511b_crc7_byte_L000001 ' <symbol:crc7_byte>
+C_skvc_6b0fa12e_crc7_byte_L000001 ' <symbol:crc7_byte>
  alignl_p1
  long I32_PSHM + $500000<<S32 ' save registers
  word I16A_MOV + (r22)<<D16A + (r3)<<S16A ' CVUI
@@ -335,7 +335,7 @@ C_sp0k_6af5511b_crc7_byte_L000001 ' <symbol:crc7_byte>
  word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
  word I16A_MOV + (r0)<<D16A + (r22)<<S16A ' CVUI
  word I16B_TRN1 + (r0)<<D16B ' zero extend
-' C_sp0k_6af5511b_crc7_byte_L000001_6 ' (symbol refcount = 0)
+' C_skvc_6b0fa12e_crc7_byte_L000001_6 ' (symbol refcount = 0)
  word I16B_POPM + $80<<S16B ' restore registers, do not pop frame, do return
  alignl_p1
 

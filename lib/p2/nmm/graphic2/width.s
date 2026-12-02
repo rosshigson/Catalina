@@ -42,12 +42,14 @@ C_g_width ' <symbol:g_width>
  calld PA,#PSHM
  long $feaa80 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov r13, FP
- sub r13, #-(-36) ' reg <- addrli
+ mov r13, ##-36
+ adds r13, FP
+ ' reg <- addrl
  mov r11, ##@C_G__V_A_R_+28
  rdlong r11, r11 ' reg <- INDIRP4 addrg
- mov r0, FP
- sub r0, #-(-52) ' reg <- addrli
+ mov r0, ##-52
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_g_width_6_L000007 ' reg <- addrg
  calld PA,#CPYB
  long 16 ' ASGNB
@@ -76,8 +78,9 @@ C_g_width_10
  adds r13, #4 ' ADDP4 coni
  wrlong r23, r22 ' ASGNI4 reg reg
  wrlong r21, r13 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #3 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -88,8 +91,9 @@ C_g_width_10
  mov r15, r23
  xor r15, #15 ' BXORI4 coni
  subs r21, #2 ' SUBI4 coni
- mov r22, FP
- sub r22, #-(-52) ' reg <- addrli
+ mov r22, ##-52
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r23 ' ADDI/P (2)
  rdbyte r9, r22 ' reg <- INDIRU1 reg
  mov r17, #0 ' reg <- coni

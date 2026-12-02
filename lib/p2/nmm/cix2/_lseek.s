@@ -60,8 +60,9 @@ C__lseek_4
  shl r22, #2 ' LSHI4 coni
  mov r20, ##@C___fdtab ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
- mov r0, FP
- sub r0, #-(-12) ' reg <- addrli
+ mov r0, ##-12
+ adds r0, FP
+ ' reg <- addrl
  rdlong r20, r22 ' reg <- INDIRP4 reg
  mov r1, r20
  adds r1, #12 ' ADDP4 coni
@@ -87,8 +88,9 @@ C__lseek_6
  add SP, #4 ' CALL addrg
  mov r2, FP
  sub r2, #-(-12) ' reg ARG ADDRLi
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r22, r23
  shl r22, #2 ' LSHI4 coni
  mov r20, ##@C___fdtab ' reg <- addrg

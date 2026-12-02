@@ -108,6 +108,12 @@ BEGIN {
             /* printf("%s uses FP\n", f) */
             done = 1;
          }
+         else if (index($0, "PTRB[") != 0) {
+            /* pretend this function uses BC - actually it uses FP (PTRB) */
+            uses_BC(f);
+            /* printf("%s uses FP\n", f) */
+            done = 1;
+         }
          else if (left($0, 15) == " long I32_SPILL") {
             /* functions that spill arguments cannot be inlined */
             uses_BC(f);

@@ -51,9 +51,7 @@ C_tan_3
 C_tan_4
  mov r21, r19 ' CVI, CVU or LOAD
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
@@ -78,12 +76,8 @@ C_tan_13
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r20, ##@C_tan_21_L000022
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
@@ -96,9 +90,7 @@ C_tan_13
 C_tan_19
  mov r2, FP
  sub r2, #-(-8) ' reg ARG ADDRLi
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
@@ -108,9 +100,7 @@ C_tan_19
  sub r2, #-(-16) ' reg ARG ADDRLi
  mov r22, ##@C_tan_17_L000018
  rdlong r22, r22 ' reg <- INDIRF4 addrg
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
@@ -128,9 +118,7 @@ C_tan_19
  calld PA,#FCMP
  if_z jmp #\C_tan_23 ' EQF4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_tan_23
  mov r2, FP
  sub r2, #-(-16) ' reg ARG ADDRLi
@@ -140,15 +128,9 @@ C_tan_23
  calld PA,#CALA
  long @C_modf
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ wrlong r0, PTRB[-20/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRF4 addrl4
  mov r18, ##@C_tan_25_L000026
  rdlong r18, r18 ' reg <- INDIRF4 addrg
  mov r0, r18 ' setup r0/r1 (2)
@@ -158,9 +140,7 @@ C_tan_23
  mov r0, r20 ' setup r0/r1 (1)
  calld PA,#FSUB ' SUBF4
  mov r23, r0 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRF4 addrl4
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
@@ -177,18 +157,12 @@ C_tan_23
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r23 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-16/4] ' ASGNF4 addrl4 reg
  mov r20, ##@C_tan_p_L000008+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r20 ' setup r0/r1 (2)
@@ -204,9 +178,7 @@ C_tan_23
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRF4 reg
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r20 ' setup r0/r1 (1)
  calld PA,#FMUL ' MULF4
@@ -241,21 +213,15 @@ C_tan_23
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNF4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
  cmps r21,  #0 wz
  if_z jmp #\C_tan_45 ' EQI4
  xor r23, Bit31 ' NEGF4
 C_tan_45
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_tan_48 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  xor r22, Bit31 ' NEGF4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r23 ' setup r0/r1 (2)
@@ -263,9 +229,7 @@ C_tan_45
  mov r17, r0 ' CVI, CVU or LOAD
  jmp #\@C_tan_49 ' JUMPV addrg
 C_tan_48
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FDIV ' DIVF4

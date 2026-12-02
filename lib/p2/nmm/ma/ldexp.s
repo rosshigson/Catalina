@@ -70,9 +70,7 @@ C_ldexp_10
  long @C_frexp
  add SP, #4 ' CALL addrg
  mov r23, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  adds r21, r22 ' ADDI/P (1)
  cmps r21,  #0 wcz
  if_be jmp #\C_ldexp_14 ' LEI4

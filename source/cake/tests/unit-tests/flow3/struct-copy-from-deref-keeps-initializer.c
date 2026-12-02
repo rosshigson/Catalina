@@ -4,7 +4,7 @@
 
 struct s2 { int k; int v; };
 
-void two_int_members(const struct s2* _Opt const* _Opt list, int count)
+void two_int_members(const struct s2* _Nullable const* list, int count)
 {
     for (int j = 0; j < count; j++)
     {
@@ -18,11 +18,11 @@ void two_int_members(const struct s2* _Opt const* _Opt list, int count)
 struct s_union
 {
     int value_kind;
-    union { long long i; unsigned long long u; void* p; } value;
+    union { long long i; unsigned long long u; const void* p; } value;
     int rel;
 };
 
-void with_union_member(const struct s_union* _Opt const* _Opt list, int count)
+void with_union_member(const struct s_union* _Nullable const* list, int count)
 {
     for (int j = 0; j < count; j++)
     {

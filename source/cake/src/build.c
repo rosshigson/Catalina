@@ -45,6 +45,7 @@
     " osstream.c "            \
     " fs.c "                  \
     " options.c "             \
+    " integer128.c "        \
     " object.c "              \
     " expressions.c "         \
     " pre_expressions.c "     \
@@ -83,6 +84,7 @@ static const char* user_cflags = "";   /* -cflags "..." */
     " ide/ide_themes.c " \
     " ide/ide_highlight.c " \
     " ide/ide_services.c " \
+    " ide/ide_cref.c " \
     " ide/ide_compile.c " \
     " ide/ide_project.c " \
     " ide/ide_search.c " \
@@ -138,6 +140,7 @@ static const char* user_cflags = "";   /* -cflags "..." */
       " /wd4996 "                    \
       " /wd4100 "                    \
       " /wd4068 "                    \
+      " /wd4090 "                    \
       " /permissive- "               \
       " /GS "                        \
       " /Zc:preprocessor- "          \
@@ -194,6 +197,7 @@ static const char* user_cflags = "";   /* -cflags "..." */
       " -D_DEFAULT_SOURCE "  \
       " -Wno-unknown-pragmas " \
       " -Wno-multichar "     \
+      " -Wno-incompatible-pointer-types-discards-qualifiers " \
       " -std=c17 "
 
 #endif /* (PLATFORM_LINUX || PLATFORM_MACOS) && COMPILER_CLANG */
@@ -427,6 +431,49 @@ static void generate_doc(const char* mdfilename, const char* outfile)
         "      }\n"
         "    }\n"
         "    \n"
+        "    // Inline pipeline.svg so it follows the page theme (any theme.js)\n"
+        "    function pageIsDark() {\n"
+        "      const c = getComputedStyle(document.body).backgroundColor.match(/[\\d.]+/g);\n"
+        "      if (!c || (c.length > 3 && parseFloat(c[3]) === 0))\n"
+        "        return matchMedia('(prefers-color-scheme: dark)').matches;\n"
+        "      return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 128;\n"
+        "    }\n"
+        "    \n"
+        "    function applySvgTheme() {\n"
+        "      const dark = pageIsDark();\n"
+        "      document.querySelectorAll('svg.pl').forEach(s => {\n"
+        "        s.classList.toggle('pl-dark', dark);\n"
+        "        s.classList.toggle('pl-light', !dark);\n"
+        "      });\n"
+        "    }\n"
+        "    \n"
+        "    async function inlineThemedSvgs() {\n"
+        "      for (const img of document.querySelectorAll('img[src$=\"pipeline.svg\"]')) {\n"
+        "        try {\n"
+        "          const r = await fetch(img.src);\n"
+        "          if (!r.ok) continue;\n"
+        "          const box = document.createElement('div');\n"
+        "          box.innerHTML = await r.text();\n"
+        "          const svg = box.querySelector('svg');\n"
+        "          if (!svg) continue;\n"
+        "          svg.removeAttribute('height');\n"
+        "          svg.setAttribute('role', 'img');\n"
+        "          svg.setAttribute('aria-label', img.alt);\n"
+        "          img.replaceWith(svg);\n"
+        "        } catch (e) { /* file:// or offline: keep the <img> */ }\n"
+        "      }\n"
+        "      applySvgTheme();\n"
+        "    }\n"
+        "    \n"
+        "    document.addEventListener('DOMContentLoaded', () => {\n"
+        "      inlineThemedSvgs();\n"
+        "      const mo = new MutationObserver(applySvgTheme);\n"
+        "      mo.observe(document.documentElement, { attributes: true });\n"
+        "      mo.observe(document.body, { attributes: true });\n"
+        "      mo.observe(document.head, { attributes: true, subtree: true });\n"
+        "      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySvgTheme);\n"
+        "    });\n"
+        "    \n"
         "    document.addEventListener('DOMContentLoaded', () => {\n"
         "      enhanceCodeSnippets();\n"
         "      if (typeof hljs !== 'undefined' && hljs.highlightAll) {\n"
@@ -496,7 +543,6 @@ static void build_docs(void)
     generate_doc("../README.md", "./web/index.html");
     generate_doc("../diagnostics.md", "./web/diagnostics.html");
     generate_doc("../flow.md", "./web/flow.html");
-    generate_doc("../quickref.md", "./web/quickref.html");
 
     remove(EXE("hoedown"));
 }
@@ -797,17 +843,17 @@ static void run_cake_on_own_source(const char* cake_flags)
     self = calloc(2000, sizeof(char));
 
 #if defined COMPILER_MSVC
-    snprintf(self, 2000, EXE(CKC_NAME) " -DTEST -flow -check-annotations -default-nonnull -const-literal %s " CAKE_SOURCE_FILES, cake_flags);
+    snprintf(self, 2000, RUN EXE(CKC_NAME) " -DTEST -flow  -const-literal %s " CAKE_SOURCE_FILES, cake_flags);
 #elif defined PLATFORM_WINDOWS && defined COMPILER_CLANG
-    snprintf(self, 2000, EXE(CKC_NAME) " -DTEST -flow -check-annotations -default-nonnull -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
+    snprintf(self, 2000, RUN EXE(CKC_NAME) " -DTEST -flow  -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
 #elif (defined PLATFORM_LINUX || defined PLATFORM_MACOS) && defined COMPILER_CLANG
-    snprintf(self, 2000, "./" EXE(CKC_NAME) " -DTEST -flow -check-annotations -default-nonnull -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
+    snprintf(self, 2000, "./" EXE(CKC_NAME) " -DTEST -flow  -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
 #elif defined COMPILER_GCC && !defined COMPILER_TINYC
-    snprintf(self, 2000, "./" CKC_NAME " -DTEST -flow -check-annotations -default-nonnull -w06 -w082 -w083 -w084 " CAKE_SOURCE_FILES);
+    snprintf(self, 2000, "./" CKC_NAME " -DTEST -flow  -w06 -w082 -w083 -w084 " CAKE_SOURCE_FILES);
 #elif defined COMPILER_TINYC
-    snprintf(self, 2000, RUN EXE(CKC_NAME) " -DTEST -flow -check-annotations -default-nonnull -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
+    snprintf(self, 2000, RUN EXE(CKC_NAME) " -DTEST -flow  -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
 #elif defined COMPILER_CATALINA
-    snprintf(self, 2000, EXE(CKC_NAME) " -DTEST -flow -check-annotations -default-nonnull -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
+    snprintf(self, 2000, RUN EXE(CKC_NAME) " -DTEST -flow  -w06 -w082 -w083 -w084 %s " CAKE_SOURCE_FILES, cake_flags);
 #endif
 
     execute_cmd(self);

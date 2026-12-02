@@ -11,37 +11,37 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl_label
-C_spigf_6af54ff0_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
- long @C_spigg_6af54ff0_19_L000020
- long @C_spig_6af54ff0_serial_rxflush_L000003
- long @C_spigh_6af54ff0_21_L000022
- long @C_spig1_6af54ff0_serial_rxcheck_L000004
- long @C_spigi_6af54ff0_23_L000024
- long @C_spig2_6af54ff0_serial_rxtime_L000005
- long @C_spigj_6af54ff0_25_L000026
- long @C_spig3_6af54ff0_serial_rxcount_L000006
- long @C_spigk_6af54ff0_27_L000028
- long @C_spig4_6af54ff0_serial_rx_L000007
- long @C_spigl_6af54ff0_29_L000030
- long @C_spig5_6af54ff0_serial_txflush_L000008
- long @C_spigm_6af54ff0_31_L000032
- long @C_spig6_6af54ff0_serial_txcount_L000009
- long @C_spign_6af54ff0_33_L000034
- long @C_spig7_6af54ff0_serial_tx_L000010
- long @C_spigo_6af54ff0_35_L000036
- long @C_spig8_6af54ff0_serial_str_L000011
- long @C_spigp_6af54ff0_37_L000038
- long @C_spig9_6af54ff0_serial_decl_L000012
- long @C_spigq_6af54ff0_39_L000040
- long @C_spiga_6af54ff0_serial_hex_L000013
- long @C_spigr_6af54ff0_41_L000042
- long @C_spigb_6af54ff0_serial_ihex_L000014
- long @C_spigs_6af54ff0_43_L000044
- long @C_spigc_6af54ff0_serial_bin_L000015
- long @C_spigt_6af54ff0_45_L000046
- long @C_spigd_6af54ff0_serial_ibin_L000016
- long @C_spigu_6af54ff0_47_L000048
- long @C_spige_6af54ff0_serial_padchar_L000017
+C_snb8f_6b0f9f7b_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
+ long @C_snb8g_6b0f9f7b_19_L000020
+ long @C_snb8_6b0f9f7b_serial_rxflush_L000003
+ long @C_snb8h_6b0f9f7b_21_L000022
+ long @C_snb81_6b0f9f7b_serial_rxcheck_L000004
+ long @C_snb8i_6b0f9f7b_23_L000024
+ long @C_snb82_6b0f9f7b_serial_rxtime_L000005
+ long @C_snb8j_6b0f9f7b_25_L000026
+ long @C_snb83_6b0f9f7b_serial_rxcount_L000006
+ long @C_snb8k_6b0f9f7b_27_L000028
+ long @C_snb84_6b0f9f7b_serial_rx_L000007
+ long @C_snb8l_6b0f9f7b_29_L000030
+ long @C_snb85_6b0f9f7b_serial_txflush_L000008
+ long @C_snb8m_6b0f9f7b_31_L000032
+ long @C_snb86_6b0f9f7b_serial_txcount_L000009
+ long @C_snb8n_6b0f9f7b_33_L000034
+ long @C_snb87_6b0f9f7b_serial_tx_L000010
+ long @C_snb8o_6b0f9f7b_35_L000036
+ long @C_snb88_6b0f9f7b_serial_str_L000011
+ long @C_snb8p_6b0f9f7b_37_L000038
+ long @C_snb89_6b0f9f7b_serial_decl_L000012
+ long @C_snb8q_6b0f9f7b_39_L000040
+ long @C_snb8a_6b0f9f7b_serial_hex_L000013
+ long @C_snb8r_6b0f9f7b_41_L000042
+ long @C_snb8b_6b0f9f7b_serial_ihex_L000014
+ long @C_snb8s_6b0f9f7b_43_L000044
+ long @C_snb8c_6b0f9f7b_serial_bin_L000015
+ long @C_snb8t_6b0f9f7b_45_L000046
+ long @C_snb8d_6b0f9f7b_serial_ibin_L000016
+ long @C_snb8u_6b0f9f7b_47_L000048
+ long @C_snb8e_6b0f9f7b_serial_padchar_L000017
  long $0
  long $0
 
@@ -50,7 +50,7 @@ C_spigf_6af54ff0_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
 DAT ' code segment
 
  alignl_label
-C_spig_6af54ff0_serial_rxflush_L000003 ' <symbol:serial_rxflush>
+C_snb8_6b0f9f7b_serial_rxflush_L000003 ' <symbol:serial_rxflush>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -75,12 +75,12 @@ C_spig_6af54ff0_serial_rxflush_L000003 ' <symbol:serial_rxflush>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig_6af54ff0_serial_rxflush_L000003_49 ' (symbol refcount = 0)
+' C_snb8_6b0f9f7b_serial_rxflush_L000003_49 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig1_6af54ff0_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
+C_snb81_6b0f9f7b_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -105,12 +105,12 @@ C_spig1_6af54ff0_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig1_6af54ff0_serial_rxcheck_L000004_50 ' (symbol refcount = 0)
+' C_snb81_6b0f9f7b_serial_rxcheck_L000004_50 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig2_6af54ff0_serial_rxtime_L000005 ' <symbol:serial_rxtime>
+C_snb82_6b0f9f7b_serial_rxtime_L000005 ' <symbol:serial_rxtime>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -144,12 +144,12 @@ C_spig2_6af54ff0_serial_rxtime_L000005 ' <symbol:serial_rxtime>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig2_6af54ff0_serial_rxtime_L000005_51 ' (symbol refcount = 0)
+' C_snb82_6b0f9f7b_serial_rxtime_L000005_51 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig3_6af54ff0_serial_rxcount_L000006 ' <symbol:serial_rxcount>
+C_snb83_6b0f9f7b_serial_rxcount_L000006 ' <symbol:serial_rxcount>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -174,12 +174,12 @@ C_spig3_6af54ff0_serial_rxcount_L000006 ' <symbol:serial_rxcount>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig3_6af54ff0_serial_rxcount_L000006_52 ' (symbol refcount = 0)
+' C_snb83_6b0f9f7b_serial_rxcount_L000006_52 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig4_6af54ff0_serial_rx_L000007 ' <symbol:serial_rx>
+C_snb84_6b0f9f7b_serial_rx_L000007 ' <symbol:serial_rx>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -204,12 +204,12 @@ C_spig4_6af54ff0_serial_rx_L000007 ' <symbol:serial_rx>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig4_6af54ff0_serial_rx_L000007_53 ' (symbol refcount = 0)
+' C_snb84_6b0f9f7b_serial_rx_L000007_53 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig5_6af54ff0_serial_txflush_L000008 ' <symbol:serial_txflush>
+C_snb85_6b0f9f7b_serial_txflush_L000008 ' <symbol:serial_txflush>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -234,12 +234,12 @@ C_spig5_6af54ff0_serial_txflush_L000008 ' <symbol:serial_txflush>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig5_6af54ff0_serial_txflush_L000008_54 ' (symbol refcount = 0)
+' C_snb85_6b0f9f7b_serial_txflush_L000008_54 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig6_6af54ff0_serial_txcount_L000009 ' <symbol:serial_txcount>
+C_snb86_6b0f9f7b_serial_txcount_L000009 ' <symbol:serial_txcount>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -264,12 +264,12 @@ C_spig6_6af54ff0_serial_txcount_L000009 ' <symbol:serial_txcount>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig6_6af54ff0_serial_txcount_L000009_55 ' (symbol refcount = 0)
+' C_snb86_6b0f9f7b_serial_txcount_L000009_55 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig7_6af54ff0_serial_tx_L000010 ' <symbol:serial_tx>
+C_snb87_6b0f9f7b_serial_tx_L000010 ' <symbol:serial_tx>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -305,12 +305,12 @@ C_spig7_6af54ff0_serial_tx_L000010 ' <symbol:serial_tx>
  long I32_CALA + (@C_lua_pushinteger)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
-' C_spig7_6af54ff0_serial_tx_L000010_56 ' (symbol refcount = 0)
+' C_snb87_6b0f9f7b_serial_tx_L000010_56 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig8_6af54ff0_serial_str_L000011 ' <symbol:serial_str>
+C_snb88_6b0f9f7b_serial_str_L000011 ' <symbol:serial_str>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -340,12 +340,12 @@ C_spig8_6af54ff0_serial_str_L000011 ' <symbol:serial_str>
  long I32_CALA + (@C_s_str)<<S32
  word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spig8_6af54ff0_serial_str_L000011_57 ' (symbol refcount = 0)
+' C_snb88_6b0f9f7b_serial_str_L000011_57 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spig9_6af54ff0_serial_decl_L000012 ' <symbol:serial_decl>
+C_snb89_6b0f9f7b_serial_decl_L000012 ' <symbol:serial_decl>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -388,12 +388,12 @@ C_spig9_6af54ff0_serial_decl_L000012 ' <symbol:serial_decl>
  long I32_CALA + (@C_s_decl)<<S32
  word I16A_ADDI + SP<<D16A + 12<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spig9_6af54ff0_serial_decl_L000012_58 ' (symbol refcount = 0)
+' C_snb89_6b0f9f7b_serial_decl_L000012_58 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spiga_6af54ff0_serial_hex_L000013 ' <symbol:serial_hex>
+C_snb8a_6b0f9f7b_serial_hex_L000013 ' <symbol:serial_hex>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -428,12 +428,12 @@ C_spiga_6af54ff0_serial_hex_L000013 ' <symbol:serial_hex>
  long I32_CALA + (@C_s_hex)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spiga_6af54ff0_serial_hex_L000013_59 ' (symbol refcount = 0)
+' C_snb8a_6b0f9f7b_serial_hex_L000013_59 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spigb_6af54ff0_serial_ihex_L000014 ' <symbol:serial_ihex>
+C_snb8b_6b0f9f7b_serial_ihex_L000014 ' <symbol:serial_ihex>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -468,12 +468,12 @@ C_spigb_6af54ff0_serial_ihex_L000014 ' <symbol:serial_ihex>
  long I32_CALA + (@C_s_ihex)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spigb_6af54ff0_serial_ihex_L000014_60 ' (symbol refcount = 0)
+' C_snb8b_6b0f9f7b_serial_ihex_L000014_60 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spigc_6af54ff0_serial_bin_L000015 ' <symbol:serial_bin>
+C_snb8c_6b0f9f7b_serial_bin_L000015 ' <symbol:serial_bin>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -508,12 +508,12 @@ C_spigc_6af54ff0_serial_bin_L000015 ' <symbol:serial_bin>
  long I32_CALA + (@C_s_bin)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spigc_6af54ff0_serial_bin_L000015_61 ' (symbol refcount = 0)
+' C_snb8c_6b0f9f7b_serial_bin_L000015_61 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spigd_6af54ff0_serial_ibin_L000016 ' <symbol:serial_ibin>
+C_snb8d_6b0f9f7b_serial_ibin_L000016 ' <symbol:serial_ibin>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -548,12 +548,12 @@ C_spigd_6af54ff0_serial_ibin_L000016 ' <symbol:serial_ibin>
  long I32_CALA + (@C_s_ibin)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spigd_6af54ff0_serial_ibin_L000016_62 ' (symbol refcount = 0)
+' C_snb8d_6b0f9f7b_serial_ibin_L000016_62 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
  alignl_label
-C_spige_6af54ff0_serial_padchar_L000017 ' <symbol:serial_padchar>
+C_snb8e_6b0f9f7b_serial_padchar_L000017 ' <symbol:serial_padchar>
  alignl_p1
  long I32_NEWF + 0<<S32
  alignl_p1
@@ -590,7 +590,7 @@ C_spige_6af54ff0_serial_padchar_L000017 ' <symbol:serial_padchar>
  long I32_CALA + (@C_s_padchar)<<S32
  word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
  word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
-' C_spige_6af54ff0_serial_padchar_L000017_63 ' (symbol refcount = 0)
+' C_snb8e_6b0f9f7b_serial_padchar_L000017_63 ' (symbol refcount = 0)
  word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 
@@ -623,7 +623,7 @@ C_luaopen_serial ' <symbol:luaopen_serial>
  word I16A_MOVI + (r2)<<D16A + (0)<<S16A ' reg ARG coni
  word I16B_LODL + (r3)<<D16B
  alignl_p1
- long @C_spigf_6af54ff0_luaserial_funcs_L000018 ' reg ARG ADDRG
+ long @C_snb8f_6b0f9f7b_luaserial_funcs_L000018 ' reg ARG ADDRG
  word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
  word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
  alignl_p1
@@ -685,7 +685,7 @@ C_luaopen_serial_65_L000066 ' <symbol:65>
  long $43fc0000 ' float
 
  alignl_label
-C_spigu_6af54ff0_47_L000048 ' <symbol:47>
+C_snb8u_6b0f9f7b_47_L000048 ' <symbol:47>
  byte 112
  byte 97
  byte 100
@@ -696,7 +696,7 @@ C_spigu_6af54ff0_47_L000048 ' <symbol:47>
  byte 0
 
  alignl_label
-C_spigt_6af54ff0_45_L000046 ' <symbol:45>
+C_snb8t_6b0f9f7b_45_L000046 ' <symbol:45>
  byte 105
  byte 98
  byte 105
@@ -704,14 +704,14 @@ C_spigt_6af54ff0_45_L000046 ' <symbol:45>
  byte 0
 
  alignl_label
-C_spigs_6af54ff0_43_L000044 ' <symbol:43>
+C_snb8s_6b0f9f7b_43_L000044 ' <symbol:43>
  byte 98
  byte 105
  byte 110
  byte 0
 
  alignl_label
-C_spigr_6af54ff0_41_L000042 ' <symbol:41>
+C_snb8r_6b0f9f7b_41_L000042 ' <symbol:41>
  byte 105
  byte 104
  byte 101
@@ -719,14 +719,14 @@ C_spigr_6af54ff0_41_L000042 ' <symbol:41>
  byte 0
 
  alignl_label
-C_spigq_6af54ff0_39_L000040 ' <symbol:39>
+C_snb8q_6b0f9f7b_39_L000040 ' <symbol:39>
  byte 104
  byte 101
  byte 120
  byte 0
 
  alignl_label
-C_spigp_6af54ff0_37_L000038 ' <symbol:37>
+C_snb8p_6b0f9f7b_37_L000038 ' <symbol:37>
  byte 100
  byte 101
  byte 99
@@ -734,20 +734,20 @@ C_spigp_6af54ff0_37_L000038 ' <symbol:37>
  byte 0
 
  alignl_label
-C_spigo_6af54ff0_35_L000036 ' <symbol:35>
+C_snb8o_6b0f9f7b_35_L000036 ' <symbol:35>
  byte 115
  byte 116
  byte 114
  byte 0
 
  alignl_label
-C_spign_6af54ff0_33_L000034 ' <symbol:33>
+C_snb8n_6b0f9f7b_33_L000034 ' <symbol:33>
  byte 116
  byte 120
  byte 0
 
  alignl_label
-C_spigm_6af54ff0_31_L000032 ' <symbol:31>
+C_snb8m_6b0f9f7b_31_L000032 ' <symbol:31>
  byte 116
  byte 120
  byte 99
@@ -758,7 +758,7 @@ C_spigm_6af54ff0_31_L000032 ' <symbol:31>
  byte 0
 
  alignl_label
-C_spigl_6af54ff0_29_L000030 ' <symbol:29>
+C_snb8l_6b0f9f7b_29_L000030 ' <symbol:29>
  byte 116
  byte 120
  byte 102
@@ -769,13 +769,13 @@ C_spigl_6af54ff0_29_L000030 ' <symbol:29>
  byte 0
 
  alignl_label
-C_spigk_6af54ff0_27_L000028 ' <symbol:27>
+C_snb8k_6b0f9f7b_27_L000028 ' <symbol:27>
  byte 114
  byte 120
  byte 0
 
  alignl_label
-C_spigj_6af54ff0_25_L000026 ' <symbol:25>
+C_snb8j_6b0f9f7b_25_L000026 ' <symbol:25>
  byte 114
  byte 120
  byte 99
@@ -786,7 +786,7 @@ C_spigj_6af54ff0_25_L000026 ' <symbol:25>
  byte 0
 
  alignl_label
-C_spigi_6af54ff0_23_L000024 ' <symbol:23>
+C_snb8i_6b0f9f7b_23_L000024 ' <symbol:23>
  byte 114
  byte 120
  byte 116
@@ -796,7 +796,7 @@ C_spigi_6af54ff0_23_L000024 ' <symbol:23>
  byte 0
 
  alignl_label
-C_spigh_6af54ff0_21_L000022 ' <symbol:21>
+C_snb8h_6b0f9f7b_21_L000022 ' <symbol:21>
  byte 114
  byte 120
  byte 99
@@ -807,7 +807,7 @@ C_spigh_6af54ff0_21_L000022 ' <symbol:21>
  byte 0
 
  alignl_label
-C_spigg_6af54ff0_19_L000020 ' <symbol:19>
+C_snb8g_6b0f9f7b_19_L000020 ' <symbol:19>
  byte 114
  byte 120
  byte 102

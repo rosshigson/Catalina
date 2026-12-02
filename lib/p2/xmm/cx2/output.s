@@ -291,7 +291,7 @@ C_jsll_udecstr_8
 DAT ' initialized data segment
 
  alignl ' align long
-C_smu41_6af54fa5___chexdigit_L000032 ' <symbol:__chexdigit>
+C_so6s1_6b0f9f11___chexdigit_L000032 ' <symbol:__chexdigit>
  byte 48
  byte 49
  byte 50
@@ -365,7 +365,7 @@ C_jsll_hexstr_38
  mov r20, r17
  and r20, #15 ' BANDU4 coni
  jmp #LODL
- long @C_smu41_6af54fa5___chexdigit_L000032
+ long @C_so6s1_6b0f9f11___chexdigit_L000032
  mov r18, RI ' reg <- addrg
  adds r20, r18 ' ADDI/P (1)
  mov RI, r20
@@ -393,7 +393,7 @@ C_jsll_hexstr_42
  mov r20, r17
  and r20, #15 ' BANDU4 coni
  jmp #LODL
- long @C_smu41_6af54fa5___chexdigit_L000032
+ long @C_so6s1_6b0f9f11___chexdigit_L000032
  mov r18, RI ' reg <- addrg
  adds r20, r18 ' ADDI/P (1)
  mov RI, r20

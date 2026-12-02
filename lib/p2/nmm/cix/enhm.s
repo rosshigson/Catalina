@@ -13,18 +13,14 @@ C_m_bound_limits ' <symbol:m_bound_limits>
  calld PA,#NEWF
  calld PA,#PSHM
  long $400000 ' save registers
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- wrlong r22, ##@C_s70g_6af551b0_m_min_L000002 ' ASGNI4 addrg reg
- wrlong r4, ##@C_s70g1_6af551b0_m_max_L000003 ' ASGNI4 addrg reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
- wrlong r22, ##@C_s70g_6af551b0_m_min_L000002+4 ' ASGNI4 addrg reg
- wrlong r3, ##@C_s70g1_6af551b0_m_max_L000003+4 ' ASGNI4 addrg reg
- wrlong r5, ##@C_s70g_6af551b0_m_min_L000002+8 ' ASGNI4 addrg reg
- wrlong r2, ##@C_s70g1_6af551b0_m_max_L000003+8 ' ASGNI4 addrg reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, ##@C_srq4_6b0fa1f8_m_min_L000002 ' ASGNI4 addrg reg
+ wrlong r4, ##@C_srq41_6b0fa1f8_m_max_L000003 ' ASGNI4 addrg reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
+ wrlong r22, ##@C_srq4_6b0fa1f8_m_min_L000002+4 ' ASGNI4 addrg reg
+ wrlong r3, ##@C_srq41_6b0fa1f8_m_max_L000003+4 ' ASGNI4 addrg reg
+ wrlong r5, ##@C_srq4_6b0fa1f8_m_min_L000002+8 ' ASGNI4 addrg reg
+ wrlong r2, ##@C_srq41_6b0fa1f8_m_max_L000003+8 ' ASGNI4 addrg reg
 ' C_m_bound_limits_6 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
@@ -34,9 +30,9 @@ C_m_bound_limits ' <symbol:m_bound_limits>
 
  alignl ' align long
 C_m_bound_scales ' <symbol:m_bound_scales>
- wrlong r4, ##@C_s70g2_6af551b0_m_div_L000004 ' ASGNI4 addrg reg
- wrlong r3, ##@C_s70g2_6af551b0_m_div_L000004+4 ' ASGNI4 addrg reg
- wrlong r2, ##@C_s70g2_6af551b0_m_div_L000004+8 ' ASGNI4 addrg reg
+ wrlong r4, ##@C_srq42_6b0fa1f8_m_div_L000004 ' ASGNI4 addrg reg
+ wrlong r3, ##@C_srq42_6b0fa1f8_m_div_L000004+4 ' ASGNI4 addrg reg
+ wrlong r2, ##@C_srq42_6b0fa1f8_m_div_L000004+8 ' ASGNI4 addrg reg
 ' C_m_bound_scales_11 ' (symbol refcount = 0)
  calld PA,#RETN
 
@@ -66,20 +62,14 @@ C_m_bound_preset ' <symbol:m_bound_preset>
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r23, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r21, RI ' ASGNI4 addrli reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r19, RI ' ASGNI4 addrli reg
+ wrlong r23, PTRB[-16/4] ' ASGNI4 addrl4 reg
+ wrlong r21, PTRB[-12/4] ' ASGNI4 addrl4 reg
+ wrlong r19, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r17, #0 ' reg <- coni
 C_m_bound_preset_20
  mov r22, r17
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g2_6af551b0_m_div_L000004 ' reg <- addrg
+ mov r20, ##@C_srq42_6b0fa1f8_m_div_L000004 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r2, r22 ' reg <- INDIRI4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -88,13 +78,14 @@ C_m_bound_preset_20
  mov r15, r0 ' CVI, CVU or LOAD
  mov r22, r17
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g3_6af551b0_m_acc_L000005 ' reg <- addrg
+ mov r20, ##@C_srq43_6b0fa1f8_m_acc_L000005 ' reg <- addrg
  adds r20, r22 ' ADDI/P (2)
- mov r18, FP
- sub r18, #-(-16) ' reg <- addrli
+ mov r18, ##-16
+ adds r18, FP
+ ' reg <- addrl
  adds r18, r22 ' ADDI/P (2)
  rdlong r18, r18 ' reg <- INDIRI4 reg
- mov r16, ##@C_s70g_6af551b0_m_min_L000002 ' reg <- addrg
+ mov r16, ##@C_srq4_6b0fa1f8_m_min_L000002 ' reg <- addrg
  adds r22, r16 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
  subs r22, r18
@@ -138,17 +129,17 @@ C_m_limit ' <symbol:m_limit>
 C_m_limit_25
  mov r22, r23
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g2_6af551b0_m_div_L000004 ' reg <- addrg
+ mov r20, ##@C_srq42_6b0fa1f8_m_div_L000004 ' reg <- addrg
  adds r20, r22 ' ADDI/P (2)
  rdlong r2, r20 ' reg <- INDIRI4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_m_abs ' CALL addrg
  mov r20, r0 ' CVI, CVU or LOAD
- mov r18, ##@C_s70g1_6af551b0_m_max_L000003 ' reg <- addrg
+ mov r18, ##@C_srq41_6b0fa1f8_m_max_L000003 ' reg <- addrg
  adds r18, r22 ' ADDI/P (2)
  rdlong r18, r18 ' reg <- INDIRI4 reg
- mov r16, ##@C_s70g_6af551b0_m_min_L000002 ' reg <- addrg
+ mov r16, ##@C_srq4_6b0fa1f8_m_min_L000002 ' reg <- addrg
  adds r22, r16 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
  subs r22, r18
@@ -186,14 +177,14 @@ C_m_bound ' <symbol:m_bound>
  mov r21, r2 ' reg var <- reg arg
  mov r22, r23
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g2_6af551b0_m_div_L000004 ' reg <- addrg
+ mov r20, ##@C_srq42_6b0fa1f8_m_div_L000004 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r19, r22 ' reg <- INDIRI4 reg
  cmps r19,  #0 wcz
  if_ae jmp #\C_m_bound_30 ' GEI4
  mov r22, r23
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g3_6af551b0_m_acc_L000005 ' reg <- addrg
+ mov r20, ##@C_srq43_6b0fa1f8_m_acc_L000005 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r20, r22 ' reg <- INDIRI4 reg
  mov r2, r20 ' SUBI/P
@@ -209,7 +200,7 @@ C_m_bound ' <symbol:m_bound>
 C_m_bound_30
  mov r22, r23
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_s70g3_6af551b0_m_acc_L000005 ' reg <- addrg
+ mov r20, ##@C_srq43_6b0fa1f8_m_acc_L000005 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r20, r22 ' reg <- INDIRI4 reg
  mov r2, r20 ' ADDI/P
@@ -229,10 +220,10 @@ C_m_bound_31
  mov r22, r0 ' CVI, CVU or LOAD
  mov r20, r23
  shl r20, #2 ' LSHI4 coni
- mov r18, ##@C_s70g_6af551b0_m_min_L000002 ' reg <- addrg
+ mov r18, ##@C_srq4_6b0fa1f8_m_min_L000002 ' reg <- addrg
  adds r18, r20 ' ADDI/P (2)
  rdlong r18, r18 ' reg <- INDIRI4 reg
- mov r16, ##@C_s70g3_6af551b0_m_acc_L000005 ' reg <- addrg
+ mov r16, ##@C_srq43_6b0fa1f8_m_acc_L000005 ' reg <- addrg
  adds r20, r16 ' ADDI/P (1)
  rdlong r20, r20 ' reg <- INDIRI4 reg
  mov r0, r20 ' setup r0/r1 (2)
@@ -321,19 +312,19 @@ C_m_bound_z ' <symbol:m_bound_z>
 DAT ' uninitialized data segment
 
  alignl ' align long
-C_s70g3_6af551b0_m_acc_L000005 ' <symbol:m_acc>
+C_srq43_6b0fa1f8_m_acc_L000005 ' <symbol:m_acc>
  byte 0[12]
 
  alignl ' align long
-C_s70g2_6af551b0_m_div_L000004 ' <symbol:m_div>
+C_srq42_6b0fa1f8_m_div_L000004 ' <symbol:m_div>
  byte 0[12]
 
  alignl ' align long
-C_s70g1_6af551b0_m_max_L000003 ' <symbol:m_max>
+C_srq41_6b0fa1f8_m_max_L000003 ' <symbol:m_max>
  byte 0[12]
 
  alignl ' align long
-C_s70g_6af551b0_m_min_L000002 ' <symbol:m_min>
+C_srq4_6b0fa1f8_m_min_L000002 ' <symbol:m_min>
  byte 0[12]
 
 ' Catalina Code

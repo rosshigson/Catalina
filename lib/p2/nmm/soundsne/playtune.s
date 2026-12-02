@@ -7,7 +7,7 @@ DAT ' code segment
 '
 
  alignl ' align long
-C_smf0_6af5518f_note2freq_L000002 ' <symbol:note2freq>
+C_smuc_6b0fa1d3_note2freq_L000002 ' <symbol:note2freq>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r22, r3 ' CVUI
@@ -35,7 +35,7 @@ C_smf0_6af5518f_note2freq_L000002 ' <symbol:note2freq>
  sar r22, r23 ' RSHI (1)
  mov r0, r22 ' CVUI
  and r0, cviu_m2 ' zero extend
-' C_smf0_6af5518f_note2freq_L000002_3 ' (symbol refcount = 0)
+' C_smuc_6b0fa1d3_note2freq_L000002_3 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -68,8 +68,9 @@ C_sne_playT_une ' <symbol:sne_playTune>
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
  mov r11, r23 ' CVI, CVU or LOAD
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_sne_playT_une_5_L000006 ' reg <- addrg
  calld PA,#CPYB
  long 16 ' ASGNB
@@ -127,8 +128,9 @@ C_sne_playT_une_16
  if_z jmp #\C_sne_playT_une_22 ' EQI4
  mov r22, r15
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
+ mov r20, ##-20
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, #15 ' reg <- coni
  wrlong r20, r22 ' ASGNI4 reg reg
@@ -141,7 +143,7 @@ C_sne_playT_une_16
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_smf0_6af5518f_note2freq_L000002
+ long @C_smuc_6b0fa1d3_note2freq_L000002
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  and r22, cviu_m2 ' zero extend
@@ -155,9 +157,7 @@ C_sne_playT_une_16
  jmp #\@C_sne_playT_une_23 ' JUMPV addrg
 C_sne_playT_une_22
  mov r22, #15 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r13 ' CVUI
  and r22, cviu_m1 ' zero extend
  mov r2, r22 ' CVI, CVU or LOAD
@@ -177,8 +177,9 @@ C_sne_playT_une_20
 C_sne_playT_une_25
  mov r22, r15
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
+ mov r20, ##-20
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  rdlong r20, r22 ' reg <- INDIRI4 reg
  subs r20, #2 ' SUBI4 coni
@@ -187,8 +188,9 @@ C_sne_playT_une_25
  if_ae jmp #\C_sne_playT_une_29 ' GEI4
  mov r22, r15
  shl r22, #2 ' LSHI4 coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
+ mov r20, ##-20
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, #0 ' reg <- coni
  wrlong r20, r22 ' ASGNI4 reg reg
@@ -196,8 +198,9 @@ C_sne_playT_une_29
  mov r22, #15 ' reg <- coni
  mov r20, r15
  shl r20, #2 ' LSHI4 coni
- mov r18, FP
- sub r18, #-(-20) ' reg <- addrli
+ mov r18, ##-20
+ adds r18, FP
+ ' reg <- addrl
  adds r20, r18 ' ADDI/P (1)
  rdlong r20, r20 ' reg <- INDIRI4 reg
  subs r22, r20 ' SUBI/P (1)

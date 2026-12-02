@@ -49,8 +49,8 @@ C__dispatch_L_ua_bg_6
  mov r4, r22 ' CVI, CVU or LOAD
  mov r5, r22 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #0
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
@@ -103,13 +103,9 @@ C__dispatch_L_ua_bg_7
  adds r22, r21 ' ADDI/P (1)
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C__dispatch_L_ua_bg_15
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_b jmp #\C__dispatch_L_ua_bg_18 ' LTI4
  cmps r22,  #6 wcz
@@ -140,9 +136,7 @@ DAT ' code segment
 C__dispatch_L_ua_bg_19
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -162,9 +156,7 @@ C__dispatch_L_ua_bg_19
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-16)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
@@ -178,8 +170,8 @@ C__dispatch_L_ua_bg_19
  mov r22, #1 ' reg <- coni
  mov r5, r22 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #1
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
@@ -230,9 +222,7 @@ C__dispatch_L_ua_bg_20
  long @C_lua_tointegerx
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_24 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -271,9 +261,7 @@ C__dispatch_L_ua_bg_28
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -293,9 +281,7 @@ C__dispatch_L_ua_bg_28
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-16)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
@@ -309,8 +295,8 @@ C__dispatch_L_ua_bg_28
  mov r22, #1 ' reg <- coni
  mov r5, r22 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #1
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
@@ -361,9 +347,7 @@ C__dispatch_L_ua_bg_29
  long @C_lua_tointegerx
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_31 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -401,9 +385,7 @@ C__dispatch_L_ua_bg_31
 C__dispatch_L_ua_bg_33
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -423,9 +405,7 @@ C__dispatch_L_ua_bg_33
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  rdlong r2, r22 ' reg <- INDIRI4 reg
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -433,9 +413,7 @@ C__dispatch_L_ua_bg_33
  calld PA,#CALA
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdlong r2, r22 ' reg <- INDIRI4 reg
  mov r3, r23 ' CVI, CVU or LOAD
@@ -502,9 +480,7 @@ C__dispatch_L_ua_bg_34
  long @C_lua_tointegerx
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_36 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -542,9 +518,7 @@ C__dispatch_L_ua_bg_36
 C__dispatch_L_ua_bg_38
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -564,9 +538,7 @@ C__dispatch_L_ua_bg_38
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  rdlong r2, r22 ' reg <- INDIRF4 reg
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -574,9 +546,7 @@ C__dispatch_L_ua_bg_38
  calld PA,#CALA
  long @C_lua_pushnumber
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdlong r2, r22 ' reg <- INDIRF4 reg
  mov r3, r23 ' CVI, CVU or LOAD
@@ -642,12 +612,8 @@ C__dispatch_L_ua_bg_39
  calld PA,#CALA
  long @C_lua_tonumberx
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-24/4] ' ASGNF4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_41 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -679,17 +645,13 @@ C__dispatch_L_ua_bg_41
  add SP, #4 ' CALL addrg
  mov r22, r17
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
  jmp #\@C__dispatch_L_ua_bg_18 ' JUMPV addrg
 C__dispatch_L_ua_bg_43
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -709,9 +671,7 @@ C__dispatch_L_ua_bg_43
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  rdlong r2, r22 ' reg <- INDIRF4 reg
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -719,9 +679,7 @@ C__dispatch_L_ua_bg_43
  calld PA,#CALA
  long @C_lua_pushnumber
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdlong r2, r22 ' reg <- INDIRF4 reg
  mov r3, r23 ' CVI, CVU or LOAD
@@ -788,9 +746,7 @@ C__dispatch_L_ua_bg_44
  long @C_lua_tointegerx
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_46 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -828,9 +784,7 @@ C__dispatch_L_ua_bg_46
 C__dispatch_L_ua_bg_48
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -850,9 +804,7 @@ C__dispatch_L_ua_bg_48
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -867,8 +819,8 @@ C__dispatch_L_ua_bg_48
  mov r22, #1 ' reg <- coni
  mov r5, r22 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #1
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
@@ -919,9 +871,7 @@ C__dispatch_L_ua_bg_49
  long @C_lua_tointegerx
  add SP, #8 ' CALL addrg
  mov r15, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_51 ' NEI4
  mov r22, #28 ' reg <- coni
@@ -960,9 +910,7 @@ C__dispatch_L_ua_bg_53
  mov r22, ##16777215 ' reg <- con
  and r22, r13 ' BANDI/U (2)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r22, #28 ' reg <- coni
  #ifndef NO_INTERRUPTS
   stalli
@@ -982,9 +930,7 @@ C__dispatch_L_ua_bg_53
  calld PA,#CALA
  long @C_lua_getglobal
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  rdlong r2, r22 ' reg <- INDIRU4 reg
  adds r22, #4 ' ADDP4 coni
  rdlong r3, r22 ' reg <- INDIRP4 reg
@@ -1001,8 +947,8 @@ C__dispatch_L_ua_bg_53
  mov r22, #1 ' reg <- coni
  mov r5, r22 ' CVI, CVU or LOAD
  sub SP, #16 ' stack space for reg ARGs
- mov RI, #1
- wrlong RI, --PTRA ' stack ARG coni
+ mov RI, r22
+ wrlong RI, --PTRA ' stack ARG
  mov RI, r23
  wrlong RI, --PTRA ' stack ARG
  mov BC, #24 ' arg size, rpsize = 0, spsize = 24
@@ -1052,12 +998,8 @@ C__dispatch_L_ua_bg_54
  calld PA,#CALA
  long @C_lua_tolstring
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-24)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-24/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-24/4] ' reg <- INDIRP4 addrl4
  cmp r22,  #0 wz
  if_nz jmp #\C__dispatch_L_ua_bg_56  ' NEU4
  mov r22, #28 ' reg <- coni
@@ -1081,12 +1023,8 @@ C__dispatch_L_ua_bg_54
  add SP, #4 ' CALL addrg
  jmp #\@C__dispatch_L_ua_bg_57 ' JUMPV addrg
 C__dispatch_L_ua_bg_56
- mov r22, FP
- sub r22, #-(-28) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-28/4] ' reg <- INDIRU4 addrl4
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r20, #8 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  cmp r22, r20 wcz 
@@ -1112,17 +1050,11 @@ C__dispatch_L_ua_bg_56
  add SP, #4 ' CALL addrg
  jmp #\@C__dispatch_L_ua_bg_61 ' JUMPV addrg
 C__dispatch_L_ua_bg_60
- mov r22, FP
- sub r22, #-(-28) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-28/4] ' reg <- INDIRU4 addrl4
  mov r2, r22
  add r2, #1 ' ADDU4 coni
- mov RI, FP
- sub RI, #-(-24)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r3, PTRB[-24/4] ' reg <- INDIRP4 addrl4
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #16 ' ADDP4 coni
  rdlong r4, r22 ' reg <- INDIRP4 reg
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -1130,13 +1062,9 @@ C__dispatch_L_ua_bg_60
  calld PA,#CALA
  long @C_memcpy
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  adds r22, #12 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-28) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-28/4] ' reg <- INDIRU4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
 C__dispatch_L_ua_bg_61
 C__dispatch_L_ua_bg_57
@@ -1149,9 +1077,7 @@ C__dispatch_L_ua_bg_57
  add SP, #4 ' CALL addrg
  mov r22, r17
  adds r22, #4 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRP4 addrl4
  wrlong r20, r22 ' ASGNU4 reg reg
 C__dispatch_L_ua_bg_18
  mov r22, #0 ' reg <- coni

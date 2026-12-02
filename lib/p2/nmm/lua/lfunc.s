@@ -27,12 +27,8 @@ C_luaF__newC_closure ' <symbol:luaF_newCclosure>
  calld PA,#CALA
  long @C_luaC__newobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r19, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r19, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r22, r19
  adds r22, #6 ' ADDP4 coni
  mov r20, r21 ' CVI, CVU or LOAD
@@ -65,12 +61,8 @@ C_luaF__newL_closure ' <symbol:luaF_newLclosure>
  calld PA,#CALA
  long @C_luaC__newobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r19, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r19, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r22, r19
  adds r22, #12 ' ADDP4 coni
  mov r20, ##0 ' reg <- con
@@ -177,7 +169,7 @@ C_luaF__initupvals_23
 
 
  alignl ' align long
-C_smq8_6af5516a_newupval_L000026 ' <symbol:newupval>
+C_snv4_6b0fa19d_newupval_L000026 ' <symbol:newupval>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -193,12 +185,8 @@ C_smq8_6af5516a_newupval_L000026 ' <symbol:newupval>
  calld PA,#CALA
  long @C_luaC__newobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r17, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r17, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  rdlong r15, r19 ' reg <- INDIRP4 reg
  mov r22, r17
  adds r22, #8 ' ADDP4 coni
@@ -211,20 +199,20 @@ C_smq8_6af5516a_newupval_L000026 ' <symbol:newupval>
  wrlong r19, r22 ' ASGNP4 reg reg
  mov r22, r15 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_smq8_6af5516a_newupval_L000026_28 ' EQU4
+ if_z jmp #\C_snv4_6b0fa19d_newupval_L000026_28 ' EQU4
  mov r22, r15
  adds r22, #16 ' ADDP4 coni
  mov r20, r17
  adds r20, #12 ' ADDP4 coni
  wrlong r20, r22 ' ASGNP4 reg reg
-C_smq8_6af5516a_newupval_L000026_28
+C_snv4_6b0fa19d_newupval_L000026_28
  wrlong r17, r19 ' ASGNP4 reg reg
  mov r22, r23
  adds r22, #44 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  mov r20, r23 ' CVI, CVU or LOAD
  cmp r22, r20 wz
- if_nz jmp #\C_smq8_6af5516a_newupval_L000026_30  ' NEU4
+ if_nz jmp #\C_snv4_6b0fa19d_newupval_L000026_30  ' NEU4
  mov r22, r23
  adds r22, #44 ' ADDP4 coni
  mov r20, r23
@@ -238,9 +226,9 @@ C_smq8_6af5516a_newupval_L000026_28
  rdlong r22, r22 ' reg <- INDIRP4 reg
  adds r22, #136 ' ADDP4 coni
  wrlong r23, r22 ' ASGNP4 reg reg
-C_smq8_6af5516a_newupval_L000026_30
+C_snv4_6b0fa19d_newupval_L000026_30
  mov r0, r17 ' CVI, CVU or LOAD
-' C_smq8_6af5516a_newupval_L000026_27 ' (symbol refcount = 0)
+' C_snv4_6b0fa19d_newupval_L000026_27 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
@@ -288,7 +276,7 @@ C_luaF__findupval_38
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_smq8_6af5516a_newupval_L000026
+ long @C_snv4_6b0fa19d_newupval_L000026
  add SP, #8 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 C_luaF__findupval_32
@@ -297,7 +285,7 @@ C_luaF__findupval_32
 
 
  alignl ' align long
-C_smq81_6af5516a_callclosemethod_L000039 ' <symbol:callclosemethod>
+C_snv41_6b0fa19d_callclosemethod_L000039 ' <symbol:callclosemethod>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -317,13 +305,9 @@ C_smq81_6af5516a_callclosemethod_L000039 ' <symbol:callclosemethod>
  calld PA,#CALA
  long @C_luaT__gettmbyobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r13, r15 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r11, r22 ' reg <- INDIRP4 reg
+ rdlong r11, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r0, r13 ' CVI, CVU or LOAD
  mov r1, r11 ' CVI, CVU or LOAD
  calld PA,#CPYB
@@ -366,7 +350,7 @@ C_smq81_6af5516a_callclosemethod_L000039 ' <symbol:callclosemethod>
  adds r20, #24 ' ADDP4 coni
  wrlong r20, r22 ' ASGNP4 reg reg
  cmps r17,  #0 wz
- if_z jmp #\C_smq81_6af5516a_callclosemethod_L000039_41 ' EQI4
+ if_z jmp #\C_snv41_6b0fa19d_callclosemethod_L000039_41 ' EQI4
  mov r2, #0 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
@@ -375,8 +359,8 @@ C_smq81_6af5516a_callclosemethod_L000039 ' <symbol:callclosemethod>
  calld PA,#CALA
  long @C_luaD__call
  add SP, #8 ' CALL addrg
- jmp #\@C_smq81_6af5516a_callclosemethod_L000039_42 ' JUMPV addrg
-C_smq81_6af5516a_callclosemethod_L000039_41
+ jmp #\@C_snv41_6b0fa19d_callclosemethod_L000039_42 ' JUMPV addrg
+C_snv41_6b0fa19d_callclosemethod_L000039_41
  mov r2, #0 ' reg ARG coni
  mov r3, r15 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
@@ -385,15 +369,15 @@ C_smq81_6af5516a_callclosemethod_L000039_41
  calld PA,#CALA
  long @C_luaD__callnoyield
  add SP, #8 ' CALL addrg
-C_smq81_6af5516a_callclosemethod_L000039_42
-' C_smq81_6af5516a_callclosemethod_L000039_40 ' (symbol refcount = 0)
+C_snv41_6b0fa19d_callclosemethod_L000039_42
+' C_snv41_6b0fa19d_callclosemethod_L000039_40 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_smq82_6af5516a_checkclosemth_L000043 ' <symbol:checkclosemth>
+C_snv42_6b0fa19d_checkclosemth_L000043 ' <symbol:checkclosemth>
  calld PA,#NEWF
  sub SP, #12
  calld PA,#PSHM
@@ -408,17 +392,13 @@ C_smq82_6af5516a_checkclosemth_L000043 ' <symbol:checkclosemth>
  calld PA,#CALA
  long @C_luaT__gettmbyobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  adds r22, #4 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #15 ' BANDI4 coni
  cmps r22,  #0 wz
- if_nz jmp #\C_smq82_6af5516a_checkclosemth_L000043_45 ' NEI4
+ if_nz jmp #\C_snv42_6b0fa19d_checkclosemth_L000043_45 ' NEI4
  mov r22, r21 ' CVI, CVU or LOAD
  mov r20, r23
  adds r20, #20 ' ADDP4 coni
@@ -429,13 +409,9 @@ C_smq82_6af5516a_checkclosemth_L000043 ' <symbol:checkclosemth>
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-16/4] ' ASGNI4 addrl4 reg
  mov r2, ##0 ' reg ARG con
- mov RI, FP
- sub RI, #-(-16)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r22, r23
  adds r22, #20 ' ADDP4 coni
  rdlong r4, r22 ' reg <- INDIRP4 reg
@@ -445,38 +421,30 @@ C_smq82_6af5516a_checkclosemth_L000043 ' <symbol:checkclosemth>
  calld PA,#CALA
  long @C_luaG__findlocal
  add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  cmp r22,  #0 wz
- if_nz jmp #\C_smq82_6af5516a_checkclosemth_L000043_47  ' NEU4
- mov RI, ##@C_smq82_6af5516a_checkclosemth_L000043_49_L000050
- mov BC, FP
- sub BC, #-(-12)
- wrlong RI, BC ' ASGNP4 addrli addrg
-C_smq82_6af5516a_checkclosemth_L000043_47
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov r3, ##@C_smq82_6af5516a_checkclosemth_L000043_51_L000052 ' reg ARG ADDRG
+ if_nz jmp #\C_snv42_6b0fa19d_checkclosemth_L000043_47  ' NEU4
+ mov RI, ##@C_snv42_6b0fa19d_checkclosemth_L000043_49_L000050
+ wrlong RI, PTRB[-12/4] ' ASGNP4 addrl4 addrg
+C_snv42_6b0fa19d_checkclosemth_L000043_47
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRP4 addrl4
+ mov r3, ##@C_snv42_6b0fa19d_checkclosemth_L000043_51_L000052 ' reg ARG ADDRG
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C_luaG__runerror
  add SP, #8 ' CALL addrg
-C_smq82_6af5516a_checkclosemth_L000043_45
-' C_smq82_6af5516a_checkclosemth_L000043_44 ' (symbol refcount = 0)
+C_snv42_6b0fa19d_checkclosemth_L000043_45
+' C_snv42_6b0fa19d_checkclosemth_L000043_44 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_smq85_6af5516a_prepcallclosemth_L000053 ' <symbol:prepcallclosemth>
+C_snv45_6b0fa19d_prepcallclosemth_L000053 ' <symbol:prepcallclosemth>
  calld PA,#NEWF
  sub SP, #8
  calld PA,#PSHM
@@ -485,26 +453,20 @@ C_smq85_6af5516a_prepcallclosemth_L000053 ' <symbol:prepcallclosemth>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r21, RI ' ASGNP4 addrli reg
+ wrlong r21, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, ##-1 ' reg <- con
  cmps r19, r22 wz
- if_nz jmp #\C_smq85_6af5516a_prepcallclosemth_L000053_55 ' NEI4
+ if_nz jmp #\C_snv45_6b0fa19d_prepcallclosemth_L000053_55 ' NEI4
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
  adds r22, #44 ' ADDP4 coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
- jmp #\@C_smq85_6af5516a_prepcallclosemth_L000053_56 ' JUMPV addrg
-C_smq85_6af5516a_prepcallclosemth_L000053_55
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
+ jmp #\@C_snv45_6b0fa19d_prepcallclosemth_L000053_56 ' JUMPV addrg
+C_snv45_6b0fa19d_prepcallclosemth_L000053_55
  mov r22, r21
  adds r22, #8 ' ADDP4 coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
@@ -513,21 +475,17 @@ C_smq85_6af5516a_prepcallclosemth_L000053_55
  calld PA,#CALA
  long @C_luaD__seterrorobj
  add SP, #8 ' CALL addrg
-C_smq85_6af5516a_prepcallclosemth_L000053_56
+C_snv45_6b0fa19d_prepcallclosemth_L000053_56
  mov r2, r17 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- sub RI, #-(-8)
- rdlong r4, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-12/4] ' reg <- INDIRP4 addrl4
+ rdlong r4, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r5, r23 ' CVI, CVU or LOAD
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_smq81_6af5516a_callclosemethod_L000039
+ long @C_snv41_6b0fa19d_callclosemethod_L000039
  add SP, #12 ' CALL addrg
-' C_smq85_6af5516a_prepcallclosemth_L000053_54 ' (symbol refcount = 0)
+' C_snv45_6b0fa19d_prepcallclosemth_L000053_54 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #8 ' framesize
  calld PA,#RETF
@@ -558,7 +516,7 @@ C_luaF__newtbcupval_58
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_smq82_6af5516a_checkclosemth_L000043
+ long @C_snv42_6b0fa19d_checkclosemth_L000043
  add SP, #4 ' CALL addrg
  jmp #\@C_luaF__newtbcupval_62 ' JUMPV addrg
 C_luaF__newtbcupval_61
@@ -738,7 +696,7 @@ C_luaF__closeupval_77
 
 
  alignl ' align long
-C_smq86_6af5516a_poptbclist_L000078 ' <symbol:poptbclist>
+C_snv46_6b0fa19d_poptbclist_L000078 ' <symbol:poptbclist>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r22, r2
@@ -749,27 +707,27 @@ C_smq86_6af5516a_poptbclist_L000078 ' <symbol:poptbclist>
  rdword r22, r22 ' reg <- CVUI4 INDIRU2 reg
  shl r22, #3 ' LSHI4 coni
  subs r23, r22 ' SUBI/P (1)
- jmp #\@C_smq86_6af5516a_poptbclist_L000078_81 ' JUMPV addrg
-C_smq86_6af5516a_poptbclist_L000078_80
+ jmp #\@C_snv46_6b0fa19d_poptbclist_L000078_81 ' JUMPV addrg
+C_snv46_6b0fa19d_poptbclist_L000078_80
  mov r22, ##-524280 ' reg <- con
  adds r23, r22 ' ADDI/P (1)
-C_smq86_6af5516a_poptbclist_L000078_81
+C_snv46_6b0fa19d_poptbclist_L000078_81
  mov r22, r23 ' CVI, CVU or LOAD
  mov r20, r2
  adds r20, #28 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  cmp r22, r20 wcz 
- if_be jmp #\C_smq86_6af5516a_poptbclist_L000078_83 ' LEU4
+ if_be jmp #\C_snv46_6b0fa19d_poptbclist_L000078_83 ' LEU4
  mov r22, r23
  adds r22, #6 ' ADDP4 coni
  rdword r22, r22 ' reg <- CVUI4 INDIRU2 reg
  cmps r22,  #0 wz
- if_z jmp #\C_smq86_6af5516a_poptbclist_L000078_80 ' EQI4
-C_smq86_6af5516a_poptbclist_L000078_83
+ if_z jmp #\C_snv46_6b0fa19d_poptbclist_L000078_80 ' EQI4
+C_snv46_6b0fa19d_poptbclist_L000078_83
  mov r22, r2
  adds r22, #36 ' ADDP4 coni
  wrlong r23, r22 ' ASGNP4 reg reg
-' C_smq86_6af5516a_poptbclist_L000078_79 ' (symbol refcount = 0)
+' C_snv46_6b0fa19d_poptbclist_L000078_79 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -806,7 +764,7 @@ C_luaF__close_85
  mov r2, r23 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_smq86_6af5516a_poptbclist_L000078 ' CALL addrg
+ long @C_snv46_6b0fa19d_poptbclist_L000078 ' CALL addrg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
  mov r4, r13 ' CVI, CVU or LOAD
@@ -814,7 +772,7 @@ C_luaF__close_85
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_smq85_6af5516a_prepcallclosemth_L000053
+ long @C_snv45_6b0fa19d_prepcallclosemth_L000053
  add SP, #12 ' CALL addrg
  mov r22, r23
  adds r22, #28 ' ADDP4 coni
@@ -851,12 +809,8 @@ C_luaF__newproto ' <symbol:luaF_newproto>
  calld PA,#CALA
  long @C_luaC__newobj
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r21, r22 ' reg <- INDIRP4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r21, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r22, r21
  adds r22, #48 ' ADDP4 coni
  mov r20, ##0 ' reg <- con
@@ -1183,7 +1137,7 @@ C_luaF__getlocalname_90
 DAT ' const data segment
 
  alignl ' align long
-C_smq82_6af5516a_checkclosemth_L000043_51_L000052 ' <symbol:51>
+C_snv42_6b0fa19d_checkclosemth_L000043_51_L000052 ' <symbol:51>
  byte 118
  byte 97
  byte 114
@@ -1225,7 +1179,7 @@ C_smq82_6af5516a_checkclosemth_L000043_51_L000052 ' <symbol:51>
  byte 0
 
  alignl ' align long
-C_smq82_6af5516a_checkclosemth_L000043_49_L000050 ' <symbol:49>
+C_snv42_6b0fa19d_checkclosemth_L000043_49_L000050 ' <symbol:49>
  byte 63
  byte 0
 

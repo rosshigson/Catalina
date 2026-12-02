@@ -7,7 +7,7 @@
  */
 #ifdef __CATALINA_P2
 
-unsigned long nmmd_array[] = {
+static unsigned long nmmd_array[] = {
 
 #include "nmmd.inc"
 

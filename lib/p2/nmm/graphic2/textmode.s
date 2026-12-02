@@ -18,8 +18,9 @@ C_g_textmode ' <symbol:g_textmode>
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov r15, FP
- sub r15, #-(-20) ' reg <- addrli
+ mov r15, ##-20
+ adds r15, FP
+ ' reg <- addrl
  wrlong r23, ##@C_G__V_A_R_+8 ' ASGNI4 addrg reg
  wrlong r23, ##@C_G__V_A_R_+12 ' ASGNI4 addrg reg
  wrlong r19, ##@C_G__V_A_R_+16 ' ASGNI4 addrg reg
@@ -37,8 +38,9 @@ C_g_textmode ' <symbol:g_textmode>
  adds r15, #4 ' ADDP4 coni
  wrlong r19, r22 ' ASGNI4 reg reg
  wrlong r17, r15 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
+ mov r22, ##-20
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #13 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

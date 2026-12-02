@@ -15,13 +15,15 @@ C_g_copy ' <symbol:g_copy>
  calld PA,#PSHM
  long $e00000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov r21, FP
- sub r21, #-(-36) ' reg <- addrli
+ mov r21, ##-36
+ adds r21, FP
+ ' reg <- addrl
  mov r22, ##@C_G__V_A_R_+32
  rdlong r22, r22 ' reg <- INDIRP4 addrg
  wrlong r22, r21 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #17 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

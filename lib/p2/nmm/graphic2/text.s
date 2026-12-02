@@ -17,8 +17,9 @@ C_g_text ' <symbol:g_text>
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- mov r17, FP
- sub r17, #-(-36) ' reg <- addrli
+ mov r17, ##-36
+ adds r17, FP
+ ' reg <- addrl
  mov r22, r17 ' CVI, CVU or LOAD
  mov r17, r22
  adds r17, #4 ' ADDP4 coni
@@ -52,8 +53,9 @@ C_g_text ' <symbol:g_text>
  calld PA,#CALA
  long @C_g_justify
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #11 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

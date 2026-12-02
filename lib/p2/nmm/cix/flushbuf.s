@@ -7,18 +7,18 @@ DAT ' code segment
 '
 
  alignl ' align long
-C_savs_6af551c0_do_write_L000003 ' <symbol:do_write>
+C_sis4_6b0fa209_do_write_L000003 ' <symbol:do_write>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea8000 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- jmp #\@C_savs_6af551c0_do_write_L000003_6 ' JUMPV addrg
-C_savs_6af551c0_do_write_L000003_5
+ jmp #\@C_sis4_6b0fa209_do_write_L000003_6 ' JUMPV addrg
+C_sis4_6b0fa209_do_write_L000003_5
  subs r19, r17 ' SUBI/P (1)
  adds r21, r17 ' ADDI/P (2)
-C_savs_6af551c0_do_write_L000003_6
+C_sis4_6b0fa209_do_write_L000003_6
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov r4, r23 ' CVI, CVU or LOAD
@@ -29,25 +29,25 @@ C_savs_6af551c0_do_write_L000003_6
  add SP, #8 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
  cmps r0,  #0 wcz
- if_be jmp #\C_savs_6af551c0_do_write_L000003_8 ' LEI4
+ if_be jmp #\C_sis4_6b0fa209_do_write_L000003_8 ' LEI4
  cmps r17, r19 wcz
- if_b jmp #\C_savs_6af551c0_do_write_L000003_5 ' LTI4
-C_savs_6af551c0_do_write_L000003_8
+ if_b jmp #\C_sis4_6b0fa209_do_write_L000003_5 ' LTI4
+C_sis4_6b0fa209_do_write_L000003_8
  cmps r17,  #0 wcz
- if_be jmp #\C_savs_6af551c0_do_write_L000003_10 ' LEI4
+ if_be jmp #\C_sis4_6b0fa209_do_write_L000003_10 ' LEI4
  mov r15, #1 ' reg <- coni
- jmp #\@C_savs_6af551c0_do_write_L000003_11 ' JUMPV addrg
-C_savs_6af551c0_do_write_L000003_10
+ jmp #\@C_sis4_6b0fa209_do_write_L000003_11 ' JUMPV addrg
+C_sis4_6b0fa209_do_write_L000003_10
  mov r15, #0 ' reg <- coni
-C_savs_6af551c0_do_write_L000003_11
+C_sis4_6b0fa209_do_write_L000003_11
  mov r0, r15 ' CVI, CVU or LOAD
-' C_savs_6af551c0_do_write_L000003_4 ' (symbol refcount = 0)
+' C_sis4_6b0fa209_do_write_L000003_4 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_savs1_6af551c0_get_buf_L000012 ' <symbol:get_buf>
+C_sis41_6b0fa209_get_buf_L000012 ' <symbol:get_buf>
  calld PA,#NEWF
  calld PA,#PSHM
  long $400000 ' save registers
@@ -56,7 +56,7 @@ C_savs1_6af551c0_get_buf_L000012 ' <symbol:get_buf>
  calld PA,#CALA
  long @C_malloc ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
-' C_savs1_6af551c0_get_buf_L000012_13 ' (symbol refcount = 0)
+' C_sis41_6b0fa209_get_buf_L000012_13 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -140,7 +140,7 @@ C___flushbuf_19
  if_z jmp #\C___flushbuf_25 ' EQI4
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
- long @C_savs1_6af551c0_get_buf_L000012 ' CALL addrg
+ long @C_sis41_6b0fa209_get_buf_L000012 ' CALL addrg
  mov r20, r21
  adds r20, #16 ' ADDP4 coni
  wrlong r0, r20 ' ASGNP4 reg reg
@@ -169,7 +169,7 @@ C___flushbuf_28
 C___flushbuf_25
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
- long @C_savs1_6af551c0_get_buf_L000012 ' CALL addrg
+ long @C_sis41_6b0fa209_get_buf_L000012 ' CALL addrg
  mov r20, r21
  adds r20, #16 ' ADDP4 coni
  wrlong r0, r20 ' ASGNP4 reg reg
@@ -222,9 +222,7 @@ C___flushbuf_21
  cmps r22,  #0 wz
  if_z jmp #\C___flushbuf_34 ' EQI4
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
  mov r22, #0 ' reg <- coni
  wrlong r22, r21 ' ASGNI4 reg reg
  mov r22, r21
@@ -308,9 +306,7 @@ C___flushbuf_34
 C___flushbuf_46
  rdlong r22, r21 ' reg <- INDIRI4 reg
  neg r22, r22 ' NEGI4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r21
  adds r22, #20 ' ADDP4 coni
  mov r20, r21
@@ -348,9 +344,7 @@ C___flushbuf_46
  jmp #\@C___flushbuf_14 ' JUMPV addrg
 C___flushbuf_49
 C___flushbuf_47
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r22, r21
  adds r22, #16 ' ADDP4 coni
  rdlong r3, r22 ' reg <- INDIRP4 reg
@@ -360,7 +354,7 @@ C___flushbuf_47
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_savs_6af551c0_do_write_L000003
+ long @C_sis4_6b0fa209_do_write_L000003
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
  if_nz jmp #\C___flushbuf_43 ' NEI4
@@ -379,9 +373,7 @@ C___flushbuf_42
  adds r20, #16 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRP4 reg
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r21
  adds r22, #12 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
@@ -394,9 +386,7 @@ C___flushbuf_42
  rdlong r20, r20 ' reg <- INDIRP4 reg
  adds r20, #1 ' ADDP4 coni
  wrlong r20, r22 ' ASGNP4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wcz
  if_be jmp #\C___flushbuf_53 ' LEI4
  mov r22, r21
@@ -428,9 +418,7 @@ C___flushbuf_42
  jmp #\@C___flushbuf_14 ' JUMPV addrg
 C___flushbuf_57
 C___flushbuf_55
- mov RI, FP
- sub RI, #-(-8)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r22, r21
  adds r22, #16 ' ADDP4 coni
  rdlong r3, r22 ' reg <- INDIRP4 reg
@@ -440,7 +428,7 @@ C___flushbuf_55
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_savs_6af551c0_do_write_L000003
+ long @C_sis4_6b0fa209_do_write_L000003
  add SP, #8 ' CALL addrg
  cmps r0,  #0 wz
  if_nz jmp #\C___flushbuf_59 ' NEI4

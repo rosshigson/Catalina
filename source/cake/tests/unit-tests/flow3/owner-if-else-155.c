@@ -1,17 +1,17 @@
 #pragma safety enable
 
 
-void* _Owner _Uninitialized malloc(unsigned size);
+_Uninitialized void* _Nonnull _Owner malloc(unsigned size);
 void free(void* _Owner ptr);
 
 struct X {
-    char* _Owner name;
+    char* _Nonnull _Owner name;
 };
 
-struct X* _Owner _Opt F(int i)
+_Uninitialized struct X* _Owner F(int i)
 {
 
-    struct X* _Owner _Opt p1 = 0;
+    struct X* _Owner p1 = 0;
     try
     {
         if (i == 1)
@@ -24,7 +24,7 @@ struct X* _Owner _Opt F(int i)
         {
             p1 = malloc(sizeof * p1); // sizeof operand unevaluated: no null deref
         }
-    }
+    }//lint 105
     catch
     {
     }

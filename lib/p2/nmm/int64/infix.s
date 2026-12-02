@@ -12,15 +12,12 @@ DAT ' code segment
 C__int64 ' <symbol:_int64>
  calld PA,#NEWF
  sub SP, #8
- mov RI, FP
- sub RI, #-(-8)
- wrlong r3, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r2, RI ' ASGNU4 addrli reg
+ wrlong r3, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ wrlong r2, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__int64_2 ' (symbol refcount = 0)
@@ -44,16 +41,13 @@ C__int32_9
  mov r23, #0 ' reg <- coni
 C__int32_10
  mov r22, r23 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r2 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r0, r3 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__int32_5 ' (symbol refcount = 0)
@@ -71,15 +65,12 @@ C__uint32 ' <symbol:_uint32>
  calld PA,#PSHM
  long $400000 ' save registers
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r2, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ wrlong r2, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r0, r3 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__uint32_11 ' (symbol refcount = 0)
@@ -117,15 +108,12 @@ C__add64_19
  add r22, r20 ' ADDU (1)
  mov r20, r21 ' CVI, CVU or LOAD
  add r22, r20 ' ADDU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r23, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ wrlong r23, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__add64_14 ' (symbol refcount = 0)
@@ -160,18 +148,15 @@ C__sub64_25
  sub r22, r20 ' SUBU (1)
  mov r20, r23 ' CVI, CVU or LOAD
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  rdlong r22, r3 ' reg <- INDIRU4 reg
  rdlong r20, r2 ' reg <- INDIRU4 reg
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__sub64_20 ' (symbol refcount = 0)
@@ -191,15 +176,17 @@ C__mul64 ' <symbol:_mul64>
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r19 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r2, FP
  sub r2, #-(-20) ' reg ARG ADDRLi
- mov r0, FP
- sub r0, #-(-28) ' reg <- addrli
+ mov r0, ##-28
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r21 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -213,8 +200,9 @@ C__mul64 ' <symbol:_mul64>
  long @C_jsll_mul
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__mul64_26 ' (symbol refcount = 0)
@@ -244,8 +232,9 @@ C__mul32 ' <symbol:_mul32>
  long @C_jsll_mul32
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__mul32_28 ' (symbol refcount = 0)
@@ -275,8 +264,9 @@ C__div64 ' <symbol:_div64>
  long @C_jsll_div
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__div64_30 ' (symbol refcount = 0)
@@ -306,8 +296,9 @@ C__mod64 ' <symbol:_mod64>
  long @C_jsll_mod
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__mod64_32 ' (symbol refcount = 0)
@@ -326,12 +317,8 @@ C__neg64 ' <symbol:_neg64>
  long $c00000 ' save registers
  rdlong r22, r2 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
  cmp r22,  #0 wz
  if_z jmp #\C__neg64_38 ' EQU4
  mov r23, #1 ' reg <- coni
@@ -344,12 +331,11 @@ C__neg64_39
  rdlong r22, r22 ' reg <- INDIRU4 reg
  neg r22, r22 ' NEGI4
  subs r22, r23 ' SUBI/P (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r0, r3 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__neg64_34 ' (symbol refcount = 0)
@@ -369,9 +355,7 @@ C__and64 ' <symbol:_and64>
  rdlong r22, r3 ' reg <- INDIRU4 reg
  rdlong r20, r2 ' reg <- INDIRU4 reg
  and r22, r20 ' BANDI/U (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r3
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -379,12 +363,11 @@ C__and64 ' <symbol:_and64>
  adds r20, #4 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  and r22, r20 ' BANDI/U (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__and64_40 ' (symbol refcount = 0)
@@ -404,9 +387,7 @@ C__or64 ' <symbol:_or64>
  rdlong r22, r3 ' reg <- INDIRU4 reg
  rdlong r20, r2 ' reg <- INDIRU4 reg
  or r22, r20 ' BORI/U (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r3
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -414,12 +395,11 @@ C__or64 ' <symbol:_or64>
  adds r20, #4 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  or r22, r20 ' BORI/U (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__or64_43 ' (symbol refcount = 0)
@@ -439,9 +419,7 @@ C__xor64 ' <symbol:_xor64>
  rdlong r22, r3 ' reg <- INDIRU4 reg
  rdlong r20, r2 ' reg <- INDIRU4 reg
  xor r22, r20 ' BXORI/U (1)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r3
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
@@ -449,12 +427,11 @@ C__xor64 ' <symbol:_xor64>
  adds r20, #4 ' ADDP4 coni
  rdlong r20, r20 ' reg <- INDIRU4 reg
  xor r22, r20 ' BXORI/U (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__xor64_46 ' (symbol refcount = 0)
@@ -473,19 +450,16 @@ C__not64 ' <symbol:_not64>
  long $400000 ' save registers
  rdlong r22, r2 ' reg <- INDIRU4 reg
  xor r22, all_1s ' BCOMU4
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r2
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRU4 reg
  xor r22, all_1s ' BCOMU4
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r0, r3 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__not64_49 ' (symbol refcount = 0)
@@ -511,44 +485,33 @@ C__shl32 ' <symbol:_shl32>
  mov RI, r3
  shl RI, r22
  mov r22, RI ' SHLI/U (2)
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #32 ' reg <- coni
  sub r22, r2 ' SUBU (1)
  mov RI, r3
  shr RI, r22
  mov r22, RI ' RSHU (2)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  jmp #\@C__shl32_55 ' JUMPV addrg
 C__shl32_56
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, r2
  and r22, #31 ' BANDU4 coni
  mov RI, r3
  shl RI, r22
  mov r22, RI ' SHLI/U (2)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  jmp #\@C__shl32_55 ' JUMPV addrg
 C__shl32_54
- mov RI, FP
- sub RI, #-(-12)
- wrlong r3, RI ' ASGNU4 addrli reg
+ wrlong r3, PTRB[-12/4] ' ASGNU4 addrl4 reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
 C__shl32_55
  mov r0, r4 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__shl32_52 ' (symbol refcount = 0)
@@ -571,8 +534,9 @@ C__shl64 ' <symbol:_shl64>
  mov r22, r19 ' CVI, CVU or LOAD
  mov r2, r22 ' CVUI
  and r2, cviu_m1 ' zero extend
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r21 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -586,8 +550,9 @@ C__shl64 ' <symbol:_shl64>
  long @C_jsll_shl
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__shl64_61 ' (symbol refcount = 0)
@@ -610,8 +575,9 @@ C__lsr64 ' <symbol:_lsr64>
  mov r22, r19 ' CVI, CVU or LOAD
  mov r2, r22 ' CVUI
  and r2, cviu_m1 ' zero extend
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r21 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -625,8 +591,9 @@ C__lsr64 ' <symbol:_lsr64>
  long @C_jsll_ushr
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__lsr64_63 ' (symbol refcount = 0)
@@ -649,8 +616,9 @@ C__asr64 ' <symbol:_asr64>
  mov r22, r19 ' CVI, CVU or LOAD
  mov r2, r22 ' CVUI
  and r2, cviu_m1 ' zero extend
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r21 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -664,8 +632,9 @@ C__asr64 ' <symbol:_asr64>
  long @C_jsll_shr
  add SP, #8 ' CALL addrg
  mov r0, r23 ' CVI, CVU or LOAD
- mov r1, FP
- sub r1, #-(-12) ' reg <- addrli
+ mov r1, ##-12
+ adds r1, FP
+ ' reg <- addrl
  calld PA,#CPYB
  long 8 ' ASGNB
 ' C__asr64_65 ' (symbol refcount = 0)

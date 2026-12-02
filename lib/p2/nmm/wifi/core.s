@@ -215,12 +215,8 @@ C_wifi_timed_rx_17
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
  long @C_s_rx ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 C_wifi_timed_rx_15
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -239,10 +235,11 @@ C_wifi_R_ead_V_alue ' <symbol:wifi_Read_Value>
  mov r21, r2 ' reg var <- reg arg
  mov r19, #0 ' reg <- coni
  mov r17, #0 ' reg <- coni
- mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-272)
- wrlong r22, RI ' ASGNU4 addrli reg
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
+ mov r20, #0 ' reg <- coni
+ wrlong r20, r22 ' ASGNU4 reg reg
  jmp #\@C_wifi_R_ead_V_alue_23 ' JUMPV addrg
 C_wifi_R_ead_V_alue_22
  mov r2, ##1000 ' reg ARG con
@@ -275,15 +272,17 @@ C_wifi_R_ead_V_alue_30
  mov r22, r17 ' CVI, CVU or LOAD
  mov r17, r22
  adds r17, #1 ' ADDI4 coni
- mov r20, FP
- sub r20, #-(-264) ' reg <- addrli
+ mov r20, ##-264
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, r19 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
  jmp #\@C_wifi_R_ead_V_alue_33 ' JUMPV addrg
 C_wifi_R_ead_V_alue_32
- mov r22, FP
- sub r22, #-(-264) ' reg <- addrli
+ mov r22, ##-264
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r17 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -300,16 +299,18 @@ C_wifi_R_ead_V_alue_32
  calld PA,#CALA
  long @C_isscanf
  add SP, #12 ' CALL addrg
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #83 wz
  if_nz jmp #\C_wifi_R_ead_V_alue_38 ' NEI4
  mov r0, #0 ' reg <- coni
  jmp #\@C_wifi_R_ead_V_alue_21 ' JUMPV addrg
 C_wifi_R_ead_V_alue_38
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #69 wz
  if_nz jmp #\C_wifi_R_ead_V_alue_40 ' NEI4
@@ -325,13 +326,15 @@ C_wifi_R_ead_V_alue_38
  add SP, #8 ' CALL addrg
  cmps r0,  #1 wz
  if_nz jmp #\C_wifi_R_ead_V_alue_42 ' NEI4
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  cmp r22,  #14 wcz 
  if_a jmp #\C_wifi_R_ead_V_alue_42 ' GTU4
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  mov r0, r22 ' CVI, CVU or LOAD
  jmp #\@C_wifi_R_ead_V_alue_21 ' JUMPV addrg
@@ -396,15 +399,17 @@ C_wifi_R_ead_C_ode_56
  mov r22, r19 ' CVI, CVU or LOAD
  mov r19, r22
  adds r19, #1 ' ADDI4 coni
- mov r20, FP
- sub r20, #-(-264) ' reg <- addrli
+ mov r20, ##-264
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, r21 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
  jmp #\@C_wifi_R_ead_C_ode_59 ' JUMPV addrg
 C_wifi_R_ead_C_ode_58
- mov r22, FP
- sub r22, #-(-264) ' reg <- addrli
+ mov r22, ##-264
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r19 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -422,8 +427,9 @@ C_wifi_R_ead_C_ode_58
  long @C_isscanf
  add SP, #12 ' CALL addrg
  mov r19, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #83 wz
  if_nz jmp #\C_wifi_R_ead_C_ode_64 ' NEI4
@@ -432,8 +438,9 @@ C_wifi_R_ead_C_ode_58
  mov r0, #0 ' reg <- coni
  jmp #\@C_wifi_R_ead_C_ode_47 ' JUMPV addrg
 C_wifi_R_ead_C_ode_64
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #69 wz
  if_nz jmp #\C_wifi_R_ead_C_ode_66 ' NEI4
@@ -472,10 +479,11 @@ C_wifi_R_ead_I_d ' <symbol:wifi_Read_Id>
  mov r21, r2 ' reg var <- reg arg
  mov r19, #0 ' reg <- coni
  mov r17, #0 ' reg <- coni
- mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-272)
- wrlong r22, RI ' ASGNU4 addrli reg
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
+ mov r20, #0 ' reg <- coni
+ wrlong r20, r22 ' ASGNU4 reg reg
  jmp #\@C_wifi_R_ead_I_d_72 ' JUMPV addrg
 C_wifi_R_ead_I_d_71
  mov r2, r21 ' CVI, CVU or LOAD
@@ -508,15 +516,17 @@ C_wifi_R_ead_I_d_79
  mov r22, r17 ' CVI, CVU or LOAD
  mov r17, r22
  adds r17, #1 ' ADDI4 coni
- mov r20, FP
- sub r20, #-(-264) ' reg <- addrli
+ mov r20, ##-264
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, r19 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
  jmp #\@C_wifi_R_ead_I_d_82 ' JUMPV addrg
 C_wifi_R_ead_I_d_81
- mov r22, FP
- sub r22, #-(-264) ' reg <- addrli
+ mov r22, ##-264
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r17 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -535,38 +545,44 @@ C_wifi_R_ead_I_d_81
  long @C_isscanf
  add SP, #12 ' CALL addrg
  mov r17, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #83 wz
  if_nz jmp #\C_wifi_R_ead_I_d_85 ' NEI4
  cmps r17,  #2 wz
  if_nz jmp #\C_wifi_R_ead_I_d_85 ' NEI4
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  wrlong r22, r23 ' ASGNI4 reg reg
  mov r0, #0 ' reg <- coni
  jmp #\@C_wifi_R_ead_I_d_70 ' JUMPV addrg
 C_wifi_R_ead_I_d_85
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #69 wz
  if_nz jmp #\C_wifi_R_ead_I_d_87 ' NEI4
  cmps r17,  #2 wz
  if_nz jmp #\C_wifi_R_ead_I_d_87 ' NEI4
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  cmp r22,  #14 wcz 
  if_a jmp #\C_wifi_R_ead_I_d_89 ' GTU4
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  wrlong r22, r23 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-272) ' reg <- addrli
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
  rdlong r22, r22 ' reg <- INDIRU4 reg
  mov r0, r22 ' CVI, CVU or LOAD
  jmp #\@C_wifi_R_ead_I_d_70 ' JUMPV addrg
@@ -910,9 +926,7 @@ C_wifi_I_N_I_T_ ' <symbol:wifi_INIT>
  rdlong r22, r22 ' reg <- INDIRI4 addrg
  cmps r22,  #0 wz
  if_nz jmp #\C_wifi_I_N_I_T__139 ' NEI4
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRI4 addrf4
  wrlong r22, ##@C_wifi_pin_di ' ASGNI4 addrg reg
  wrlong r23, ##@C_wifi_pin_do ' ASGNI4 addrg reg
  wrlong r21, ##@C_wifi_pin_brk ' ASGNI4 addrg reg

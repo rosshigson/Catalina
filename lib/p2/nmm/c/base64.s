@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_sni4_6af5517b_cb64_L000003 ' <symbol:cb64>
+C_smhc_6b0fa1b5_cb64_L000003 ' <symbol:cb64>
  byte 65
  byte 66
  byte 67
@@ -79,7 +79,7 @@ C_sni4_6af5517b_cb64_L000003 ' <symbol:cb64>
  byte 0
 
  alignl ' align long
-C_sni41_6af5517b_cd64_L000004 ' <symbol:cd64>
+C_smhc1_6b0fa1b5_cd64_L000004 ' <symbol:cd64>
  byte 124
  byte 36
  byte 36
@@ -167,12 +167,12 @@ C_sni41_6af5517b_cd64_L000004 ' <symbol:cd64>
 DAT ' code segment
 
  alignl ' align long
-C_sni42_6af5517b_encodeblock_L000005 ' <symbol:encodeblock>
+C_smhc2_6b0fa1b5_encodeblock_L000005 ' <symbol:encodeblock>
  calld PA,#PSHM
  long $f50000 ' save registers
  rdbyte r22, r4 ' reg <- CVUI4 INDIRU1 reg
  sar r22, #2 ' RSHI4 coni
- mov r20, ##@C_sni4_6af5517b_cb64_L000003 ' reg <- addrg
+ mov r20, ##@C_smhc_6b0fa1b5_cb64_L000003 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdbyte r22, r22 ' reg <- INDIRU1 reg
  wrbyte r22, r3 ' ASGNU1 reg reg
@@ -190,12 +190,12 @@ C_sni42_6af5517b_encodeblock_L000005 ' <symbol:encodeblock>
  sar RI, r22
  mov r22, RI ' RSHI (2)
  or r22, r18 ' BORI/U (2)
- mov r18, ##@C_sni4_6af5517b_cb64_L000003 ' reg <- addrg
+ mov r18, ##@C_smhc_6b0fa1b5_cb64_L000003 ' reg <- addrg
  adds r22, r18 ' ADDI/P (1)
  rdbyte r22, r22 ' reg <- INDIRU1 reg
  wrbyte r22, r20 ' ASGNU1 reg reg
  cmps r2,  #1 wcz
- if_be jmp #\C_sni42_6af5517b_encodeblock_L000005_8 ' LEI4
+ if_be jmp #\C_smhc2_6b0fa1b5_encodeblock_L000005_8 ' LEI4
  mov r22, r4
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
@@ -207,35 +207,35 @@ C_sni42_6af5517b_encodeblock_L000005 ' <symbol:encodeblock>
  and r20, #192 ' BANDI4 coni
  sar r20, #6 ' RSHI4 coni
  or r22, r20 ' BORI/U (1)
- mov r20, ##@C_sni4_6af5517b_cb64_L000003 ' reg <- addrg
+ mov r20, ##@C_smhc_6b0fa1b5_cb64_L000003 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdbyte r23, r22 ' reg <- CVUI4 INDIRU1 reg
- jmp #\@C_sni42_6af5517b_encodeblock_L000005_9 ' JUMPV addrg
-C_sni42_6af5517b_encodeblock_L000005_8
+ jmp #\@C_smhc2_6b0fa1b5_encodeblock_L000005_9 ' JUMPV addrg
+C_smhc2_6b0fa1b5_encodeblock_L000005_8
  mov r23, #61 ' reg <- coni
-C_sni42_6af5517b_encodeblock_L000005_9
+C_smhc2_6b0fa1b5_encodeblock_L000005_9
  mov r22, r3
  adds r22, #2 ' ADDP4 coni
  mov r20, r23 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
  cmps r2,  #2 wcz
- if_be jmp #\C_sni42_6af5517b_encodeblock_L000005_11 ' LEI4
+ if_be jmp #\C_smhc2_6b0fa1b5_encodeblock_L000005_11 ' LEI4
  mov r22, r4
  adds r22, #2 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  and r22, #63 ' BANDI4 coni
- mov r20, ##@C_sni4_6af5517b_cb64_L000003 ' reg <- addrg
+ mov r20, ##@C_smhc_6b0fa1b5_cb64_L000003 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdbyte r21, r22 ' reg <- CVUI4 INDIRU1 reg
- jmp #\@C_sni42_6af5517b_encodeblock_L000005_12 ' JUMPV addrg
-C_sni42_6af5517b_encodeblock_L000005_11
+ jmp #\@C_smhc2_6b0fa1b5_encodeblock_L000005_12 ' JUMPV addrg
+C_smhc2_6b0fa1b5_encodeblock_L000005_11
  mov r21, #61 ' reg <- coni
-C_sni42_6af5517b_encodeblock_L000005_12
+C_smhc2_6b0fa1b5_encodeblock_L000005_12
  mov r22, r3
  adds r22, #3 ' ADDP4 coni
  mov r20, r21 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
-' C_sni42_6af5517b_encodeblock_L000005_6 ' (symbol refcount = 0)
+' C_smhc2_6b0fa1b5_encodeblock_L000005_6 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -266,24 +266,19 @@ C_encode_buff_14
 C_encode_buff_16
 C_encode_buff_15
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
+ wrbyte r22, PTRB[-12]   ' ASGNU1 addrl1 reg
  jmp #\@C_encode_buff_19 ' JUMPV addrg
 C_encode_buff_18
  mov r22, #0 ' reg <- coni
  mov r9, r22 ' CVI, CVU or LOAD
  mov r15, r22 ' CVI, CVU or LOAD
 C_encode_buff_21
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r15 ' ADDI/P (2)
- mov r20, FP
- add r20, #8 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r20, r13 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -292,8 +287,9 @@ C_encode_buff_21
  adds r9, #1 ' ADDI4 coni
  jmp #\@C_encode_buff_26 ' JUMPV addrg
 C_encode_buff_25
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r15 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -313,7 +309,7 @@ C_encode_buff_26
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sni42_6af5517b_encodeblock_L000005
+ long @C_smhc2_6b0fa1b5_encodeblock_L000005
  add SP, #8 ' CALL addrg
  mov r15, #0 ' reg <- coni
 C_encode_buff_29
@@ -321,8 +317,9 @@ C_encode_buff_29
  if_ae jmp #\C_encode_buff_33 ' GEI4
  mov r22, r11 ' ADDI/P
  adds r22, r21 ' ADDI/P (3)
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
+ mov r20, ##-12
+ adds r20, FP
+ ' reg <- addrl
  adds r20, r15 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -370,7 +367,7 @@ C_encode_buff_19
 
 
  alignl ' align long
-C_sni43_6af5517b_decodeblock_L000040 ' <symbol:decodeblock>
+C_smhc3_6b0fa1b5_decodeblock_L000040 ' <symbol:decodeblock>
  calld PA,#PSHM
  long $550000 ' save registers
  rdbyte r22, r3 ' reg <- CVUI4 INDIRU1 reg
@@ -408,7 +405,7 @@ C_sni43_6af5517b_decodeblock_L000040 ' <symbol:decodeblock>
  rdbyte r18, r18 ' reg <- CVUI4 INDIRU1 reg
  or r20, r18 ' BORI/U (1)
  wrbyte r20, r22 ' ASGNU1 reg reg
-' C_sni43_6af5517b_decodeblock_L000040_41 ' (symbol refcount = 0)
+' C_smhc3_6b0fa1b5_decodeblock_L000040_41 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -428,12 +425,8 @@ C_decode_buff ' <symbol:decode_buff>
  mov r13, #0 ' reg <- coni
  mov r9, #0 ' reg <- coni
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov RI, FP
- sub RI, #-(-12)
- wrbyte r22, RI ' ASGNU1 addrli reg
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
+ wrbyte r22, PTRB[-12]   ' ASGNU1 addrl1 reg
  jmp #\@C_decode_buff_44 ' JUMPV addrg
 C_decode_buff_43
  mov r22, #0 ' reg <- coni
@@ -455,40 +448,28 @@ C_decode_buff_50
  if_be jmp #\C_decode_buff_57 ' LEI4
 C_decode_buff_59
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
  jmp #\@C_decode_buff_58 ' JUMPV addrg
 C_decode_buff_57
- mov r22, ##@C_sni41_6af5517b_cd64_L000004-43 ' reg <- addrg
+ mov r22, ##@C_smhc1_6b0fa1b5_cd64_L000004-43 ' reg <- addrg
  adds r22, r15 ' ADDI/P (2)
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
 C_decode_buff_58
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r15, r22 ' reg <- INDIRI4 reg
+ rdlong r15, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  cmps r15,  #0 wz
  if_z jmp #\C_decode_buff_60 ' EQI4
  cmps r15,  #36 wz
  if_nz jmp #\C_decode_buff_63 ' NEI4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
  jmp #\@C_decode_buff_64 ' JUMPV addrg
 C_decode_buff_63
  mov r22, r15
  subs r22, #61 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
 C_decode_buff_64
- mov r22, FP
- sub r22, #-(-20) ' reg <- addrli
- rdlong r15, r22 ' reg <- INDIRI4 reg
+ rdlong r15, PTRB[-20/4] ' reg <- INDIRI4 addrl4
 C_decode_buff_60
 C_decode_buff_53
  adds r13, #1 ' ADDI4 coni
@@ -503,16 +484,18 @@ C_decode_buff_65
  adds r7, #1 ' ADDI4 coni
  cmps r15,  #0 wz
  if_z jmp #\C_decode_buff_67 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r11 ' ADDI/P (2)
  mov r20, r15
  subs r20, #1 ' SUBI4 coni
  wrbyte r20, r22 ' ASGNU1 reg reg
  jmp #\@C_decode_buff_67 ' JUMPV addrg
 C_decode_buff_66
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r11 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -534,7 +517,7 @@ C_decode_buff_70
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sni43_6af5517b_decodeblock_L000040
+ long @C_smhc3_6b0fa1b5_decodeblock_L000040
  add SP, #4 ' CALL addrg
  mov r11, #0 ' reg <- coni
  jmp #\@C_decode_buff_76 ' JUMPV addrg
@@ -543,8 +526,9 @@ C_decode_buff_73
  if_ae jmp #\C_decode_buff_77 ' GEI4
  mov r22, r9 ' ADDI/P
  adds r22, r19 ' ADDI/P (3)
- mov r20, FP
- sub r20, #-(-12) ' reg <- addrli
+ mov r20, ##-12
+ adds r20, FP
+ ' reg <- addrl
  adds r20, r11 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg

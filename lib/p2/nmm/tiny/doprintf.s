@@ -121,17 +121,11 @@ C__doprintf_17
  rdlong r22, r22 ' reg <- INDIRI4 reg
  mov r7, r22 ' CVI, CVU or LOAD
  mov r22, #16 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, r17 ' CVUI
  and r22, cviu_m1 ' zero extend
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-16/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r20, #99 ' reg <- coni
  cmps r22, r20 wz
  if_z jmp #\C__doprintf_22 ' EQI4
@@ -140,9 +134,7 @@ C__doprintf_17
  cmps r22, r20 wcz
  if_b jmp #\C__doprintf_19 ' LTI4
 ' C__doprintf_35 ' (symbol refcount = 0)
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #115 wz
  if_z jmp #\C__doprintf_23 ' EQI4
  cmps r22,  #117 wz
@@ -153,11 +145,10 @@ C__doprintf_17
 C__doprintf_22
  mov r22, r7 ' CVI, CVU or LOAD
  and r22, cviu_m1 ' zero extend
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
+ wrlong r22, PTRB[-12/4] ' ASGNU4 addrl4 reg
+ mov r22, ##-12
+ adds r22, FP
+ ' reg <- addrl
  mov r7, r22 ' CVI, CVU or LOAD
 C__doprintf_23
  cmps r11,  #0 wz
@@ -179,9 +170,7 @@ C__doprintf_24
  jmp #\@C__doprintf_20 ' JUMPV addrg
 C__doprintf_26
  mov r22, #10 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C__doprintf_27
  cmps r15,  #0 wz
  if_nz jmp #\C__doprintf_28 ' NEI4
@@ -201,21 +190,16 @@ C__doprintf_30
  cmps r22,  #100 wz
  if_nz jmp #\C__doprintf_33 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
  jmp #\@C__doprintf_34 ' JUMPV addrg
 C__doprintf_33
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
 C__doprintf_34
- mov RI, FP
- sub RI, #-(-20)
- rdlong r5, RI ' reg ARG INDIR ADDRLi
+ rdlong r5, PTRB[-20/4] ' reg <- INDIRI4 addrl4
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  sub SP, #16 ' stack space for reg ARGs
- calld PA,#PSHF
+ calld PA, #PSHF
  long -8 ' stack ARG INDIR ADDRLi
  mov RI, r7
  wrlong RI, --PTRA ' stack ARG

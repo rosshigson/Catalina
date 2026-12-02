@@ -78,21 +78,15 @@ C_fopen_18
  mov r21, r22
  adds r21, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r20, #43 ' reg <- coni
  cmps r22, r20 wz
  if_z jmp #\C_fopen_25 ' EQI4
  cmps r22, r20 wcz
  if_b jmp #\C_fopen_20 ' LTI4
 ' C_fopen_26 ' (symbol refcount = 0)
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #98 wz
  if_z jmp #\C_fopen_19 ' EQI4
  jmp #\@C_fopen_20 ' JUMPV addrg

@@ -14,13 +14,15 @@ C_g_clear ' <symbol:g_clear>
  sub SP, #32
  calld PA,#PSHM
  long $c00000 ' save registers
- mov r23, FP
- sub r23, #-(-36) ' reg <- addrli
+ mov r23, ##-36
+ adds r23, FP
+ ' reg <- addrl
  mov r22, ##@C_G__V_A_R_+32
  rdlong r22, r22 ' reg <- INDIRP4 addrg
  wrlong r22, r23 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-36) ' reg <- addrli
+ mov r22, ##-36
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #16 ' reg ARG coni
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8

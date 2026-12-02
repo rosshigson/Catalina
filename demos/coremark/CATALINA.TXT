@@ -35,11 +35,11 @@ locally - use 'load' instead.
 You can specify a platform other than P2_CUSTOM and other Catalina options
 using XCFLAGS. For example:
 
-   make PORT_DIR=catalina XCFLAGS="-C P2_EDGE" load
+   make PORT_DIR=catalina XCFLAGS="-C P2_EDGE" clean load
 
 Or, to build coremark in COMPACT mode at 300 Mhz:
 
-   make PORT_DIR=catalina XCFLAGS="-C COMPACT -C MHZ_300" load
+   make PORT_DIR=catalina XCFLAGS="-C COMPACT -C MHZ_300" clean load
 
 The Catalina options "-p2 -C99 -O5 -C CLOCK -lc lm" are already specified in 
 the Makefile, and do not need to be specified using XCFLAGS. To change them, 
@@ -54,11 +54,12 @@ Windows). Remember to add the 'clean' target when changing compile options:
    make PORT_DIR=catalina clean load
 
 To build coremark to use multiple cogs, set the coremark C Symbol MULTITHREAD 
-to a value greater than 1. Values up to 5 should work on any propeller 2 
-platform. Note that MULTITHREAD is a C symbol not a Catalina symbol, and so 
-must be defined using -D not -C). For example:
+to a value greater than 1. Values up to 7 should work on any propeller 2 
+platform using the SIMPLE serial HMI option. Note that MULTITHREAD is a C 
+symbol not a Catalina symbol, and so must be defined using -D not -C). 
+For example:
 
-   make PORT_DIR=catalina XCFLAGS="-D MULTITHREAD=5" load
+   make PORT_DIR=catalina XCFLAGS="-D MULTITHREAD=7" clean load
 
 Coremark can also be compiled in XMM SMALL or LARGE mode, but loading it must
 be done manually after build_utilities has been executed to build the XMM 
@@ -77,7 +78,7 @@ to implement the coremark MULTITHREAD option. This is done by setting the
 USE_PTHREAD flag and adding the threads libraray. For example, using a 
 command like:
 
-   make PORT_DIR=catalina XCFLAGS="-DMULTITHREAD=5 -DUSE_PTHREAD=1 -lthreads"
+   make PORT_DIR=catalina XCFLAGS="-DMULTITHREAD=2 -DUSE_PTHREAD=1 -lthreads"
 
 However, this uses a single cog to run all the Posix threads, so it does not 
 result in any speed improvements. It is included mainly to verify that 

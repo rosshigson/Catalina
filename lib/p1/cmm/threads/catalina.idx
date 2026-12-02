@@ -374,6 +374,14 @@ _inject_context_switch tsccog.s 584 import
 _registry tsccog.s 586 import
 _coginit tsccog.s 588 import
 _thread_wait tsccog.s 590 import
+_threadstart_fast_C tsfc.s 9 export
+_threadstart_fast_C_cog tsfc.s 40 import
+cmmtd_array tsfccog.s 13 export
+_threadstart_fast_C_cog tsfccog.s 513 export
+_inject_context_switch tsfccog.s 584 import
+_registry tsfccog.s 586 import
+_coginit tsfccog.s 588 import
+_thread_wait tsfccog.s 590 import
 _thread_id ucheck.s 16 import
 _unlocked_check ucheck.s 18 export
 _thread_unsigned unsigned.s 9 export

@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_smv4_6af55167_digits_L000001 ' <symbol:digits>
+C_sdj4_6b0fa198_digits_L000001 ' <symbol:digits>
  byte 48
  byte 49
  byte 50
@@ -46,43 +46,30 @@ C__printf_putll ' <symbol:_printf_putll>
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-15)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov r15, FP
- sub r15, #-(-16) ' reg <- addrli
+ wrbyte r22, PTRB[-15]   ' ASGNU1 addrl1 reg
+ mov r15, ##-16
+ adds r15, FP
+ ' reg <- addrl
  mov r13, r15 ' CVI, CVU or LOAD
  cmps r23,  #0 wz
  if_z jmp #\C__printf_putll_5 ' EQI4
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRI4 addrf4
  cmps r22,  #10 wz
  if_nz jmp #\C__printf_putll_5 ' NEI4
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRU4 addrf4
  cmps r22,  #0 wcz
  if_ae jmp #\C__printf_putll_5 ' GEI4
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRU4 addrf4
  neg r22, r22 ' NEGI4
- mov RI, FP
- add RI,#8
- wrlong r22, RI ' ASGNU4 addrfi reg
+ wrlong r22, PTRB[8/4] ' ASGNU4 addrf4 reg
  jmp #\@C__printf_putll_6 ' JUMPV addrg
 C__printf_putll_5
  mov r23, #0 ' reg <- coni
 C__printf_putll_6
 C__printf_putll_7
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRU4 addrf4
  mov r9, r22 ' CVI, CVU or LOAD
- mov r20, FP
- add r20, #12 ' reg <- addrfi
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[12/4] ' reg <- INDIRI4 addrf4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -91,13 +78,9 @@ C__printf_putll_7
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov RI, FP
- add RI,#8
- wrlong r0, RI ' ASGNU4 addrfi reg
+ wrlong r0, PTRB[8/4] ' ASGNU4 addrf4 reg
  mov r22, r9 ' CVI, CVU or LOAD
- mov r18, FP
- add r18, #8 ' reg <- addrfi
- rdlong r18, r18 ' reg <- INDIRU4 reg
+ rdlong r18, PTRB[8/4] ' reg <- INDIRU4 addrf4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -112,14 +95,12 @@ C__printf_putll_7
  mov r20, ##-1 ' reg <- con
  mov r13, r22 ' ADDI/P
  adds r13, r20 ' ADDI/P (3)
- mov r20, ##@C_smv4_6af55167_digits_L000001 ' reg <- addrg
+ mov r20, ##@C_sdj4_6b0fa198_digits_L000001 ' reg <- addrg
  adds r20, r11 ' ADDI/P (2)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
 ' C__printf_putll_8 ' (symbol refcount = 0)
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRU4 addrf4
  cmp r22,  #0 wz
  if_nz jmp #\C__printf_putll_7  ' NEU4
  cmps r23,  #0 wz
@@ -134,14 +115,10 @@ C__printf_putll_10
  mov r22, r15 ' CVI, CVU or LOAD
  mov r20, r13 ' CVI, CVU or LOAD
  sub r22, r20 ' SUBU (1)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r7, r17 ' CVI, CVU or LOAD
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  cmps r23,  #0 wz
  if_z jmp #\C__printf_putll_12 ' EQI4
  cmp r19,  #32 wz
@@ -154,19 +131,13 @@ C__printf_putll_10
  long @C__printf_putc
  add SP, #4 ' CALL addrg
  adds r7, r0 ' ADDI/P (2)
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  adds r22, #1 ' ADDI4 coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C__printf_putll_12
  mov r2, r7 ' CVI, CVU or LOAD
  mov r3, r19 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-8)
- rdlong r4, RI ' reg ARG INDIR ADDRLi
+ rdlong r4, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r5, r21 ' CVI, CVU or LOAD
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
@@ -175,9 +146,7 @@ C__printf_putll_12
  add SP, #12 ' CALL addrg
  adds r7, r0 ' ADDI/P (2)
  mov r2, r7 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r3, r22 ' ADDI/P
  adds r3, r13 ' ADDI/P (3)
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -189,9 +158,7 @@ C__printf_putll_12
  adds r7, r22 ' ADDI/P (2)
  mov r2, r7 ' CVI, CVU or LOAD
  mov r3, #32 ' reg ARG coni
- mov RI, FP
- sub RI, #-(-8)
- rdlong r4, RI ' reg ARG INDIR ADDRLi
+ rdlong r4, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  neg r5, r21 ' NEGI4
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs

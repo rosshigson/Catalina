@@ -299,7 +299,7 @@ C_fio_crc7_3
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  jmp #CALA
- long @C_si6o_6af54de3_crc7_byte_L000001
+ long @C_sslc_6b0f9c86_crc7_byte_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r19, r22 ' CVI, CVU or LOAD
@@ -318,7 +318,7 @@ C_fio_crc7_4
 
 
  alignl ' align long
-C_si6o_6af54de3_crc7_byte_L000001 ' <symbol:crc7_byte>
+C_sslc_6b0f9c86_crc7_byte_L000001 ' <symbol:crc7_byte>
  jmp #PSHM
  long $500000 ' save registers
  mov r22, r3 ' CVUI
@@ -334,7 +334,7 @@ C_si6o_6af54de3_crc7_byte_L000001 ' <symbol:crc7_byte>
  rdbyte r22, r22 ' reg <- INDIRU1 reg
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
-' C_si6o_6af54de3_crc7_byte_L000001_6 ' (symbol refcount = 0)
+' C_sslc_6b0f9c86_crc7_byte_L000001_6 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETN
 

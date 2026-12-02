@@ -3,6 +3,7 @@
 *  https://github.com/thradams/cake
 */
 
+#pragma safety enable
 
 
 #include "cake_compat.h"
@@ -79,22 +80,22 @@ static long double literal_strtold(const char* s)
 static char warning_message[200] = { 0 };
 
 
-struct expression* _Owner _Opt postfix_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt additive_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt shift_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt relational_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt equality_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt and_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt exclusive_or_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt inclusive_or_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt logical_and_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt logical_or_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt expression(struct parser_ctx* ctx, bool is_discarded);
-struct expression* _Owner _Opt checked_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner postfix_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner cast_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner multiplicative_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner unary_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner additive_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner shift_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner relational_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner equality_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner and_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner exclusive_or_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner inclusive_or_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner logical_and_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner logical_or_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner conditional_expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner expression(struct parser_ctx* ctx, bool is_discarded);
+struct expression* _Owner checked_expression(struct parser_ctx* ctx, bool is_discarded);
 
 struct marker expression_to_marker(const struct expression* p_expression)
 {
@@ -105,8 +106,8 @@ struct marker expression_to_marker(const struct expression* p_expression)
     return m;
 }
 
-static struct declarator* _Opt expression_pointee_owner(const struct expression* _Opt e);
-static struct declarator* _Opt expression_named_declarator(const struct expression* _Opt e)
+static struct declarator* expression_pointee_owner(const struct expression* _Nullable e);
+static struct declarator* expression_named_declarator(const struct expression* _Nullable e)
 {
     if (e == NULL)
     {
@@ -115,7 +116,7 @@ static struct declarator* _Opt expression_named_declarator(const struct expressi
 
     if (e->expression_type == EXPR_PRIMARY_DECLARATOR)
     {
-        return e->declarator;
+        return (struct declarator*)e->declarator; /* like strchr: the caller decides */
     }
 
     if (e->expression_type == EXPR_PRIMARY_PARENTHESIS)
@@ -131,7 +132,7 @@ static struct declarator* _Opt expression_named_declarator(const struct expressi
     return NULL;
 }
 
-static struct declarator* _Opt expression_deref_owner(const struct expression* _Opt base)
+static struct declarator* expression_deref_owner(const struct expression* _Nullable base)
 {
     if (base == NULL)
     {
@@ -140,7 +141,7 @@ static struct declarator* _Opt expression_deref_owner(const struct expression* _
 
     if (type_is_array(&base->object.type))
     {
-        struct declarator* _Opt p_inner = expression_pointee_owner(base);
+        struct declarator* p_inner = expression_pointee_owner(base);
         if (p_inner != NULL)
         {
             return p_inner;               /* p->arr[i] */
@@ -152,7 +153,7 @@ static struct declarator* _Opt expression_deref_owner(const struct expression* _
     return expression_named_declarator(base); /* *p, p->m, p[i] */
 }
 
-static struct declarator* _Opt expression_pointee_owner(const struct expression* _Opt e)
+static struct declarator* expression_pointee_owner(const struct expression* _Nullable e)
 {
     if (e == NULL)
     {
@@ -184,9 +185,66 @@ static struct declarator* _Opt expression_pointee_owner(const struct expression*
     return NULL;
 }
 
-static void mark_pointee_written(const struct expression* _Opt p_lvalue, bool counts_as_set)
+/*
+    The variable an lvalue is reached from and how many indirections are crossed:
+    x->p->v is x with 2. A cast stops the walk, as in expression_reached_through_const.
+*/
+static struct declarator* expression_reachable_root(const struct expression* _Nullable e, int* derefs)
 {
-    struct declarator* _Opt p_declarator = expression_pointee_owner(p_lvalue);
+    while (e != NULL)
+    {
+        switch (e->expression_type)
+        {
+            case EXPR_PRIMARY_PARENTHESIS:
+                e = e->right;
+                continue;
+
+            case EXPR_POSTFIX_DOT:
+                e = e->left;
+                continue;
+
+            case EXPR_POSTFIX_ARROW:
+                (*derefs)++;
+                e = e->left;
+                continue;
+
+            case EXPR_POSTFIX_ARRAY:
+                if (e->left && type_is_pointer(&e->left->object.type))
+                    (*derefs)++;
+                e = e->left;
+                continue;
+
+            case EXPR_UNARY_CONTENT:
+                (*derefs)++;
+                e = e->right;
+                continue;
+
+            case EXPR_PRIMARY_DECLARATOR:
+                return expression_named_declarator(e);
+
+            default:
+                return NULL;
+        }
+    }
+    return NULL;
+}
+
+/* p->q->v = 1: if p were const, this would break what callers assume (warning 120) */
+static void mark_pointee_reachable_written(const struct expression* _Nullable p, int min_derefs)
+{
+    int derefs = 0;
+    struct declarator* p_root = expression_reachable_root(p, &derefs);
+    if (p_root != NULL && derefs >= min_derefs)
+    {
+        p_root->pointee_reachable_written = true;
+    }
+}
+
+static void mark_pointee_written(const struct expression* _Nullable p_lvalue, bool counts_as_set)
+{
+    mark_pointee_reachable_written(p_lvalue, 2);
+
+    struct declarator* p_declarator = expression_pointee_owner(p_lvalue);
     if (p_declarator != NULL)
     {
         p_declarator->pointee_written = true;
@@ -194,7 +252,7 @@ static void mark_pointee_written(const struct expression* _Opt p_lvalue, bool co
 
     if (counts_as_set)
     {
-        struct declarator* _Opt p_named = expression_named_declarator(p_lvalue);
+        struct declarator* p_named = expression_named_declarator(p_lvalue);
         if (p_named != NULL)
         {
             p_named->num_writes++;
@@ -202,7 +260,7 @@ static void mark_pointee_written(const struct expression* _Opt p_lvalue, bool co
     }
 }
 
-void expression_mark_discarded_write(const struct expression* _Opt p_expression)
+void expression_mark_discarded_write(const struct expression* _Nullable p_expression)
 {
     if (p_expression == NULL)
     {
@@ -240,7 +298,7 @@ void expression_mark_discarded_write(const struct expression* _Opt p_expression)
             p_expression->expression_type == EXPR_UNARY_INCREMENT ||
             p_expression->expression_type == EXPR_UNARY_DECREMENT;
 
-            struct declarator* _Opt p_named =
+            struct declarator* p_named =
             expression_named_declarator(is_prefix ? p_expression->right : p_expression->left);
 
             if (p_named != NULL)
@@ -255,7 +313,7 @@ void expression_mark_discarded_write(const struct expression* _Opt p_expression)
     }
 }
 
-static void mark_pointee_used(const struct parser_ctx* ctx, const struct expression* _Opt p_expression)
+static void mark_pointee_used(const struct parser_ctx* ctx, const struct expression* _Nullable p_expression)
 {
     /*
     * Inside sizeof / _Countof / _Alignof / traits the operand names the
@@ -269,7 +327,7 @@ static void mark_pointee_used(const struct parser_ctx* ctx, const struct express
         return;
     }
 
-    struct declarator* _Opt p_declarator = expression_pointee_owner(p_expression);
+    struct declarator* p_declarator = expression_pointee_owner(p_expression);
     if (p_declarator != NULL)
     {
         p_declarator->pointee_used = true;
@@ -288,8 +346,8 @@ static bool dest_pointee_is_const(const struct type* p_type)
     return type_is_pointed_const(p_type);
 }
 
-static void mark_pointee_escaped(const struct type* _Opt p_dest_type_opt,
-                                 const struct expression* _Opt p_source)
+static void mark_pointee_escaped(const struct type* _Nullable p_dest_type_opt,
+                                 const struct expression* _Nullable p_source)
 {
     if (p_source == NULL)
     {
@@ -309,7 +367,7 @@ static void mark_pointee_escaped(const struct type* _Opt p_dest_type_opt,
                 `gc(p)` with `void gc(const struct X*)` is not an escape -- but
                 it IS a use, and one that already proves const would work.
             */
-            struct declarator* _Opt p_used = expression_named_declarator(p_source);
+            struct declarator* p_used = expression_named_declarator(p_source);
             if (p_used != NULL && type_is_pointer_or_array(&p_source->object.type))
             {
                 p_used->pointee_used = true;
@@ -319,17 +377,40 @@ static void mark_pointee_escaped(const struct type* _Opt p_dest_type_opt,
         }
     }
 
-    const struct expression* _Opt p_e = p_source;
+    const struct expression* p_e = p_source;
+    bool cast_drops_const = false;
 
     while (p_e != NULL &&
         (p_e->expression_type == EXPR_PRIMARY_PARENTHESIS ||
          p_e->expression_type == EXPR_CAST))
     {
+        if (p_e->expression_type == EXPR_CAST && p_e->left &&
+            type_is_pointer(&p_e->object.type) && !type_is_pointed_const(&p_e->object.type) &&
+            type_is_pointer(&p_e->left->object.type) && type_is_pointed_const(&p_e->left->object.type))
+        {
+            cast_drops_const = true;
+        }
         p_e = (p_e->expression_type == EXPR_CAST) ? p_e->left : p_e->right;
     }
 
     if (p_e == NULL)
     {
+        return;
+    }
+
+    if (cast_drops_const && p_e->expression_type == EXPR_POSTFIX_FUNCTION_CALL)
+    {
+        /*
+            `return (T*) f_const(p);` -- the non-const twin of a const lookup:
+            the result points into *p and leaves without const, so p escapes
+            and must not be suggested const.
+        */
+        for (const struct argument_expression* p_arg = p_e->argument_expression_list.head;
+             p_arg != NULL;
+             p_arg = p_arg->next)
+        {
+            mark_pointee_escaped(NULL, p_arg->expression);
+        }
         return;
     }
 
@@ -360,7 +441,7 @@ static void mark_pointee_escaped(const struct type* _Opt p_dest_type_opt,
             `&p->m` hands out a pointer into *p; `&p` hands out p itself, and
             through it anything reachable from p -- both are escapes.
         */
-        struct declarator* _Opt p_declarator = expression_pointee_owner(p_e->right);
+        struct declarator* p_declarator = expression_pointee_owner(p_e->right);
         if (p_declarator == NULL)
         {
             p_declarator = expression_named_declarator(p_e->right);
@@ -380,7 +461,7 @@ static void mark_pointee_escaped(const struct type* _Opt p_dest_type_opt,
     }
 
     /* `p->arr` decays to a pointer into *p; a plain `p` is the pointer itself. */
-    struct declarator* _Opt p_declarator = expression_pointee_owner(p_e);
+    struct declarator* p_declarator = expression_pointee_owner(p_e);
     if (p_declarator == NULL)
     {
         p_declarator = expression_named_declarator(p_e);
@@ -418,7 +499,7 @@ static void check_binary_operator_space_style(const struct parser_ctx* ctx,
             location, never as "the token after the operator"
         */
         format_ensure_one_space_before((struct token*)op_token);
-        struct token* _Opt after = format_next_real((struct token*)op_token);
+        struct token* after = format_next_real((struct token*)op_token);
         if (after)
             format_ensure_one_space_before(after);
         return;
@@ -440,7 +521,7 @@ static void check_binary_operator_space_style(const struct parser_ctx* ctx,
 static void check_expr_space_after_comma_style(const struct parser_ctx* ctx,
                                                const struct token* token)
 {
-    _Assert(token->type == ',');
+    assert(token->type == ',');
 
     if (!is_diagnostic_enabled(&ctx->options, W_STYLE))
         return;
@@ -470,7 +551,7 @@ static void check_expr_space_after_comma_style(const struct parser_ctx* ctx,
 
     if (format_active_for(ctx, token))
     {
-        struct token* _Opt after = format_next_real((struct token*)token);
+        struct token* after = format_next_real((struct token*)token);
         if (after)
             format_ensure_one_space_before(after);
         return;
@@ -485,7 +566,7 @@ static void check_expr_space_after_comma_style(const struct parser_ctx* ctx,
 static void check_no_space_before_paren_call_style(const struct parser_ctx* ctx,
                                                    const struct token* token)
 {
-    _Assert(token->type == '(');
+    assert(token->type == '(');
 
     if (!is_diagnostic_enabled(&ctx->options, W_STYLE))
         return;
@@ -545,10 +626,10 @@ static struct osstream build_printf_format_text(const struct expression* p_fmt_e
 {
     struct osstream ss = { 0 };
 
-    struct object* _Opt it = p_fmt_expression->object.members.head;
+    const struct object* it = p_fmt_expression->object.members.head;
     while (it != NULL)
     {
-        const unsigned char c = (unsigned char)it->value.host_long_long;
+        const unsigned char c = (unsigned char)integer128_to_ll(it->value.host_integer128);
         if (c == '\0')
             break; // the appended terminator, not part of the format text
 
@@ -575,7 +656,7 @@ static struct osstream build_printf_format_text(const struct expression* p_fmt_e
     my_size THROUGH size_t, so a my_size argument still deserves "%zu" even
     though the name the declaration mentions is my_size.
 */
-static const struct declarator* _Opt printf_next_typedef_declarator(const struct declarator* p_declarator)
+static const struct declarator* printf_next_typedef_declarator(const struct declarator* p_declarator)
 {
     if (p_declarator->declaration_specifiers != NULL)
     {
@@ -590,9 +671,9 @@ static const struct declarator* _Opt printf_next_typedef_declarator(const struct
     return NULL;
 }
 
-static const struct declarator* _Opt printf_typedef_declarator(const struct expression* p_expression)
+static const struct declarator* printf_typedef_declarator(const struct expression* p_expression)
 {
-    const struct declarator* _Opt p_typedef_declarator = NULL;
+    const struct declarator* p_typedef_declarator = NULL;
 
     /*
         A member access carries no declarator of its own; the member's own
@@ -616,12 +697,12 @@ static const struct declarator* _Opt printf_typedef_declarator(const struct expr
 
             if (owner_type.struct_or_union_specifier != NULL)
             {
-                struct struct_or_union_specifier* _Opt p_complete =
+                struct struct_or_union_specifier* p_complete =
                     get_complete_struct_or_union_specifier(owner_type.struct_or_union_specifier);
 
                 if (p_complete != NULL)
                 {
-                    const struct member_declarator* _Opt p_member_declarator =
+                    const struct member_declarator* p_member_declarator =
                         find_member_declarator_by_index(&p_complete->member_declaration_list,
                                                         p_expression->member_index);
 
@@ -681,12 +762,12 @@ static const struct declarator* _Opt printf_typedef_declarator(const struct expr
 */
 struct printf_typedef_entry
 {
-    const char* name;
-    const char* suffix;  /* the PRI macro's tail: "32", "LEAST8", "MAX" */
+    const char* _Nonnull name;
+    const char* _Nonnull suffix;  /* the PRI macro's tail: "32", "LEAST8", "MAX" */
     bool is_unsigned;
 };
 
-static const char* _Opt printf_specifier_for_typedef(const char* name,
+static const char* printf_specifier_for_typedef(const char* name,
                                                      char conv,
                                                      char* buffer,
                                                      size_t buffer_size,
@@ -775,12 +856,12 @@ static const char* _Opt printf_specifier_for_typedef(const char* name,
 * specifier for what actually reaches printf. Returns NULL when the type has
 * no single obvious answer (a struct, a bitfield, void).
 */
-static const char* _Opt printf_specifier_for_type(const struct type* p_type, const struct platform* target)
+static const char* printf_specifier_for_type(const struct type* p_type, const struct platform* target)
 {
     if (type_is_array(p_type) || type_is_pointer(p_type))
     {
         struct type item = type_is_array(p_type) ? get_array_item_type(p_type) : type_remove_pointer(p_type);
-        const char* _Opt r = "%p";
+        const char* r = "%p";
         if (type_is_char(&item))
         {
             r = "%s";
@@ -847,7 +928,7 @@ static const char* _Opt printf_specifier_for_type(const struct type* p_type, con
 }
 
 /* Name of the type a conversion reads off the va_list, for the message. */
-static const char* object_type_to_name(enum object_type t)
+static const char* _Nonnull object_type_to_name(enum object_type t)
 {
     switch (t)
     {
@@ -861,6 +942,8 @@ static const char* object_type_to_name(enum object_type t)
         case TYPE_UNSIGNED_LONG: return "unsigned long";
         case TYPE_SIGNED_LONG_LONG: return "long long";
         case TYPE_UNSIGNED_LONG_LONG: return "unsigned long long";
+        case TYPE_SIGNED_INT128: return "__int128";
+        case TYPE_UNSIGNED_INT128: return "unsigned __int128";
         case TYPE_FLOAT: return "float";
         case TYPE_DOUBLE: return "double";
         case TYPE_LONG_DOUBLE: return "long double";
@@ -990,7 +1073,7 @@ static bool printf_object_type_matches(const struct platform* target,
 * has no modifier of its own -- the fixed-width types are printed through
 * their PRI macro, whose expansion is checked as an ordinary type.
 */
-static const char* _Opt printf_length_modifier_for_typedef(const char* name)
+static const char* printf_length_modifier_for_typedef(const char* name)
 {
     if (strcmp(name, "size_t") == 0 || strcmp(name, "ssize_t") == 0)
         return "z";
@@ -1018,7 +1101,7 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
     const struct type* p_type = &p_arg->expression->object.type;
 
     bool ok = true;
-    const char* _Opt expected = NULL;
+    const char* expected = NULL;
     char expected_phrase[64] = { 0 };
 
     switch (conv)
@@ -1138,14 +1221,14 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
             */
             if (ok && !type_is_pointer(p_type) && !type_is_array(p_type))
             {
-                const struct declarator* _Opt p_typedef =
+                const struct declarator* p_typedef =
                     printf_typedef_declarator(p_arg->expression);
 
                 for (int level = 0; p_typedef != NULL && level < 8; level++)
                 {
                     if (p_typedef->name_opt != NULL)
                     {
-                        const char* _Opt required =
+                        const char* required =
                             printf_length_modifier_for_typedef(p_typedef->name_opt->lexeme);
 
                         if (required != NULL)
@@ -1188,7 +1271,7 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
             long"), which reads badly right next to the typedef it explains.
             For an arithmetic type the object type has the ordinary name.
         */
-        const char* _Opt resolved_name = NULL;
+        const char* resolved_name = NULL;
 
         if (type_is_integer(p_type) || type_is_floating_point(p_type))
         {
@@ -1205,7 +1288,7 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
             resolved_name = ss.c_str;
         }
 
-        const char* _Opt suggestion = NULL;
+        const char* suggestion = NULL;
 
         /*
             Prefer the typedef's own conversion when the argument was written
@@ -1222,12 +1305,12 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
             array is left out of this: the typedef found there names the base
             type, not what is being passed.
         */
-        const char* _Opt written_typedef_name = NULL;
-        const char* _Opt matched_typedef_name = NULL;
+        const char* written_typedef_name = NULL;
+        const char* matched_typedef_name = NULL;
 
         if (!type_is_pointer(p_type) && !type_is_array(p_type) && !type_is_function(p_type))
         {
-            const struct declarator* _Opt p_typedef = printf_typedef_declarator(p_arg->expression);
+            const struct declarator* p_typedef = printf_typedef_declarator(p_arg->expression);
 
             for (int level = 0; p_typedef != NULL && level < 8; level++)
             {
@@ -1285,7 +1368,7 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
         }
         else
         {
-            ss_fprintf(&type_ss, "'%s'", ss.c_str);
+            ss_fprintf(&type_ss, "'%s'", empty_if_null(ss.c_str));
         }
 
         const char* type_text = type_ss.c_str ? type_ss.c_str : "";
@@ -1296,19 +1379,22 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
                 The fixed-width types have no portable conversion of their own,
                 so the answer is the macro, not a specifier.
             */
-            diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+            const struct marker expr_marker = expression_to_marker(p_arg->expression);
+            diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                        "format for %s is \"%%\" %s, not '%%%s%c'",
                        type_text, suggestion, length_text, conv);
         }
         else if (suggestion != NULL)
         {
-            diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+            const struct marker expr_marker = expression_to_marker(p_arg->expression);
+            diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                        "format for %s is '%s', not '%%%s%c'",
                        type_text, suggestion, length_text, conv);
         }
         else
         {
-            diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+            const struct marker expr_marker = expression_to_marker(p_arg->expression);
+            diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                        "'%%%s%c' expects %s, not %s",
                        length_text, conv, expected, type_text);
         }
@@ -1326,9 +1412,9 @@ static void check_printf_conversion(const struct parser_ctx* ctx,
 static void check_fmt(const struct parser_ctx* ctx,
                       const struct token* p_fmt_token,
                       const char* fmt,
-                      struct argument_expression* _Opt p_first_var_arg)
+                      struct argument_expression* _Nullable p_first_var_arg)
 {
-    struct argument_expression* _Opt p_arg = p_first_var_arg;
+    struct argument_expression* p_arg = p_first_var_arg;
     int n_specifiers = 0;
 
     const char* p = fmt;
@@ -1371,7 +1457,8 @@ static void check_fmt(const struct parser_ctx* ctx,
             }
             if (!type_is_integer(&p_arg->expression->object.type))
             {
-                diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+                const struct marker expr_marker = expression_to_marker(p_arg->expression);
+                diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                            "field width should have type int");
             }
             p_arg = p_arg->next;
@@ -1398,7 +1485,8 @@ static void check_fmt(const struct parser_ctx* ctx,
                 }
                 if (!type_is_integer(&p_arg->expression->object.type))
                 {
-                    diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+                    const struct marker expr_marker = expression_to_marker(p_arg->expression);
+                    diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                                "field precision should have type int");
                 }
                 p_arg = p_arg->next;
@@ -1477,18 +1565,19 @@ static void check_fmt(const struct parser_ctx* ctx,
 
     if (p_arg != NULL)
     {
-        diagnostic(W_FORMAT, ctx, p_arg->expression->first_token, NULL,
+        const struct marker expr_marker = expression_to_marker(p_arg->expression);
+        diagnostic(W_FORMAT, ctx, NULL, &expr_marker,
                    "too many arguments for format string");
     }
 }
 
 struct printf_like_function
 {
-    const char* name;
+    const char* _Nonnull name;
     int fmt_arg_index; // 0-based index of the format string parameter
 };
 
-static const struct expression* _Opt find_resolved_string_literal(const struct expression* p_expression)
+static const struct expression* find_resolved_string_literal(const struct expression* p_expression)
 {
     for (;;)
     {
@@ -1508,7 +1597,7 @@ static const struct expression* _Opt find_resolved_string_literal(const struct e
             if (!object_has_constant_value(&p_expression->condition_expr->object)) //lint 33 not null
                 return NULL; // condition not a constant expression
 
-            const struct expression* _Opt p_selected =
+            const struct expression* p_selected =
                 object_is_true(&p_expression->condition_expr->object) ? 
                     (p_expression->left ? p_expression->left : p_expression->condition_expr) :
                     p_expression->right; //lint 33 not null
@@ -1567,7 +1656,7 @@ static void check_printf_like_call(const struct parser_ctx* ctx,
     {"snprintf", 2},
     };
 
-    const struct printf_like_function* _Opt p_info = NULL;
+    const struct printf_like_function* p_info = NULL;
     for (int i = 0; i < (int)(sizeof(printf_like_functions) / sizeof(printf_like_functions[0])); i++)
     {
         if (strcmp(p_type->name_opt, printf_like_functions[i].name) == 0)
@@ -1580,21 +1669,21 @@ static void check_printf_like_call(const struct parser_ctx* ctx,
     if (p_info == NULL)
         return;
 
-    struct argument_expression* _Opt p_fmt_arg = p_argument_expression_list->head;
+    struct argument_expression* p_fmt_arg = p_argument_expression_list->head;
     for (int i = 0; i < p_info->fmt_arg_index && p_fmt_arg != NULL; i++)
         p_fmt_arg = p_fmt_arg->next;
 
     if (p_fmt_arg == NULL)
         return;
 
-    const struct expression* _Opt p_resolved_fmt = find_resolved_string_literal(p_fmt_arg->expression);
+    const struct expression* p_resolved_fmt = find_resolved_string_literal(p_fmt_arg->expression);
     if (p_resolved_fmt == NULL)
         return; // not a literal (or a statically resolvable _Generic/?: selecting one)
 
     if (!type_is_array_of_char(&p_resolved_fmt->object.type))
         return; // wide/L,u,u16,u32 string, decoded objects are not single bytes
 
-    struct argument_expression* _Opt p_first_var_arg = p_fmt_arg->next;
+    struct argument_expression* p_first_var_arg = p_fmt_arg->next;
 
     struct osstream ss = build_printf_format_text(p_resolved_fmt);
 
@@ -1603,20 +1692,294 @@ static void check_printf_like_call(const struct parser_ctx* ctx,
     ss_close(&ss);
 }
 
+/*
+    flow.md 6.3: the flow analysis assumes a call through `const T* p`
+    changes nothing reachable from *p. The const object an lvalue (or
+    pointer) is reached through, below its own level: x for x->p->v, ...
+    A cast stops the walk: an explicit cast is the programmer dropping const.
+*/
+static const struct expression* expression_reached_through_const(const struct expression* p_expression)
+{
+    const struct expression* p = p_expression;
+    while (p != NULL)
+    {
+        switch (p->expression_type)
+        {
+            case EXPR_PRIMARY_PARENTHESIS:
+                p = p->right;
+                continue;
+
+            case EXPR_POSTFIX_DOT:
+                p = p->left;
+                if (p && p != p_expression && type_is_const(&p->object.type))
+                    return p;
+                continue;
+
+            case EXPR_POSTFIX_ARROW:
+            case EXPR_POSTFIX_ARRAY:
+                p = p->left;
+                if (p && type_is_pointer(&p->object.type) && type_is_pointed_const(&p->object.type))
+                    return p;
+                continue;
+
+            case EXPR_UNARY_CONTENT:
+                p = p->right;
+                if (p && type_is_pointer(&p->object.type) && type_is_pointed_const(&p->object.type))
+                    return p;
+                continue;
+
+            default:
+                return NULL;
+        }
+    }
+    return NULL;
+}
+
+/*
+    True when the const reaching p comes through a pointer (x->m, x[i], *x with x pointing to const):
+    that object belongs to someone else. A const object of our own (f(const struct X x)) still has
+    to move its owners at the end of its lifetime.
+*/
+static bool expression_const_through_pointer(const struct expression* p_expression)
+{
+    const struct expression* p = p_expression;
+    while (p != NULL)
+    {
+        switch (p->expression_type)
+        {
+            case EXPR_PRIMARY_PARENTHESIS:
+                p = p->right;
+                continue;
+
+            case EXPR_POSTFIX_DOT:
+                p = p->left;
+                continue;
+
+            case EXPR_POSTFIX_ARROW:
+            case EXPR_POSTFIX_ARRAY:
+                p = p->left;
+                if (p && type_is_pointer(&p->object.type) && type_is_pointed_const(&p->object.type))
+                    return true;
+                continue;
+
+            case EXPR_UNARY_CONTENT:
+                p = p->right;
+                if (p && type_is_pointer(&p->object.type) && type_is_pointed_const(&p->object.type))
+                    return true;
+                continue;
+
+            default:
+                return false;
+        }
+    }
+    return false;
+}
+
+/* the const object of warning 120: x for x, (x) or (*x); otherwise the expression (r->listener) */
+static void expression_const_name(const struct expression* p_const, struct osstream* ss)
+{
+    const struct expression* p = p_const;
+    while ((p->expression_type == EXPR_PRIMARY_PARENTHESIS || p->expression_type == EXPR_UNARY_CONTENT) &&
+           p->right != NULL)
+    {
+        p = p->right;
+    }
+
+    if (p->expression_type == EXPR_PRIMARY_DECLARATOR)
+        flow_expression_to_string(p, ss);
+    else
+        flow_expression_to_string(p_const, ss);
+
+    /* a struct member (x->members) prints with a trailing '.' */
+    if (ss->c_str && ss->size > 0 && ss->c_str[ss->size - 1] == '.')
+    {
+        ss->size--;
+        ss->c_str[ss->size] = '\0';
+    }
+}
+
+/* a write to what is reachable from a const object: the analysis assumes it does not change */
+static void check_const_reachable_write(const struct parser_ctx* ctx, const struct expression* p_lvalue)
+{
+    if (type_is_const_recursive(&p_lvalue->object.type))
+        return; /* C reports it (error 920) */
+
+    const struct expression* p_const = expression_reached_through_const(p_lvalue);
+    if (p_const == NULL)
+        return;
+
+    struct osstream ss_name = { 0 };
+    struct osstream ss_const = { 0 };
+    flow_expression_to_string(p_lvalue, &ss_name);
+    expression_const_name(p_const, &ss_const);
+    /* a postfix ++/-- operand ends at the operator: name the operand alone */
+    if (ss_name.c_str && ss_name.size >= 2 &&
+        (strcmp(ss_name.c_str + ss_name.size - 2, "++") == 0 || strcmp(ss_name.c_str + ss_name.size - 2, "--") == 0))
+    {
+        ss_name.size -= 2;
+        ss_name.c_str[ss_name.size] = '\0';
+    }
+    const struct marker expr_marker = expression_to_marker(p_lvalue);
+    diagnostic(W_CONST_REACHABLE_MODIFIED, ctx, NULL, &expr_marker,
+               "'const' qualifier on '%s' does not propagate to '%s'",
+               ss_const.c_str ? ss_const.c_str : "", ss_name.c_str ? ss_name.c_str : "");
+    ss_close(&ss_name);
+    ss_close(&ss_const);
+}
+
+/*
+    A pointer reachable from a const parameter passed to a non-const pointer
+    parameter: the callee may change it. To a const parameter it is fine:
+    that function assumes the same and is checked the same way.
+*/
+const struct expression* _Nonnull skip_parenthesis(const struct expression* expr)
+{
+    while (expr->expression_type == EXPR_PRIMARY_PARENTHESIS)
+    {
+        if (expr->right == NULL)
+        {
+           assert(0);
+           break;
+        }
+        expr = expr->right;
+    }
+    return expr;
+}
+
+/* x->q or &x->q->v: the const object the pointer value lets out, as non-const; &x->v is C's error */
+static const struct expression* pointer_value_reached_through_const(const struct expression* p_value)
+{
+    const struct expression* p = skip_parenthesis(p_value);
+
+    if (p->expression_type == EXPR_UNARY_ADDRESSOF && p->right != NULL)
+    {
+        if (type_is_const(&p->right->object.type))
+            return NULL;
+        return expression_reached_through_const(p->right);
+    }
+    return expression_reached_through_const(p);
+}
+
+/* &x->q->v lets out what x reaches, like x->q: mark it for 82 */
+static void mark_pointer_value_reachable_written(const struct expression* p_value)
+{
+    const struct expression* p = skip_parenthesis(p_value);
+
+    if (p->expression_type == EXPR_UNARY_ADDRESSOF && p->right != NULL)
+        mark_pointee_reachable_written(p->right, 2);
+    else
+        mark_pointee_reachable_written(p, 1);
+}
+
+static void check_const_reachable_argument(const struct parser_ctx* ctx,
+                                           const struct type* p_param_type,
+                                           const struct expression* p_argument)
+{
+    /* a non-const void* says it may write (memset); one that does not takes const void* */
+    if (!type_is_pointer(p_param_type) || type_is_pointed_const(p_param_type))
+        return;
+    /* free(x->p): a move, checked by extended_check_assigment (99/120) */
+    if (ctx->options.safety_enabled && type_is_owner(p_param_type) &&
+        (p_argument->object.type.type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER))
+        return;
+    if (!type_is_pointer_or_array(&p_argument->object.type))
+        return;
+
+    /* f(p->q): if p were const, this would be warning 120 */
+    mark_pointer_value_reachable_written(p_argument);
+
+    const struct expression* p_const = pointer_value_reached_through_const(p_argument);
+    if (p_const == NULL)
+        return;
+
+    struct osstream ss_name = { 0 };
+    struct osstream ss_const = { 0 };
+    flow_expression_to_string(p_argument, &ss_name);
+    expression_const_name(p_const, &ss_const);
+    const struct marker expr_marker = expression_to_marker(p_argument);
+    diagnostic(W_CONST_REACHABLE_MODIFIED, ctx, NULL, &expr_marker,
+               "'const' qualifier on '%s' does not propagate to '%s', passed to a non-const parameter",
+               ss_const.c_str ? ss_const.c_str : "", ss_name.c_str ? ss_name.c_str : "");
+    ss_close(&ss_name);
+    ss_close(&ss_const);
+}
+
+/* y = *x, return *x, f(*x): a struct copied by value carries its pointers without the const of x */
+static void check_const_reachable_struct_copy(const struct parser_ctx* ctx,
+                                              const struct type* p_dest_type,
+                                              const struct expression* p_src,
+                                              enum assigment_type assignment_type)
+{
+    if (!type_is_struct_or_union(p_dest_type) || !type_has_pointer_to_non_const_member(p_dest_type))
+        return;
+
+    /* f(struct X* p) { struct X y = *p; }: if p were const, this would be warning 120 */
+    mark_pointee_reachable_written(p_src, 1);
+
+    const struct expression* p_const = expression_reached_through_const(p_src);
+    if (p_const == NULL)
+        return;
+
+    struct osstream ss_name = { 0 };
+    struct osstream ss_const = { 0 };
+    flow_expression_to_string(p_src, &ss_name);
+    expression_const_name(p_const, &ss_const);
+    const struct marker expr_marker = expression_to_marker(p_src);
+    diagnostic(W_CONST_REACHABLE_MODIFIED, ctx, NULL, &expr_marker,
+               assignment_type == ASSIGMENT_TYPE_RETURN ? "'const' qualifier on '%s' does not propagate to the pointers in '%s', returned by value" :
+               assignment_type == ASSIGMENT_TYPE_PARAMETER ? "'const' qualifier on '%s' does not propagate to the pointers in '%s', passed by value" :
+               "'const' qualifier on '%s' does not propagate to the pointers in '%s', copied by value",
+               ss_const.c_str ? ss_const.c_str : "", ss_name.c_str ? ss_name.c_str : "");
+    ss_close(&ss_name);
+    ss_close(&ss_const);
+}
+
+/* p = x->p or return x->p: the non-const copy can change what const x reaches */
+static void check_const_reachable_copy(const struct parser_ctx* ctx,
+                                       const struct type* p_dest_type,
+                                       const struct expression* p_src,
+                                       enum assigment_type assignment_type)
+{
+    if (!type_is_pointer(p_dest_type) || type_is_pointed_const(p_dest_type))
+        return;
+    if (!type_is_pointer_or_array(&p_src->object.type))
+        return;
+
+    /* p = x->q: if x were const, this would be warning 120 */
+    mark_pointer_value_reachable_written(p_src);
+
+    const struct expression* p_const = pointer_value_reached_through_const(p_src);
+    if (p_const == NULL)
+        return;
+
+    struct osstream ss_name = { 0 };
+    struct osstream ss_const = { 0 };
+    flow_expression_to_string(p_src, &ss_name);
+    expression_const_name(p_const, &ss_const);
+    const struct marker expr_marker = expression_to_marker(p_src);
+    diagnostic(W_CONST_REACHABLE_MODIFIED, ctx, NULL, &expr_marker,
+               assignment_type == ASSIGMENT_TYPE_RETURN ?
+                   "'const' qualifier on '%s' does not propagate to '%s', returned as a non-const pointer" :
+                   "'const' qualifier on '%s' does not propagate to '%s', copied to a non-const pointer",
+               ss_const.c_str ? ss_const.c_str : "", ss_name.c_str ? ss_name.c_str : "");
+    ss_close(&ss_name);
+    ss_close(&ss_const);
+}
+
 static int compare_function_arguments(const struct parser_ctx* ctx,
                                       const struct type* p_type,
                                       struct argument_expression_list* p_argument_expression_list)
 {
     try
     {
-        struct param* _Opt p_current_parameter_type = NULL;
+        const struct param* p_current_parameter_type = NULL;
 
-        const struct param_list* _Opt p_param_list = type_get_func_or_func_ptr_params(p_type);
+        const struct param_list* p_param_list = type_get_func_or_func_ptr_params(p_type);
         if (p_param_list == NULL) throw;
 
         p_current_parameter_type = p_param_list->head;
 
-        struct argument_expression* _Opt p_current_argument = p_argument_expression_list->head;
+        struct argument_expression* p_current_argument = p_argument_expression_list->head;
 
         if (p_current_parameter_type && type_is_void(&p_current_parameter_type->type))
         {
@@ -1627,11 +1990,12 @@ static int compare_function_arguments(const struct parser_ctx* ctx,
         while (p_current_argument && p_current_parameter_type)
         {
             check_assigment(ctx, &p_current_parameter_type->type, p_current_argument->expression, ASSIGMENT_TYPE_PARAMETER);
+            check_const_reachable_argument(ctx, &p_current_parameter_type->type, p_current_argument->expression);
             p_current_argument = p_current_argument->next;
             p_current_parameter_type = p_current_parameter_type->next;
         }
 
-        for (struct argument_expression* _Opt p_va_argument = p_current_argument;
+        for (struct argument_expression* p_va_argument = p_current_argument;
              p_va_argument;
              p_va_argument = p_va_argument->next)
         {
@@ -1709,11 +2073,11 @@ bool is_enumeration_constant(const struct parser_ctx* ctx)
 
     if (is_enumerator)
     {
-        ctx->current->flags |= TK_FLAG_IDENTIFIER_IS_ENUMERATOR;
+        ctx->current->flags |= TK_FLAG_IDENTIFIER_IS_ENUMERATOR; //lint 120 (mutable)
     }
     else
     {
-        ctx->current->flags |= TK_FLAG_IDENTIFIER_IS_NOT_ENUMERATOR;
+        ctx->current->flags |= TK_FLAG_IDENTIFIER_IS_NOT_ENUMERATOR; //lint 120 (mutable)
     }
 
     return is_enumerator;
@@ -1803,11 +2167,11 @@ bool is_first_of_primary_expression(const struct parser_ctx* ctx)
            ctx->current->type == TK_KEYWORD__GENERIC;
 }
 
-struct generic_association* _Owner _Opt generic_association(struct parser_ctx* ctx, const struct type* p_selection_type, bool is_discarded, bool* p_selected)
+struct generic_association* _Owner generic_association(struct parser_ctx* ctx, const struct type* p_selection_type, bool is_discarded, bool* p_selected)
 {
     *p_selected = false;
 
-    struct generic_association* _Owner _Opt p_generic_association = NULL;
+    struct generic_association* _Owner p_generic_association = NULL;
     try
     {
         if (ctx->current == NULL)
@@ -1844,7 +2208,7 @@ struct generic_association* _Owner _Opt generic_association(struct parser_ctx* c
             p_generic_association->p_type_name = type_name(ctx);
             if (p_generic_association->p_type_name == NULL) throw;
 
-            _Assert(p_generic_association->p_type_name->abstract_declarator != NULL);
+            assert(p_generic_association->p_type_name->abstract_declarator != NULL);
 
             ctx->inside_generic_association = old;
             p_generic_association->type = make_type_using_declarator(ctx, p_generic_association->p_type_name->abstract_declarator);
@@ -1867,7 +2231,7 @@ struct generic_association* _Owner _Opt generic_association(struct parser_ctx* c
         if (parser_match_tk(ctx, ':') != 0)
             throw;
 
-        struct expression* _Owner _Opt p_expression_temp = checked_expression(ctx, is_discarded);
+        struct expression* _Owner p_expression_temp = checked_expression(ctx, is_discarded);
         if (p_expression_temp == NULL)
         {
             throw;
@@ -1895,7 +2259,7 @@ struct generic_assoc_list generic_association_list(struct parser_ctx* ctx, struc
 {
     struct generic_assoc_list list = { 0 };
     struct type lvalue_type = { 0 };
-    struct type* _Opt p_selection_type = NULL;
+    struct type* p_selection_type = NULL;
 
     try
     {
@@ -1918,18 +2282,18 @@ struct generic_assoc_list generic_association_list(struct parser_ctx* ctx, struc
             throw;
         }
 
-        struct token* _Opt p_default_generic_association_first_token = NULL;
-        struct expression* _Opt p_default_generic_association_expression = NULL;
+        struct token* p_default_generic_association_first_token = NULL;
+        struct expression* p_default_generic_association_expression = NULL;
 
         bool selected = false;
-        struct generic_association* _Owner _Opt p_generic_association = generic_association(ctx, p_selection_type, is_discarded, &selected);
+        struct generic_association* _Owner p_generic_association = generic_association(ctx, p_selection_type, is_discarded, &selected);
 
         if (p_generic_association == NULL)
             throw;
 
         if (selected)
         {
-            _Assert(p_generic_selection->p_view_selected_expression == NULL);
+            assert(p_generic_selection->p_view_selected_expression == NULL);
             p_generic_selection->p_view_selected_expression = p_generic_association->expression;
         }
 
@@ -1965,7 +2329,7 @@ struct generic_assoc_list generic_association_list(struct parser_ctx* ctx, struc
             }
 
             selected = false;
-            struct generic_association* _Owner _Opt p_generic_association2 = generic_association(ctx, p_selection_type, is_discarded, &selected);
+            struct generic_association* _Owner p_generic_association2 = generic_association(ctx, p_selection_type, is_discarded, &selected);
             if (p_generic_association2 == NULL)
                 throw;
 
@@ -2038,15 +2402,15 @@ struct generic_assoc_list generic_association_list(struct parser_ctx* ctx, struc
     return list;
 }
 
-void generic_association_delete(struct generic_association* _Owner _Opt p)
+void generic_association_delete(struct generic_association* _Owner _Nullable p)
 {
     if (p)
     {
-        _Assert(p->next == NULL);
+        assert(p->next == NULL);
         type_name_delete(p->p_type_name);
         expression_delete(p->expression);
         type_destroy(&p->type);
-        free(p);
+        free(p); //lint 29 assert line 2247
     }
 }
 
@@ -2058,19 +2422,18 @@ void generic_assoc_list_add(struct generic_assoc_list* list, struct generic_asso
     }
     else
     {
-        _Assert(list->tail != NULL);
-        _Assert(list->tail->next == NULL);
-        list->tail->next = pitem;
+        assert(list->tail != NULL && list->tail->next == NULL);
+        list->tail->next = pitem; //lint 26 33
     }
     list->tail = pitem;
 }
 
 void generic_assoc_list_destroy(_Dtor struct generic_assoc_list* p)
 {
-    struct generic_association* _Owner _Opt item = p->head;
+    struct generic_association* _Owner item = p->head;
     while (item)
     {
-        struct generic_association* _Owner _Opt next = item->next;
+        struct generic_association* _Owner next = item->next;
         item->next = NULL;
         generic_association_delete(item);
         item = next;
@@ -2084,7 +2447,7 @@ void generic_assoc_list_swap(struct generic_assoc_list* a, struct generic_assoc_
     *b = temp;
 }
 
-void generic_selection_delete(struct generic_selection* _Owner _Opt p)
+void generic_selection_delete(struct generic_selection* _Owner _Nullable p)
 {
     if (p)
     {
@@ -2095,7 +2458,7 @@ void generic_selection_delete(struct generic_selection* _Owner _Opt p)
     }
 }
 
-struct generic_selection* _Owner _Opt generic_selection(struct parser_ctx* ctx, bool is_discarded)
+struct generic_selection* _Owner generic_selection(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
         C23
@@ -2113,7 +2476,7 @@ struct generic_selection* _Owner _Opt generic_selection(struct parser_ctx* ctx, 
     * type-name
     */
 
-    struct generic_selection* _Owner _Opt p_generic_selection = NULL;
+    struct generic_selection* _Owner p_generic_selection = NULL;
     try
     {
         if (ctx->current == NULL)
@@ -2178,15 +2541,15 @@ struct generic_selection* _Owner _Opt generic_selection(struct parser_ctx* ctx, 
     return p_generic_selection;
 }
 
-struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* ctx)
+struct expression* _Owner character_constant_expression(struct parser_ctx* ctx)
 {
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
 
     const unsigned long long
-        wchar_max_value = target_unsigned_max(&ctx->options.platform, ctx->options.platform.wchar_t_type);
+        wchar_max_value = integer128_to_ull(target_unsigned_max(&ctx->options.platform, ctx->options.platform.wchar_t_type));
 
     const unsigned long long
-        int_max_value = target_signed_max(&ctx->options.platform, TYPE_SIGNED_INT);
+        int_max_value = integer128_to_ull(target_signed_max(&ctx->options.platform, TYPE_SIGNED_INT));
 
     try
     {
@@ -2206,7 +2569,7 @@ struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* 
         p_expression_node->object.type.attributes_flags |= CAKE_HIDDEN_ATTRIBUTE_INT_LIKE_CHAR;
         p_expression_node->object.type.category = TYPE_CATEGORY_ITSELF;
 
-        const unsigned char* _Opt p = (const unsigned char*)ctx->current->lexeme;
+        const unsigned char* p = (const unsigned char*)ctx->current->lexeme;
 
         if (p[0] == 'u' && p[1] == '8')
         {
@@ -2224,8 +2587,15 @@ struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* 
                 throw;
             }
 
+            /*
+               an octal or hexadecimal escape is the value of the code unit,
+               any value of char8_t (6.4.4.5): u8'\xff' is 255
+            */
+            bool numeric_escape = false;
+
             if (c == '\\')
             {
+                numeric_escape = *p == 'x' || (*p >= '0' && *p <= '7');
                 p = escape_sequences_decode_opt(p, &c);
                 if (p == NULL)
                 {
@@ -2239,7 +2609,7 @@ struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* 
                 diagnostic(C_MULTICHAR_ERROR, ctx, ctx->current, NULL, "Unicode character literals may not contain multiple characters");
             }
 
-            if (c > 0x80)
+            if (numeric_escape ? c > 0xff : c > 0x7f)
             {
                 diagnostic(C_CHARACTER_NOT_ENCODABLE_IN_A_SINGLE_CODE_UNIT, ctx, ctx->current, NULL, "character not encodable in a single code unit");
             }
@@ -2455,7 +2825,7 @@ struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* 
                 else
                 {
                     struct object obj = object_make_char(&ctx->options.platform, (int)c);
-                    value = obj.value.host_long_long;
+                    value = integer128_to_ll(obj.value.host_integer128);
                     object_destroy(&obj);
                 }
 
@@ -2497,22 +2867,22 @@ struct expression* _Owner _Opt character_constant_expression(struct parser_ctx* 
 int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_node, const struct platform* target)
 {
     const unsigned long long unsigned_int_max_value =
-        target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_INT);
+        integer128_to_ull(target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_INT));
 
     const unsigned long long signed_int_max_value =
-        target_signed_max(&ctx->options.platform, TYPE_SIGNED_INT);
+        integer128_to_ull(target_signed_max(&ctx->options.platform, TYPE_SIGNED_INT));
 
     const unsigned long long signed_long_max_value =
-        target_signed_max(&ctx->options.platform, TYPE_SIGNED_LONG);
+        integer128_to_ull(target_signed_max(&ctx->options.platform, TYPE_SIGNED_LONG));
 
     const unsigned long long unsigned_long_max_value =
-        target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_LONG);
+        integer128_to_ull(target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_LONG));
 
     const unsigned long long signed_long_long_max_value =
-        target_signed_max(&ctx->options.platform, TYPE_SIGNED_LONG_LONG);
+        integer128_to_ull(target_signed_max(&ctx->options.platform, TYPE_SIGNED_LONG_LONG));
 
     const unsigned long long unsigned_long_long_max_value =
-        target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_LONG_LONG);
+        integer128_to_ull(target_unsigned_max(&ctx->options.platform, TYPE_UNSIGNED_LONG_LONG));
 
     errno = 0;
 
@@ -2590,7 +2960,11 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 break;
             }
 
-            if (value == unsigned_long_long_max_value && errno == ERANGE)
+            /* a _BitInt literal (wb, uwb) can be wider than an unsigned long long, it is checked below */
+            const bool suffix_is_bitint = suffix[0] == 'W' || (suffix[0] == 'U' && suffix[1] == 'W');
+
+            /* the host strtoull stops at its own unsigned long long; the target one can be narrower */
+            if (((value == ULLONG_MAX && errno == ERANGE) || value > unsigned_long_long_max_value) && !suffix_is_bitint)
             {
                 diagnostic(
                 C_ERROR_LITERAL_OVERFLOW,
@@ -2602,7 +2976,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
 
             // This code follows the table in the standard.
 
-            const bool is_msvc = target->msvc_like_decimal_literal_type;
+            const bool is_msvc = target->dialect_msvc_like_decimal_literal_type;
 
             const bool is_decimal_constant = (token->type == TK_COMPILER_DECIMAL_CONSTANT);
             const bool suffix_none = (suffix[0] == '\0');
@@ -2631,13 +3005,39 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                   smallest width that holds the value; the signed one keeps
                   one extra bit for the sign.
                 */
+                /* read again, the value can be wider than an unsigned long long */
+                const char* digits = buffer;
+                int base = 10;
+                switch (token->type)
+                {
+                    case TK_COMPILER_OCTAL_CONSTANT:
+                        digits = (buffer[1] == 'o' || buffer[1] == 'O') ? buffer + 2 : buffer + 1;
+                        base = 8;
+                        break;
+                    case TK_COMPILER_HEXADECIMAL_CONSTANT:
+                        digits = buffer + 2;
+                        base = 16;
+                        break;
+                    case TK_COMPILER_BINARY_CONSTANT:
+                        digits = buffer + 2;
+                        base = 2;
+                        break;
+                    default:
+                        break;
+                }
+
+                bool too_wide = false;
+                const struct integer128 value128 = integer128_from_digits(digits, base, &too_wide);
+
                 int width = 0;
-                unsigned long long v = value;
-                while (v != 0)
+                struct integer128 v = value128;
+                while (!integer128_is_zero(v))
                 {
                     width++;
-                    v >>= 1;
+                    v = integer128_shr_u(v, 1);
                 }
+
+                const int maxwidth = target_bitint_maxwidth(&ctx->options.platform);
 
                 if (suffix_uwb)
                 {
@@ -2645,7 +3045,17 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                     {
                         width = 1;
                     }
-                    p_expression_node->object = object_make_unsigned_bitint(width, value);
+
+                    if (too_wide || width > maxwidth)
+                    {
+                        diagnostic(C_ERROR_LITERAL_OVERFLOW,
+                                   ctx,
+                                   token,
+                                   NULL,
+                                   "integer literal is too large to be represented in an unsigned _BitInt of the supported width");
+                        width = maxwidth;
+                    }
+                    p_expression_node->object = object_make_unsigned_bitint(width, 0);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_BITINT;
                 }
                 else
@@ -2656,18 +3066,23 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                         width = 2;
                     }
 
-                    if (width > 64)
+                    if (too_wide || width > maxwidth)
                     {
                         diagnostic(C_ERROR_LITERAL_OVERFLOW,
                                    ctx,
                                    token,
                                    NULL,
                                    "integer literal is too large to be represented in a signed _BitInt of the supported width");
-                        width = 64;
+                        width = maxwidth;
                     }
-                    p_expression_node->object = object_make_signed_bitint(width, (long long)value);
+                    p_expression_node->object = object_make_signed_bitint(width, 0);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_BITINT;
                 }
+
+                /* the value fits in width bits (the sign bit is 0 for wb), unless it was reported above */
+                p_expression_node->object.value.host_integer128 = suffix_uwb ?
+                    integer128_wrap_u(value128, width) :
+                    integer128_wrap_s(value128, width);
                 p_expression_node->object.type.bitint_width = width;
             }
             else if (suffix_none)
@@ -2699,7 +3114,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 }
                 else if (value <= unsigned_long_long_max_value && !is_decimal_constant)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
                 else
@@ -2710,7 +3125,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                     NULL,
                                "integer literal is too large to be represented in a signed integer type, interpreting as unsigned");
 
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_LONG_LONG | TYPE_SPECIFIER_UNSIGNED;
                 }
             }
@@ -2728,7 +3143,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 }
                 else // if (value <= unsigned_long_long_max_value)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
             }
@@ -2751,7 +3166,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 }
                 else if (value <= unsigned_long_long_max_value && !is_decimal_constant)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
                 else
@@ -2762,7 +3177,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                     NULL,
                                "integer literal is too large to be represented in a signed integer type, interpreting as unsigned");
 
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_LONG_LONG | TYPE_SPECIFIER_UNSIGNED;
                 }
             }
@@ -2775,7 +3190,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 }
                 else // if (value <= unsigned_long_long_max_value)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
             }
@@ -2788,7 +3203,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                 }
                 else if (value <= unsigned_long_long_max_value && !is_decimal_constant)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
                 else
@@ -2799,7 +3214,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
                     NULL,
                                "integer literal is too large to be represented in a signed integer type, interpreting as unsigned");
 
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_LONG_LONG | TYPE_SPECIFIER_UNSIGNED;
                 }
             }
@@ -2807,7 +3222,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
             {
                 // if (value <= unsigned_long_long_max_value && !is_decimal_constant)
                 {
-                    p_expression_node->object = object_make_unsigned_long_long( value);
+                    p_expression_node->object = object_make_unsigned_long_long(&ctx->options.platform, value);
                     p_expression_node->object.type.type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_LONG_LONG;
                 }
             }
@@ -2920,7 +3335,7 @@ int convert_to_number(struct parser_ctx* ctx, struct expression* p_expression_no
         break;
 
         default:
-            _Assert(false);
+            assert(false);
         break;
     }
 
@@ -2937,7 +3352,39 @@ static bool is_integer_or_floating_constant(enum token_type type)
         type == TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT;
 }
 
-struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool is_discarded)
+/* the file scope (or enclosing function static) objects a function uses: its parameters may point to them (see flow_create_parameter_same_objects) */
+static void record_used_global(struct declarator* _Nullable p_function, const struct declarator* _Nullable p_declarator)
+{
+    if (p_function == NULL)
+        return;
+
+    for (int i = 0; i < p_function->used_globals_count; i++)
+    {
+        if (p_function->used_globals[i] == p_declarator) //lint 33
+        {
+            return; /* already recorded */
+        }
+    }
+
+    if (p_function->used_globals_count == p_function->used_globals_capacity)
+    {
+        const int new_capacity = p_function->used_globals_capacity == 0 ? 4 : p_function->used_globals_capacity * 2;
+        const struct declarator* _Nullable* _Owner p_new =
+            realloc(p_function->used_globals, (size_t)new_capacity * sizeof(p_function->used_globals[0]));
+        if (p_new != NULL)
+        {
+            p_function->used_globals = p_new; //lint 26  (realloc semantics)
+            p_function->used_globals_capacity = new_capacity;
+        }
+    }
+    if (p_function->used_globals_count < p_function->used_globals_capacity)
+    {
+        p_function->used_globals[p_function->used_globals_count] = p_declarator; //lint 33
+        p_function->used_globals_count++;
+    }
+}
+
+struct expression* _Owner primary_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * primary-expression:
@@ -2954,7 +3401,7 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
         return NULL;
     }
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         if (complete_is_cursor(ctx, ctx->current))
@@ -2973,75 +3420,80 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
             p_expression_node->first_token = ctx->current;
             p_expression_node->last_token = ctx->current;
 
-            struct scope* _Opt p_scope = NULL;
-            struct map_entry* _Opt p_entry = find_variables(ctx, ctx->current->lexeme, &p_scope);
+            struct scope* p_scope = NULL;
+            struct map_entry* p_entry = find_variables(ctx, ctx->current->lexeme, &p_scope);
 
             if (p_entry && p_entry->type == TAG_TYPE_ENUMERATOR)
             {
-                _Assert(p_entry->data.p_enumerator != NULL);
+                assert(p_entry->data.p_enumerator != NULL);
                 struct enumerator* p_enumerator = p_entry->data.p_enumerator;
-                p_enumerator->used = true;
+                p_enumerator->used = true; //lint 33 assert line 3182
                 p_expression_node->expression_type = EXPR_PRIMARY_ENUMERATOR;
-                p_expression_node->object = object_dup(&p_enumerator->value);
+                p_expression_node->object = object_dup(&p_enumerator->value); //lint 33 assert line 3182
 
                 type_destroy(&p_expression_node->object.type);
-                p_expression_node->object.type = type_make_enumerator(p_enumerator);
+                p_expression_node->object.type = type_make_enumerator(p_enumerator); //lint 35 assert line 3182
 
-                rename_record(&ctx->options, ctx->current, p_enumerator->token);
+                rename_record(&ctx->options, ctx->current, p_enumerator->token); //lint 33 assert line 3182
 
                 if (find_definition_is_cursor(ctx, ctx->current))
                 {
-                    find_definition_set(ctx, p_enumerator->token);
+                    find_definition_set(ctx, p_enumerator->token); //lint 33 assert line 3182
                     throw; /* found: leave the parser like an error */
                 }
             }
             else if (p_entry &&
                 (p_entry->type == TAG_TYPE_DECLARATOR || p_entry->type == TAG_TYPE_INIT_DECLARATOR))
             {
-                struct declarator* _Opt p_declarator = NULL;
-                struct init_declarator* _Opt p_init_declarator = NULL;
+                struct declarator* p_declarator = NULL;
+                struct init_declarator* p_init_declarator = NULL;
                 if (p_entry->type == TAG_TYPE_INIT_DECLARATOR)
                 {
-                    _Assert(p_entry->data.p_init_declarator != NULL);
+                    assert(p_entry->data.p_init_declarator != NULL);
                     p_init_declarator = p_entry->data.p_init_declarator;
-                    p_declarator = p_init_declarator->p_declarator;
+                    p_declarator = p_init_declarator->p_declarator; //lint 33 assert line 3206
                 }
                 else
                 {
                     p_declarator = p_entry->data.p_declarator;
                 }
 
-                _Assert(p_declarator != NULL);
+                assert(p_declarator != NULL);
 
-                rename_record(&ctx->options, ctx->current, p_declarator->name_opt);
+                rename_record(&ctx->options, ctx->current, p_declarator->name_opt); //lint 33 assert line 3215
 
                 if (find_definition_is_cursor(ctx, ctx->current))
                 {
-                    find_definition_set_declarator(ctx, p_declarator);
+                    find_definition_set_declarator(ctx, p_declarator); //lint 35 assert line 3215
                     throw; /* found: leave the parser like an error */
                 }
 
                 if (p_declarator->declaration_specifiers &&
-                    p_declarator->declaration_specifiers->attributes_flags & STD_ATTRIBUTE_DEPRECATED)
+                    p_declarator->declaration_specifiers->attributes_flags & STD_ATTRIBUTE_DEPRECATED) //lint 33 33 assert line 3215
                 {
                     diagnostic(W_DEPRECATED, ctx, ctx->current, NULL, "'%s' is deprecated", ctx->current->lexeme);
                 }
 
-                if (type_is_deprecated(&p_declarator->object.type))
+                if (type_is_deprecated(&p_declarator->object.type)) //lint 33 assert line 3215
                 {
                     diagnostic(W_DEPRECATED, ctx, ctx->current, NULL, "'%s' is deprecated", ctx->current->lexeme);
                 }
 
-                _Assert(p_scope != NULL);
+                assert(p_scope != NULL);
                 if (ctx->p_current_function_scope_opt)
                 {
-                    bool b_type_is_function = type_is_function(&p_declarator->object.type);
+                    bool b_type_is_function = type_is_function(&p_declarator->object.type); //lint 33 assert line 3215
                     bool declarator_is_from_enclosing_function = false;
 
                     if (p_scope->scope_level == 0)
                     {
                         /* it is from file scope */
                         declarator_is_from_enclosing_function = false;
+
+                        if (!b_type_is_function)
+                        {
+                            record_used_global(ctx->p_current_function_opt, p_declarator);
+                        }
                     }
                     else
                     {
@@ -3062,13 +3514,21 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                             }
                             p_scope = p_scope->previous;
                         }
+
+                        /* a static object of the enclosing function is used like a file scope one */
+                        if (!b_type_is_function &&
+                            declarator_is_from_enclosing_function &&
+                            (p_declarator->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_STATIC))
+                        {
+                            record_used_global(ctx->p_current_function_opt, p_declarator);
+                        }
                     }
 
                     if (is_discarded &&
                         !b_type_is_function &&
                         declarator_is_from_enclosing_function)
                     {
-                        if (type_is_vm(&p_declarator->object.type))
+                        if (type_is_vm(&p_declarator->object.type)) //lint 33 assert line 3215
                         {
                             diagnostic(C_ERROR_OUTER_SCOPE,
                                        ctx,
@@ -3082,7 +3542,7 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                         !b_type_is_function &&
                         declarator_is_from_enclosing_function &&
                         !(p_declarator->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_STATIC) &&
-                        !(p_declarator->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_THREAD_LOCAL))
+                        !(p_declarator->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_THREAD_LOCAL)) //lint 33 33 33 33 assert line 3215
                     {
                         if (diagnostic(C_ERROR_OUTER_SCOPE,
                                        ctx,
@@ -3090,13 +3550,13 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                                 NULL,
                                        "local function cannot use '%s' from the enclosing function", ctx->current->lexeme))
                         {
-                            if (p_declarator->name_opt)
+                            if (p_declarator->name_opt) //lint 33 33 33 assert line 3215
                             {
                                 const bool is_constant =
                                     type_is_constexpr(&p_declarator->object.type) ||
                                     (type_is_const(&p_declarator->object.type) &&
                                      !type_is_volatile_recursive(&p_declarator->object.type) &&
-                                     object_has_all_members_constants(&p_declarator->object));
+                                     object_has_all_members_constants(&p_declarator->object)); //lint 33 assert line 3215
 
                                 diagnostic(W_LOCATION,
                                            ctx,
@@ -3110,17 +3570,17 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                     }
                 }
 
-                p_declarator->num_uses++;
+                p_declarator->num_uses++; //lint 33 assert line 3215
                 if (ctx->unevaluated_operand_depth == 0)
-                    p_declarator->num_evaluated_uses++;
+                    p_declarator->num_evaluated_uses++; //lint 33 assert line 3215
                 p_expression_node->declarator = p_declarator;
                 p_expression_node->p_init_declarator = p_init_declarator;
 
                 p_expression_node->expression_type = EXPR_PRIMARY_DECLARATOR;
 
-                p_expression_node->object = object_make_reference(&p_declarator->object);
+                p_expression_node->object = object_make_reference(&p_declarator->object); //lint 33 assert line 3215
                 type_destroy(&p_expression_node->object.type);
-                p_expression_node->object.type = type_dup(&p_declarator->object.type);
+                p_expression_node->object.type = type_dup(&p_declarator->object.type); //lint 33 assert line 3215
 
             }
             else if (ctx->p_current_function_opt &&
@@ -3173,7 +3633,7 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
             * the concatenated result has that prefix
             */
             const struct token* prefix_token = ctx->current;
-            for (const struct token* _Opt p = ctx->current; p; p = p->next)
+            for (const struct token* p = ctx->current; p; p = p->next)
             {
                 if (!(p->flags & TK_FLAG_FINAL))
                     continue;
@@ -3242,13 +3702,13 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                     }
                 }
 
-                const unsigned char* _Opt it = (unsigned char*)ctx->current->lexeme;
+                const unsigned char* it = (unsigned char*)ctx->current->lexeme;
 
                 // skip string literal prefix u8, L etc
                 while (*it != '"')
                     it++;
 
-                _Assert(*it == '"');
+                assert(*it == '"');
                 it++; // skip "
 
                 unsigned int value = 0;
@@ -3284,7 +3744,7 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                         value = c;
                     }
 
-                    struct object* _Opt _Owner p_new = calloc(1, sizeof * p_new);
+                    struct object* _Owner p_new = calloc(1, sizeof * p_new);
                     if (p_new == NULL) throw;
                     if (is_wide)
                     {
@@ -3322,7 +3782,7 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
             /*
             * Appending the last \0
             */
-            struct object* _Opt _Owner p_new = calloc(1, sizeof * p_new);
+            struct object* _Owner p_new = calloc(1, sizeof * p_new);
             if (p_new == NULL)
             {
                 throw;
@@ -3504,8 +3964,8 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
                 * the entire construct. (If you use some other kind of statement last within
                 * the braces, the construct has type void, and thus effectively no value.)
                 */
-                struct expression* _Opt p_last_expression = NULL;
-                struct block_item* _Opt p = p_expression_node->compound_statement->block_item_list.head;
+                struct expression* p_last_expression = NULL;
+                struct block_item* p = p_expression_node->compound_statement->block_item_list.head;
                 while (p)
                 {
                     if (p->next == NULL &&
@@ -3558,18 +4018,18 @@ struct expression* _Owner _Opt primary_expression(struct parser_ctx* ctx, bool i
         p_expression_node = NULL;
     }
 
-    _Assert(p_expression_node == NULL || (p_expression_node->first_token && p_expression_node->last_token));
+    assert(p_expression_node == NULL || (p_expression_node->first_token && p_expression_node->last_token));
 
     return p_expression_node;
 }
 
-void argument_expression_delete(_Dtor struct argument_expression* _Owner _Opt p)
+void argument_expression_delete(_Dtor struct argument_expression* _Owner _Nullable p)
 {
     if (p)
     {
         expression_delete(p->expression);
-        _Assert(p->next == NULL);
-        free(p);
+        assert(p->next == NULL);
+        free(p); //lint 29 assert line 3772
     }
 }
 
@@ -3582,7 +4042,7 @@ struct argument_expression_list argument_expression_list(struct parser_ctx* ctx,
     */
 
     struct argument_expression_list list = { 0 };
-    struct argument_expression* _Owner _Opt p_argument_expression = NULL;
+    struct argument_expression* _Owner p_argument_expression = NULL;
 
     try
     {
@@ -3590,7 +4050,7 @@ struct argument_expression_list argument_expression_list(struct parser_ctx* ctx,
         if (p_argument_expression == NULL)
             throw;
 
-        struct expression* _Owner _Opt p_assignment_expression = checked_expression(ctx, is_discarded);
+        struct expression* _Owner p_assignment_expression = checked_expression(ctx, is_discarded);
         if (p_assignment_expression == NULL)
         {
             argument_expression_delete(p_argument_expression);
@@ -3606,7 +4066,7 @@ struct argument_expression_list argument_expression_list(struct parser_ctx* ctx,
             throw;
         }
         
-        const struct token* _Opt p_first_arg_token = p_assignment_expression->first_token;
+        const struct token* p_first_arg_token = p_assignment_expression->first_token;
 
         while (ctx->current->type == ',')
         {
@@ -3624,10 +4084,10 @@ struct argument_expression_list argument_expression_list(struct parser_ctx* ctx,
                 format_align_to_column_if_already_wrapped(ctx->current, p_first_arg_token->col);
             }
 
-            struct argument_expression* _Owner _Opt p_argument_expression_2 = calloc(1, sizeof * p_argument_expression_2);
+            struct argument_expression* _Owner p_argument_expression_2 = calloc(1, sizeof * p_argument_expression_2);
             if (p_argument_expression_2 == NULL)
                 throw;
-            struct expression* _Owner _Opt p_assignment_expression_2 = checked_expression(ctx, is_discarded);
+            struct expression* _Owner p_assignment_expression_2 = checked_expression(ctx, is_discarded);
             if (p_assignment_expression_2 == NULL)
             {
                 argument_expression_delete(p_argument_expression_2);
@@ -3687,14 +4147,14 @@ static void fix_member_type(struct type* p_type, const struct type* struct_type)
         p_type->type_qualifier_flags &= ~TYPE_QUALIFIER_CAKE_OWNER;
     }
 
-    if (struct_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OPT)
+    if (struct_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE)
     {
         /*
         * struct X { _Owner int i; };
         * _View struct X x;
         * x.i ;//is is not _Owner
         */
-        p_type->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_OPT;
+        p_type->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_NULLABLE;
     }
 
 }
@@ -3712,13 +4172,13 @@ static void fix_arrow_member_type(struct type* p_type, const struct type* left)
         p_type->type_qualifier_flags |= TYPE_QUALIFIER_CONST;
     }
 
-    if (t.type_qualifier_flags & TYPE_QUALIFIER_CAKE_OPT)
+    if (t.type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE)
     {
         /*
         * const struct X * p;
         */
 
-        p_type->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_OPT;
+        p_type->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_NULLABLE;
     }
 
     if (t.type_qualifier_flags & TYPE_QUALIFIER_CAKE_VIEW)
@@ -3732,13 +4192,13 @@ static void fix_arrow_member_type(struct type* p_type, const struct type* left)
     type_destroy(&t);
 }
 
-struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, struct expression* _Owner p_expression_node_param, bool is_discarded)
+struct expression* _Owner postfix_expression_tail(struct parser_ctx* ctx, struct expression* _Owner p_expression_node_param, bool is_discarded)
 {
 
     /*
     * argument cannot be null, but here p_expression_node can be null
     */
-    struct expression* _Owner _Opt p_expression_node = p_expression_node_param;
+    struct expression* _Owner p_expression_node = p_expression_node_param;
 
     try
     {
@@ -3746,30 +4206,13 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
         {
             if (ctx->current->type == '[')
             {
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
-                p_expression_node->last_token = ctx->current;
                 p_expression_node_new->first_token = p_expression_node->first_token;
                 p_expression_node_new->expression_type = EXPR_POSTFIX_ARRAY;
                 /* result of the subscript operator [] */
 
-                if (!type_is_pointer_or_array(&p_expression_node->object.type))
-                {
-                    diagnostic(C_ERROR_SUBSCRIPTED_VALUE_IS_NEITHER_ARRAY_NOR_POINTER,
-                               ctx,
-                               ctx->current, NULL,
-                               "subscripted value is neither array nor pointer");
-                }
-
-                if (type_is_pointer(&p_expression_node->object.type))
-                {
-                    p_expression_node_new->object.type = type_remove_pointer(&p_expression_node->object.type);
-                }
-                else if (type_is_array(&p_expression_node->object.type))
-                {
-                    p_expression_node_new->object.type = get_array_item_type(&p_expression_node->object.type);
-
-                }
+                const struct token* const p_bracket_token = ctx->current;
 
                 parser_match(ctx);
                 if (ctx->current == NULL)
@@ -3787,6 +4230,35 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                 {
                     expression_delete(p_expression_node_new);
                     throw;
+                }
+
+                if (!type_is_pointer_or_array(&p_expression_node->object.type) &&
+                    type_is_pointer_or_array(&p_expression_node_new->right->object.type))
+                {
+                    /*
+                       E1[E2] is *((E1)+(E2)) (6.5.3.2), so the pointer can be
+                       the one inside the brackets: 1[p] is kept as p[1]
+                    */
+                    struct expression* _Owner p_inside = p_expression_node_new->right;
+                    p_expression_node_new->right = p_expression_node;
+                    p_expression_node = p_inside;
+                }
+
+                if (!type_is_pointer_or_array(&p_expression_node->object.type))
+                {
+                    diagnostic(C_ERROR_SUBSCRIPTED_VALUE_IS_NEITHER_ARRAY_NOR_POINTER,
+                               ctx,
+                               p_bracket_token, NULL,
+                               "subscripted value is neither array nor pointer");
+                }
+
+                if (type_is_pointer(&p_expression_node->object.type))
+                {
+                    p_expression_node_new->object.type = type_remove_pointer(&p_expression_node->object.type);
+                }
+                else if (type_is_array(&p_expression_node->object.type))
+                {
+                    p_expression_node_new->object.type = get_array_item_type(&p_expression_node->object.type);
                 }
 
                 if (!type_is_integer(&p_expression_node_new->right->object.type))
@@ -3807,7 +4279,15 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                     {
                         if (p_expression_node->object.type.array_num_elements > 0)
                         {
-                            if (index >= (unsigned long long)p_expression_node->object.type.array_num_elements)
+                            if (type_is_signed_integer(&p_expression_node_new->right->object.type) &&
+                                object_to_signed_long_long(&p_expression_node_new->right->object) < 0)
+                            {
+                                diagnostic(W_OUT_OF_BOUNDS,
+                                           ctx,
+                                           ctx->current, NULL,
+                                           "array index %lld is negative", object_to_signed_long_long(&p_expression_node_new->right->object));
+                            }
+                            else if (index >= (unsigned long long)p_expression_node->object.type.array_num_elements)
                             {
                                 diagnostic(W_OUT_OF_BOUNDS,
                                            ctx,
@@ -3815,7 +4295,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                            "array index %llu is past the end of the array (size %zu)", index, p_expression_node->object.type.array_num_elements);
                             }
 
-                            struct object* _Opt it = object_get_member(&p_expression_node->object, (int)index);
+                            struct object* it = object_get_member(&p_expression_node->object, (int)index);
 
                             if (it != NULL)
                                 {
@@ -3845,23 +4325,15 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                     throw;
                 }
 
-                struct token* _Opt p_last = parser_get_previous_token(ctx);
-                if (p_last == NULL)
-                {
-                    expression_delete(p_expression_node_new);
-                    p_expression_node_new = NULL;
-                    throw;
-                }
-
-                p_expression_node_new->last_token = p_last;
+                
+                p_expression_node_new->last_token = previous_parser_token(ctx->current);
                 p_expression_node_new->left = p_expression_node;
                 p_expression_node = p_expression_node_new;
             }
             else if (ctx->current->type == '(')
             {
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
-                p_expression_node->last_token = ctx->current;
                 p_expression_node_new->first_token = p_expression_node->first_token;
                 p_expression_node_new->expression_type = EXPR_POSTFIX_FUNCTION_CALL;
 
@@ -3877,6 +4349,8 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                 }
 
                 p_expression_node_new->object.type = get_function_return_type(&p_expression_node->object.type);
+                /* also when called through a function pointer, whose declarator does not mark the return type */
+                p_expression_node_new->object.type.storage_class_specifier_flags |= STORAGE_SPECIFIER_FUNCTION_RETURN;
 
                 parser_match(ctx);
                 if (ctx->current == NULL)
@@ -3937,22 +4411,23 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                     }
                 }
 
-                struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-                if (p_previous_token == NULL)
+                
+                if (ctx->current == NULL)
                 {
+                    unexpected_end_of_file(ctx);
                     expression_delete(p_expression_node_new);
                     p_expression_node_new = NULL;
                     throw;
                 }
 
                 make_object(&p_expression_node_new->object.type, &p_expression_node_new->object, MAKE_STATE_UNITIALIZED, &ctx->options.platform);
-                p_expression_node_new->last_token = p_previous_token;
+                p_expression_node_new->last_token = previous_parser_token(ctx->current);
                 p_expression_node_new->left = p_expression_node;
                 p_expression_node = p_expression_node_new;
             }
             else if (ctx->current->type == '.')
             {
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
                 p_expression_node->last_token = ctx->current;
                 /*
@@ -3983,10 +4458,10 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
 
                 if (p_expression_node_new->left->object.type.type_specifier_flags & TYPE_SPECIFIER_STRUCT_OR_UNION)
                 {
-                    _Assert(p_expression_node_new->left->object.type.struct_or_union_specifier != NULL);
+                    assert(p_expression_node_new->left->object.type.struct_or_union_specifier != NULL);
 
-                    struct struct_or_union_specifier* _Opt p_complete =
-                        find_struct_or_union_specifier(ctx, p_expression_node_new->left->object.type.struct_or_union_specifier->tag_name);
+                    struct struct_or_union_specifier* p_complete =
+                        find_struct_or_union_specifier(ctx, p_expression_node_new->left->object.type.struct_or_union_specifier->tag_name); //lint 33 assert line 4196
 
                     if (p_complete)
                         p_complete = get_complete_struct_or_union_specifier(p_complete);
@@ -4001,10 +4476,10 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
 
                     if (p_complete)
                     {
-                        _Assert(ctx->current != NULL);
+                        assert(ctx->current != NULL);
 
                         int member_index = 0;
-                        struct member_declarator* _Opt p_member_declarator =
+                        struct member_declarator* p_member_declarator =
                             find_member_declarator(&p_complete->member_declaration_list, ctx->current->lexeme, &member_index);
 
                         if (p_member_declarator)
@@ -4053,7 +4528,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                                 &p_expression_node_new->left->object.type);
                             }
 
-                            struct object* _Opt object = find_object_declarator_by_index(&p_expression_node_new->left->object, &p_complete->member_declaration_list, member_index);
+                            struct object* object = find_object_declarator_by_index(&p_expression_node_new->left->object, &p_complete->member_declaration_list, member_index);
 
                             if (object)
                             {
@@ -4092,7 +4567,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                    ctx,
                                    ctx->current, NULL,
                                    "incomplete struct type '%s'",
-                                   p_expression_node_new->left->object.type.struct_or_union_specifier->tag_name);
+                                   p_expression_node_new->left->object.type.struct_or_union_specifier->tag_name); //lint 33 assert line 4196
                         /* print_scope(&ctx->scopes); */
                     }
 
@@ -4119,7 +4594,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                     if (complete_is_cursor(ctx, ctx->current) && type_is_pointer(&p_expression_node_new->left->object.type))
                     {
                         struct type pointed = type_remove_pointer(&p_expression_node_new->left->object.type);
-                        struct struct_or_union_specifier* _Opt p_complete =
+                        struct struct_or_union_specifier* p_complete =
                             type_is_struct_or_union(&pointed) && pointed.struct_or_union_specifier ?
                             get_complete_struct_or_union_specifier(pointed.struct_or_union_specifier) : NULL;
                         if (p_complete)
@@ -4176,7 +4651,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                 * p_expression_node      NULL
                 */
 
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
 
                 p_expression_node_new->first_token = p_expression_node->first_token;
@@ -4208,11 +4683,10 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
 
                     if (type_is_struct_or_union(&item_type))
                     {
-                        _Assert(p_expression_node->object.type.next);
-                        _Assert(p_expression_node->object.type.next->struct_or_union_specifier);
-
-                        struct struct_or_union_specifier* _Opt p_complete =
-                            get_complete_struct_or_union_specifier(p_expression_node->object.type.next->struct_or_union_specifier);
+                        struct struct_or_union_specifier* p_complete =
+                            p_expression_node->object.type.next && 
+                            p_expression_node->object.type.next->struct_or_union_specifier ?
+                            get_complete_struct_or_union_specifier(p_expression_node->object.type.next->struct_or_union_specifier): NULL;
 
                         if (p_complete && complete_is_cursor(ctx, ctx->current))
                         {
@@ -4226,7 +4700,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                         if (p_complete)
                         {
                             int member_index = 0;
-                            struct member_declarator* _Opt p_member_declarator =
+                            struct member_declarator* p_member_declarator =
                                 find_member_declarator(&p_complete->member_declaration_list, ctx->current->lexeme, &member_index);
 
                             if (p_member_declarator)
@@ -4265,7 +4739,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                     * Propagate the object for the selected member, mirroring
                                     * what EXPR_POSTFIX_DOT does for direct struct access.
                                     */
-                                    struct object* _Opt object =
+                                    struct object* object =
                                         find_object_declarator_by_index(
                                             &p_expression_node->object,
                                             &p_complete->member_declaration_list,
@@ -4285,7 +4759,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                 }
                                 else
                                 {
-                                    _Assert(false); // TODO
+                                    assert(false); // TODO
                                 }
                             }
                             else
@@ -4347,7 +4821,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                     /* -complete after 'x->' where x is a struct: its members, and '.' to fix the operator */
                     if (type_is_struct_or_union(&p_expression_node->object.type) && complete_is_cursor(ctx, ctx->current))
                     {
-                        struct struct_or_union_specifier* _Opt p_complete =
+                        struct struct_or_union_specifier* p_complete =
                             p_expression_node->object.type.struct_or_union_specifier ?
                             get_complete_struct_or_union_specifier(p_expression_node->object.type.struct_or_union_specifier) : NULL;
                         if (p_complete)
@@ -4396,6 +4870,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                "lvalue required as increment operand");
                 }
 
+                check_const_reachable_write(ctx, p_expression_node);
                 if (type_is_const_recursive(&p_expression_node->object.type))
                 {
                     /*
@@ -4420,7 +4895,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
 
                 mark_pointee_written(p_expression_node, false);
 
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
 
                 p_expression_node->last_token = ctx->current;
@@ -4456,6 +4931,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
                                "lvalue required as decrement operand");
                 }
 
+                check_const_reachable_write(ctx, p_expression_node);
                 if (type_is_const_recursive(&p_expression_node->object.type))
                 {
                     struct osstream ss_name = { 0 };
@@ -4475,7 +4951,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
 
                 mark_pointee_written(p_expression_node, false);
 
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL) throw;
 
                 p_expression_node_new->first_token = ctx->current;
@@ -4500,11 +4976,7 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
             }
             else
             {
-                struct token* _Opt p_last = parser_get_previous_token(ctx);
-                if (p_last == NULL)
-                    throw; // unexpected
-
-                p_expression_node->last_token = p_last;
+                p_expression_node->last_token = previous_parser_token(ctx->current);
                 break;
             }
 
@@ -4523,9 +4995,9 @@ struct expression* _Owner _Opt postfix_expression_tail(struct parser_ctx* ctx, s
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct parser_ctx* ctx,
+struct expression* _Owner postfix_expression_compound_func_literal(struct parser_ctx* ctx,
                                                                         struct type_name* _Owner p_type_name_par,
-                                                                        struct storage_class_specifiers* _Owner _Opt p_storage_class_specifiers_,
+                                                                        struct storage_class_specifiers* _Owner _Nullable p_storage_class_specifiers_,
                                                                         struct token* p_first_token,
                                                                         bool is_discarded)
 {
@@ -4537,8 +5009,8 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
     * storage-class-specifier
     * storage-class-specifiers storage-class-specifier
     */
-    struct type_name* _Owner _Opt p_type_name = p_type_name_par; // MOVED
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct type_name* _Owner p_type_name = p_type_name_par; // MOVED
+    struct expression* _Owner p_expression_node = NULL;
 
     try
     {
@@ -4546,7 +5018,7 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
         if (p_expression_node == NULL)
             throw;
 
-        _Assert(p_expression_node->type_name == NULL);
+        assert(p_expression_node->type_name == NULL);
         p_expression_node->p_storage_class_specifiers = p_storage_class_specifiers_ /* moved */;
         p_storage_class_specifiers_ = NULL; /* MOVED */
 
@@ -4556,7 +5028,7 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
         p_type_name = NULL; /* MOVED */
         p_expression_node->object.type = make_type_using_declarator(ctx, p_expression_node->type_name->abstract_declarator);
 
-        const struct direct_declarator* _Opt p_innermost_direct_declarator =
+        const struct direct_declarator* p_innermost_direct_declarator =
             p_expression_node->type_name->abstract_declarator ?
             get_innermost_direct_declarator(p_expression_node->type_name->abstract_declarator->direct_declarator) :
         NULL;
@@ -4583,21 +5055,30 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
 
             p_expression_node->expression_type = EXPR_POSTFIX_FUNCTION_LITERAL;
 
-            struct scope* parameters_scope = &p_innermost_direct_declarator->function_declarator->parameters_scope;
+            /* the parser enters the parameters scope of the declarator it is building */
+            struct scope* parameters_scope = (struct scope*)&p_innermost_direct_declarator->function_declarator->parameters_scope;
 
             scope_list_push(&ctx->scopes, parameters_scope);
 
-            struct declarator* _Opt p_current_function_opt = ctx->p_current_function_opt;
+            struct declarator* p_current_function_opt = ctx->p_current_function_opt;
             ctx->p_current_function_opt = p_expression_node->type_name->abstract_declarator;
 
-            struct scope* _Opt p_current_function_scope_opt = ctx->p_current_function_scope_opt;
+            struct scope* p_current_function_scope_opt = ctx->p_current_function_scope_opt;
             ctx->p_current_function_scope_opt = ctx->scopes.tail;
 
             p_expression_node->compound_statement = function_body(ctx);
 
+            /* the same parameter checks as a function definition (see declaration_core) */
+            check_function_parameters(ctx, p_innermost_direct_declarator->function_declarator);
+            if (p_expression_node->compound_statement &&
+                p_expression_node->compound_statement->lint_token)
+            {
+                check_compiler_dianostic_suppression(ctx, p_expression_node->compound_statement->lint_token);
+            }
+
             if (p_expression_node->compound_statement && ctx->p_report->error_count == 0)
             {
-                struct parameter_list* _Opt p_parameter_list =
+                struct parameter_list* p_parameter_list =
                     p_innermost_direct_declarator->function_declarator->parameter_type_list_opt ?
                     p_innermost_direct_declarator->function_declarator->parameter_type_list_opt->parameter_list :
                 NULL;
@@ -4656,11 +5137,14 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
 
         }
 
-        struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-        if (p_previous_token == NULL)
+        
+        if (ctx->current == NULL)
+        {
+            unexpected_end_of_file(ctx);
             throw;
+        }
 
-        p_expression_node->last_token = p_previous_token;
+        p_expression_node->last_token = previous_parser_token(ctx->current);
 
         p_expression_node = postfix_expression_tail(ctx, p_expression_node, is_discarded);
         if (p_expression_node == NULL)
@@ -4677,7 +5161,7 @@ struct expression* _Owner _Opt postfix_expression_compound_func_literal(struct p
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt postfix_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner postfix_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * postfix-expression:
@@ -4695,19 +5179,19 @@ struct expression* _Owner _Opt postfix_expression(struct parser_ctx* ctx, bool i
     * ( type-name ) compound-statement
     *
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
 
         if (first_of_type_name_ahead(ctx)) /* need to check if this is not a primary expression */
         {
-            _Assert(false); /* this case is handled inside cast_expression */
+            assert(false); /* this case is handled inside cast_expression */
             p_expression_node = calloc(1, sizeof * p_expression_node);
             if (p_expression_node == NULL)
                 throw;
 
-            _Assert(ctx->current != NULL);
-            p_expression_node->first_token = ctx->current;
+            assert(ctx->current != NULL);
+            p_expression_node->first_token = ctx->current; //lint 35 assert line 4921
             if (parser_match_tk(ctx, '(') != 0)
                 throw;
 
@@ -4787,13 +5271,6 @@ bool is_first_of_unary_expression(const struct parser_ctx* ctx)
     if (ctx->current == NULL)
         return false;
 
-    if (ctx->current->type == TK_KEYWORD_CONST)
-    {
-        struct token* _Opt ahead = parser_look_ahead(ctx);
-        if (ahead && ahead->type == '(')
-            return true; // const(expr)
-    }
-
     return first_of_postfix_expression(ctx) ||
         ctx->current->type == '++' ||
         ctx->current->type == '--' ||
@@ -4824,8 +5301,18 @@ static int check_sizeof_argument(const struct parser_ctx* ctx,
 
     /*
     * C23 6.5.3.4p1: sizeof shall not be applied to a bit-field member.
+    * Only a member access designates one: sizeof(+s.bits) and
+    * sizeof(s.bits & 1) are values, whose type can still carry the mark.
     */
-    if (type_is_bitfield(p_type))
+    const struct expression* p_operand = p_expression;
+    while (p_operand->expression_type == EXPR_PRIMARY_PARENTHESIS && p_operand->right != NULL)
+    {
+        p_operand = p_operand->right;
+    }
+
+    if (type_is_bitfield(p_type) &&
+        (p_operand->expression_type == EXPR_POSTFIX_DOT ||
+         p_operand->expression_type == EXPR_POSTFIX_ARROW))
     {
         diagnostic(C_ERROR_INVALID_TYPE,
                    ctx,
@@ -4858,10 +5345,10 @@ static int check_sizeof_argument(const struct parser_ctx* ctx,
     else if (category == TYPE_CATEGORY_ITSELF &&
         p_type->type_specifier_flags & TYPE_SPECIFIER_STRUCT_OR_UNION)
     {
-        _Assert(p_type->struct_or_union_specifier);
+        assert(p_type->struct_or_union_specifier);
 
-        struct struct_or_union_specifier* _Opt p_complete =
-            get_complete_struct_or_union_specifier(p_type->struct_or_union_specifier);
+        struct struct_or_union_specifier* p_complete =
+            get_complete_struct_or_union_specifier(p_type->struct_or_union_specifier); //lint 35 assert line 5073
         if (p_complete == NULL)
         {
             /* The sizeof operator shall not be applied to an expression that has function type or an incomplete type */
@@ -4924,7 +5411,7 @@ static int is_offsetof_pattern(const struct parser_ctx* ctx, struct expression* 
     * If the pointer has a constant value, we compute the member's
     * offset and then add it to that constant value that is generally zero.
     */
-    struct expression* _Opt right = p_expression;
+    struct expression* right = p_expression;
 
     if (right && right->expression_type != EXPR_POSTFIX_ARROW)
     {
@@ -4987,9 +5474,9 @@ static int is_offsetof_pattern(const struct parser_ctx* ctx, struct expression* 
     return (int)(pointer_value + offset_of);
 }
 
-struct expression* _Owner _Opt static_assertion_expr(struct parser_ctx* ctx)
+struct expression* _Owner static_assertion_expr(struct parser_ctx* ctx)
 {
-    struct expression* _Owner _Opt p_new_expression = NULL;
+    struct expression* _Owner p_new_expression = NULL;
     try
     {
         if (ctx->current == NULL)
@@ -5017,9 +5504,13 @@ struct expression* _Owner _Opt static_assertion_expr(struct parser_ctx* ctx)
 
         p_new_expression->expression_type = EXPR_UNARY_STATIC_ASSERTION;
         p_new_expression->object.type = make_void_type();
-        struct token* _Opt tk = parser_get_previous_token(ctx);
-        _Assert(tk);
-        p_new_expression->last_token = tk;
+        
+        if (ctx->current == NULL)
+        {
+            unexpected_end_of_file(ctx);
+            throw;
+        }
+        p_new_expression->last_token = previous_parser_token(ctx->current); //lint 35 assert line 5233
     }
     catch
     {
@@ -5030,7 +5521,7 @@ struct expression* _Owner _Opt static_assertion_expr(struct parser_ctx* ctx)
     return p_new_expression;
 }
 
-struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner unary_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * unary-expression:
@@ -5047,7 +5538,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
     * static-assertion //C2Y
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         if (ctx->current == NULL)
@@ -5058,7 +5549,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
 
         if (ctx->current->type == '++' || ctx->current->type == '--')
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -5084,6 +5575,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
+            check_const_reachable_write(ctx, new_expression->right);
             if (type_is_const_recursive(&new_expression->right->object.type))
             {
                 /*
@@ -5118,7 +5610,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
             ctx->current->type == '!')
         {
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -5258,7 +5750,10 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 mark_pointee_used(ctx, new_expression);
                 /* result of the indirection (unary *) operator applied to a pointer to object */
 
-                if (!type_is_pointer_or_array(&new_expression->right->object.type))
+                const bool operand_is_function = type_is_function(&new_expression->right->object.type);
+
+                if (!operand_is_function &&
+                    !type_is_pointer_or_array(&new_expression->right->object.type))
                 {
                     diagnostic(C_ERROR_INDIRECTION_REQUIRES_POINTER_OPERAND,
                                ctx,
@@ -5266,7 +5761,15 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                         NULL,
                                "indirection requires pointer operand");
                 }
-                if (type_is_pointer(&new_expression->right->object.type))
+                if (operand_is_function)
+                {
+                    /*
+                       a function designator is converted to a pointer to the
+                       function (6.3.2.1) and * gives the function back: (**f)()
+                    */
+                    new_expression->object.type = type_dup(&new_expression->right->object.type);
+                }
+                else if (type_is_pointer(&new_expression->right->object.type))
                 {
                     new_expression->object.type = type_remove_pointer(&new_expression->right->object.type);
                 }
@@ -5362,8 +5865,33 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 }
 
                 type_destroy(&new_expression->object.type);
-                new_expression->object.type = type_add_pointer(&new_expression->right->object.type);
+                if (type_is_array(&new_expression->right->object.type) &&
+                    (new_expression->right->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_PARAMETER))
+                {
+                    /* the array parameter is a pointer (6.7.6.3p7): &a of int a[const 2] is int* const* */
+                    struct type t = type_param_array_to_pointer(&new_expression->right->object.type);
+                    new_expression->object.type = type_add_pointer(&t);
+                    type_destroy(&t);
+                }
+                else
+                {
+                    new_expression->object.type = type_add_pointer(&new_expression->right->object.type);
+                }
                 new_expression->object.type.address_of = true;
+
+                /* &local: mark the pointee as block scope, its nullability is checked by flow */
+                if (new_expression->right->expression_type == EXPR_PRIMARY_DECLARATOR &&
+                    new_expression->right->declarator &&
+                    new_expression->right->declarator->declaration_specifiers &&
+                    new_expression->object.type.next)
+                {
+                    const enum storage_class_specifier_flags f =
+                        new_expression->right->declarator->declaration_specifiers->storage_class_specifier_flags;
+                    if (is_automatic_variable(f) && !(f & STORAGE_SPECIFIER_PARAMETER))
+                    {
+                        new_expression->object.type.next->storage_class_specifier_flags |= STORAGE_SPECIFIER_BLOCK_SCOPE;
+                    }
+                }
 
                 if (new_expression->right->declarator)
                 {
@@ -5384,7 +5912,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
         }
         else if (ctx->current->type == TK_KEYWORD_GCC__BUILTIN_C23_VA_START)
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
             new_expression->first_token = ctx->current;
             new_expression->expression_type = EXPR_UNARY_GCC__BUILTIN_VA_START;
@@ -5431,12 +5959,14 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 expression_delete(new_expression);
                 throw;
             }
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
+            
+            if (ctx->current == NULL)
             {
+                unexpected_end_of_file(ctx);
                 expression_delete(new_expression);
                 throw;
             }
+
             if (new_expression->right == NULL && ctx->p_current_function_opt)
             {
                 /*
@@ -5444,7 +5974,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                   last named parameter. Without one, the generated code keeps
                   the C23 form.
                 */
-                const struct param* _Opt p_last_param = ctx->p_current_function_opt->object.type.params.tail;
+                const struct param* p_last_param = ctx->p_current_function_opt->object.type.params.tail;
                 if (p_last_param == NULL || p_last_param->type.name_opt == NULL)
                 {
                     diagnostic(W_VA_START_REQUIRES_C23,
@@ -5456,13 +5986,13 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
             }
 
             new_expression->object.type = make_void_type();
-            new_expression->last_token = p_previous_token;
+            new_expression->last_token = previous_parser_token(ctx->current);
             return new_expression;
 
         }
         else if (ctx->current->type == TK_KEYWORD_GCC__BUILTIN_VA_END)
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
             new_expression->first_token = ctx->current;
             new_expression->expression_type = EXPR_UNARY_GCC__BUILTIN_VA_END;
@@ -5492,20 +6022,21 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 expression_delete(new_expression);
                 throw;
             }
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
+            
+            if (ctx->current == NULL)
             {
+                unexpected_end_of_file(ctx);
                 expression_delete(new_expression);
                 throw;
             }
             new_expression->object.type = make_void_type();
-            new_expression->last_token = p_previous_token;
+            new_expression->last_token = previous_parser_token(ctx->current);
             return new_expression;
 
         }
         else if (ctx->current->type == TK_KEYWORD_GCC__BUILTIN_VA_ARG)
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
             new_expression->first_token = ctx->current;
             new_expression->expression_type = EXPR_UNARY_GCC__BUILTIN_VA_ARG;
@@ -5550,19 +6081,20 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
+            
+            if (ctx->current == NULL)
             {
+                unexpected_end_of_file(ctx);
                 expression_delete(new_expression);
                 throw;
             }
             new_expression->object.type = type_dup(&new_expression->type_name->type);
-            new_expression->last_token = p_previous_token;
+            new_expression->last_token = previous_parser_token(ctx->current);
             return new_expression;
         }
         else if (ctx->current->type == TK_KEYWORD_GCC__BUILTIN_VA_COPY)
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
             new_expression->first_token = ctx->current;
             new_expression->expression_type = EXPR_UNARY_GCC__BUILTIN_VA_COPY;
@@ -5606,19 +6138,20 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
+            
+            if (ctx->current == NULL)
             {
+                unexpected_end_of_file(ctx);
                 expression_delete(new_expression);
                 throw;
             }
             new_expression->object.type = make_void_type();
-            new_expression->last_token = p_previous_token;
+            new_expression->last_token = previous_parser_token(ctx->current);
             return new_expression;
         }
         else if (ctx->current->type == TK_KEYWORD_GCC__BUILTIN_OFFSETOF)
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
             new_expression->first_token = ctx->current;
             new_expression->expression_type = EXPR_UNARY_GCC__BUILTIN_OFFSETOF;
@@ -5673,7 +6206,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct offsetof_designator* _Owner _Opt p_first = calloc(1, sizeof * p_first);
+            struct offsetof_designator* _Owner p_first = calloc(1, sizeof * p_first);
             if (p_first == NULL)
             {
                 expression_delete(new_expression);
@@ -5688,15 +6221,15 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
             while (ctx->current != NULL &&
                    (ctx->current->type == '.' || ctx->current->type == '['))
             {
-                struct offsetof_designator* _Owner _Opt p_node = calloc(1, sizeof * p_node);
+                struct offsetof_designator* _Owner p_node = calloc(1, sizeof * p_node);
                 if (p_node == NULL)
                 {
                     expression_delete(new_expression);
                     throw;
                 }
                 p_node->first_token = ctx->current;
-                _Assert(p_last->next == NULL);
-                p_last->next = p_node;
+                assert(p_last->next == NULL);
+                p_last->next = p_node; //lint 26 assert line 5911
                 p_last = p_node;
 
                 if (ctx->current->type == '.')
@@ -5754,7 +6287,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
             bool has_error = false;
             struct type current_type = type_dup(&new_expression->type_name->type);
 
-            struct offsetof_designator* _Opt p_designator = new_expression->offsetof_member_designator;
+            struct offsetof_designator* p_designator = new_expression->offsetof_member_designator;
             while (p_designator != NULL && !has_error)
             {
                 if (p_designator->identifier != NULL)
@@ -5843,7 +6376,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 }
                 else
                 {
-                    _Assert(p_designator->index != NULL);
+                    assert(p_designator->index != NULL);
 
                     if (!type_is_array(&current_type))
                     {
@@ -5871,9 +6404,9 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                     }
                     p_designator->element_size = element_size;
 
-                    if (object_has_constant_value(&p_designator->index->object))
+                    if (object_has_constant_value(&p_designator->index->object)) //lint 33 assert line 6059
                     {
-                        unsigned long long index = object_to_unsigned_long_long(&p_designator->index->object);
+                        unsigned long long index = object_to_unsigned_long_long(&p_designator->index->object); //lint 33 assert line 6059
 
                         /*
                           n3958: out of range subscription is undefined behavior.
@@ -5923,13 +6456,14 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 }
             }
 
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
+            
+            if (ctx->current == NULL)
             {
+                unexpected_end_of_file(ctx);
                 expression_delete(new_expression);
                 throw;
             }
-            new_expression->last_token = p_previous_token;
+            new_expression->last_token = previous_parser_token(ctx->current);
 
             return new_expression;
         }
@@ -5942,7 +6476,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -6036,9 +6570,21 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                     throw;
                 }
 
+                /*
+                   a member access that is a bit-field was reported above; what is
+                   left with the mark is a value computed from one, "sizeof(+s.bits)"
+                */
+                struct type operand_type = type_dup(&new_expression->right->object.type);
+                if (type_is_bitfield(&operand_type))
+                {
+                    operand_type.array_num_elements = 0;
+                    operand_type.storage_class_specifier_flags &= ~STORAGE_SPECIFIER_BITFIELD;
+                }
+
                 size_t sz3 = 0;
                 enum sizeof_result res =
-                    type_get_sizeof(&new_expression->right->object.type, &sz3, &ctx->options.platform);
+                    type_get_sizeof(&operand_type, &sz3, &ctx->options.platform);
+                type_destroy(&operand_type);
 
                 switch (res)
                 {
@@ -6086,7 +6632,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
         {
             /* a defer statement would be useful here */
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -6134,14 +6680,14 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
 
                 if (type_is_enum(&new_expression->type_name->abstract_declarator->object.type))
                 {
-                    _Assert(new_expression->type_name->type.enum_specifier);
+                    assert(new_expression->type_name->type.enum_specifier);
 
-                    const struct enum_specifier* _Opt p_enum_specifier =
-                        get_enum_specifier_definition(new_expression->type_name->type.enum_specifier);
+                    const struct enum_specifier* p_enum_specifier =
+                        get_enum_specifier_definition(new_expression->type_name->type.enum_specifier); //lint 35 assert line 6350
                     size_t nelements = 0;
                     if (p_enum_specifier)
                     {
-                        struct enumerator* _Opt p =
+                        const struct enumerator* p =
                             p_enum_specifier->enumerator_list.head;
                         while (p)
                         {
@@ -6220,14 +6766,14 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
 
                 if (type_is_enum(&new_expression->right->object.type))
                 {
-                    _Assert(new_expression->right->object.type.enum_specifier);
+                    assert(new_expression->right->object.type.enum_specifier);
 
-                    const struct enum_specifier* _Opt p_enum_specifier =
-                        get_enum_specifier_definition(new_expression->right->object.type.enum_specifier);
+                    const struct enum_specifier* p_enum_specifier =
+                        get_enum_specifier_definition(new_expression->right->object.type.enum_specifier); //lint 35 assert line 6436
                     size_t nelements = 0;
                     if (p_enum_specifier)
                     {
-                        struct enumerator* _Opt p =
+                        const struct enumerator* p =
                             p_enum_specifier->enumerator_list.head;
                         while (p)
                         {
@@ -6285,37 +6831,6 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
 
         }
 
-        else if (ctx->current->type == TK_KEYWORD_CONST) /* new keyword consteval?? */
-        {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
-            if (new_expression == NULL) throw;
-
-            new_expression->expression_type = EXPR_UNARY_CONSTEVAL;
-            new_expression->first_token = ctx->current;
-
-            parser_match(ctx);
-
-            if (ctx->current == NULL || parser_match_tk(ctx, '(') != 0)
-            {
-                expression_delete(new_expression);
-                throw;
-            }
-            new_expression->right = constant_expression(ctx, true, is_discarded);
-
-            if (parser_match_tk(ctx, ')') != 0)
-            {
-                expression_delete(new_expression);
-                throw;
-            }
-            struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-            if (p_previous_token == NULL)
-            {
-                expression_delete(new_expression);
-                throw;
-            }
-            new_expression->last_token = p_previous_token;
-            return new_expression;
-        }
         else if (ctx->current->type == TK_KEYWORD__ALIGNOF)
         {
 
@@ -6326,7 +6841,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -6452,7 +6967,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
 
             struct token* traits_token = ctx->current;
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = ctx->current;
@@ -6466,7 +6981,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 throw;
             }
 
-            struct type* _Opt p_type = NULL;
+            struct type* p_type = NULL;
             if (first_of_type_name_ahead(ctx))
             {
                 if (parser_match_tk(ctx, '(') != 0)
@@ -6511,21 +7026,22 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 }
 
                 p_type = &new_expression->right->object.type;
-                struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-                if (p_previous_token == NULL)
+                
+                if (ctx->current == NULL)
                 {
+                    unexpected_end_of_file(ctx);
                     expression_delete(new_expression);
                     throw;
                 }
 
-                new_expression->last_token = p_previous_token;
+                new_expression->last_token = previous_parser_token(ctx->current);
             }
 
             switch (traits_token->type)
             {
                 case TK_KEYWORD_IS_LVALUE:
-                    _Assert(new_expression->right != NULL);
-                    new_expression->object = object_make_signed_int(&ctx->options.platform, expression_is_lvalue(new_expression->right));
+                    assert(new_expression->right != NULL);
+                    new_expression->object = object_make_signed_int(&ctx->options.platform, expression_is_lvalue(new_expression->right)); //lint 35 assert line 6740
                 break;
 
                 case TK_KEYWORD_IS_CONST:
@@ -6565,7 +7081,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
                 break;
 
                 default:
-                    _Assert(false);
+                    assert(false);
                 break;
             }
 
@@ -6589,7 +7105,7 @@ struct expression* _Owner _Opt unary_expression(struct parser_ctx* ctx, bool is_
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner cast_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * cast-expression:
@@ -6598,9 +7114,9 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
     *
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
-    struct storage_class_specifiers* _Opt _Owner p_storage_class_specifiers = NULL;
-    struct type_name* _Opt _Owner p_type_name = NULL;
+    struct expression* _Owner p_expression_node = NULL;
+    struct storage_class_specifiers* _Owner p_storage_class_specifiers = NULL;
+    struct type_name* _Owner p_type_name = NULL;
 
     try
     {
@@ -6610,7 +7126,7 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
             throw;
         }
 
-        struct token* _Opt open_parenthesis_token = ctx->current;
+        struct token* open_parenthesis_token = ctx->current;
 
         if (ctx->current->type == '(')
         {
@@ -6619,7 +7135,7 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
             * without parsing (type-name) first.
             * ( ...
             */
-            struct token* _Opt token_ahead = parser_look_ahead(ctx);
+            struct token* token_ahead = parser_look_ahead(ctx);
             if (token_ahead)
             {
                 if (first_of_storage_class_specifier_token(token_ahead))
@@ -6700,6 +7216,30 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
                 {
                     diagnostic(C_ERROR_UNEXPECTED, ctx, p_expression_node->first_token, NULL,
                                "cannot cast to an array type");
+                }
+
+                /* a cast keeps the operand's annotations (see below), writing one is an error */
+                /*
+                    The written tokens, not the type: inner pointer levels are nullable by
+                    default, and a typedef may carry annotations.
+                */
+                for (const struct token* p_cast_token = open_parenthesis_token;
+                     p_cast_token != NULL && p_cast_token != ctx->current;
+                     p_cast_token = p_cast_token->next)
+                {
+                    if (p_cast_token->type == TK_KEYWORD_CAKE_OUT ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_OWNER ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_DTOR ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_UNINITIALIZED ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_CLEAR ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_VIEW ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_NULLABLE ||
+                        p_cast_token->type == TK_KEYWORD_CAKE_NONNULL)
+                    {
+                        diagnostic(C_ERROR_ANNOTATION_IN_CAST, ctx, p_cast_token, NULL,
+                                   "a cast cannot have ownership or nullability annotations: it keeps those of its operand");
+                        break;
+                    }
                 }
 
                 if (!is_first_of_unary_expression(ctx))
@@ -6805,7 +7345,8 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
                             {
                                 struct osstream ss = { 0 };
                                 print_type_no_names(&ss, &p_expression_node->left->object.type, &ctx->options.platform);
-                                diagnostic(C_ERROR_NULLPTR_CAST_ERROR, ctx, p_expression_node->left->first_token, NULL, "cannot cast '%s' to nullptr_t", ss.c_str ? ss.c_str : "");
+                                const struct marker expr_marker = expression_to_marker(p_expression_node->left);
+                                diagnostic(C_ERROR_NULLPTR_CAST_ERROR, ctx, NULL, &expr_marker, "cannot cast '%s' to nullptr_t", ss.c_str ? ss.c_str : "");
                                 ss_close(&ss);
                             }
                         }
@@ -6813,6 +7354,25 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
 
                     type_destroy(&p_expression_node->object.type);
                     p_expression_node->object.type = make_type_using_declarator(ctx, p_expression_node->type_name->abstract_declarator);
+
+                    /*
+                        A cast changes the type only: `(void*)p` keeps p's _Owner and nullability.
+                        const is not kept, removing it is a normal use of a cast.
+                    */
+                    if (type_is_pointer(&p_expression_node->object.type) &&
+                        type_is_pointer(&p_expression_node->left->object.type))
+                    {
+                        const struct type* p_operand_type = &p_expression_node->left->object.type;
+                        p_expression_node->object.type.type_qualifier_flags |=
+                            p_operand_type->type_qualifier_flags &
+                            (TYPE_QUALIFIER_CAKE_NULLABLE | TYPE_QUALIFIER_CAKE_NONNULL | TYPE_QUALIFIER_CAKE_OWNER);
+                        if (p_operand_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER)
+                        {
+                            /* still a temporary: `int* p = (int*)malloc(1)` loses the ownership */
+                            p_expression_node->object.type.storage_class_specifier_flags |=
+                                p_operand_type->storage_class_specifier_flags & STORAGE_SPECIFIER_FUNCTION_RETURN;
+                        }
+                    }
 
                     if (type_is_same(&p_expression_node->object.type, &p_expression_node->left->object.type, true))
                     {
@@ -6824,22 +7384,43 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
                         }
                         else
                         {
-                            if (
-                                (p_expression_node->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_TYPEDEF) ||
-                                (p_expression_node->left->object.type.storage_class_specifier_flags & STORAGE_SPECIFIER_TYPEDEF)
-                                )
+                            /*
+                            * if any level of any side comes from a typedef, no warning:
+                            * the types may be the same only on this target
+                            */
+                            const struct expression* p_operand = skip_parenthesis(p_expression_node->left);
+
+                            /*
+                            * enum to or from an integer: the base type of the enum is not fixed
+                            * and `A | B` holds more than the enumerators.
+                            */
+                            const bool enum_conversion =
+                                (type_is_enum(&p_expression_node->object.type) && !type_is_enumerator(&p_expression_node->object.type)) !=
+                                (type_is_enum(&p_operand->object.type) && !type_is_enumerator(&p_operand->object.type));
+
+                            /* the type of a computed value depends on the promotions of the target */
+                            const bool computed_value =
+                                !type_is_pointer(&p_expression_node->object.type) &&
+                                p_operand->expression_type != EXPR_PRIMARY_DECLARATOR &&
+                                p_operand->expression_type != EXPR_POSTFIX_FUNCTION_CALL &&
+                                p_operand->expression_type != EXPR_POSTFIX_ARRAY &&
+                                p_operand->expression_type != EXPR_POSTFIX_DOT &&
+                                p_operand->expression_type != EXPR_POSTFIX_ARROW &&
+                                p_operand->expression_type != EXPR_UNARY_CONTENT;
+
+                            /* reached through const: the cast says it is intended (warning 120) */
+                            if (!type_is_void(&p_expression_node->object.type) && /* (void)f(); */
+                                !enum_conversion &&
+                                !computed_value &&
+                                pointer_value_reached_through_const(p_operand) == NULL &&
+                                !type_has_typedef(&p_expression_node->object.type) &&
+                                !type_has_typedef(&p_expression_node->left->object.type))
                             {
-                                /*
-                                * if any of them are typedef, no warning
-                                */
-                            }
-                            else
-                            {
-                                // diagnostic(W_CAST_TO_SAME_TYPE,
-                                // ctx,
-                                // p_expression_node->first_token,
-                                // NULL,
-                                // "casting to the same type");
+                                diagnostic(W_CAST_TO_SAME_TYPE,
+                                           ctx,
+                                           p_expression_node->first_token,
+                                           NULL,
+                                           "casting to the same type");
                             }
                         }
                     }
@@ -6883,18 +7464,18 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
         else
         {
             diagnostic(C_ERROR_UNEXPECTED, ctx, ctx->current, NULL, "expected an expression, got '%s'", get_diagnostic_token_text(ctx->current));
-            _Assert(p_expression_node == NULL);
+            assert(p_expression_node == NULL);
             throw;
         }
 
-        struct token* _Opt p_previous_token = parser_get_previous_token(ctx);
-        if (ctx->current == NULL || p_previous_token == NULL)
+        
+        if (ctx->current == NULL)
         {
             unexpected_end_of_file(ctx);
             throw;
         }
 
-        p_expression_node->last_token = p_previous_token;
+        p_expression_node->last_token = previous_parser_token(ctx->current);
     }
     catch
     {
@@ -6908,7 +7489,7 @@ struct expression* _Owner _Opt cast_expression(struct parser_ctx* ctx, bool is_d
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner multiplicative_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * multiplicative-expression:
@@ -6917,7 +7498,7 @@ struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx,
     * multiplicative-expression / cast-expression
     * multiplicative-expression % cast-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = cast_expression(ctx, is_discarded);
@@ -6931,7 +7512,7 @@ struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx,
                 ctx->current->type == '/' ||
                 ctx->current->type == '%'))
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
             {
                 expression_delete(p_expression_node);
@@ -6964,7 +7545,7 @@ struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx,
                     new_expression->expression_type = EXPR_MULTIPLICATIVE_MOD;
                 break;
                 default:
-                    _Assert(false);
+                    assert(false);
                 break;
             }
 
@@ -7124,7 +7705,7 @@ struct expression* _Owner _Opt multiplicative_expression(struct parser_ctx* ctx,
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt additive_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner additive_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * additive-expression:
@@ -7133,7 +7714,7 @@ struct expression* _Owner _Opt additive_expression(struct parser_ctx* ctx, bool 
     * additive-expression - multiplicative-expression
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
 
     try
     {
@@ -7149,7 +7730,7 @@ struct expression* _Owner _Opt additive_expression(struct parser_ctx* ctx, bool 
         {
             struct token* operator_position = ctx->current;
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
             {
                 diagnostic(C_ERROR_OUT_OF_MEM, ctx, ctx->current, NULL, "out of mem");
@@ -7436,7 +8017,7 @@ struct expression* _Owner _Opt additive_expression(struct parser_ctx* ctx, bool 
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt shift_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner shift_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * shift-expression:
@@ -7444,7 +8025,7 @@ struct expression* _Owner _Opt shift_expression(struct parser_ctx* ctx, bool is_
     * shift-expression << additive-expression
     * shift-expression >> additive-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = additive_expression(ctx, is_discarded);
@@ -7455,7 +8036,7 @@ struct expression* _Owner _Opt shift_expression(struct parser_ctx* ctx, bool is_
             (ctx->current->type == '>>' ||
                 ctx->current->type == '<<'))
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL) throw;
 
             new_expression->first_token = p_expression_node->first_token;
@@ -7782,7 +8363,7 @@ static void check_comparison(const struct parser_ctx* ctx,
     type_destroy(&b_type);
 }
 
-struct expression* _Owner _Opt relational_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner relational_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * relational-expression:
@@ -7793,7 +8374,7 @@ struct expression* _Owner _Opt relational_expression(struct parser_ctx* ctx, boo
     * relational-expression >= shift-expression
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = shift_expression(ctx, is_discarded);
@@ -7806,7 +8387,7 @@ struct expression* _Owner _Opt relational_expression(struct parser_ctx* ctx, boo
                 ctx->current->type == '>=' ||
                 ctx->current->type == '<='))
         {
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
             {
                 throw;
@@ -8014,22 +8595,22 @@ void check_diferent_enuns(const struct parser_ctx* ctx,
     if (left->object.type.type_specifier_flags & TYPE_SPECIFIER_ENUM &&
         right->object.type.type_specifier_flags & TYPE_SPECIFIER_ENUM)
     {
-        _Assert(left->object.type.enum_specifier);
-        _Assert(right->object.type.enum_specifier);
+        assert(left->object.type.enum_specifier);
+        assert(right->object.type.enum_specifier);
 
         if (!enum_specifier_is_same_type(left->object.type.enum_specifier,
-                                         right->object.type.enum_specifier))
+                                         right->object.type.enum_specifier)) //lint 35 35 assert line 8230, 8231
         {
-            _Assert(left->object.type.enum_specifier != NULL);
-            _Assert(right->object.type.enum_specifier != NULL);
+            assert(left->object.type.enum_specifier != NULL);
+            assert(right->object.type.enum_specifier != NULL);
 
             const char* lefttag = "";
-            if (left->object.type.enum_specifier->tag_token)
-                lefttag = left->object.type.enum_specifier->tag_token->lexeme;
+            if (left->object.type.enum_specifier->tag_token) //lint 33 assert line 8236
+                lefttag = left->object.type.enum_specifier->tag_token->lexeme; //lint 33 assert line 8236
 
             const char* righttag = "";
-            if (right->object.type.enum_specifier->tag_token)
-                righttag = right->object.type.enum_specifier->tag_token->lexeme;
+            if (right->object.type.enum_specifier->tag_token) //lint 33 assert line 8237
+                righttag = right->object.type.enum_specifier->tag_token->lexeme; //lint 33 assert line 8237
 
             char finalmessage[200] = { 0 };
             snprintf(finalmessage,
@@ -8049,7 +8630,7 @@ void check_diferent_enuns(const struct parser_ctx* ctx,
     }
 }
 
-struct expression* _Owner _Opt equality_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner equality_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * equality-expression:
@@ -8066,7 +8647,7 @@ struct expression* _Owner _Opt equality_expression(struct parser_ctx* ctx, bool 
     * version of void; or
     * — one operand is a pointer and the other is a null pointer constant.
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
 
     try
     {
@@ -8079,7 +8660,7 @@ struct expression* _Owner _Opt equality_expression(struct parser_ctx* ctx, bool 
                 ctx->current->type == '!='))
         {
             struct token* p_token_operator = ctx->current;
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8181,14 +8762,14 @@ struct expression* _Owner _Opt equality_expression(struct parser_ctx* ctx, bool 
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt and_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner and_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * AND-expression:
     * equality-expression
     * AND-expression & equality-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
 
     try
     {
@@ -8208,7 +8789,7 @@ struct expression* _Owner _Opt and_expression(struct parser_ctx* ctx, bool is_di
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
             new_expression->first_token = p_expression_node->first_token;
@@ -8271,14 +8852,14 @@ struct expression* _Owner _Opt and_expression(struct parser_ctx* ctx, bool is_di
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt exclusive_or_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner exclusive_or_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * exclusive-OR-expression:
     * AND-expression
     * exclusive-OR-expression ^ AND-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
 
     try
     {
@@ -8299,7 +8880,7 @@ struct expression* _Owner _Opt exclusive_or_expression(struct parser_ctx* ctx, b
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8362,14 +8943,14 @@ struct expression* _Owner _Opt exclusive_or_expression(struct parser_ctx* ctx, b
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt inclusive_or_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner inclusive_or_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * inclusive-OR-expression:
     * exclusive-OR-expression
     * inclusive-OR-expression | exclusive-OR-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = exclusive_or_expression(ctx, is_discarded);
@@ -8389,7 +8970,7 @@ struct expression* _Owner _Opt inclusive_or_expression(struct parser_ctx* ctx, b
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8457,14 +9038,14 @@ struct expression* _Owner _Opt inclusive_or_expression(struct parser_ctx* ctx, b
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt logical_and_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner logical_and_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * logical-AND-expression:
     * inclusive-OR-expression
     * logical-AND-expression && inclusive-OR-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = inclusive_or_expression(ctx, is_discarded);
@@ -8484,7 +9065,7 @@ struct expression* _Owner _Opt logical_and_expression(struct parser_ctx* ctx, bo
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8565,14 +9146,14 @@ struct expression* _Owner _Opt logical_and_expression(struct parser_ctx* ctx, bo
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt logical_or_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner logical_or_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * logical-OR-expression:
     * logical-AND-expression
     * logical-OR-expression || logical-AND-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = logical_and_expression(ctx, is_discarded);
@@ -8594,7 +9175,7 @@ struct expression* _Owner _Opt logical_or_expression(struct parser_ctx* ctx, boo
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8683,7 +9264,7 @@ struct expression* _Owner _Opt logical_or_expression(struct parser_ctx* ctx, boo
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner assignment_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * assignment-expression:
@@ -8697,14 +9278,14 @@ struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, boo
     // aqui eh duvidoso mas conditional faz a unary tb.
     // a diferenca q nao eh qualquer expressao
     // que pode ser de atribuicao
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = conditional_expression(ctx, is_discarded);
         if (p_expression_node == NULL)
             throw;
 
-        _Assert(p_expression_node->expression_type != EXPR_INVALID);
+        assert(p_expression_node->expression_type != EXPR_INVALID);
 
         while (ctx->current != NULL &&
             (ctx->current->type == '=' ||
@@ -8730,7 +9311,7 @@ struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, boo
                 throw;
             }
 
-            struct expression* _Owner _Opt new_expression = calloc(1, sizeof * new_expression);
+            struct expression* _Owner new_expression = calloc(1, sizeof * new_expression);
             if (new_expression == NULL)
                 throw;
 
@@ -8772,7 +9353,7 @@ struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, boo
                     new_expression->expression_type = EXPR_ASSIGNMENT_OR_ASSIGN;
                 break;
                 default:
-                    _Assert(false);
+                    assert(false);
                 break;
             }
 
@@ -8815,6 +9396,7 @@ struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, boo
                 }
             }
 
+            check_const_reachable_write(ctx, new_expression->left);
             if (type_is_const_recursive(&new_expression->left->object.type))
             {
                 {
@@ -8916,7 +9498,7 @@ struct expression* _Owner _Opt assignment_expression(struct parser_ctx* ctx, boo
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt checked_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner checked_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * CAKE EXTENSION
@@ -8924,14 +9506,14 @@ struct expression* _Owner _Opt checked_expression(struct parser_ctx* ctx, bool i
     * assignment_expression !
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         p_expression_node = assignment_expression(ctx, is_discarded);
         if (p_expression_node == NULL)
             throw;
 
-        _Assert(p_expression_node->expression_type != EXPR_INVALID);
+        assert(p_expression_node->expression_type != EXPR_INVALID);
 
         if (ctx->current == NULL)
         {
@@ -8945,13 +9527,18 @@ struct expression* _Owner _Opt checked_expression(struct parser_ctx* ctx, bool i
             {
                 diagnostic(C_ERROR_THROW_STATEMENT_NOT_WITHIN_TRY_BLOCK, ctx, ctx->current, NULL, "checked expression not within try-catch block");
             }
+            else
+            {
+                ctx->p_current_try_statement_opt->has_throw = true; /* implicit throw */
+            }
 
             if (!type_is_scalar(&p_expression_node->object.type))
             {
-                diagnostic(C_ERROR_LEFT_IS_NOT_SCALAR, ctx, p_expression_node->first_token, NULL, "left operand must have scalar type");
+                const struct marker expr_marker = expression_to_marker(p_expression_node);
+                diagnostic(C_ERROR_LEFT_IS_NOT_SCALAR, ctx, NULL, &expr_marker, "left operand must have scalar type");
             }
 
-            struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+            struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
             if (p_expression_node_new == NULL) throw;
 
             p_expression_node_new->first_token = ctx->current;
@@ -8960,7 +9547,7 @@ struct expression* _Owner _Opt checked_expression(struct parser_ctx* ctx, bool i
             p_expression_node_new->object = object_dup(&p_expression_node->object);
             parser_match(ctx);
             p_expression_node_new->left = p_expression_node;
-            p_expression_node = p_expression_node_new;
+            p_expression_node = p_expression_node_new;            
         }
         
     }
@@ -8981,19 +9568,18 @@ void argument_expression_list_push(struct argument_expression_list* list, struct
     }
     else
     {
-        _Assert(list->tail != NULL);
-        _Assert(list->tail->next == NULL);
-        list->tail->next = pitem;
+        assert(list->tail != NULL && list->tail->next == NULL);
+        list->tail->next = pitem; //lint 26 33
     }
     list->tail = pitem;
 }
 
 void argument_expression_list_destroy(_Dtor struct argument_expression_list* p)
 {
-    struct argument_expression* _Owner _Opt item = p->head;
+    struct argument_expression* _Owner item = p->head;
     while (item)
     {
-        struct argument_expression* _Owner _Opt next = item->next;
+        struct argument_expression* _Owner next = item->next;
         item->next = NULL;
         argument_expression_delete(item);
         item = next;
@@ -9136,7 +9722,7 @@ void check_malloc_size_multiple_of_sizeof(const struct parser_ctx* ctx,
             test fixtures) doesn't use its first argument as a byte count,
             so guessing at it there would misfire.
         */
-        const struct argument_expression* _Opt p_size_argument = p_right_expression->argument_expression_list.head;
+        const struct argument_expression* p_size_argument = p_right_expression->argument_expression_list.head;
         if (p_size_argument == NULL || p_size_argument->expression == NULL || p_size_argument->next != NULL)
         {
             type_destroy(&pointee_type);
@@ -9162,8 +9748,8 @@ void check_malloc_size_multiple_of_sizeof(const struct parser_ctx* ctx,
             where `size` legitimately covers more than one pointee element
             (e.g. calloc(1, sizeof(int[4])) for an int*).
         */
-        const struct argument_expression* _Opt p_nmemb_argument = p_right_expression->argument_expression_list.head;
-        const struct argument_expression* _Opt p_size_argument = p_nmemb_argument ? p_nmemb_argument->next : NULL;
+        const struct argument_expression* p_nmemb_argument = p_right_expression->argument_expression_list.head;
+        const struct argument_expression* p_size_argument = p_nmemb_argument ? p_nmemb_argument->next : NULL;
         if (p_nmemb_argument == NULL || p_nmemb_argument->expression == NULL ||
             p_size_argument == NULL || p_size_argument->expression == NULL ||
             p_size_argument->next != NULL)
@@ -9197,12 +9783,12 @@ void check_malloc_size_multiple_of_sizeof(const struct parser_ctx* ctx,
     type_destroy(&pointee_type);
 }
 
-void offsetof_designator_delete(struct offsetof_designator* _Owner _Opt p)
+void offsetof_designator_delete(struct offsetof_designator* _Owner _Nullable p)
 {
-    struct offsetof_designator* _Owner _Opt p_item = p;
+    struct offsetof_designator* _Owner p_item = p;
     while (p_item)
     {
-        struct offsetof_designator* _Owner _Opt p_next = p_item->next;
+        struct offsetof_designator* _Owner p_next = p_item->next;
         p_item->next = NULL;
         expression_delete(p_item->index);
         free(p_item);
@@ -9210,7 +9796,7 @@ void offsetof_designator_delete(struct offsetof_designator* _Owner _Opt p)
     }
 }
 
-void expression_delete(struct expression* _Owner _Opt p)
+void expression_delete(struct expression* _Owner _Nullable p)
 {
     if (p)
     {
@@ -9233,7 +9819,7 @@ void expression_delete(struct expression* _Owner _Opt p)
         free(p);
     }
 }
-struct expression* _Owner _Opt expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
         expression:
@@ -9243,7 +9829,7 @@ struct expression* _Owner _Opt expression(struct parser_ctx* ctx, bool is_discar
         expression, static_assert
     */
 
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     try
     {
         if (ctx->current == NULL)
@@ -9283,7 +9869,7 @@ struct expression* _Owner _Opt expression(struct parser_ctx* ctx, bool is_discar
                     throw;
                 }
 
-                struct expression* _Owner _Opt p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
+                struct expression* _Owner p_expression_node_new = calloc(1, sizeof * p_expression_node_new);
                 if (p_expression_node_new == NULL)
                     throw;
 
@@ -9404,7 +9990,7 @@ bool expression_is_null_pointer_constant(const struct expression* expression)
 * this fix. Only const/volatile are merged; the cake contract qualifiers have
 * their own composition rules.
 */
-static void merge_pointee_qualifiers(const struct type* p_result, const struct type* p_other)
+static void merge_pointee_qualifiers(struct type* p_result, const struct type* p_other)
 {
     if (!type_is_pointer(p_result) || !type_is_pointer(p_other))
         return;
@@ -9415,6 +10001,28 @@ static void merge_pointee_qualifiers(const struct type* p_result, const struct t
     p_result->next->type_qualifier_flags |=
         (p_other->next->type_qualifier_flags &
             (TYPE_QUALIFIER_CONST | TYPE_QUALIFIER_VOLATILE));
+}
+
+/*
+* flow.md A15.8: in `c ? a : b` the _Nullable of the result value is left to
+* flow, but below it a and b share the pointed objects, so _Nullable and _Owner
+* must match at every pointee level.
+*/
+static bool conditional_pointees_are_compatible(const struct type* p_left, const struct type* p_right)
+{
+    const struct type* pa = p_left->next;
+    const struct type* pb = p_right->next;
+    while (pa && pb)
+    {
+        const enum type_qualifier_flags mask =
+            pa->category == TYPE_CATEGORY_POINTER ?
+            (TYPE_QUALIFIER_CAKE_NULLABLE | TYPE_QUALIFIER_CAKE_OWNER) : TYPE_QUALIFIER_CAKE_OWNER;
+        if ((pa->type_qualifier_flags & mask) != (pb->type_qualifier_flags & mask))
+            return false;
+        pa = pa->next;
+        pb = pb->next;
+    }
+    return true;
 }
 
 static void diagnostic_conditional_incompatible(const struct parser_ctx* ctx, const struct token* p_token, const struct type* p_left, const struct type* p_right)
@@ -9428,14 +10036,14 @@ static void diagnostic_conditional_incompatible(const struct parser_ctx* ctx, co
     ss_close(&ss_b);
 }
 
-struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bool is_discarded)
+struct expression* _Owner conditional_expression(struct parser_ctx* ctx, bool is_discarded)
 {
     /*
     * conditional-expression:
     * logical-OR-expression
     * logical-OR-expression ? expression : conditional-expression
     */
-    struct expression* _Owner _Opt p_expression_node = NULL;
+    struct expression* _Owner p_expression_node = NULL;
     struct type left_type = { 0 };
     struct type right_type = { 0 };
     try
@@ -9446,9 +10054,10 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
 
         if (ctx->current && ctx->current->type == '?')
         {
-            struct expression* _Owner _Opt p_conditional_expression = calloc(1, sizeof(struct expression));
+            struct expression* _Owner p_conditional_expression = calloc(1, sizeof(struct expression));
             if (p_conditional_expression == NULL) throw;
-            p_conditional_expression->first_token = ctx->current;
+            /* the expression starts at its condition, so diagnostics name 'c ? a : b' */
+            p_conditional_expression->first_token = p_expression_node->first_token;
             p_conditional_expression->last_token = ctx->current;
             p_conditional_expression->expression_type = EXPR_CONDITIONAL;
             p_conditional_expression->condition_expr = p_expression_node;
@@ -9490,7 +10099,7 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                     false_eval_mode = false;
                 }
             }
-            struct expression* _Owner _Opt p_left = NULL;
+            struct expression* _Owner p_left = NULL;
 
             if (ctx->current->type == TK_COLON)
             {
@@ -9523,7 +10132,7 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                 throw;
             }
 
-            struct expression* _Owner _Opt p_right = conditional_expression(ctx, false_eval_mode);
+            struct expression* _Owner p_right = conditional_expression(ctx, false_eval_mode);
 
             if (p_right == NULL)
             {
@@ -9562,7 +10171,7 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                 ? p_conditional_expression->left
                 : p_conditional_expression->condition_expr;
 
-            _Assert(p_left_or_cond);
+            assert(p_left_or_cond);
 
             if (expression_is_subjected_to_lvalue_conversion(p_left_or_cond))
             {
@@ -9619,6 +10228,22 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                 else
                 {
                     p_conditional_expression->object.type = type_common(&left_type, &right_type, &ctx->options.platform);
+
+                    if (object_has_constant_value(&p_conditional_expression->object))
+                    {
+                        /*
+                           6.5.16: the result is the selected operand converted to
+                           the common type: (1 ? -1 : 1u) is UINT_MAX, not -1
+                        */
+                        struct type t = { 0 };
+                        type_swap(&t, &p_conditional_expression->object.type);
+                        const enum object_type vt = type_to_object_type(&t, &ctx->options.platform);
+                        struct object converted = object_cast(&ctx->options.platform, vt, &p_conditional_expression->object);
+                        object_destroy(&p_conditional_expression->object);
+                        p_conditional_expression->object = converted;
+                        type_swap(&p_conditional_expression->object.type, &t);
+                        type_destroy(&t);
+                    }
                 }
             }
             else if (type_is_struct_or_union(&left_type) && type_is_struct_or_union(&right_type))
@@ -9671,6 +10296,20 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                     }
                     else
                     {
+                        if (ctx->options.safety_enabled &&
+                            !conditional_pointees_are_compatible(&left_type, &right_type))
+                        {
+                            struct osstream ss_a = { 0 };
+                            struct osstream ss_b = { 0 };
+                            print_type_no_names(&ss_a, &left_type, &ctx->options.platform);
+                            print_type_no_names(&ss_b, &right_type, &ctx->options.platform);
+                            const struct marker expr_marker = expression_to_marker(p_conditional_expression->condition_expr);
+                            diagnostic(W_ERROR_INCOMPATIBLE_TYPES, ctx, NULL, &expr_marker,
+                                       "incompatible operand types in conditional expression ('%s' and '%s')",
+                                       ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+                            ss_close(&ss_a);
+                            ss_close(&ss_b);
+                        }
                         type_swap(&p_conditional_expression->object.type, &right_type);
                         merge_pointee_qualifiers(&p_conditional_expression->object.type, &left_type);
                     }
@@ -9684,7 +10323,7 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
             {
                 if (expression_is_null_pointer_constant(p_left_or_cond) ||
                     type_is_nullptr_t(&left_type) ||
-                    type_is_void_ptr(&left_type))
+                    type_is_void_ptr(&left_type)) 
                 {
                     type_swap(&p_conditional_expression->object.type, &right_type);
                 }
@@ -9700,6 +10339,20 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
                     }
                     else
                     {
+                        if (ctx->options.safety_enabled &&
+                            !conditional_pointees_are_compatible(&left_type, &right_type))
+                        {
+                            struct osstream ss_a = { 0 };
+                            struct osstream ss_b = { 0 };
+                            print_type_no_names(&ss_a, &left_type, &ctx->options.platform);
+                            print_type_no_names(&ss_b, &right_type, &ctx->options.platform);
+                            const struct marker expr_marker = expression_to_marker(p_conditional_expression->condition_expr);
+                            diagnostic(W_ERROR_INCOMPATIBLE_TYPES, ctx, NULL, &expr_marker,
+                                       "incompatible operand types in conditional expression ('%s' and '%s')",
+                                       ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+                            ss_close(&ss_a);
+                            ss_close(&ss_b);
+                        }
                         type_swap(&p_conditional_expression->object.type, &right_type);
                         merge_pointee_qualifiers(&p_conditional_expression->object.type, &left_type);
                     }
@@ -9728,9 +10381,9 @@ struct expression* _Owner _Opt conditional_expression(struct parser_ctx* ctx, bo
     return p_expression_node;
 }
 
-struct expression* _Owner _Opt constant_expression(struct parser_ctx* ctx, bool show_error_if_not_constant, bool is_discarded)
+struct expression* _Owner constant_expression(struct parser_ctx* ctx, bool show_error_if_not_constant, bool is_discarded)
 {
-    struct expression* _Owner _Opt p_expression = conditional_expression(ctx, is_discarded);
+    struct expression* _Owner p_expression = conditional_expression(ctx, is_discarded);
 
     if (show_error_if_not_constant &&
         p_expression &&
@@ -9837,7 +10490,7 @@ bool expression_is_subjected_to_lvalue_conversion(const struct expression* expre
 }
 
 /*
-* Checks that only apply to cake's non-standard extensions (_Owner, _Opt,
+* Checks that only apply to cake's non-standard extensions (_Owner, _Nullable,
 * etc) rather than plain C semantics -- kept in their own function (with an
 * `extended_` prefix, next to check_assigment/check_type and friends) so
 * every diagnostic that mentions _Owner is easy to find in one place.
@@ -9857,10 +10510,17 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
                                      const struct expression* p_b_expression, /* src */
                                      enum assigment_type assignment_type)
 {
-    if (!ctx->options.annotations_enabled)
-        return;
-
     const struct type* const p_b_type = &p_b_expression->object.type;
+
+    /* arguments: check_const_reachable_argument; owner moves: below */
+    const bool is_move = ctx->options.safety_enabled && type_is_owner(p_a_type) &&
+                         (p_b_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER);
+    if (assignment_type != ASSIGMENT_TYPE_PARAMETER && !is_move)
+        check_const_reachable_copy(ctx, p_a_type, p_b_expression, assignment_type);
+    check_const_reachable_struct_copy(ctx, p_a_type, p_b_expression, assignment_type);
+
+    if (!ctx->options.safety_enabled)
+        return;
 
     if (type_is_owner(p_a_type) && !type_is_owner(p_b_type))
     {
@@ -9870,7 +10530,8 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
             {
                 struct osstream ss_name = { 0 };
                 flow_expression_to_string(p_b_expression, &ss_name);
-                diagnostic(W_NON_OWNER_TO_OWNER_ASSIGN, ctx, p_b_expression->first_token, NULL,
+                const struct marker expr_marker = expression_to_marker(p_b_expression);
+                diagnostic(W_NON_OWNER_TO_OWNER_ASSIGN, ctx, NULL, &expr_marker,
                            assignment_type == ASSIGMENT_TYPE_PARAMETER ?
                                "passing non-owner '%s' to an owner parameter" :
                                "assigning non-owner '%s' to an owner",
@@ -9878,6 +10539,36 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
                 ss_close(&ss_name);
             }
             return;
+        }
+    }
+
+    /*
+      A move is a write to the owner state: const through a pointer forbids it, directly (99) or
+      reached (120). A const object of our own still moves its owners at the end of its lifetime.
+    */
+    if (type_is_owner(p_a_type) &&
+        (p_b_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER) &&
+        !(p_b_type->storage_class_specifier_flags & STORAGE_SPECIFIER_FUNCTION_RETURN))
+    {
+        /* f(struct X* p) { free(p->q); }: p cannot be suggested const (82) */
+        mark_pointee_written(p_b_expression, false);
+
+        if (type_is_const(p_b_type))
+        {
+            if (expression_const_through_pointer(p_b_expression))
+            {
+                struct osstream ss_name = { 0 };
+                flow_expression_to_string(p_b_expression, &ss_name);
+                const struct marker expr_marker = expression_to_marker(p_b_expression);
+                diagnostic(W_MOVE_FROM_CONST_OWNER, ctx, NULL, &expr_marker,
+                           "cannot move from const owner '%s'",
+                           ss_name.c_str ? ss_name.c_str : "");
+                ss_close(&ss_name);
+            }
+        }
+        else
+        {
+            check_const_reachable_write(ctx, p_b_expression);
         }
     }
 
@@ -9892,7 +10583,8 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
             {
                 struct osstream ss_name = { 0 };
                 flow_expression_to_string(p_b_expression, &ss_name);
-                diagnostic(W_USING_TEMPORARY_OWNER, ctx, p_b_expression->first_token, NULL,
+                const struct marker expr_marker = expression_to_marker(p_b_expression);
+                diagnostic(W_USING_TEMPORARY_OWNER, ctx, NULL, &expr_marker,
                            assignment_type == ASSIGMENT_TYPE_PARAMETER ?
                                "passing temporary owner '%s' to a non-owner parameter" :
                                "assigning temporary owner '%s' to a non-owner",
@@ -9957,7 +10649,7 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
         /*
         * The mirror image: SRC's pointee is _Owner but DEST's is not, e.g.
         *
-        * int * _Owner _Opt p = 0;
+        * int * _Owner _Nullable p = 0;
         * int ** q = &p;   // q's type says nothing about owning *q
         * q = p2;         // silently overwrites p's owner value --
         * // check_assigment never sees this write,
@@ -9985,6 +10677,30 @@ static void extended_check_assigment(const struct parser_ctx* ctx,
             ss_close(&ss_a);
             ss_close(&ss_b);
         }
+    }
+
+    /* _Nullable, _Owner and function attributes (flow.md A15) */
+    if (!expression_is_null_pointer_constant(p_b_expression))
+    {
+        struct type b_type = expression_is_subjected_to_lvalue_conversion(p_b_expression) ?
+            type_lvalue_conversion(p_b_type) : type_dup(p_b_type);
+        struct type a_type = (type_is_array(p_a_type) || type_is_function(p_a_type)) ?
+            type_lvalue_conversion(p_a_type) : type_dup(p_a_type);
+
+        if (!type_extensions_are_compatible(&b_type, &a_type))
+        {
+            struct osstream ss_a = { 0 };
+            struct osstream ss_b = { 0 };
+            print_type_no_names(&ss_a, &a_type, &ctx->options.platform);
+            print_type_no_names(&ss_b, &b_type, &ctx->options.platform);
+            diagnostic(W_ERROR_INCOMPATIBLE_TYPES, ctx,
+                       p_b_expression->first_token, NULL,
+                       "incompatible types: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+            ss_close(&ss_a);
+            ss_close(&ss_b);
+        }
+        type_destroy(&a_type);
+        type_destroy(&b_type);
     }
 }
 
@@ -10050,7 +10766,8 @@ void check_assigment(const struct parser_ctx* ctx,
                     // p = false;
                     // p = 1-1;
                     // p = '\0';
-                    diagnostic(W_UNSUAL_NULL_POINTER_CONSTANT, ctx, p_b_expression->first_token, NULL, "unusual expression/type used as null pointer constant");
+                    const struct marker expr_marker = expression_to_marker(p_b_expression);
+                    diagnostic(W_UNSUAL_NULL_POINTER_CONSTANT, ctx, NULL, &expr_marker, "unusual expression/type used as null pointer constant");
                 }
             }
             else
@@ -10060,10 +10777,11 @@ void check_assigment(const struct parser_ctx* ctx,
                     struct osstream ss_b = { 0 };
                     print_type_no_names(&ss_a, p_a_type, &ctx->options.platform);
                     print_type_no_names(&ss_b, p_b_type, &ctx->options.platform);
+                    const struct marker expr_marker = expression_to_marker(p_b_expression);
                     if (type_is_empty(p_b_type))
-                        diagnostic(C_ERROR_INT_TO_POINTER, ctx, p_b_expression->first_token, NULL, "cannot convert non-pointer to pointer '%s'", ss_a.c_str ? ss_a.c_str : "");
+                        diagnostic(C_ERROR_INT_TO_POINTER, ctx, NULL, &expr_marker, "cannot convert non-pointer to pointer '%s'", ss_a.c_str ? ss_a.c_str : "");
                     else
-                        diagnostic(C_ERROR_INT_TO_POINTER, ctx, p_b_expression->first_token, NULL, "cannot convert non-pointer '%s' to pointer '%s'", ss_b.c_str ? ss_b.c_str : "", ss_a.c_str ? ss_a.c_str : "");
+                        diagnostic(C_ERROR_INT_TO_POINTER, ctx, NULL, &expr_marker, "cannot convert non-pointer '%s' to pointer '%s'", ss_b.c_str ? ss_b.c_str : "", ss_a.c_str ? ss_a.c_str : "");
                     ss_close(&ss_a);
                     ss_close(&ss_b);
                 }
@@ -10117,17 +10835,18 @@ void check_assigment(const struct parser_ctx* ctx,
     */
     if (type_is_enum(p_b_type) && type_is_enum(p_a_type))
     {
-        _Assert(p_a_type->enum_specifier);
-        _Assert(p_b_type->enum_specifier);
+        assert(p_a_type->enum_specifier);
+        assert(p_b_type->enum_specifier);
 
-        if (!enum_specifier_is_same_type(p_a_type->enum_specifier, p_b_type->enum_specifier))
+        if (!enum_specifier_is_same_type(p_a_type->enum_specifier, p_b_type->enum_specifier)) //lint 35 35 assert line 10406, 10407
         {
             {
                 struct osstream ss_a = { 0 };
                 struct osstream ss_b = { 0 };
                 print_type_no_names(&ss_a, p_a_type, &ctx->options.platform);
                 print_type_no_names(&ss_b, p_b_type, &ctx->options.platform);
-                diagnostic(W_INCOMPATIBLE_ENUN_TYPES, ctx, p_b_expression->first_token, NULL, "incompatible enum types: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+                const struct marker expr_marker = expression_to_marker(p_b_expression);
+                diagnostic(W_INCOMPATIBLE_ENUN_TYPES, ctx, NULL, &expr_marker, "incompatible enum types: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
                 ss_close(&ss_a);
                 ss_close(&ss_b);
             }
@@ -10145,18 +10864,18 @@ void check_assigment(const struct parser_ctx* ctx,
         {
             struct osstream ss_expr = { 0 };
             flow_expression_to_string(p_b_expression, &ss_expr);
-            _Assert(p_a_type->enum_specifier);
+            assert(p_a_type->enum_specifier);
 
             const char* enum_tag_name =
                 p_a_type->enum_specifier->tag_name[0] != 0 ?
-                p_a_type->enum_specifier->tag_name : "<anonymous>";
+                p_a_type->enum_specifier->tag_name : "<anonymous>"; //lint 33 33 assert line 10434
 
             if (object_has_constant_value(&p_b_expression->object))
             {
-                const struct enum_specifier* _Opt p_complete =
-                    get_complete_enum_specifier(p_a_type->enum_specifier);
+                const struct enum_specifier* p_complete =
+                    get_complete_enum_specifier(p_a_type->enum_specifier); //lint 35 assert line 10434
 
-                const struct enumerator* _Opt p_enumerator =
+                const struct enumerator* p_enumerator =
                     p_complete ?
                     find_enumerator_by_value(ctx, p_complete, &p_b_expression->object) :
                     NULL;
@@ -10166,14 +10885,14 @@ void check_assigment(const struct parser_ctx* ctx,
                     diagnostic(W_INT_TO_ENUM_CONVERSION, ctx,
                                p_b_expression->first_token, NULL,
                                "implicit conversion from '%s' to 'enum %s': did you mean '%s'?",
-                               ss_expr.c_str, enum_tag_name, p_enumerator->token->lexeme);
+                               empty_if_null(ss_expr.c_str), enum_tag_name, p_enumerator->token->lexeme);
                 }
                 else
                 {
                     diagnostic(W_INT_TO_ENUM_CONVERSION, ctx,
                                p_b_expression->first_token, NULL,
                                "implicit conversion from '%s' to 'enum %s': no enumerator has this value",
-                               ss_expr.c_str, enum_tag_name);
+                               empty_if_null(ss_expr.c_str), enum_tag_name);
                 }
             }
             else
@@ -10183,7 +10902,7 @@ void check_assigment(const struct parser_ctx* ctx,
                 diagnostic(W_INT_TO_ENUM_CONVERSION, ctx,
                            p_b_expression->first_token, NULL,
                            "implicit conversion of '%s' from '%s' to 'enum %s'",
-                           ss_expr.c_str, ss_type.c_str ? ss_type.c_str : "", enum_tag_name);
+                           empty_if_null(ss_expr.c_str), ss_type.c_str ? ss_type.c_str : "", enum_tag_name);
                 ss_close(&ss_type);
             }
 
@@ -10204,7 +10923,8 @@ void check_assigment(const struct parser_ctx* ctx,
             struct osstream ss_b = { 0 };
             print_type_no_names(&ss_a, p_a_type, &ctx->options.platform);
             print_type_no_names(&ss_b, p_b_type, &ctx->options.platform);
-            diagnostic(W_POINTER_TO_INT, ctx, p_b_expression->first_token, NULL, "pointer to integer conversion: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+            const struct marker expr_marker = expression_to_marker(p_b_expression);
+            diagnostic(W_POINTER_TO_INT, ctx, NULL, &expr_marker, "pointer to integer conversion: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
             ss_close(&ss_a);
             ss_close(&ss_b);
         }
@@ -10215,9 +10935,9 @@ void check_assigment(const struct parser_ctx* ctx,
 
     if (is_null_pointer_constant && type_is_pointer(p_a_type))
     {
-        // TODO void F(int * [[_Opt]] p)
+        // TODO void F(int * [[_Nullable]] p)
         // F(0) when passing null we will check if the parameter
-        // have the anotation [[_Opt]]
+        // have the anotation [[_Nullable]]
 
         /* can be converted to any type */
 
@@ -10226,12 +10946,17 @@ void check_assigment(const struct parser_ctx* ctx,
         return;
     }
 
-    if (is_null_pointer_constant && type_is_array(p_a_type) && assignment_type == ASSIGMENT_TYPE_PARAMETER)
+    if ((is_null_pointer_constant || type_is_nullptr_t(p_b_type)) &&
+        type_is_array(p_a_type) && assignment_type == ASSIGMENT_TYPE_PARAMETER)
     {
-        diagnostic(W_PASSING_NULL_AS_ARRAY,
-                   ctx,
-                   p_b_expression->first_token, NULL,
-                   "passing null as array");
+        /* int a[_Nullable 2] is int* _Nullable a: null is fine */
+        if (!(p_a_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE))
+        {
+            diagnostic(W_PASSING_NULL_AS_ARRAY,
+                       ctx,
+                       p_b_expression->first_token, NULL,
+                       "passing null as array");
+        }
 
         type_destroy(&b_type_lvalue);
         
@@ -10265,10 +10990,13 @@ void check_assigment(const struct parser_ctx* ctx,
             *
             *   const int *p;
             *   void *q = p;   // discards const
+            *
+            * Not reported for void* _Owner: free(s) with const char* s releases
+            * the object, it does not write to it through the pointer.
             */
             struct type b_pointed = type_remove_pointer(&b_type_lvalue);
             struct type a_pointed = type_remove_pointer(p_a_type);
-            if (type_is_const(&b_pointed) && !type_is_const(&a_pointed))
+            if (type_is_const(&b_pointed) && !type_is_const(&a_pointed) && !type_is_owner(p_a_type))
             {
                 diagnostic(W_DISCARDED_QUALIFIERS, ctx,
                            p_b_expression->first_token, NULL,
@@ -10328,7 +11056,7 @@ void check_assigment(const struct parser_ctx* ctx,
 
             diagnostic(W_ERROR_INCOMPATIBLE_TYPES, ctx,
                        p_b_expression->first_token, NULL,
-                       "incompatible types: '%s' from '%s'", ss_a.c_str, ss_b.c_str);
+                       "incompatible types: '%s' from '%s'", empty_if_null(ss_a.c_str), empty_if_null(ss_b.c_str));
 
             ss_close(&ss_a);
             ss_close(&ss_b);
@@ -10381,7 +11109,22 @@ void check_assigment(const struct parser_ctx* ctx,
                         struct osstream ss_b = { 0 };
                         print_type_no_names(&ss_a, p_a_type, &ctx->options.platform);
                         print_type_no_names(&ss_b, &b_type_lvalue, &ctx->options.platform);
-                        diagnostic(W_DISCARDED_QUALIFIERS, ctx, p_b_expression->first_token, NULL, assignment_type == ASSIGMENT_TYPE_PARAMETER ? "discarding const qualifier in argument: '%s' from '%s'" : "discarding const qualifier: '%s' from '%s'", ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "");
+                        /* where the const comes from: the declaration of the variable, or of the function that returned it */
+                        char see_line[40] = { 0 };
+                        const struct expression* p_source_expression = p_b_expression;
+                        while (p_source_expression->expression_type == EXPR_PRIMARY_PARENTHESIS && p_source_expression->right)
+                            p_source_expression = p_source_expression->right;
+                        const struct declarator* p_source_declarator =
+                            p_source_expression->expression_type == EXPR_POSTFIX_FUNCTION_CALL ?
+                            expression_named_declarator(p_source_expression->left) :
+                            expression_named_declarator(p_source_expression);
+                        if (p_source_declarator && p_source_declarator->name_opt)
+                            snprintf(see_line, sizeof see_line, " (see line %d)", p_source_declarator->name_opt->line);
+
+                        const struct marker expr_marker = expression_to_marker(p_b_expression);
+                        diagnostic(W_DISCARDED_QUALIFIERS, ctx, NULL, &expr_marker,
+                                   assignment_type == ASSIGMENT_TYPE_PARAMETER ? "discarding const qualifier in argument: '%s' from '%s'%s" : "discarding const qualifier: '%s' from '%s'%s",
+                                   ss_a.c_str ? ss_a.c_str : "", ss_b.c_str ? ss_b.c_str : "", see_line);
                         ss_close(&ss_a);
                         ss_close(&ss_b);
                     }
@@ -10429,7 +11172,7 @@ void check_assigment(const struct parser_ctx* ctx,
 
             diagnostic(C_ERROR_INCOMPATIBLE_TYPES, ctx,
                        p_b_expression->first_token, NULL,
-                       "incompatible types: '%s' from '%s'", ss_a.c_str, ss_b.c_str);
+                       "incompatible types: '%s' from '%s'", empty_if_null(ss_a.c_str), empty_if_null(ss_b.c_str));
 
             ss_close(&ss_a);
             ss_close(&ss_b);
@@ -10456,7 +11199,7 @@ void flow_expression_to_string(const struct expression* p_expression, struct oss
     ss_clear(ss);
 
     /* the text as the user wrote it: macro names, not their expansion, with the original spacing */
-    const struct token* _Opt current = p_expression->first_token;
+    const struct token* current = p_expression->first_token;
     while (current && current != p_expression->last_token->next)
     {
         if (!(current->flags & TK_FLAG_MACRO_EXPANDED) &&
@@ -10477,7 +11220,7 @@ void flow_expression_to_string(const struct expression* p_expression, struct oss
         return;
 
     /* the whole expression is the expansion of an object-like macro such as NULL: name the macro */
-    const struct token* _Opt p_before = p_expression->first_token->prev;
+    const struct token* p_before = p_expression->first_token->prev;
     while (p_before && (p_before->flags & TK_FLAG_MACRO_EXPANDED))
         p_before = p_before->prev;
     if (p_before &&

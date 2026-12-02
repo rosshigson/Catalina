@@ -1,8 +1,7 @@
-#pragma default_nonnull
-#pragma check_annotations enable
+#pragma safety enable
 #pragma flow enable
 
-struct X { char* name; };
+struct X { char* _Nonnull name; };
 
 void receives_non_null(struct X* p) {};
 

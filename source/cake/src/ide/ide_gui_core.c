@@ -597,6 +597,11 @@ void gui_set_hint(struct gui_node* n, const char* utf8)
     n->hint = copy;
 }
 
+void gui_set_item_accent(struct gui_node* n, int bytes)
+{
+    n->accent_bytes = bytes;
+}
+
 void gui_set_hint_highlighter(struct gui_app* app, const struct gui_highlighter* h)
 {
     app->hint_highlighter = h;
@@ -912,6 +917,11 @@ struct gui_node* gui_context_target(const struct gui_app* app)
     return app->menu.target;
 }
 
+int gui_menu_is_open(const struct gui_app* app)
+{
+    return app->menu.open != NULL;
+}
+
 void gui_popup_menu(struct gui_app* app, struct gui_node* menu, struct gui_node* below)
 {
     app->menu.open = menu;
@@ -1105,6 +1115,11 @@ int gui_window_get_maximized(const struct gui_node* win)
 void gui_window_set_ask_close(struct gui_node* win, int ask)
 {
     win->window->ask_close = ask != 0;
+}
+
+void gui_window_set_playground(struct gui_node* win, int playground)
+{
+    win->window->playground = playground != 0;
 }
 
 /* --- Message box --- */
@@ -1594,6 +1609,11 @@ static void reflow_windows(struct gui_app* app, const struct gui_rect* old_deskt
         struct gui_node* win = app->windows.items[i];
         if (win->window->maximized)
             continue;
+        if (win->window->modal)
+        {
+            gui_window_center(app, win);   /* a dialog stays centered */
+            continue;
+        }
         struct gui_rect* r = &win->rect;
         if (r->x + r->w == old_desktop->x + old_desktop->w)
             r->w = d.x + d.w - r->x;
@@ -2497,7 +2517,7 @@ void core_draw_shadow(const struct paint* p, const struct gui_rect* r)
 }
 
 /* A filled dot of diameter `d` centered at (cx, cy), row by row - no font has to have it. */
-static void fill_dot(struct frame_recorder* c, int cx, int cy, int d, uint32_t rgb)
+void core_fill_dot(struct frame_recorder* c, int cx, int cy, int d, uint32_t rgb)
 {
     for (int y = 0; y < d; y++)
     {
@@ -2542,7 +2562,7 @@ static void paint_dropdown(const struct paint* p, const struct gui_node* menu,
         /* the font's cell can be taller than the item; its bg must not spill out */
         gui_set_clip(p->frame, r->x, r->y, r->w, r->h);
         if (it->marked)
-            fill_dot(p->frame, r->x + 2 * cw, r->y + r->h / 2, r->h / 3, fg);
+            core_fill_dot(p->frame, r->x + 2 * cw, r->y + r->h / 2, r->h / 3, fg);
         core_draw_utf8(&q, r->x + label_x, r->y, it->label, -1, fg, bg);
 
         if (item_is_submenu(it))
@@ -2846,9 +2866,11 @@ static void paint_window(const struct paint* p, const struct gui_node* win, int 
     const struct gui_rect* r = &win->rect;
     int dragging = app->drag.mode != DRAG_NONE && app->drag.win == win;
     int active = dragging || focused;
-    uint32_t border_fg = dragging ? t->window_border_fg_dragging
-                       : active ? t->window_border_fg : t->window_border_fg_unfocused;
     int docked = win->window->dock != GUI_DOCK_NONE;
+    uint32_t border_fg = dragging ? t->window_border_fg_dragging
+                       : active ? (win->window->playground ? t->window_border_fg_playground
+                                  : docked ? t->window_border_fg_docked : t->window_border_fg)
+                                : t->window_border_fg_unfocused;
     enum gui_border_style style =
         docked ? (active ? t->window_border_style_docked : t->window_border_style_docked_unfocused)
                : (active ? t->window_border_style : t->window_border_style_unfocused);
@@ -2857,7 +2879,7 @@ static void paint_window(const struct paint* p, const struct gui_node* win, int 
     if (win->window->modal)
     {
         /* A modal dialog: always its single active look, in modal colors. */
-        border_fg = t->modal_border_fg;
+        border_fg = win->window->playground ? t->window_border_fg_playground : t->modal_border_fg;
         border_bg = t->modal_border_bg;
         body_bg = t->modal_bg;
         style = t->modal_border_style;
@@ -2868,7 +2890,8 @@ static void paint_window(const struct paint* p, const struct gui_node* win, int 
     if (r->w > 2 * cw && r->h > 2 * ch)
         gui_fill_rect(p->frame, r->x + cw, r->y + ch, r->w - 2 * cw, r->h - 2 * ch, body_bg);
     core_draw_frame(p, r, style, border_fg, border_bg);
-    paint_window_title(p, win, border_fg, border_bg);
+    uint32_t title_fg = win->window->modal ? t->modal_fg : t->window_fg;
+    paint_window_title(p, win, title_fg, border_bg);
 
     /*
         The icons: the symbol in the middle cell of three, between drawn

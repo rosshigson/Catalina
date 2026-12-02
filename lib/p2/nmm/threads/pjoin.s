@@ -67,9 +67,7 @@ C_pthread_join_8
  mov r22, r21 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
  if_z jmp #\C_pthread_join_10 ' EQU4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  wrlong r22, r21 ' ASGNP4 reg reg
 C_pthread_join_10
  mov r22, r23 ' CVI, CVU or LOAD

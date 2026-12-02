@@ -71,9 +71,7 @@ C_fflush_10
  cmps r22,  #0 wz
  if_z jmp #\C_fflush_13 ' EQI4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
@@ -86,16 +84,12 @@ C_fflush_10
  cmps r22,  #0 wz
  if_nz jmp #\C_fflush_15 ' NEI4
  rdlong r22, r23 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_fflush_15
  mov r22, #0 ' reg <- coni
  wrlong r22, r23 ' ASGNI4 reg reg
  mov r2, #1 ' reg ARG coni
- mov RI, FP
- sub RI, #-(-12)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r3, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  mov r22, r23
  adds r22, #4 ' ADDP4 coni
  rdlong r4, r22 ' reg <- INDIRI4 reg
@@ -204,14 +198,10 @@ C_fflush_25
  calld PA,#CALA
  long @C__write
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, #0 ' reg <- coni
  wrlong r22, r23 ' ASGNI4 reg reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  cmps r19, r22 wz
  if_nz jmp #\C_fflush_29 ' NEI4
  mov r0, #0 ' reg <- coni

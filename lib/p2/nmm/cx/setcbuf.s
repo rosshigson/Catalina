@@ -19,9 +19,7 @@ C_setcbuf ' <symbol:setcbuf>
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r22, ##@C___cleanup ' reg <- addrg
  wrlong r22, ##@C__clean ' ASGNP4 addrg reg
  cmps r19,  #0 wz
@@ -96,9 +94,7 @@ C_setcbuf_11
  mov r20, r17 ' CVI, CVU or LOAD
  wrlong r20, r22 ' ASGNI4 reg reg
 C_setcbuf_12
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 C_setcbuf_3
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize

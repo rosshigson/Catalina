@@ -423,7 +423,7 @@ C_main
 ' Version 3.8 - initial version - by Ross Higson
 ' Version 3.13 - combine floating point operations, and add relative jumps
 ' Version 3.15 - Modified for 1 .
-' Version 8.7  - Updated to use FIFO by default (disable with NO_FIFO).
+' Version 8.7  - Updated to use FIFO by default (disable with 1).
 '
 '------------------------------------------------------------------------------
 '
@@ -709,12 +709,12 @@ _TX8_MULTI_MODE = %0000
 ' VGA constants
 ' =============
 
-_VGA_BASE_PIN = 48
+_VGA_BASE_PIN = 8
 
 ' USB constants
 ' =============
 
-_USB_BASE_PIN = 24
+_USB_BASE_PIN = 0
 
 ' Hyper Flash / Hyper RAM constants
 ' =================================
@@ -740,7 +740,13 @@ HYPER_UNREGCLK   = 0 ' 0 disables, 1 enables
 ' RAM latency, burst size and delay
 HYPER_LATENCY_RAM   = 6
 HYPER_BURST_RAM     = $0280
-HYPER_DELAY_RAM     = 10 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+
+
+
+
+
+HYPER_DELAY_RAM     = 9 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+
 HYPER_LATENCY_FLASH = 16
 HYPER_BURST_FLASH   = $FFF0
 HYPER_DELAY_FLASH   = 8
@@ -761,7 +767,13 @@ PSRAM_MAX_CS_LOW_USEC = 8
 
 ' burst size and delay
 PSRAM_MAXBURST = 512
+
+
+
+
+
 PSRAM_DELAY = 9 ' 8 for <180Mhz, 9 or 10 for 180Mhz-260Mhz, 11 for >260Mhz
+
 
 ' optional FLAGS for driver
 PSRAM_OPTIONS = 0
@@ -1795,7 +1807,7 @@ I32_LODS   = %010110__00000_0000000000000000000_11  '  LODS  d,s ' load 19 bits 
 '#define NO_INTERRUPTS
 '#endif
 
-' NO_FIFO - if defined, the RDLONG and PC will be used to read instructions,
+' 1 - if defined, the RDLONG and PC will be used to read instructions,
 '           otherwise RDFAST and RFLONG will be used - but note that the PC
 '           still needs be kept up to date, and a new RDFAST needs to be
 '           issued whenever the PC has to change by anything other than
@@ -1935,9 +1947,9 @@ cmm_init
         sub     SP,#8           '$64 15 reserve space ...
         mov     xfer,SP         '$65 16 ... for xfer block at top of stack
 
-        jmp     #\init_fifo     '$66 17 start executing CMM code
 
 
+        jmp     #\read_next     '$66 17 start executing CMM code
 
         nop                     '$67 18
         nop                     '$68 19
@@ -2012,9 +2024,9 @@ done_32
 read_next
          stalli                 '$74
 
-         rflong inst            '$75 fall through to ...
 
 
+         rdlong inst,PC         '$75 fall through to ...
 
 decode
          mov    t1,inst         '$76 test ...
@@ -2033,8 +2045,8 @@ decode_32
          jmp    t1
 EXEC_STOP                       ' must match EXEC_STOP in compact.inc
 
-init_fifo
-         rdfast #0,PC           '$81
+
+
 
          jmp #read_next
 
@@ -2157,9 +2169,9 @@ X16B_PSHL
 X16B_JMPI
          mov    PC,RI
 
-         jmp    #init_fifo
 
 
+         jmp    #read_next
 
 
 'X16B_DIVS - Signed 32 bit division
@@ -2335,9 +2347,9 @@ copy_bytes
 X16B_LODL
          add    PC,#4           ' point to next long
 
-         rflong RI              ' read the long
 
 
+         rdlong RI,PC           ' read the long
 
          andn   PC,#3           ' align PC to long boundary
          mov    pasm_16,X16A_MOV ' set up 'mov' instruction
@@ -2410,9 +2422,9 @@ X32_CALA
 X32_JMPA
          mov    PC,t2
 
-         jmp    #init_fifo
 
 
+         jmp    #read_next
 
 X32_LODI
          rdlong RI,t2
@@ -2484,9 +2496,9 @@ X16B_JMPR
          sar    inst,#(32-9)      ' ... extend
          add    PC,inst         ' add relative jump to PC
 
-         jmp    #init_fifo
 
 
+         jmp    #read_next
 
 '
 ' X32_PSHB - push a structure (size in bytes at the PC) pointed to by R0
@@ -2561,9 +2573,9 @@ X16B_RETN
          rdlong PC,SP           ' read the PC
          add    SP,#8           ' increment the SP
 
-         jmp    #init_fifo
 
 
+         jmp    #read_next
 
 X32_LODF
          shl    t2,#8           ' sign ...

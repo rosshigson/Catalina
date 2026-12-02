@@ -32,9 +32,7 @@ C_bsearch_4
  mov r15, r0 ' ADDI/P
  adds r15, r23 ' ADDI/P (3)
  mov r2, r15 ' CVI, CVU or LOAD
- mov RI, FP
- add RI, #8
- rdlong r3, RI ' reg ARG INDIR ADDRFi
+ rdlong r3, PTRB[8/4] ' reg <- INDIRP4 addrf4
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  mov RI, r17

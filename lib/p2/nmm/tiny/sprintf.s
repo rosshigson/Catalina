@@ -28,29 +28,20 @@ C_tiny_sprintf ' <symbol:tiny_sprintf>
  sub BC, #4
  cmp BC, RI wcz
  if_ae wrlong r5, BC ' spill reg (varadic)
- mov r22, FP
- add r22, #16 ' reg <- addrfi
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
- mov RI, FP
- add RI, #8
- rdlong r2, RI ' reg ARG INDIR ADDRFi
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- add RI, #12
- rdlong r4, RI ' reg ARG INDIR ADDRFi
+ mov r22, ##16
+ adds r22, FP
+ ' reg <- addrl
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ rdlong r2, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
+ rdlong r4, PTRB[12/4] ' reg <- INDIRP4 addrf4
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
  calld PA,#CALA
  long @C__doprintf
  add SP, #8 ' CALL addrg
  mov r23, r0 ' CVI, CVU or LOAD
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, r23 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg

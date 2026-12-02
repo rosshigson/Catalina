@@ -25,43 +25,26 @@ C__coginit_S_pin_cog ' <symbol:_coginit_Spin_cog>
  mov r20, ##$fff9ffff ' reg <- con
  wrlong r20, r22 ' ASGNU4 reg reg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-16)
- wrword r22, RI ' ASGNI2 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-14)
- wrword r22, RI ' ASGNI2 addrli reg
- mov r22, FP
- add r22, #12 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrword r22, RI ' ASGNI2 addrli reg
+ wrword r22, PTRB[-16/2] ' ASGNI2 addrl2 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
+ wrword r22, PTRB[-14/2] ' ASGNI2 addrl2 reg
+ rdlong r22, PTRB[12/4] ' reg <- INDIRP4 addrf4
+ wrword r22, PTRB[-12/2] ' ASGNI2 addrl2 reg
  mov r22, r23 ' CVI, CVU or LOAD
  adds r22, #8 ' ADDI4 coni
- mov RI, FP
- sub RI, #-(-10)
- wrword r22, RI ' ASGNI2 addrli reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r22, r22 ' reg <- INDIRP4 reg
+ wrword r22, PTRB[-10/2] ' ASGNI2 addrl2 reg
+ rdlong r22, PTRB[8/4] ' reg <- INDIRP4 addrf4
  adds r22, r21 ' ADDI/P (1)
- mov RI, FP
- sub RI, #-(-8)
- wrword r22, RI ' ASGNI2 addrli reg
+ wrword r22, PTRB[-8/2] ' ASGNI2 addrl2 reg
  mov r22, r23 ' CVI, CVU or LOAD
  adds r22, #8 ' ADDI4 coni
  adds r22, r19 ' ADDI/P (1)
- mov RI, FP
- sub RI, #-(-6)
- wrword r22, RI ' ASGNI2 addrli reg
+ wrword r22, PTRB[-6/2] ' ASGNI2 addrl2 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r3, ##15361 ' reg ARG con
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
+ mov r22, ##-16
+ adds r22, FP
+ ' reg <- addrl
  mov r4, r22
  sar r4, #2 ' RSHI4 coni
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12

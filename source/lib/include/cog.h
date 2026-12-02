@@ -108,6 +108,19 @@ extern int _cogstart_C(void func(void *), void *arg, void *stack, uint32_t size)
 extern int _cogstart_C_cog(void func(void *), void *arg, void *stack, uint32_t size, unsigned int cog);
 
 /*
+ * same as above, but starts a fast kernel (if available), otherwise the
+ * normal kernel. Currently a fast kernel is only available in NATIVE mode 
+ * (where it is built with NO_INTERRUPTS and FAST_SAVE_RESTORE defined).
+ */
+extern int _coginit_fast_C(void func(void), unsigned long *SP);
+
+extern int _coginit_fast_C_cog(void func(void), unsigned long *SP, unsigned int cog);
+
+extern int _cogstart_fast_C(void func(void *), void *arg, void *stack, uint32_t size);
+
+extern int _cogstart_fast_C_cog(void func(void *), void *arg, void *stack, uint32_t size, unsigned int cog);
+
+/*
  * In the _cogstart_XXX functions, the SP is always the TOP of the stack. 
  */
 extern int _cogstart_CMM(uint32_t PC, uint32_t SP, void *arg);
@@ -126,6 +139,8 @@ extern int _threaded_cogstart_LMM_cog(uint32_t PC, uint32_t SP, void *arg, unsig
 extern int _cogstart_NMM(uint32_t PC, uint32_t SP, void *arg);
 
 extern int _cogstart_NMM_cog(uint32_t PC, uint32_t SP, void *arg, unsigned int cog);
+
+extern int _cogstart_NMM_fast_cog(uint32_t PC, uint32_t SP, void *arg, unsigned int cog);
 
 extern int _threaded_cogstart_NMM_cog(uint32_t PC, uint32_t SP, void *arg, unsigned int cog);
 

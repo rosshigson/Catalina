@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_spfc_6af55206_unget_count_L000001 ' <symbol:unget_count>
+C_ss2g_6b0fa256_unget_count_L000001 ' <symbol:unget_count>
  long 0
 
 ' Catalina Export catalina_getc
@@ -31,38 +31,30 @@ C_catalina_getc ' <symbol:catalina_getc>
  mov r20, ##@C___stdin ' reg <- addrg
  cmp r22, r20 wz
  if_nz jmp #\C_catalina_getc_4  ' NEU4
- mov r22, ##@C_spfc_6af55206_unget_count_L000001
+ mov r22, ##@C_ss2g_6b0fa256_unget_count_L000001
  rdlong r22, r22 ' reg <- INDIRI4 addrg
  cmps r22,  #0 wcz
  if_be jmp #\C_catalina_getc_6 ' LEI4
- mov r22, ##@C_spfc_6af55206_unget_count_L000001 ' reg <- addrg
+ mov r22, ##@C_ss2g_6b0fa256_unget_count_L000001 ' reg <- addrg
  rdlong r22, r22 ' reg <- INDIRI4 reg
  subs r22, #1 ' SUBI4 coni
- wrlong r22, ##@C_spfc_6af55206_unget_count_L000001 ' ASGNI4 addrg reg
+ wrlong r22, ##@C_ss2g_6b0fa256_unget_count_L000001 ' ASGNI4 addrg reg
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_spfc1_6af55206_unget_buff_L000002 ' reg <- addrg
+ mov r20, ##@C_ss2g1_6b0fa256_unget_buff_L000002 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdlong r22, r22 ' reg <- INDIRI4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  jmp #\@C_catalina_getc_5 ' JUMPV addrg
 C_catalina_getc_6
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_k_wait ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  mov r20, ##-1 ' reg <- con
  cmps r22, r20 wz
  if_z jmp #\C_catalina_getc_5 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  and r22, #255 ' BANDI4 coni
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, #1 ' reg ARG coni
@@ -74,13 +66,9 @@ C_catalina_getc_6
  jmp #\@C_catalina_getc_5 ' JUMPV addrg
 C_catalina_getc_4
  mov r22, ##-1 ' reg <- con
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_catalina_getc_5
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRI4 addrl4
 ' C_catalina_getc_3 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
@@ -100,17 +88,17 @@ C_catalina_ungetc ' <symbol:catalina_ungetc>
  mov r20, ##@C___stdin ' reg <- addrg
  cmp r22, r20 wz
  if_nz jmp #\C_catalina_ungetc_13  ' NEU4
- mov r22, ##@C_spfc_6af55206_unget_count_L000001
+ mov r22, ##@C_ss2g_6b0fa256_unget_count_L000001
  rdlong r22, r22 ' reg <- INDIRI4 addrg
  cmps r22,  #10 wcz
  if_ae jmp #\C_catalina_ungetc_12 ' GEI4
- mov r22, ##@C_spfc_6af55206_unget_count_L000001 ' reg <- addrg
+ mov r22, ##@C_ss2g_6b0fa256_unget_count_L000001 ' reg <- addrg
  rdlong r22, r22 ' reg <- INDIRI4 reg
  mov r20, r22
  adds r20, #1 ' ADDI4 coni
- wrlong r20, ##@C_spfc_6af55206_unget_count_L000001 ' ASGNI4 addrg reg
+ wrlong r20, ##@C_ss2g_6b0fa256_unget_count_L000001 ' ASGNI4 addrg reg
  shl r22, #2 ' LSHI4 coni
- mov r20, ##@C_spfc1_6af55206_unget_buff_L000002 ' reg <- addrg
+ mov r20, ##@C_ss2g1_6b0fa256_unget_buff_L000002 ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  wrlong r3, r22 ' ASGNI4 reg reg
  jmp #\@C_catalina_ungetc_12 ' JUMPV addrg
@@ -134,7 +122,7 @@ C_catalina_fflush ' <symbol:catalina_fflush>
  calld PA,#PSHM
  long $400000 ' save registers
  mov r22, #0 ' reg <- coni
- wrlong r22, ##@C_spfc_6af55206_unget_count_L000001 ' ASGNI4 addrg reg
+ wrlong r22, ##@C_ss2g_6b0fa256_unget_count_L000001 ' ASGNI4 addrg reg
  mov r0, r22 ' CVI, CVU or LOAD
 ' C_catalina_fflush_17 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
@@ -150,7 +138,7 @@ C_catalina_fflush ' <symbol:catalina_fflush>
 DAT ' uninitialized data segment
 
  alignl ' align long
-C_spfc1_6af55206_unget_buff_L000002 ' <symbol:unget_buff>
+C_ss2g1_6b0fa256_unget_buff_L000002 ' <symbol:unget_buff>
  byte 0[40]
 
 ' Catalina Code

@@ -2,10 +2,10 @@
 
 
 void  free(void* _Owner p);
-char* _Owner strdup(const char* s);
+char* _Nonnull _Owner strdup(const char* s);
 
 struct X {
-    char* _Owner s;
+    char* _Nonnull _Owner s;
 };
 void init(_Out struct X* px)
 {
@@ -17,6 +17,6 @@ void init(_Out struct X* px)
 int main() {
     struct X x;
     init(&x);
-    /* FIXED: the _Out call keeps the non-_Opt _Owner member x.s non-null, no "possible null pointer" */
+    /* FIXED: the _Out call keeps the non-_Nullable _Owner member x.s non-null, no "possible null pointer" */
     free(x.s);
 }

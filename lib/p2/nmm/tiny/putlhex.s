@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_skl4_6af55168_digits_L000001 ' <symbol:digits>
+C_shq4_6b0fa199_digits_L000001 ' <symbol:digits>
  byte 48
  byte 49
  byte 50
@@ -43,11 +43,10 @@ C_putlhex ' <symbol:putlhex>
  long $f40000 ' save registers
  mov r23, r2 ' reg var <- reg arg
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r22, RI ' ASGNU1 addrli reg
- mov r21, FP
- sub r21, #-(-9) ' reg <- addrli
+ wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
+ mov r21, ##-9
+ adds r21, FP
+ ' reg <- addrl
 C_putlhex_5
  mov r22, r21 ' CVI, CVU or LOAD
  mov r20, ##-1 ' reg <- con
@@ -55,7 +54,7 @@ C_putlhex_5
  adds r21, r20 ' ADDI/P (3)
  mov r20, r23
  and r20, #15 ' BANDU4 coni
- mov r18, ##@C_skl4_6af55168_digits_L000001 ' reg <- addrg
+ mov r18, ##@C_shq4_6b0fa199_digits_L000001 ' reg <- addrg
  adds r20, r18 ' ADDI/P (1)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg

@@ -24,23 +24,15 @@ C_time ' <symbol:time>
  calld PA,#CALA
  long @C__getticks
  add SP, #4 ' CALL addrg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
+ wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r22, r23 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
  if_z jmp #\C_time_3 ' EQU4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  wrlong r22, r23 ' ASGNU4 reg reg
 C_time_3
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRU4 reg
+ rdlong r0, PTRB[-8/4] ' reg <- INDIRU4 addrl4
 ' C_time_2 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize

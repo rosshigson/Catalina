@@ -8,7 +8,7 @@
  *    p2_asm  lmmd.s
  *    bindump lmmd.bin -p "   0x" -c > lmmd.inc
  *
- *    spp -D P2 cmmd.t > cmmd.s
+ *    spp -D P2 -D NO_FIFO cmmd.t > cmmd.s
  *    p2_asm  cmmd.s
  *    bindump cmmd.bin -p "   0x" -c > cmmd.inc
  *
@@ -22,7 +22,7 @@
 
 // cmmd kernel goes here ...
 
-unsigned long cmmd_array[] = {
+static unsigned long cmmd_array[] = {
 
 #include "cmmd.inc"
 
@@ -32,7 +32,7 @@ unsigned long cmmd_array[] = {
 
 // nmmd kernel goes here ...
 
-unsigned long nmmd_array[] = {
+static unsigned long nmmd_array[] = {
 
 #include "nmmd.inc"
 
@@ -42,7 +42,7 @@ unsigned long nmmd_array[] = {
 
 // lmmd kernel goes here ...
 
-unsigned long lmmd_array[] = {
+static unsigned long lmmd_array[] = {
 
 #include "lmmd.inc"
 

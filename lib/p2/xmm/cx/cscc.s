@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export lmmd_array
-
  alignl ' align long
-C_lmmd_array ' <symbol:lmmd_array>
+C_shn0_6b0f9ed8_lmmd_array_L000001 ' <symbol:lmmd_array>
  long $fd900164
  long $fd900dd0
  long $fd9001cc
@@ -817,7 +815,7 @@ C__cogstart_C__cog ' <symbol:_cogstart_C_cog>
  long -4104
  wrlong r22, RI ' ASGNU4 addrl reg
  mov r15, #0 ' reg <- coni
-C__cogstart_C__cog_9
+C__cogstart_C__cog_10
  mov r22, r15
  shl r22, #2 ' LSHI4 coni
  jmp #LODF
@@ -825,7 +823,7 @@ C__cogstart_C__cog_9
  mov r20, RI ' reg <- addrl
  adds r20, r22 ' ADDI/P (2)
  jmp #LODL
- long @C_lmmd_array
+ long @C_shn0_6b0f9ed8_lmmd_array_L000001
  mov r18, RI ' reg <- addrg
  adds r22, r18 ' ADDI/P (1)
  mov RI, r22
@@ -834,16 +832,16 @@ C__cogstart_C__cog_9
  mov RI, r20
  mov BC, r22
  jmp #WLNG ' ASGNI4 reg reg
-' C__cogstart_C__cog_10 ' (symbol refcount = 0)
+' C__cogstart_C__cog_11 ' (symbol refcount = 0)
  adds r15, #1 ' ADDI4 coni
  jmp #LODL
  long 512
  mov r22, RI ' reg <- con
  cmps r15, r22 wz,wc
  jmp #BR_B
- long @C__cogstart_C__cog_9 ' LTI4
+ long @C__cogstart_C__cog_10 ' LTI4
  mov r15, #0 ' reg <- coni
-C__cogstart_C__cog_13
+C__cogstart_C__cog_14
  mov r22, r15
  shl r22, #2 ' LSHI4 coni
  jmp #LODF
@@ -860,11 +858,11 @@ C__cogstart_C__cog_13
  mov RI, r20
  mov BC, r22
  jmp #WLNG ' ASGNI4 reg reg
-' C__cogstart_C__cog_14 ' (symbol refcount = 0)
+' C__cogstart_C__cog_15 ' (symbol refcount = 0)
  adds r15, #1 ' ADDI4 coni
  cmps r15,  #122 wz,wc
  jmp #BR_B
- long @C__cogstart_C__cog_13 ' LTI4
+ long @C__cogstart_C__cog_14 ' LTI4
  jmp #LODF
  long -4100
  mov r22, RI ' reg <- addrl
@@ -908,7 +906,7 @@ C__cogstart_C__cog_13
  jmp #CALA
  long @C__waitcnt ' CALL addrg
  mov r0, r17 ' CVI, CVU or LOAD
-' C__cogstart_C__cog_2 ' (symbol refcount = 0)
+' C__cogstart_C__cog_3 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #LODL
  long 4120

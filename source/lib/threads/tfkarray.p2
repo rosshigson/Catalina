@@ -1,0 +1,51 @@
+/* 
+ * The files included herea are created using p2_asm and bindump: 
+ *
+ *    cp tfkarray.p2 tfkarray.h
+ *
+ *    spp -D P2 -D libthreads lmmtd.t > lmmtd.s
+ *    p2_asm  lmmtd.s
+ *    bindump lmmtd.bin -p "   0x" -c > lmmtd.inc
+ *
+ *    spp -D P2 -D NO_FIFO -D libthreads cmmtd.t > cmmtd.s
+ *    p2_asm  cmmtd.s
+ *    bindump cmmtd.bin -p "   0x" -c > cmmtd.inc
+ *
+ *    spp -D P2 -D FAST_SAVE_RESTORE -Dlibthreads  nmmtdfast.t > nmmtdfast.s
+ *    p2_asm  nmmtdfast.s
+ *    bindump nmmtdfast.bin -p "   0x" -c > nmmtdfast.inc
+ *
+ */
+
+#if defined(__CATALINA_COMPACT)
+
+// cmmtd kernel goes here ...
+
+unsigned long cmmtd_array[] = {
+
+#include "cmmtd.inc"
+
+};
+
+#elif defined (__CATALINA_NATIVE)
+
+// nmmtd kernel goes here ...
+
+unsigned long nmmtd_array[] = {
+
+#include "nmmtdfast.inc"
+
+};
+
+#else
+
+// lmmtd kernel goes here ...
+
+unsigned long lmmtd_array[] = {
+
+#include "lmmtd.inc"
+
+};
+
+#endif
+

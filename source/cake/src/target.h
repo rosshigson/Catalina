@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include "integer128.h"
 
 
 enum object_type
@@ -18,6 +19,9 @@ enum object_type
 
     TYPE_SIGNED_LONG_LONG,
     TYPE_UNSIGNED_LONG_LONG,
+
+    TYPE_SIGNED_INT128,
+    TYPE_UNSIGNED_INT128,
 
     TYPE_FLOAT,
     TYPE_DOUBLE,
@@ -48,23 +52,23 @@ enum object_type
 
 struct platform
 {
-    const char* _Opt name;   /* a zeroed struct options has none until fill_options */
+    const char* name;   /* a zeroed struct options has none until fill_options */
 
     /*
         __CAKE_TARGET_COMPILER_<compiler>, __CAKE_TARGET_OS_<os>, __CAKE_TARGET_ARCH_<arch>;
         NULL defines nothing
     */
-    const char* _Opt compiler;
-    const char* _Opt os;
-    const char* _Opt arch;
+    const char* compiler;
+    const char* os;
+    const char* arch;
 
-    const char* _Opt predefined_macros;
-    const char* _Opt builtins;
+    const char* predefined_macros;
+    const char* dialect_builtins;
 
     /* code gen flags; false is the GCC behavior */
-    const char* _Opt code_thread_local_spelling;
-    const char* _Opt code_alignas_spelling_fmt;  /* must have one %d */
-    const char* _Opt code_alloca_spelling;
+    const char* code_thread_local_spelling;
+    const char* code_alignas_spelling_fmt;  /* must have one %d */
+    const char* code_alloca_spelling;
     bool code_msvc_like_atomics;               /* atomics use _Interlocked* */
     bool code_tcc_like_atomics;                /* atomics use tcc's lock; neither = __atomic_* */
     bool code_msvc_like_no_member_packed;      /* no __attribute__((packed)) on a member */
@@ -77,11 +81,11 @@ struct platform
     */
     bool msvc_like_bitfield_layout;       /* bit-field units and unnamed bit-field alignment as MSVC */
     bool msvc_like_object_size_limit;     /* one object cannot exceed 0x7FFFFFFF bytes */
-    bool msvc_like_decimal_literal_type;  /* unsuffixed decimal literal can be unsigned long (C90) */
-    bool msvc_like_keywords;              /* __ptr32, __ptr64 ... */
-    bool msvc_like_asm_statement;         /* __asm { ... } instead of asm("...") */
-    bool gcc_like_asm_label;              /* int x __asm("name"); */
-    bool tcc_like_static_redeclaration;   /* block scope static after a non-static declaration */
+    bool dialect_msvc_like_decimal_literal_type;    /* unsuffixed decimal literal can be unsigned long (C90) */
+    bool dialect_msvc_like_keywords;                /* __ptr32, __ptr64 ... */
+    bool dialect_msvc_like_asm_statement;           /* __asm { ... } instead of asm("...") */
+    bool dialect_gcc_like_asm_label;                /* int x __asm("name"); */
+    bool dialect_tcc_like_static_redeclaration;     /* block scope static after a non-static declaration */
 
     int bool_n_bits;
     int bool_alignment;
@@ -102,6 +106,10 @@ struct platform
 
     int long_long_n_bits;
     int long_long_alignment;
+
+    /* the rank above long long, never narrower than it; 128 bits is spelled __int128 */
+    int int128_n_bits;
+    int int128_alignment;
 
     int float_n_bits;
     int float_alignment;
@@ -130,12 +138,18 @@ struct platform
 /* fills *p_platform with the platform named targetstr ("default" is the host) */
 int parse_target(const char* targetstr, struct platform* p_platform);
 void print_target_options();
+/* the i-th name parse_target accepts, NULL past the last */
+const char* target_name(int i);
 void platform_default(_Out struct platform* p);
 
 bool platform_os_is(const struct platform* p_platform, const char* os);
 bool platform_arch_is(const struct platform* p_platform, const char* arch);
 
-int target_get_num_of_bits(const struct platform* target, enum object_type type);
-long long target_signed_max(const struct platform* target, enum object_type type);
-long long target_signed_min(const struct platform* target, enum object_type type);
-unsigned long long target_unsigned_max(const struct platform* target, enum object_type type);
+unsigned int target_get_num_of_bits(const struct platform* target, enum object_type type);
+
+/* the widest _BitInt(N): __int128 when the target has it, else long long */
+int target_bitint_maxwidth(const struct platform* target);
+/* the limits of the integer type, up to 128 bits; signed ones are sign-extended */
+struct integer128 target_signed_max(const struct platform* target, enum object_type type);
+struct integer128 target_signed_min(const struct platform* target, enum object_type type);
+struct integer128 target_unsigned_max(const struct platform* target, enum object_type type);

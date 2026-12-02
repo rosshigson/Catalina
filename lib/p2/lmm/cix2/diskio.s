@@ -219,7 +219,6 @@ C_disk_ioctl ' <symbol:disk_ioctl>
  long @C_disk_ioctl_25 ' JUMPV addrg
 C_disk_ioctl_29
  mov r17, #4 ' reg <- coni
-' C_disk_ioctl_30 ' (symbol refcount = 0)
  mov r0, r17 ' CVI, CVU or LOAD
 C_disk_ioctl_25
  jmp #POPM ' restore registers

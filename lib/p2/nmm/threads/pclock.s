@@ -85,12 +85,8 @@ C_clock_gettime_11
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
  calld PA,#CALA
  long @C_clock ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r0, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r20, ##1000 ' reg <- con
  #ifndef NO_INTERRUPTS
   stalli
@@ -104,9 +100,7 @@ C_clock_gettime_11
  mov r22, ##1000 ' reg <- con
  mov r20, r21
  adds r20, #4 ' ADDP4 coni
- mov r18, FP
- sub r18, #-(-8) ' reg <- addrli
- rdlong r18, r18 ' reg <- INDIRU4 reg
+ rdlong r18, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -380,8 +374,9 @@ C_clock_nanosleep_37
  add SP, #4 ' CALL addrg
  cmps r0,  #0 wcz
  if_be jmp #\C_clock_nanosleep_40 ' LEI4
- mov r0, FP
- sub r0, #-(-20) ' reg <- addrli
+ mov r0, ##-20
+ adds r0, FP
+ ' reg <- addrl
  mov r1, r19 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
@@ -395,9 +390,7 @@ C_clock_nanosleep_37
  long @C_clock_sub
  add SP, #4 ' CALL addrg
  mov r22, ##$f4240 ' reg <- con
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRU4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -406,20 +399,14 @@ C_clock_nanosleep_37
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov RI, FP
- sub RI, #-(-24)
- wrlong r0, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-24/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
  mov r20, ##1000 ' reg <- con
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
  mov r22, r0 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRU4 addrl4
  add r22, r20 ' ADDU (2)
  mov r2, r22 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
@@ -437,9 +424,7 @@ C_clock_nanosleep_39
  #ifndef NO_INTERRUPTS
   allowi
  #endif
- mov RI, FP
- sub RI, #-(-16)
- wrlong r0, RI ' ASGNU4 addrli reg
+ wrlong r0, PTRB[-16/4] ' ASGNU4 addrl4 reg
  mov r22, r19
  adds r22, #4 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRI4 reg
@@ -448,9 +433,7 @@ C_clock_nanosleep_39
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#DIVS ' DIVI
  mov r22, r0 ' CVI, CVU or LOAD
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-16/4] ' reg <- INDIRU4 addrl4
  add r22, r20 ' ADDU (2)
  mov r2, r22 ' CVI, CVU or LOAD
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4

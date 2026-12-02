@@ -21,10 +21,11 @@ C_wifi_R_ead_R_esponse_D_ata ' <symbol:wifi_Read_Response_Data>
  mov r15, #0 ' reg <- coni
  mov r13, #0 ' reg <- coni
  mov r11, #0 ' reg <- coni
- mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-272)
- wrlong r22, RI ' ASGNI4 addrli reg
+ mov r22, ##-272
+ adds r22, FP
+ ' reg <- addrl
+ mov r20, #0 ' reg <- coni
+ wrlong r20, r22 ' ASGNI4 reg reg
  jmp #\@C_wifi_R_ead_R_esponse_D_ata_3 ' JUMPV addrg
 C_wifi_R_ead_R_esponse_D_ata_2
  mov r2, ##1000 ' reg ARG con
@@ -57,8 +58,9 @@ C_wifi_R_ead_R_esponse_D_ata_10
  mov r22, r13 ' CVI, CVU or LOAD
  mov r13, r22
  adds r13, #1 ' ADDI4 coni
- mov r20, FP
- sub r20, #-(-264) ' reg <- addrli
+ mov r20, ##-264
+ adds r20, FP
+ ' reg <- addrl
  adds r22, r20 ' ADDI/P (1)
  mov r20, r15 ' CVI, CVU or LOAD
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -66,8 +68,9 @@ C_wifi_R_ead_R_esponse_D_ata_10
 C_wifi_R_ead_R_esponse_D_ata_12
  cmps r13,  #3 wcz
  if_b jmp #\C_wifi_R_ead_R_esponse_D_ata_14 ' LTI4
- mov r22, FP
- sub r22, #-(-264) ' reg <- addrli
+ mov r22, ##-264
+ adds r22, FP
+ ' reg <- addrl
  adds r22, r13 ' ADDI/P (2)
  mov r20, #0 ' reg <- coni
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -83,8 +86,9 @@ C_wifi_R_ead_R_esponse_D_ata_12
  long @C_isscanf
  add SP, #12 ' CALL addrg
  mov r11, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #83 wz
  if_nz jmp #\C_wifi_R_ead_R_esponse_D_ata_18 ' NEI4
@@ -126,8 +130,9 @@ C_wifi_R_ead_R_esponse_D_ata_20
  mov r0, #16 ' reg <- coni
  jmp #\@C_wifi_R_ead_R_esponse_D_ata_1 ' JUMPV addrg
 C_wifi_R_ead_R_esponse_D_ata_18
- mov r22, FP
- sub r22, #-(-268) ' reg <- addrli
+ mov r22, ##-268
+ adds r22, FP
+ ' reg <- addrl
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #69 wz
  if_nz jmp #\C_wifi_R_ead_R_esponse_D_ata_28 ' NEI4

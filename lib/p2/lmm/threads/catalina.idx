@@ -368,6 +368,14 @@ _threadstart_C_cog tsccog.s 832 export
 _registry tsccog.s 919 import
 _coginit tsccog.s 921 import
 _thread_wait tsccog.s 923 import
+_threadstart_fast_C tsfc.s 9 export
+_threadstart_fast_C_cog tsfc.s 40 import
+lmmtd_array tsfccog.s 13 export
+LMM_LUT_LIBRARY_array tsfccog.s 674 export
+_threadstart_fast_C_cog tsfccog.s 832 export
+_registry tsfccog.s 919 import
+_coginit tsfccog.s 921 import
+_thread_wait tsfccog.s 923 import
 _thread_id ucheck.s 32 import
 _unlocked_check ucheck.s 34 export
 _thread_unsigned unsigned.s 9 export

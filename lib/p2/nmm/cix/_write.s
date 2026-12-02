@@ -92,9 +92,7 @@ C__write_15
  calld PA,#CALA
  long @C_D_F_S__W_riteF_ile
  add SP, #16 ' CALL addrg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  mov r0, r22 ' CVI, CVU or LOAD
 C__write_2
  calld PA,#POPM ' restore registers

@@ -11,19 +11,19 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_spik6_6af5516c_luaservice_funcs_L000010 ' <symbol:luaservice_funcs>
- long @C_spik7_6af5516c_11_L000012
- long @C_spik_6af5516c_service_short_L000004
- long @C_spik8_6af5516c_13_L000014
- long @C_spik1_6af5516c_service_long_L000005
- long @C_spik9_6af5516c_15_L000016
- long @C_spik2_6af5516c_service_long_2_L000006
- long @C_spika_6af5516c_17_L000018
- long @C_spik3_6af5516c_service_float_L000007
- long @C_spikb_6af5516c_19_L000020
- long @C_spik4_6af5516c_service_long_float_L000008
- long @C_spikc_6af5516c_21_L000022
- long @C_spik5_6af5516c_service_serial_L000009
+C_ssqs6_6b0fa19f_luaservice_funcs_L000010 ' <symbol:luaservice_funcs>
+ long @C_ssqs7_6b0fa19f_11_L000012
+ long @C_ssqs_6b0fa19f_service_short_L000004
+ long @C_ssqs8_6b0fa19f_13_L000014
+ long @C_ssqs1_6b0fa19f_service_long_L000005
+ long @C_ssqs9_6b0fa19f_15_L000016
+ long @C_ssqs2_6b0fa19f_service_long_2_L000006
+ long @C_ssqsa_6b0fa19f_17_L000018
+ long @C_ssqs3_6b0fa19f_service_float_L000007
+ long @C_ssqsb_6b0fa19f_19_L000020
+ long @C_ssqs4_6b0fa19f_service_long_float_L000008
+ long @C_ssqsc_6b0fa19f_21_L000022
+ long @C_ssqs5_6b0fa19f_service_serial_L000009
  long $0
  long $0
 
@@ -32,7 +32,7 @@ C_spik6_6af5516c_luaservice_funcs_L000010 ' <symbol:luaservice_funcs>
 DAT ' code segment
 
  alignl ' align long
-C_spik_6af5516c_service_short_L000004 ' <symbol:service_short>
+C_ssqs_6b0fa19f_service_short_L000004 ' <symbol:service_short>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -69,13 +69,13 @@ C_spik_6af5516c_service_short_L000004 ' <symbol:service_short>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik_6af5516c_service_short_L000004_23 ' (symbol refcount = 0)
+' C_ssqs_6b0fa19f_service_short_L000004_23 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_spik1_6af5516c_service_long_L000005 ' <symbol:service_long>
+C_ssqs1_6b0fa19f_service_long_L000005 ' <symbol:service_long>
  calld PA,#NEWF
  sub SP, #4
  calld PA,#PSHM
@@ -96,11 +96,10 @@ C_spik1_6af5516c_service_long_L000005 ' <symbol:service_long>
  calld PA,#CALA
  long @C_luaL__checkinteger
  add SP, #4 ' CALL addrg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ wrlong r0, PTRB[-8/4] ' ASGNI4 addrl4 reg
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -117,14 +116,14 @@ C_spik1_6af5516c_service_long_L000005 ' <symbol:service_long>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik1_6af5516c_service_long_L000005_24 ' (symbol refcount = 0)
+' C_ssqs1_6b0fa19f_service_long_L000005_24 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  add SP, #4 ' framesize
  calld PA,#RETF
 
 
  alignl ' align long
-C_spik2_6af5516c_service_long_2_L000006 ' <symbol:service_long_2>
+C_ssqs2_6b0fa19f_service_long_2_L000006 ' <symbol:service_long_2>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
@@ -170,13 +169,13 @@ C_spik2_6af5516c_service_long_2_L000006 ' <symbol:service_long_2>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik2_6af5516c_service_long_2_L000006_25 ' (symbol refcount = 0)
+' C_ssqs2_6b0fa19f_service_long_2_L000006_25 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_spik3_6af5516c_service_float_L000007 ' <symbol:service_float>
+C_ssqs3_6b0fa19f_service_float_L000007 ' <symbol:service_float>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
@@ -222,13 +221,13 @@ C_spik3_6af5516c_service_float_L000007 ' <symbol:service_float>
  long @C_lua_pushnumber
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik3_6af5516c_service_float_L000007_26 ' (symbol refcount = 0)
+' C_ssqs3_6b0fa19f_service_float_L000007_26 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_spik4_6af5516c_service_long_float_L000008 ' <symbol:service_long_float>
+C_ssqs4_6b0fa19f_service_long_float_L000008 ' <symbol:service_long_float>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
@@ -274,13 +273,13 @@ C_spik4_6af5516c_service_long_float_L000008 ' <symbol:service_long_float>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik4_6af5516c_service_long_float_L000008_27 ' (symbol refcount = 0)
+' C_ssqs4_6b0fa19f_service_long_float_L000008_27 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_spik5_6af5516c_service_serial_L000009 ' <symbol:service_serial>
+C_ssqs5_6b0fa19f_service_serial_L000009 ' <symbol:service_serial>
  calld PA,#NEWF
  sub SP, #20
  calld PA,#PSHM
@@ -303,9 +302,7 @@ C_spik5_6af5516c_service_serial_L000009 ' <symbol:service_serial>
  calld PA,#CALA
  long @C_luaL__checklstring
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-20)
- wrlong r0, RI ' ASGNP4 addrli reg
+ wrlong r0, PTRB[-20/4] ' ASGNP4 addrl4 reg
  mov r2, #3 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -314,29 +311,22 @@ C_spik5_6af5516c_service_serial_L000009 ' <symbol:service_serial>
  long @C_luaL__checkinteger
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov RI, FP
- sub RI, #-(-16)
- wrlong r22, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ wrlong r22, PTRB[-16/4] ' ASGNU4 addrl4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRU4 addrl4
  mov r2, r22
  add r2, #1 ' ADDU4 coni
 ' call to alloca replaced with ...
- mov RI, FP         ' if ...
- sub RI, #4         ' ... we have not yet ...
- rdlong r0, RI      ' ... saved a pre-alloca SP ...
+ rdlong r0, PTRB[-1] ' if we have not yet saved a pre-alloca SP ...
  cmp r0, Bit31 wz   ' ... then ...
- if_z wrlong SP, RI ' ... save it now (first alloca)
+ if_z wrlong SP, PTRB[-1] ' then save it now (first alloca)
  add r2, #3         ' round up size in r2 ...
  andn r2, #3        ' ... to be a multiple of 4 bytes
  sub SP, r2         ' allocate space on stack ...
  mov r0, SP         ' ... and return its addr in r0
- mov RI, FP
- sub RI, #-(-8)
- wrlong r0, RI ' ASGNP4 addrli reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
+ wrlong r0, PTRB[-8/4] ' ASGNP4 addrl4 reg
+ mov r22, ##-24
+ adds r22, FP
+ ' reg <- addrl
  mov r2, r22 ' CVI, CVU or LOAD
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 12, spsize = 12
@@ -344,12 +334,8 @@ C_spik5_6af5516c_service_serial_L000009 ' <symbol:service_serial>
  calld PA,#CALA
  long @C__long_service
  add SP, #8 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r2, RI ' reg ARG INDIR ADDRLi
- mov RI, FP
- sub RI, #-(-8)
- rdlong r3, RI ' reg ARG INDIR ADDRLi
+ rdlong r2, PTRB[-12/4] ' reg <- INDIRU4 addrl4
+ rdlong r3, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -357,10 +343,8 @@ C_spik5_6af5516c_service_serial_L000009 ' <symbol:service_serial>
  long @C_lua_pushlstring
  add SP, #8 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_spik5_6af5516c_service_serial_L000009_28 ' (symbol refcount = 0)
- mov RI, FP    ' restore SP ... 
- sub RI, #4    ' ... from SP stored in frame ...
- rdlong SP, RI ' ... because alloca was used
+' C_ssqs5_6b0fa19f_service_serial_L000009_28 ' (symbol refcount = 0)
+ rdlong SP,PTRB[-1] ' restore SP from SP stored in frame because alloca was used
  calld PA,#POPM ' restore registers
  add SP, #20 ' framesize
  calld PA,#RETF
@@ -393,7 +377,7 @@ C_luaopen_service ' <symbol:luaopen_service>
  long @C_lua_createtable
  add SP, #8 ' CALL addrg
  mov r2, #0 ' reg ARG coni
- mov r3, ##@C_spik6_6af5516c_luaservice_funcs_L000010 ' reg ARG ADDRG
+ mov r3, ##@C_ssqs6_6b0fa19f_luaservice_funcs_L000010 ' reg ARG ADDRG
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -443,7 +427,7 @@ C_luaopen_service_36_L000037 ' <symbol:36>
  long $43fc0000 ' float
 
  alignl ' align long
-C_spikc_6af5516c_21_L000022 ' <symbol:21>
+C_ssqsc_6b0fa19f_21_L000022 ' <symbol:21>
  byte 115
  byte 101
  byte 114
@@ -453,7 +437,7 @@ C_spikc_6af5516c_21_L000022 ' <symbol:21>
  byte 0
 
  alignl ' align long
-C_spikb_6af5516c_19_L000020 ' <symbol:19>
+C_ssqsb_6b0fa19f_19_L000020 ' <symbol:19>
  byte 108
  byte 111
  byte 110
@@ -467,7 +451,7 @@ C_spikb_6af5516c_19_L000020 ' <symbol:19>
  byte 0
 
  alignl ' align long
-C_spika_6af5516c_17_L000018 ' <symbol:17>
+C_ssqsa_6b0fa19f_17_L000018 ' <symbol:17>
  byte 102
  byte 108
  byte 111
@@ -476,7 +460,7 @@ C_spika_6af5516c_17_L000018 ' <symbol:17>
  byte 0
 
  alignl ' align long
-C_spik9_6af5516c_15_L000016 ' <symbol:15>
+C_ssqs9_6b0fa19f_15_L000016 ' <symbol:15>
  byte 108
  byte 111
  byte 110
@@ -486,7 +470,7 @@ C_spik9_6af5516c_15_L000016 ' <symbol:15>
  byte 0
 
  alignl ' align long
-C_spik8_6af5516c_13_L000014 ' <symbol:13>
+C_ssqs8_6b0fa19f_13_L000014 ' <symbol:13>
  byte 108
  byte 111
  byte 110
@@ -494,7 +478,7 @@ C_spik8_6af5516c_13_L000014 ' <symbol:13>
  byte 0
 
  alignl ' align long
-C_spik7_6af5516c_11_L000012 ' <symbol:11>
+C_ssqs7_6b0fa19f_11_L000012 ' <symbol:11>
  byte 115
  byte 104
  byte 111

@@ -30,6 +30,8 @@ void test_va_opt_4(void);
 void test_va_opt_5(void);
 void test_va_opt_6(void);
 void test_va_opt_7(void);
+void test_va_opt_concat_both_empty(void);
+void test_va_opt_concat_one_side_empty(void);
 void concatenation_problem(void);
 void test_va_opt_G2(void);
 void test_va_opt(void);
@@ -84,6 +86,19 @@ void recursive_macro_expr(void);
 void quasi_recursive_macro(void);
 void newline_macro_func(void);
 void hash_hash_at_ends_of_replacement_list(void);
+void test_va_opt_concat_right_empty(void);
+void test_va_opt_concat_left_empty(void);
+void test_va_opt_concat_both_present(void);
+
+/* tests from integer128.c*/
+void integer128_arithmetic_test(void);
+void integer128_shift_test(void);
+void integer128_compare_test(void);
+void integer128_divmod_test(void);
+void integer128_wrap_test(void);
+void integer128_conversion_test(void);
+void integer128_to_c_text_test(void);
+void integer128_from_digits_test(void);
 
 /* tests from target.c*/
 void target_self_test(void);
@@ -110,6 +125,8 @@ g_unit_test_success_count = 0;
     test_va_opt_5();
     test_va_opt_6();
     test_va_opt_7();
+    test_va_opt_concat_both_empty();
+    test_va_opt_concat_one_side_empty();
     concatenation_problem();
     test_va_opt_G2();
     test_va_opt();
@@ -164,6 +181,17 @@ g_unit_test_success_count = 0;
     quasi_recursive_macro();
     newline_macro_func();
     hash_hash_at_ends_of_replacement_list();
+    test_va_opt_concat_right_empty();
+    test_va_opt_concat_left_empty();
+    test_va_opt_concat_both_present();
+    integer128_arithmetic_test();
+    integer128_shift_test();
+    integer128_compare_test();
+    integer128_divmod_test();
+    integer128_wrap_test();
+    integer128_conversion_test();
+    integer128_to_c_text_test();
+    integer128_from_digits_test();
     target_self_test();
 return g_unit_test_error_count;
 

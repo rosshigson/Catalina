@@ -116,7 +116,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f6040000
  long $fc600054
  long $fdbffe78
- long $fd800085
+ long $fd800074
  long $0
  long $0
  long $0
@@ -133,22 +133,21 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $fd604224
  long $fb6fc801
  long $fda0036a
- long $fd604a12
+ long $fb004a18
  long $f6004e25
  long $f5044e01
- long $fb944e25
+ long $fb944e24
  long $f6004e25
  long $f5044e02
- long $fb944e2f
+ long $fb944e2e
  long $f6004e25
  long $f0444e1a
- long $f1044e87
+ long $f1044e86
  long $f6005025
  long $f0445002
  long $f5205022
  long $fd604e2c
- long $fc780018
- long $fd9fffb4
+ long $fd9fffb8
  long $fd9002fc
  long $fd9002ec
  long $fd9002fc
@@ -173,7 +172,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $fd9003b4
  long $fd9003c8
  long $f0000000
- long $fd9fff48
+ long $fd9fff4c
  long $f6005025
  long $f0445001
  long $f9b8de28
@@ -182,15 +181,15 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f0445005
  long $f504501f
  long $f1045031
- long $f9b95628
+ long $f9b95428
  long $f500de24
  long $0
  long $f540de00
- long $fd9fff08
+ long $fd9fff0c
  long $f6004e25
  long $f0444e0b
  long $f5044e1f
- long $f1044eb2
+ long $f1044eb1
  long $fd604e2c
  long $fd9001e4
  long $fd9003b0
@@ -216,7 +215,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $fd900168
  long $fd90016c
  long $fd900138
- long $fd9ffe2c
+ long $fd9ffe30
  long $fd900198
  long $fd900090
  long $fd9001b8
@@ -234,37 +233,37 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $fd9fffe4
  long $f6005025
  long $f50c51fc
- long $f7c84ae1
+ long $f7c84ae0
  long $ad900314
- long $f7c84ae2
+ long $f7c84ae1
  long $ad90031c
- long $fd9ffe3c
+ long $fd9ffe40
  long $200
  long $400
  long $f1843204
  long $fc603619
- long $fd9ffe28
+ long $fd9ffe2c
  long $f600301b
- long $fd9ffe74
+ long $fd9ffe34
  long $fda00303
- long $fd9ffe18
+ long $fd9ffe1c
  long $fda00300
- long $fd9ffe10
+ long $fd9ffe14
  long $fd000001
  long $fd600018
- long $fd9ffe04
+ long $fd9ffe08
  long $fda00319
- long $fd9ffdfc
+ long $fd9ffe00
  long $f5243003
  long $f1043004
- long $fb01ec18
+ long $fb01ea18
  long $f1043004
  long $0
  long $0
  long $fd800085
  long $f5243003
  long $f1043004
- long $fb01fa18
+ long $fb01f818
  long $f1043004
  long $0
  long $0
@@ -284,10 +283,10 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f600042b
  long $f600062c
  long $f25c0000
- long $fd9ffd84
+ long $fd9ffd88
  long $f6004e01
  long $f6005400
- long $fb945160
+ long $fb945161
  long $fac05227
  long $fc40522a
  long $f1044e01
@@ -295,7 +294,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f1845001
  long $fd9fffe4
  long $f1043004
- long $fd603612
+ long $fb003618
  long $f5243003
  long $f600de32
  long $f604521b
@@ -303,7 +302,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f0445002
  long $f9b0de28
  long $f9b8de29
- long $fd9ffd34
+ long $fd9ffd38
  long $f6045220
  long $fd900004
  long $f6045221
@@ -319,39 +318,39 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f0c45017
  long $f600361a
  long $f1403628
- long $fd9ffcf8
+ long $fd9ffcfc
  long $f6004e25
  long $f0444e02
  long $f5044fff
- long $f9b67056
+ long $f9b66e56
  long $0
  long $f1043004
  long $fb000018
- long $f1027026
+ long $f1026e26
  long $fb6c4ffc
- long $fd9ffc68
+ long $fd9ffc6c
  long $f6003825
  long $f0443804
  long $f504387c
  long $f6005025
  long $f504503c
  long $f1803228
- long $fd9ffcb4
+ long $fd9ffcb8
  long $f600501b
  long $f1043004
  long $f1843208
  long $fc603019
  long $f6003028
- long $fd9ffcf0
+ long $fd9ffcb0
  long $fb003628
- long $fd9ffc9c
+ long $fd9ffca0
  long $f0645008
  long $f0c45008
  long $f140501a
  long $fb003628
  long $f1843204
  long $fc603619
- long $fd9ffc80
+ long $fd9ffc84
  long $f6004e28
  long $f6045206
  long $f0445006
@@ -363,30 +362,30 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $5d9fffe8
  long $f1843204
  long $fc604e19
- long $fd9ffc50
+ long $fd9ffc54
  long $5d9fffa0
- long $fd9ffc48
+ long $fd9ffc4c
  long $ad9fff98
- long $fd9ffc40
+ long $fd9ffc44
  long $3d9fff90
  long $1d9fff8c
- long $fd9ffc34
+ long $fd9ffc38
  long $ed9fff84
  long $cd9fff80
- long $fd9ffc28
+ long $fd9ffc2c
  long $5d900020
- long $fd9ffc18
+ long $fd9ffc1c
  long $ad900018
- long $fd9ffc10
+ long $fd9ffc14
  long $3d900010
  long $1d90000c
- long $fd9ffc04
+ long $fd9ffc08
  long $ed900004
- long $3d9ffbfc
+ long $3d9ffc00
  long $f0644a15
  long $f0c44a17
  long $f1003025
- long $fd9ffc40
+ long $fd9ffc00
  long $f6005228
  long $f1045203
  long $f5245203
@@ -394,33 +393,33 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f6004e00
  long $f6005419
  long $fd9ffe54
- long $f5213c51
+ long $f5213a51
  long $fd900004
- long $f5413c51
- long $f9ad3cc0
- long $f5213c23
- long $f5413c28
+ long $f5413a51
+ long $f9ad3ac0
+ long $f5213a23
+ long $f5413a28
  long $fd9ffc6c
  long $f1843804
  long $f218381b
- long $cd9ffbb0
- long $f5213c51
+ long $cd9ffbb4
+ long $f5213a51
  long $f544501c
- long $f9ad3d8c
+ long $f9ad3b8c
  long $fd9fffd8
  long $f6003828
  long $f0443809
  long $f50451ff
  long $fd900038
  long $f6003628
- long $fd9ffb88
+ long $fd9ffb8c
  long $f6004e28
  long $f0444e13
- long $f9b32a27
+ long $f9b32827
  long $f064500d
  long $f0c4500d
  long $f6000028
- long $fd9ffb6c
+ long $fd9ffb70
  long $f1843204
  long $fc603419
  long $f6003419
@@ -429,7 +428,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f1843204
  long $fc60a419
  long $f1803228
- long $fd9ffb48
+ long $fd9ffb4c
  long $f6005025
  long $f0445002
  long $f50451ff
@@ -439,12 +438,13 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f1043204
  long $fb003019
  long $f1043208
- long $fd9ffb6c
+ long $fd9ffb2c
  long $f0645008
  long $f0c45008
  long $f600361a
  long $f1403628
- long $fd9ffb0c
+ long $fd9ffb10
+ long $0
  long $0
  long $0
  long $0
@@ -627,7 +627,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $bd90007c
  long $fb0051e6
  long $fb084e54
- long $5d900078
+ long $5d900074
  long $f20851e6
  long $ad900060
  long $f6005228
@@ -656,7 +656,6 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $a607c864
  long $fd63ce07
  long $f403d5e7
- long $fc780018
  long $5fca01
  long $f20851e6
  long $5b005228
@@ -673,16 +672,16 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $fc40562a
  long $f6045400
  long $fc605454
- long $fd9fff50
+ long $fd9fff54
  long $f587ca01
  long $f5e7ca02
  long $fb0051e6
  long $f20851e6
  long $ad900008
- long $fdbfff38
- long $fd9ff324
- long $fdbfff90
- long $fd9ff31c
+ long $fdbfff3c
+ long $fd9ff328
+ long $fdbfff94
+ long $fd9ff320
  long $fd604224
  long $fd63ce07
  long $f403d5e7
@@ -714,6 +713,7 @@ C_cmmtd_array ' <symbol:cmmtd_array>
  long $f403d401
  long $fd604024
  long $fd64002d
+ long $0
  long $0
  long $0
  long $0

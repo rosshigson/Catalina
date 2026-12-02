@@ -97,12 +97,8 @@ C_D_F_S__S_eek_11
  calld PA,#CALA
  long @C_div
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-16/4] ' reg <- INDIRI4 addrl4
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  cmps r22, r20 wz
  if_nz jmp #\C_D_F_S__S_eek_13 ' NEI4
  mov r22, r23
@@ -126,9 +122,7 @@ C_D_F_S__S_eek_13
  calld PA,#CALA
  long @C_div
  add SP, #8 ' CALL addrg
- mov r20, FP
- sub r20, #-(-32) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-32/4] ' reg <- INDIRI4 addrl4
  rdlong r18, r23 ' reg <- INDIRP4 reg
  adds r18, #20 ' ADDP4 coni
  rdbyte r18, r18 ' reg <- CVUI4 INDIRU1 reg
@@ -156,9 +150,7 @@ C_D_F_S__S_eek_13
  calld PA,#CALA
  long @C_div
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-40) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-40/4] ' reg <- INDIRI4 addrl4
  mov r17, r22 ' CVI, CVU or LOAD
  jmp #\@C_D_F_S__S_eek_16 ' JUMPV addrg
 C_D_F_S__S_eek_15
@@ -220,9 +212,7 @@ C_D_F_S__S_eek_16
  calld PA,#CALA
  long @C_div
  add SP, #8 ' CALL addrg
- mov r22, FP
- sub r22, #-(-48) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-48/4] ' reg <- INDIRI4 addrl4
  mov r20, r17 ' CVUI
  and r20, cviu_m2 ' zero extend
  cmps r22, r20 wz

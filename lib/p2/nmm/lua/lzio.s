@@ -18,17 +18,13 @@ C_luaZ__fill ' <symbol:luaZ_fill>
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNP4 addrl4 reg
  mov r2, FP
  sub r2, #-(-8) ' reg ARG ADDRLi
  mov r22, r23
  adds r22, #12 ' ADDP4 coni
  rdlong r3, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-12)
- rdlong r4, RI ' reg ARG INDIR ADDRLi
+ rdlong r4, PTRB[-12/4] ' reg <- INDIRP4 addrl4
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
@@ -42,18 +38,14 @@ C_luaZ__fill ' <symbol:luaZ_fill>
  mov r20, r21 ' CVI, CVU or LOAD
  cmp r20, r22 wz
  if_z jmp #\C_luaZ__fill_17 ' EQU4
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRU4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  cmp r20, r22 wz
  if_nz jmp #\C_luaZ__fill_15  ' NEU4
 C_luaZ__fill_17
  mov r0, ##-1 ' RET con
  jmp #\@C_luaZ__fill_14 ' JUMPV addrg
 C_luaZ__fill_15
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRU4 addrl4
  sub r22, #1 ' SUBU4 coni
  wrlong r22, r23 ' ASGNU4 reg reg
  mov r22, r23

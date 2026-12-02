@@ -10,10 +10,8 @@ DAT ' code segment
 
 DAT ' initialized data segment
 
-' Catalina Export cmmd_array
-
  alignl_label
-C_cmmd_array ' <symbol:cmmd_array>
+C_slso_6b0fa0c4_cmmd_array_L000001 ' <symbol:cmmd_array>
  long $fd900154
  long $0
  long $0
@@ -116,7 +114,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $fb020001
  long $f1843208
  long $f6005a19
- long $fd800083
+ long $fd800074
  long $0
  long $0
  long $0
@@ -131,22 +129,21 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $fd604024
  long $f1043004
  long $fd604224
- long $fd604a12
+ long $fb004a18
  long $f6004e25
  long $f5044e01
- long $fb944e25
+ long $fb944e24
  long $f6004e25
  long $f5044e02
- long $fb944e2f
+ long $fb944e2e
  long $f6004e25
  long $f0444e1a
- long $f1044e85
+ long $f1044e84
  long $f6005025
  long $f0445002
  long $f5205022
  long $fd604e2c
- long $fc780018
- long $fd9fffbc
+ long $fd9fffc0
  long $fd9002fc
  long $fd9002ec
  long $fd9002fc
@@ -171,7 +168,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $fd9003c0
  long $fd9003d4
  long $f0000000
- long $fd9fff50
+ long $fd9fff54
  long $f6005025
  long $f0445001
  long $f9b8de28
@@ -180,15 +177,15 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f0445005
  long $f504501f
  long $f1045031
- long $f9b95228
+ long $f9b95028
  long $f500de24
  long $0
  long $f540de00
- long $fd9fff10
+ long $fd9fff14
  long $f6004e25
  long $f0444e0b
  long $f5044e1f
- long $f1044eb0
+ long $f1044eaf
  long $fd604e2c
  long $fd9001e4
  long $fd9003bc
@@ -214,7 +211,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $fd900168
  long $fd90016c
  long $fd900138
- long $fd9ffe34
+ long $fd9ffe38
  long $fd900198
  long $fd900090
  long $fd9001b8
@@ -232,37 +229,37 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $fd9fffe4
  long $f6005025
  long $f50c51fc
- long $f7c84adf
+ long $f7c84ade
  long $ad900320
- long $f7c84ae0
+ long $f7c84adf
  long $ad900328
- long $fd9ffe44
+ long $fd9ffe48
  long $200
  long $400
  long $f1843204
  long $fc603619
- long $fd9ffe30
+ long $fd9ffe34
  long $f600301b
- long $fd9ffe74
+ long $fd9ffe3c
  long $fda00303
- long $fd9ffe20
+ long $fd9ffe24
  long $fda00300
- long $fd9ffe18
+ long $fd9ffe1c
  long $fd000001
  long $fd600018
- long $fd9ffe0c
+ long $fd9ffe10
  long $fda00319
- long $fd9ffe04
+ long $fd9ffe08
  long $f5243003
  long $f1043004
- long $fb01e818
+ long $fb01e618
  long $f1043004
  long $0
  long $0
  long $fd800083
  long $f5243003
  long $f1043004
- long $fb01f618
+ long $fb01f418
  long $f1043004
  long $0
  long $0
@@ -282,10 +279,10 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f600042b
  long $f600062c
  long $f25c0000
- long $fd9ffd8c
+ long $fd9ffd90
  long $f6004e01
  long $f6005400
- long $fb945162
+ long $fb945163
  long $fac05227
  long $fc40522a
  long $f1044e01
@@ -293,7 +290,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f1845001
  long $fd9fffe4
  long $f1043004
- long $fd603612
+ long $fb003618
  long $f5243003
  long $f600de32
  long $f604521b
@@ -301,7 +298,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f0445002
  long $f9b0de28
  long $f9b8de29
- long $fd9ffd3c
+ long $fd9ffd40
  long $f6045220
  long $fd900004
  long $f6045221
@@ -317,39 +314,39 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f0c45017
  long $f600361a
  long $f1403628
- long $fd9ffd00
+ long $fd9ffd04
  long $f6005025
  long $f0445002
  long $f50451ff
- long $f9b66c56
+ long $f9b66a56
  long $0
  long $f1043004
  long $fb000018
- long $f1026c26
+ long $f1026a26
  long $fb6c51fc
- long $fd9ffc70
+ long $fd9ffc74
  long $f6003825
  long $f0443804
  long $f504387c
  long $f6005025
  long $f504503c
  long $f1803228
- long $fd9ffcbc
+ long $fd9ffcc0
  long $f600501b
  long $f1043004
  long $f1843208
  long $fc603019
  long $f6003028
- long $fd9ffcf0
+ long $fd9ffcb8
  long $fb003628
- long $fd9ffca4
+ long $fd9ffca8
  long $f0645008
  long $f0c45008
  long $f140501a
  long $fb003628
  long $f1843204
  long $fc603619
- long $fd9ffc88
+ long $fd9ffc8c
  long $f6004e28
  long $f6045206
  long $f0445006
@@ -364,30 +361,30 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $5d9fffe8
  long $f1843204
  long $fc604e19
- long $fd9ffc4c
+ long $fd9ffc50
  long $5d9fff94
- long $fd9ffc44
+ long $fd9ffc48
  long $ad9fff8c
- long $fd9ffc3c
+ long $fd9ffc40
  long $3d9fff84
  long $1d9fff80
- long $fd9ffc30
+ long $fd9ffc34
  long $ed9fff78
  long $cd9fff74
- long $fd9ffc24
+ long $fd9ffc28
  long $5d900020
- long $fd9ffc14
+ long $fd9ffc18
  long $ad900018
- long $fd9ffc0c
+ long $fd9ffc10
  long $3d900010
  long $1d90000c
- long $fd9ffc00
+ long $fd9ffc04
  long $ed900004
- long $3d9ffbf8
+ long $3d9ffbfc
  long $f0644a15
  long $f0c44a17
  long $f1003025
- long $fd9ffc34
+ long $fd9ffbfc
  long $f6005228
  long $f1045203
  long $f5245203
@@ -395,33 +392,33 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f6004e00
  long $f6005419
  long $fd9ffe48
- long $f5213851
+ long $f5213651
  long $fd900004
- long $f5413851
- long $f9ad38c0
- long $f5213823
- long $f5413828
+ long $f5413651
+ long $f9ad36c0
+ long $f5213623
+ long $f5413628
  long $fd9ffc60
  long $f1843804
  long $f218381b
- long $cd9ffbac
- long $f5213851
+ long $cd9ffbb0
+ long $f5213651
  long $f544501c
- long $f9ad398c
+ long $f9ad378c
  long $fd9fffd8
  long $f6003828
  long $f0443809
  long $f50451ff
  long $fd900038
  long $f6003628
- long $fd9ffb84
+ long $fd9ffb88
  long $f6004e28
  long $f0444e13
- long $f9b32c27
+ long $f9b32a27
  long $f064500d
  long $f0c4500d
  long $f6000028
- long $fd9ffb68
+ long $fd9ffb6c
  long $f1843204
  long $fc603419
  long $f6003419
@@ -430,7 +427,7 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f1843204
  long $fc60a419
  long $f1803228
- long $fd9ffb44
+ long $fd9ffb48
  long $f6005025
  long $f0445002
  long $f50451ff
@@ -440,12 +437,13 @@ C_cmmd_array ' <symbol:cmmd_array>
  long $f1043204
  long $fb003019
  long $f1043208
- long $fd9ffb60
+ long $fd9ffb28
  long $f0645008
  long $f0c45008
  long $f600361a
  long $f1403628
- long $fd9ffb08
+ long $fd9ffb0c
+ long $0
  long $0
  long $0
  long $0
@@ -775,7 +773,7 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  word I16A_MOV + (r2)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
  word I16B_LODL + (r22)<<D16B
  alignl_p1
- long @C_cmmd_array ' reg <- addrg
+ long @C_slso_6b0fa0c4_cmmd_array_L000001 ' reg <- addrg
  word I16A_MOV + (r3)<<D16A + (r22)<<S16A
  word I16A_SARI + (r3)<<D16A + (2)<<S16A ' SHRI4 reg coni
  word I16B_LODF + ((-28)&$1FF)<<S16B
@@ -804,7 +802,7 @@ C__coginit_C__cog ' <symbol:_coginit_C_cog>
  alignl_p1
  long I32_CALA + (@C__waitcnt)<<S32 ' CALL addrg
  word I16A_MOV + (r0)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
-' C__coginit_C__cog_2 ' (symbol refcount = 0)
+' C__coginit_C__cog_3 ' (symbol refcount = 0)
  word I16B_POPM + 6<<S16B ' restore registers, do pop frame, do return
  alignl_p1
 

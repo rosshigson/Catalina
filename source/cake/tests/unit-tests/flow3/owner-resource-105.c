@@ -1,7 +1,7 @@
 #pragma safety enable
 
 
-void* _Owner _Uninitialized malloc(unsigned long size);
+_Uninitialized void* _Owner malloc(unsigned long size);
 void free(void* _Owner ptr);
 
 void f5()
@@ -13,5 +13,5 @@ void f5()
        return;
     }
     
-    compile_assert(p == 0);
+    compile_assert(p == 0); 
 }

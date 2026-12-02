@@ -13,12 +13,8 @@ C_isfinite ' <symbol:isfinite>
  calld PA,#NEWF
  calld PA,#PSHM
  long $f00000 ' save registers
- mov RI, FP
- add RI, #8
- wrlong r2, RI ' spill reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r23, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[8/4] ' spill reg
+ rdlong r23, PTRB[8/4] ' reg <- INDIRU4 addrf4
  mov r22, ##$7f800000 ' reg <- con
  mov r20, r23 ' BANDI/U
  and r20, r22 ' BANDI/U (3)
@@ -42,12 +38,8 @@ C_isnormal ' <symbol:isnormal>
  calld PA,#NEWF
  calld PA,#PSHM
  long $f00000 ' save registers
- mov RI, FP
- add RI, #8
- wrlong r2, RI ' spill reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r23, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[8/4] ' spill reg
+ rdlong r23, PTRB[8/4] ' reg <- INDIRU4 addrf4
  mov r22, ##$7f800000 ' reg <- con
  mov r20, r23 ' BANDI/U
  and r20, r22 ' BANDI/U (3)
@@ -73,12 +65,8 @@ C_fpclassify ' <symbol:fpclassify>
  calld PA,#NEWF
  calld PA,#PSHM
  long $d00000 ' save registers
- mov RI, FP
- add RI, #8
- wrlong r2, RI ' spill reg
- mov r22, FP
- add r22, #8 ' reg <- addrfi
- rdlong r23, r22 ' reg <- INDIRU4 reg
+ wrlong r2, PTRB[8/4] ' spill reg
+ rdlong r23, PTRB[8/4] ' reg <- INDIRU4 addrf4
  mov r22, ##$7f800000 ' reg <- con
  mov r20, r23 ' BANDI/U
  and r20, r22 ' BANDI/U (3)

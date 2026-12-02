@@ -151,8 +151,9 @@ C_pthread_barrier_wait ' <symbol:pthread_barrier_wait>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov r0, FP
- sub r0, #-(-16) ' reg <- addrli
+ mov r0, ##-16
+ adds r0, FP
+ ' reg <- addrl
  mov r1, ##@C_pthread_barrier_wait_16_L000017 ' reg <- addrg
  calld PA,#CPYB
  long 12 ' ASGNB
@@ -178,13 +179,12 @@ C_pthread_barrier_wait_18
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNP4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNP4 addrl4 reg
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
+ mov r20, ##-16
+ adds r20, FP
+ ' reg <- addrl
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r22, r23
  adds r22, #8 ' ADDP4 coni
@@ -238,8 +238,9 @@ C_pthread_barrier_wait_28
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
  rdlong r22, r22 ' reg <- INDIRP4 reg
- mov r20, FP
- sub r20, #-(-16) ' reg <- addrli
+ mov r20, ##-16
+ adds r20, FP
+ ' reg <- addrl
  cmp r22, r20 wz
  if_nz jmp #\C_pthread_barrier_wait_27  ' NEU4
  mov BC, #0 ' arg size, rpsize = 0, spsize = 0
@@ -247,9 +248,7 @@ C_pthread_barrier_wait_28
  long @C__thread_stall ' CALL addrg
  mov r22, r23
  adds r22, #16 ' ADDP4 coni
- mov r20, FP
- sub r20, #-(-8) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRP4 reg
+ rdlong r20, PTRB[-8/4] ' reg <- INDIRP4 addrl4
  wrlong r20, r22 ' ASGNP4 reg reg
  mov r22, r23
  adds r22, #8 ' ADDP4 coni

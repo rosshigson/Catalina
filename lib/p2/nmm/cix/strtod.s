@@ -11,11 +11,11 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_slos_6af5514c_maxE_xponent_L000003 ' <symbol:maxExponent>
+C_sqr0_6b0fa16f_maxE_xponent_L000003 ' <symbol:maxExponent>
  long 511
 
  alignl ' align long
-C_slos1_6af5514c_powersO_f10_L000004 ' <symbol:powersOf10>
+C_sqr01_6b0fa16f_powersO_f10_L000004 ' <symbol:powersOf10>
  long $41200000 ' float
  long $42c80000 ' float
  long $461c4000 ' float
@@ -41,9 +41,7 @@ C_strtod ' <symbol:strtod>
  mov r9, #0 ' reg <- coni
  mov r19, #0 ' reg <- coni
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r23, r3 ' CVI, CVU or LOAD
  jmp #\@C_strtod_7 ' JUMPV addrg
 C_strtod_6
@@ -60,9 +58,7 @@ C_strtod_7
  cmps r22,  #45 wz
  if_nz jmp #\C_strtod_10 ' NEI4
  mov r22, #1 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
  adds r23, #1 ' ADDP4 coni
  jmp #\@C_strtod_11 ' JUMPV addrg
 C_strtod_10
@@ -72,9 +68,7 @@ C_strtod_10
  adds r23, #1 ' ADDP4 coni
 C_strtod_12
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-12)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-12/4] ' ASGNI4 addrl4 reg
 C_strtod_11
  mov r13, ##-1 ' reg <- con
  mov r17, #0 ' reg <- coni
@@ -98,9 +92,7 @@ C_strtod_18
  adds r17, #1 ' ADDI4 coni
  jmp #\@C_strtod_14 ' JUMPV addrg
 C_strtod_16
- mov RI, FP
- sub RI, #-(-16)
- wrlong r23, RI ' ASGNP4 addrli reg
+ wrlong r23, PTRB[-16/4] ' ASGNP4 addrl4 reg
  subs r23, r17 ' SUBI/P (1)
  cmps r13,  #0 wcz
  if_ae jmp #\C_strtod_23 ' GEI4
@@ -114,17 +106,13 @@ C_strtod_24
  mov r22, #18 ' reg <- coni
  mov r20, r13
  subs r20, #18 ' SUBI4 coni
- mov RI, FP
- sub RI, #-(-8)
- wrlong r20, RI ' ASGNI4 addrli reg
+ wrlong r20, PTRB[-8/4] ' ASGNI4 addrl4 reg
  mov r17, r22 ' CVI, CVU or LOAD
  jmp #\@C_strtod_26 ' JUMPV addrg
 C_strtod_25
  mov r22, r13 ' SUBI/P
  subs r22, r17 ' SUBI/P (3)
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-8/4] ' ASGNI4 addrl4 reg
 C_strtod_26
  cmps r17,  #0 wz
  if_nz jmp #\C_strtod_27 ' NEI4
@@ -134,9 +122,7 @@ C_strtod_26
  jmp #\@C_strtod_31 ' JUMPV addrg
 C_strtod_27
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
  jmp #\@C_strtod_35 ' JUMPV addrg
 C_strtod_32
  rdbyte r21, r23 ' reg <- CVUI4 INDIRU1 reg
@@ -147,9 +133,7 @@ C_strtod_32
  adds r23, #1 ' ADDP4 coni
 C_strtod_36
  mov r22, #10 ' reg <- coni
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-20/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -161,18 +145,14 @@ C_strtod_36
  mov r22, r21
  subs r22, #48 ' SUBI4 coni
  adds r22, r0 ' ADDI/P (2)
- mov RI, FP
- sub RI, #-(-20)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-20/4] ' ASGNI4 addrl4 reg
 ' C_strtod_33 ' (symbol refcount = 0)
  subs r17, #1 ' SUBI4 coni
 C_strtod_35
  cmps r17,  #9 wcz
  if_a jmp #\C_strtod_32 ' GTI4
  mov r22, #0 ' reg <- coni
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
  jmp #\@C_strtod_41 ' JUMPV addrg
 C_strtod_38
  rdbyte r21, r23 ' reg <- CVUI4 INDIRU1 reg
@@ -183,9 +163,7 @@ C_strtod_38
  adds r23, #1 ' ADDP4 coni
 C_strtod_42
  mov r22, #10 ' reg <- coni
- mov r20, FP
- sub r20, #-(-24) ' reg <- addrli
- rdlong r20, r20 ' reg <- INDIRI4 reg
+ rdlong r20, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  #ifndef NO_INTERRUPTS
   stalli
  #endif
@@ -197,9 +175,7 @@ C_strtod_42
  mov r22, r21
  subs r22, #48 ' SUBI4 coni
  adds r22, r0 ' ADDI/P (2)
- mov RI, FP
- sub RI, #-(-24)
- wrlong r22, RI ' ASGNI4 addrli reg
+ wrlong r22, PTRB[-24/4] ' ASGNI4 addrl4 reg
 ' C_strtod_39 ' (symbol refcount = 0)
  subs r17, #1 ' SUBI4 coni
 C_strtod_41
@@ -207,30 +183,20 @@ C_strtod_41
  if_a jmp #\C_strtod_38 ' GTI4
  mov r22, ##@C_strtod_44_L000045
  rdlong r22, r22 ' reg <- INDIRF4 addrg
- mov r20, FP
- sub r20, #-(-20) ' reg <- addrli
- rdlong r0, r20 ' reg <- INDIRI4 reg
+ rdlong r0, PTRB[-20/4] ' reg <- INDIRI4 addrl4
  calld PA,#FLIN ' CVIF4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FMUL ' MULF4
- mov RI, FP
- sub RI, #-(-28)
- wrlong r0, RI ' ASGNF4 addrli reg
- mov r22, FP
- sub r22, #-(-24) ' reg <- addrli
- rdlong r0, r22 ' reg <- INDIRI4 reg
+ wrlong r0, PTRB[-28/4] ' ASGNF4 addrl4 reg
+ rdlong r0, PTRB[-24/4] ' reg <- INDIRI4 addrl4
  calld PA,#FLIN ' CVIF4
- mov r22, FP
- sub r22, #-(-28) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRF4 reg
+ rdlong r22, PTRB[-28/4] ' reg <- INDIRF4 addrl4
  mov r1, r0 ' setup r0/r1 (1)
  mov r0, r22 ' setup r0/r1 (1)
  calld PA,#FADD ' ADDF4
  mov r7, r0 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-16) ' reg <- addrli
- rdlong r23, r22 ' reg <- INDIRP4 reg
+ rdlong r23, PTRB[-16/4] ' reg <- INDIRP4 addrl4
  rdbyte r22, r23 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #69 wz
  if_z jmp #\C_strtod_48 ' EQI4
@@ -276,16 +242,12 @@ C_strtod_54
 C_strtod_46
  cmps r9,  #0 wz
  if_z jmp #\C_strtod_56 ' EQI4
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  subs r19, r22
  neg r19, r19 ' SUBI/P (2)
  jmp #\@C_strtod_57 ' JUMPV addrg
 C_strtod_56
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-8/4] ' reg <- INDIRI4 addrl4
  adds r19, r22 ' ADDI/P (2)
 C_strtod_57
  cmps r19,  #0 wcz
@@ -296,18 +258,18 @@ C_strtod_57
 C_strtod_58
  mov r9, #0 ' reg <- coni
 C_strtod_59
- mov r22, ##@C_slos_6af5514c_maxE_xponent_L000003
+ mov r22, ##@C_sqr0_6b0fa16f_maxE_xponent_L000003
  rdlong r22, r22 ' reg <- INDIRI4 addrg
  cmps r19, r22 wcz
  if_be jmp #\C_strtod_60 ' LEI4
- mov r19, ##@C_slos_6af5514c_maxE_xponent_L000003
+ mov r19, ##@C_sqr0_6b0fa16f_maxE_xponent_L000003
  rdlong r19, r19 ' reg <- INDIRI4 addrg
  mov r22, #34 ' reg <- coni
  wrlong r22, ##@C_errno ' ASGNI4 addrg reg
 C_strtod_60
  mov r11, ##@C_strtod_62_L000063
  rdlong r11, r11 ' reg <- INDIRF4 addrg
- mov r15, ##@C_slos1_6af5514c_powersO_f10_L000004 ' reg <- addrg
+ mov r15, ##@C_sqr01_6b0fa16f_powersO_f10_L000004 ' reg <- addrg
  jmp #\@C_strtod_67 ' JUMPV addrg
 C_strtod_64
  mov r22, r19
@@ -345,9 +307,7 @@ C_strtod_31
  if_z jmp #\C_strtod_72 ' EQU4
  wrlong r23, r2 ' ASGNP4 reg reg
 C_strtod_72
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 reg
+ rdlong r22, PTRB[-12/4] ' reg <- INDIRI4 addrl4
  cmps r22,  #0 wz
  if_z jmp #\C_strtod_74 ' EQI4
  mov r0, r7

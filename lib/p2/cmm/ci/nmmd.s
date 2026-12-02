@@ -292,12 +292,12 @@ _TX8_MULTI_MODE = %0000
 ' VGA constants
 ' =============
 
-_VGA_BASE_PIN = 48
+_VGA_BASE_PIN = 8
 
 ' USB constants
 ' =============
 
-_USB_BASE_PIN = 24
+_USB_BASE_PIN = 0
 
 ' Hyper Flash / Hyper RAM constants
 ' =================================
@@ -323,7 +323,13 @@ HYPER_UNREGCLK   = 0 ' 0 disables, 1 enables
 ' RAM latency, burst size and delay
 HYPER_LATENCY_RAM   = 6
 HYPER_BURST_RAM     = $0280
-HYPER_DELAY_RAM     = 10 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+
+
+
+
+
+HYPER_DELAY_RAM     = 9 ' 7 for <100Mhz, 8 or 9 for < 100-180Mhz, 10 for 180-260Mhz, 11 for > 260Mhz
+
 HYPER_LATENCY_FLASH = 16
 HYPER_BURST_FLASH   = $FFF0
 HYPER_DELAY_FLASH   = 8
@@ -344,7 +350,13 @@ PSRAM_MAX_CS_LOW_USEC = 8
 
 ' burst size and delay
 PSRAM_MAXBURST = 512
+
+
+
+
+
 PSRAM_DELAY = 9 ' 8 for <180Mhz, 9 or 10 for 180Mhz-260Mhz, 11 for >260Mhz
+
 
 ' optional FLAGS for driver
 PSRAM_OPTIONS = 0
@@ -1173,16 +1185,22 @@ nmm_init
 '          frame variable onto the stack
 '
 push_i
+
        stalli               ' disable interrupts
+
        rdlong RI,PA         ' load the long value
        adds   RI,PTRB       ' add the frame pointer
 push_x
+
        stalli               ' disable interrupts
+
        rdlong RI,RI         ' read the value at that address
        wrlong RI,--PTRA     ' save value on stack
        add    PA,#4         ' increment PC ...
 returni
+
        allowi               ' ... enable interrupts ...
+
        jmp    PA            ' ... and return
 
 '
@@ -1297,7 +1315,9 @@ pop_nxt
 '          onto the stack, decrementing the SP (PTRA).
 '
 push_b
+
        stalli               ' disable interrupts
+
        rdlong BC,PA         ' load the byte count
        add    PA,#4         ' increment the PC
        mov    t3,BC         ' round up the count ...
@@ -1312,7 +1332,9 @@ push_b
 '          from the address in R1 to the address in R0
 '
 copy_b
+
        stalli               ' disable interrupts
+
        rdlong BC,PA         ' load the byte count
        add    PA,#4         ' increment the PC
        mov    t1,R1         ' source is in R1
@@ -1330,7 +1352,9 @@ copy_bytes
 ' also calculate what SP (PTRA) was before data was pushed and save it in BC
 '
 new_fp
+
        stalli               ' disable interrupts
+
        wrlong PTRB,--PTRA   ' save FP (PTRB) to stack
        mov    PTRB,PTRA     ' set up new FP (PTRB)
        add    BC,#8         ' calculate what SP (PTRA) was ...
@@ -1345,11 +1369,15 @@ new_fp
 ' f_ret -  just restore the previous program counter
 '
 fp_ret
+
        stalli               ' disable interrupts
+
        add    PTRA,#4       ' allow for alloca
        rdlong PTRB,PTRA++   ' restore previous FP (PTRB)
 f_ret
+
        stalli               ' disable interrupts
+
        rdlong PA,PTRA       ' read the PC
        add    PTRA,#8       ' increment the SP (PTRA)
        jmp    #returni
@@ -1358,14 +1386,20 @@ f_ret
 ' f_cali - call the routine whose address is in RI
 '
 f_call
+
        stalli               ' disable interrupts
+
        rdlong RI,PA         ' get the address to call
        add    PA,#4         ' increment the PC (this is the return address)
 f_cali
+
        stalli               ' disable interrupts
+
        sub    PTRA,#8       ' decrement the SP (PTRA)
        wrlong PA,PTRA       ' save current PC to stack
+
        allowi               ' enable interrupts
+
        jmp    RI            ' execute next instruction
 
 'fd_32s - Signed 32 bit division
@@ -1375,7 +1409,9 @@ f_cali
 '                    Remainder in r1
 
 f_d32s
+
        stalli               ' disable interrupts
+
        call   #\signed_d32  ' perform signed division
        jmp    #returni
 
@@ -1394,7 +1430,9 @@ f_d32s
 '       R0 = result
 
 plugin
+
        stalli               ' disable interrupts
+
        call   #\do_plugin   ' do_plugin does all the work
        jmp    #returni
 
@@ -1446,7 +1484,10 @@ DAT
 '------------------------------------------------------------------------------
 
 flt_sub                 xor     r1, Bit31               ' negate B
-flt_add                 stalli
+flt_add
+
+                        stalli               ' disable interrupts
+
                         call    #_Unpack2               ' unpack two variables
           if_c_or_z     jmp     #returni                ' check for NaN or B = 0
 
@@ -1477,7 +1518,10 @@ pack_rtni               call    #_Pack
 ' changes: r0, flagA, expA, manA, r1, flagB, expB, manB, t1, t2
 '------------------------------------------------------------------------------
 
-flt_mul                 stalli
+flt_mul
+
+                        stalli               ' disable interrupts
+
                         call    #_Unpack2               ' unpack two variables
           if_nc         jmp     #flt_mul2               ' multiply if neither is NaN
                         cmp     expA, #255 wz           ' NaN, so check for r0 = Inf
@@ -1502,7 +1546,10 @@ flt_mul2                xor     flagA, flagB            ' get sign of result
 ' changes: r0, flagA, expA, manA, r1, flagB, expB, manB, t1, t2
 '------------------------------------------------------------------------------
 
-flt_div                 stalli
+flt_div
+
+                        stalli               ' disable interrupts
+
                         call    #_Unpack2               ' unpack two variables
           if_c_or_z     mov     r0, NaN                 ' check for NaN or divide by 0
           if_c_or_z     jmp     #returni
@@ -1522,7 +1569,10 @@ flt_div                 stalli
 ' changes: r0, flagA, expA, manA
 '------------------------------------------------------------------------------
 
-flt_int                 stalli
+flt_int
+
+                        stalli               ' disable interrupts
+
                         mov     flagA, r0               ' get integer value
                         mov     r0, #0                  ' set initial result to zero
                         abs     manA, flagA wz          ' get absolute value of integer
@@ -1541,7 +1591,10 @@ normalize_1             shl     manA, #1 wc             ' normalize the mantissa
 ' changes: r0, flagA, expA, manA, t1
 '------------------------------------------------------------------------------
 
-int_flt                 stalli
+int_flt
+
+                        stalli               ' disable interrupts
+
 fix                     call    #_Unpack                ' unpack floating point value
           if_c          jmp     #returni                ' check for NaN
                         shl     manA, #2                ' left justify mantissa
@@ -1562,7 +1615,10 @@ fix                     call    #_Unpack                ' unpack floating point 
 ' changes: status, t1
 '------------------------------------------------------------------------------
 
-flt_cmp                 stalli
+flt_cmp
+
+                        stalli               ' disable interrupts
+
                         mov     t1, r0               ' compare signs
                         xor     t1, r1
                         and     t1, Bit31 wz
@@ -1964,7 +2020,7 @@ do_loadlut_hub
 
 
 
-'#line 776 "../../../target/p2/nmmd.t"
+'#line 820 "../../../target/p2/nmmd.t"
 
 '#line 1 "../../../target/p2/nmmklib.inc"
 ' Catalina kernel functions that are specific to the NMM kernels ...
@@ -1981,6 +2037,6 @@ DAT
 
 
 
-'#line 778 "../../../target/p2/nmmd.t"
+'#line 822 "../../../target/p2/nmmd.t"
 
 

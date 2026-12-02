@@ -15,11 +15,10 @@ C__settime ' <symbol:_settime>
  calld PA,#PSHM
  long $d00000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r23, RI ' ASGNU4 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
+ wrlong r23, PTRB[-8/4] ' ASGNU4 addrl4 reg
+ mov r22, ##-8
+ adds r22, FP
+ ' reg <- addrl
  mov r20, ##16777215 ' reg <- con
  mov r2, r22 ' BANDI/U
  and r2, r20 ' BANDI/U (3)
