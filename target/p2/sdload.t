@@ -231,6 +231,13 @@ mbox_2  mov    r1,#9                            ' ... with reg_addr ...
  if_nz  cogstop r1
         tjnz    r1,#.stop_cog
 
+        ' initialize all smart pins ro mode 0
+
+        mov     r0,#63                          ' span 64 pins 0 .. 63
+        shl     r0,#5
+        dirl    r0                              ' Set DIR  of pins 0 .. 63 to 0
+        wrpin   #0,r0                           ' Set MODE of pins 0 .. 63 to 0
+
         mov     r0, #0
         coginit r0, #0
         cogstop r6                              ' won't get here if we are cog 0
