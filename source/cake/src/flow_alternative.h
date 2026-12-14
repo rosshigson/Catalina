@@ -86,20 +86,21 @@ bool flow_alt_set_interval(struct flow_alternative* alt, long long lo, long long
 bool flow_alt_negate(const struct flow_alternative* in, struct flow_alternative* out);
 bool flow_alternative_can_be_zero(const struct flow_alternative* alt);
 
-void print_object_ptr(struct osstream* ss, const struct object* _Nullable p, bool is_parent);
+void print_object_ptr(struct osstream* ss, const struct object* _Opt p, bool is_parent);
 
 struct flow_alternatives
 {
-    struct flow_alternative* _Owner _Nullable* _Owner data;
+    struct flow_alternative* _Owner* _Owner data;
     int size;
     int capacity;
 };
 
 void flow_alternatives_clear(_Clear struct flow_alternatives* vs);
-void flow_alternatives_append(struct flow_alternatives* dst, const struct flow_alternatives* src);
-void flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alternative* p_alternative);
-void flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alternative* p_alternative);
-void flow_alternatives_remove_duplicates(struct flow_alternatives* vs);
+/* these return 0, or ENOMEM when out of memory */
+int flow_alternatives_append(struct flow_alternatives* dst, const struct flow_alternatives* src);
+int flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alternative* p_alternative);
+int flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alternative* p_alternative);
+int flow_alternatives_remove_duplicates(struct flow_alternatives* vs);
 
 void flow_alternatives_pool_shutdown(void);
 int flow_alternatives_live_count(void);

@@ -69,19 +69,23 @@ struct platform
     const char* code_thread_local_spelling;
     const char* code_alignas_spelling_fmt;  /* must have one %d */
     const char* code_alloca_spelling;
-    bool code_msvc_like_atomics;               /* atomics use _Interlocked* */
-    bool code_tcc_like_atomics;                /* atomics use tcc's lock; neither = __atomic_* */
-    bool code_msvc_like_no_member_packed;      /* no __attribute__((packed)) on a member */
-    bool code_tcc_like_no_builtin_inf;         /* no __builtin_inf / __builtin_fabs */
-    bool code_tcc_like_alloca_declaration;     /* alloca needs a prototype */
+    bool code_msvc_like_atomics;                    /* atomics use _Interlocked* */
+    bool code_tcc_like_atomics;                     /* atomics use tcc's lock; neither = __atomic_* */
+    bool code_msvc_like_no_member_packed;           /* no __attribute__((packed)) on a member */
+    bool code_tcc_like_no_builtin_inf;              /* no __builtin_inf / __builtin_fabs */
+    bool code_tcc_like_alloca_declaration;          /* alloca needs a prototype */
+    bool code_flexible_array_member;                /* the compiler accepts a[]: generated as a[] (else a[1] and copies are error 2490) */
 
     /*
       Behaviors of a compiler that differ from C/GCC; false is the C/GCC behavior.
       Named by the compiler that has it, but any target can imitate it.
     */
-    bool msvc_like_bitfield_layout;       /* bit-field units and unnamed bit-field alignment as MSVC */
-    bool msvc_like_object_size_limit;     /* one object cannot exceed 0x7FFFFFFF bytes */
+    bool msvc_like_bitfield_layout;                 /* bit-field units and unnamed bit-field alignment as MSVC */
+    bool lcc_like_bitfield_layout;                  /* a bit-field after a non-bit-field member starts at the alignment of its type */
+    bool msvc_like_object_size_limit;               /* one object cannot exceed 0x7FFFFFFF bytes */
     bool dialect_msvc_like_decimal_literal_type;    /* unsuffixed decimal literal can be unsigned long (C90) */
+    bool dialect_msvc_like_bitfield_promotion;      /* unsigned bit-field narrower than int promotes to unsigned int */
+    bool dialect_msvc_like_enum_type;               /* enum without fixed type is int; enumerators are cast to int */
     bool dialect_msvc_like_keywords;                /* __ptr32, __ptr64 ... */
     bool dialect_msvc_like_asm_statement;           /* __asm { ... } instead of asm("...") */
     bool dialect_gcc_like_asm_label;                /* int x __asm("name"); */

@@ -6,24 +6,21 @@
 
 #define DEBUG 0
 
-#define MAX_INST 20000
-
 #define MAX_LINE 128
 
-#define MAX_FUNC 40000
+#define MAX_FUNC 250000
 
 #define MAX_RECURSE 10
 
-#define MAX_KIDS 60000
+#define MAX_KIDS 600000
 
 
-struct optimized_instruction {
-   int n;
-   char *str;
-};
-
-static int instr_count = 0;
-static struct optimized_instruction instr[MAX_INST] = { 0, NULL };
+/*
+ * The optimizable instructions, indexed by candidate number. This grows as 
+ * required - there is no limit on the number of candidates.
+ */
+static int instr_size = 0;
+static char **instr = NULL;
 
 struct function_line {
    char text[MAX_LINE];
@@ -53,6 +50,41 @@ static int kids_count = 0;
 static struct known_function func[MAX_FUNC] = { NULL, 0, 0 };
 static struct child_function rels[MAX_KIDS] = { 0, 0 };
 
+/*
+ * Hash index of func[] by name, for the phases (12 and 13) that look up
+ * every label in the program: linear searches take hours on a large
+ * program.  func_lookup() returns func_count if the name is not known.
+ */
+#define FUNC_HASH_SIZE (1 << 19)       /* power of 2, > 2 * MAX_FUNC */
+static int func_hash[FUNC_HASH_SIZE];  /* index + 1, 0 = empty */
+
+static unsigned func_hash_of(const char *s) {
+   unsigned h = 2166136261u;
+   while (*s) {
+      h = (h ^ (unsigned char)*s++) * 16777619u;
+   }
+   return h & (FUNC_HASH_SIZE - 1);
+}
+
+static void func_hash_add(int i) {
+   unsigned h = func_hash_of(func[i].name);
+   while (func_hash[h] != 0) {
+      h = (h + 1) & (FUNC_HASH_SIZE - 1);
+   }
+   func_hash[h] = i + 1;
+}
+
+static int func_lookup(const char *name) {
+   unsigned h = func_hash_of(name);
+   while (func_hash[h] != 0) {
+      if (strcmp(func[func_hash[h] - 1].name, name) == 0) {
+         return func_hash[h] - 1;
+      }
+      h = (h + 1) & (FUNC_HASH_SIZE - 1);
+   }
+   return func_count;
+}
+
 
 void initialize_phase_2_fn() {
    FILE *f;
@@ -78,6 +110,7 @@ void initialize_phase_2_fn() {
       }
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].size = s;
          func[i].leaf = 0;
          func[i].needs_BC = 0;
@@ -325,6 +358,7 @@ void initialize_phase_3_fn() {
       }
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].size = s;
          func[i].leaf = 0;
          func[i].needs_BC = 0;
@@ -654,6 +688,8 @@ a_VAR * str_to_addr24_fn( a_VARARG *va ) {
 void initialize_phase_6_fn() {
    FILE *f;
    char line[MAX_LINE];
+   int newsize;
+   int n;
    int i, j;
 
    if ((f = fopen(PHASE_5_OUTPUT_NAME, "r")) == NULL) {
@@ -662,7 +698,18 @@ void initialize_phase_6_fn() {
       return;
    }
    while (fgets(line, MAX_LINE, f) != NULL) {
-      sscanf(line, "%d", &instr[instr_count].n);
+      // ignore comments, and anything else that is not a candidate
+      if ((sscanf(line, "%d", &n) != 1) || (n <= 0)) {
+         continue;
+      }
+      if (n >= instr_size) {
+         newsize = 2*n;
+         // note that awka redefines realloc (and exits if it fails)
+         realloc(&instr, newsize*sizeof(char *));
+         while (instr_size < newsize) {
+            instr[instr_size++] = NULL;
+         }
+      }
       i = 0;
       while ((line[i] != '\0') && (line[i] != ' ')) {
          i++;
@@ -677,11 +724,12 @@ void initialize_phase_6_fn() {
       if (line[j] == '\n') {
          line[j] = '\0';
       }
-      instr[instr_count].str = strdup(&line[i]);
+      if (instr[n] == NULL) {
+         instr[n] = strdup(&line[i]);
+      }
 #if DEBUG      
-      printf("%d %s\n", instr[instr_count].n, instr[instr_count].str);
+      printf("%d %s\n", n, instr[n]);
 #endif      
-      instr_count++;
    }
    fclose(f);
 }
@@ -689,23 +737,17 @@ void initialize_phase_6_fn() {
 a_VAR * can_optimize_fn( a_VARARG *va ) {
    a_VAR *ret = NULL;
    int n;
-   int i;
 
    n = (int) awka_getd(va->var[0]);
 #if DEBUG      
    printf("optimizing %d\n", n);
 #endif      
-   for (i = 0; i <instr_count; i++) {
-      if (instr[i].n == n) {
-         break; 
-      }
-   }
    ret = awka_getstringvar(FALSE);
-   if (i < instr_count) {
+   if ((n > 0) && (n < instr_size) && (instr[n] != NULL)) {
 #if DEBUG      
-      printf("as %s\n", instr[i].str);
+      printf("as %s\n", instr[n]);
 #endif      
-      awka_strcpy(ret, instr[i].str);
+      awka_strcpy(ret, instr[n]);
    }
    else {
 #if DEBUG      
@@ -740,13 +782,10 @@ void initialize_phase_8_fn() {
       sscanf(line, "%s %d", (char *)&name, &s);
       i = 0;
 
-      for (i = 0; i < func_count; i++) {
-         if (strcmp(name, func[i].name) == 0) {
-            break;
-         }
-      }
+      i = func_lookup(name);
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].size = s;
          func[i].needs_BC = 0;
 #if DEBUG      
@@ -795,14 +834,7 @@ a_VAR * known_function_fn( a_VARARG *va ) {
 #if DEBUG      
    printf("checking %s\n", name);
 #endif      
-   for (i = 0; i < func_count; i++) {
-      if (func[i].name == NULL) {
-         break; 
-      }
-      if (strcmp(func[i].name, name) == 0) {
-         break;
-      }
-   }
+   i = func_lookup(name);
    ret = awka_getdoublevar(FALSE);
    if (i < func_count) {
 #if DEBUG      
@@ -864,6 +896,7 @@ void initialize_phase_9_fn() {
       }
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].size = s;
          func[i].leaf = 0;
          func[i].needs_BC = 0;
@@ -917,19 +950,21 @@ void initialize_phase_12_fn() {
    func[2].line = NULL;
 
    func_count = 3;
+   func_hash_add(0);
+   func_hash_add(1);
+   func_hash_add(2);
 
    while (fgets(line, MAX_LINE, f) != NULL) {
       sscanf(line, "%s", (char *)&name);
       i = 0;
 
-      for (i = 0; i < func_count; i++) {
-         if (strcmp(name, func[i].name) == 0) {
-            func[i].call_count++;
-            break;
-         }
+      i = func_lookup(name);
+      if (i < func_count) {
+         func[i].call_count++;
       }
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].leaf = 0;
          func[i].needs_BC = 0;
          func[i].call_count = 1;
@@ -956,7 +991,6 @@ void finalize_phase_12_fn() {
    struct function_line *line;
    int  s;
    int  i, j;
-   int  more;
 
    if ((f = fopen(PHASE_12_OUTPUT_NAME, "w")) == NULL) {
       printf ("failed to open inliner phase 12 output file %s\n",
@@ -964,45 +998,54 @@ void finalize_phase_12_fn() {
       return;
    }
 
-   // need all parents of all required data segment references
-   do {
-      more = 0;
-      for (i = 0; i < func_count; i++) {
-         if (func[i].needs_BC) {
-            for (j = 0; j < kids_count; j++) {
-               if (!rels[j].code && rels[j].child == i) {
-                  if (!func[rels[j].parent].needs_BC) {
-                     func[rels[j].parent].needs_BC = 1;
-#if DEBUG                     
-                     printf("function %s required (data child required)\n", func[rels[j].child].name);
-#endif         
-                     more = 1;
-                  }
-               }
-            }
-         }
-      }
-   } while (more);
+   // need all parents of all required data segment references, then all
+   // children of all required code or data segment references: the same
+   // result as scanning every relation until nothing changes, but with
+   // worklists, as the scans take hours on a large program
+   {
+      int *first = calloc(func_count + 1, sizeof(int));
+      int *next = calloc(kids_count + 1, sizeof(int));
+      int *work = calloc(func_count + 1, sizeof(int));
+      int nwork, k, pass;
 
-   // need all children of all required code or data segment references
-   do {
-      more = 0;
-      for (i = 0; i < func_count; i++) {
-         if (func[i].needs_BC) {
-            for (j = 0; j < kids_count; j++) {
-               if (rels[j].parent == i) {
-                  if (!func[rels[j].child].needs_BC) {
-                     func[rels[j].child].needs_BC = 1;
-#if DEBUG                     
-                     printf("function %s required (code parent required)\n", func[rels[j].child].name);
-#endif         
-                     more = 1;
-                  }
+      if ((first == NULL) || (next == NULL) || (work == NULL)) {
+         printf("Error: out of memory in phase 12\n");
+         exit(-1);
+      }
+      for (pass = 0; pass < 2; pass++) {
+         // pass 0: data relations, by child; pass 1: all relations, by parent
+         for (i = 0; i <= func_count; i++) {
+            first[i] = -1;
+         }
+         for (j = 0; j < kids_count; j++) {
+            if ((pass == 0) && rels[j].code) {
+               continue;
+            }
+            k = (pass == 0) ? rels[j].child : rels[j].parent;
+            next[j] = first[k];
+            first[k] = j;
+         }
+         nwork = 0;
+         for (i = 0; i < func_count; i++) {
+            if (func[i].needs_BC) {
+               work[nwork++] = i;
+            }
+         }
+         while (nwork > 0) {
+            i = work[--nwork];
+            for (j = first[i]; j >= 0; j = next[j]) {
+               k = (pass == 0) ? rels[j].parent : rels[j].child;
+               if (!func[k].needs_BC) {
+                  func[k].needs_BC = 1;
+                  work[nwork++] = k;
                }
             }
          }
       }
-   } while (more);
+      free(first);
+      free(next);
+      free(work);
+   }
 
    for (i = 0; i < func_count; i++) {
       if (func[i].needs_BC) {
@@ -1037,23 +1080,9 @@ void uses_FN_fn( a_VARARG *va ) {
 #if DEBUG      
    printf("marking %s as needs fn %s\n", name, uses);
 #endif      
-   for (i = 0; i < func_count; i++) {
-      if (func[i].name == NULL) {
-         break; 
-      }
-      if (strcmp(func[i].name, name) == 0) {
-         break;
-      }
-   }
+   i = func_lookup(name);
    if (i < func_count) {
-      for (j = 0; j < func_count; j++) {
-         if (func[j].name == NULL) {
-            break; 
-         }
-          if (strcmp(func[j].name, uses) == 0) {
-           break;
-         }
-      }
+      j = func_lookup(uses);
       if (j < func_count) {
          if (kids_count < MAX_KIDS - 1) {
             rels[kids_count].parent = i;
@@ -1093,13 +1122,10 @@ void initialize_phase_13_fn() {
       sscanf(line, "%s", (char *)&name);
       i = 0;
 
-      for (i = 0; i < func_count; i++) {
-         if (strcmp(name, func[i].name) == 0) {
-            break;
-         }
-      }
+      i = func_lookup(name);
       if (i == func_count) {
          func[i].name = strdup(name);
+         func_hash_add(i);
          func[i].size = 0;
          func[i].leaf = 0;
          func[i].needs_BC = 1;
@@ -1130,14 +1156,7 @@ a_VAR * required_function_fn( a_VARARG *va ) {
 #if DEBUG      
    printf("checking %s\n", name);
 #endif      
-   for (i = 0; i < func_count; i++) {
-      if (func[i].name == NULL) {
-         break; 
-      }
-      if (strcmp(func[i].name, name) == 0) {
-         break;
-      }
-   }
+   i = func_lookup(name);
    ret = awka_getdoublevar(FALSE);
    if ((i < func_count) && (func[i].needs_BC)) {
 #if DEBUG      

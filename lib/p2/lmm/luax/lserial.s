@@ -11,37 +11,37 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_scpof_6b0f9bed_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
- long @C_scpog_6b0f9bed_19_L000020
- long @C_scpo_6b0f9bed_serial_rxflush_L000003
- long @C_scpoh_6b0f9bed_21_L000022
- long @C_scpo1_6b0f9bed_serial_rxcheck_L000004
- long @C_scpoi_6b0f9bed_23_L000024
- long @C_scpo2_6b0f9bed_serial_rxtime_L000005
- long @C_scpoj_6b0f9bed_25_L000026
- long @C_scpo3_6b0f9bed_serial_rxcount_L000006
- long @C_scpok_6b0f9bed_27_L000028
- long @C_scpo4_6b0f9bed_serial_rx_L000007
- long @C_scpol_6b0f9bed_29_L000030
- long @C_scpo5_6b0f9bed_serial_txflush_L000008
- long @C_scpom_6b0f9bed_31_L000032
- long @C_scpo6_6b0f9bed_serial_txcount_L000009
- long @C_scpon_6b0f9bed_33_L000034
- long @C_scpo7_6b0f9bed_serial_tx_L000010
- long @C_scpoo_6b0f9bed_35_L000036
- long @C_scpo8_6b0f9bed_serial_str_L000011
- long @C_scpop_6b0f9bed_37_L000038
- long @C_scpo9_6b0f9bed_serial_decl_L000012
- long @C_scpoq_6b0f9bed_39_L000040
- long @C_scpoa_6b0f9bed_serial_hex_L000013
- long @C_scpor_6b0f9bed_41_L000042
- long @C_scpob_6b0f9bed_serial_ihex_L000014
- long @C_scpos_6b0f9bed_43_L000044
- long @C_scpoc_6b0f9bed_serial_bin_L000015
- long @C_scpot_6b0f9bed_45_L000046
- long @C_scpod_6b0f9bed_serial_ibin_L000016
- long @C_scpou_6b0f9bed_47_L000048
- long @C_scpoe_6b0f9bed_serial_padchar_L000017
+C_s4tsf_6b1caa27_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
+ long @C_s4tsg_6b1caa27_19_L000020
+ long @C_s4ts_6b1caa27_serial_rxflush_L000003
+ long @C_s4tsh_6b1caa27_21_L000022
+ long @C_s4ts1_6b1caa27_serial_rxcheck_L000004
+ long @C_s4tsi_6b1caa27_23_L000024
+ long @C_s4ts2_6b1caa27_serial_rxtime_L000005
+ long @C_s4tsj_6b1caa27_25_L000026
+ long @C_s4ts3_6b1caa27_serial_rxcount_L000006
+ long @C_s4tsk_6b1caa27_27_L000028
+ long @C_s4ts4_6b1caa27_serial_rx_L000007
+ long @C_s4tsl_6b1caa27_29_L000030
+ long @C_s4ts5_6b1caa27_serial_txflush_L000008
+ long @C_s4tsm_6b1caa27_31_L000032
+ long @C_s4ts6_6b1caa27_serial_txcount_L000009
+ long @C_s4tsn_6b1caa27_33_L000034
+ long @C_s4ts7_6b1caa27_serial_tx_L000010
+ long @C_s4tso_6b1caa27_35_L000036
+ long @C_s4ts8_6b1caa27_serial_str_L000011
+ long @C_s4tsp_6b1caa27_37_L000038
+ long @C_s4ts9_6b1caa27_serial_decl_L000012
+ long @C_s4tsq_6b1caa27_39_L000040
+ long @C_s4tsa_6b1caa27_serial_hex_L000013
+ long @C_s4tsr_6b1caa27_41_L000042
+ long @C_s4tsb_6b1caa27_serial_ihex_L000014
+ long @C_s4tss_6b1caa27_43_L000044
+ long @C_s4tsc_6b1caa27_serial_bin_L000015
+ long @C_s4tst_6b1caa27_45_L000046
+ long @C_s4tsd_6b1caa27_serial_ibin_L000016
+ long @C_s4tsu_6b1caa27_47_L000048
+ long @C_s4tse_6b1caa27_serial_padchar_L000017
  long $0
  long $0
 
@@ -50,7 +50,7 @@ C_scpof_6b0f9bed_luaserial_funcs_L000018 ' <symbol:luaserial_funcs>
 DAT ' code segment
 
  alignl ' align long
-C_scpo_6b0f9bed_serial_rxflush_L000003 ' <symbol:serial_rxflush>
+C_s4ts_6b1caa27_serial_rxflush_L000003 ' <symbol:serial_rxflush>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -76,13 +76,13 @@ C_scpo_6b0f9bed_serial_rxflush_L000003 ' <symbol:serial_rxflush>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo_6b0f9bed_serial_rxflush_L000003_49 ' (symbol refcount = 0)
+' C_s4ts_6b1caa27_serial_rxflush_L000003_49 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo1_6b0f9bed_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
+C_s4ts1_6b1caa27_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -108,13 +108,13 @@ C_scpo1_6b0f9bed_serial_rxcheck_L000004 ' <symbol:serial_rxcheck>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo1_6b0f9bed_serial_rxcheck_L000004_50 ' (symbol refcount = 0)
+' C_s4ts1_6b1caa27_serial_rxcheck_L000004_50 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo2_6b0f9bed_serial_rxtime_L000005 ' <symbol:serial_rxtime>
+C_s4ts2_6b1caa27_serial_rxtime_L000005 ' <symbol:serial_rxtime>
  jmp #NEWF
  jmp #PSHM
  long $e80000 ' save registers
@@ -151,13 +151,13 @@ C_scpo2_6b0f9bed_serial_rxtime_L000005 ' <symbol:serial_rxtime>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo2_6b0f9bed_serial_rxtime_L000005_51 ' (symbol refcount = 0)
+' C_s4ts2_6b1caa27_serial_rxtime_L000005_51 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo3_6b0f9bed_serial_rxcount_L000006 ' <symbol:serial_rxcount>
+C_s4ts3_6b1caa27_serial_rxcount_L000006 ' <symbol:serial_rxcount>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -183,13 +183,13 @@ C_scpo3_6b0f9bed_serial_rxcount_L000006 ' <symbol:serial_rxcount>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo3_6b0f9bed_serial_rxcount_L000006_52 ' (symbol refcount = 0)
+' C_s4ts3_6b1caa27_serial_rxcount_L000006_52 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo4_6b0f9bed_serial_rx_L000007 ' <symbol:serial_rx>
+C_s4ts4_6b1caa27_serial_rx_L000007 ' <symbol:serial_rx>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -215,13 +215,13 @@ C_scpo4_6b0f9bed_serial_rx_L000007 ' <symbol:serial_rx>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo4_6b0f9bed_serial_rx_L000007_53 ' (symbol refcount = 0)
+' C_s4ts4_6b1caa27_serial_rx_L000007_53 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo5_6b0f9bed_serial_txflush_L000008 ' <symbol:serial_txflush>
+C_s4ts5_6b1caa27_serial_txflush_L000008 ' <symbol:serial_txflush>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -247,13 +247,13 @@ C_scpo5_6b0f9bed_serial_txflush_L000008 ' <symbol:serial_txflush>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo5_6b0f9bed_serial_txflush_L000008_54 ' (symbol refcount = 0)
+' C_s4ts5_6b1caa27_serial_txflush_L000008_54 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo6_6b0f9bed_serial_txcount_L000009 ' <symbol:serial_txcount>
+C_s4ts6_6b1caa27_serial_txcount_L000009 ' <symbol:serial_txcount>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -279,13 +279,13 @@ C_scpo6_6b0f9bed_serial_txcount_L000009 ' <symbol:serial_txcount>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo6_6b0f9bed_serial_txcount_L000009_55 ' (symbol refcount = 0)
+' C_s4ts6_6b1caa27_serial_txcount_L000009_55 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo7_6b0f9bed_serial_tx_L000010 ' <symbol:serial_tx>
+C_s4ts7_6b1caa27_serial_tx_L000010 ' <symbol:serial_tx>
  jmp #NEWF
  jmp #PSHM
  long $e80000 ' save registers
@@ -324,13 +324,13 @@ C_scpo7_6b0f9bed_serial_tx_L000010 ' <symbol:serial_tx>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' RET coni
-' C_scpo7_6b0f9bed_serial_tx_L000010_56 ' (symbol refcount = 0)
+' C_s4ts7_6b1caa27_serial_tx_L000010_56 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo8_6b0f9bed_serial_str_L000011 ' <symbol:serial_str>
+C_s4ts8_6b1caa27_serial_str_L000011 ' <symbol:serial_str>
  jmp #NEWF
  jmp #PSHM
  long $e80000 ' save registers
@@ -362,13 +362,13 @@ C_scpo8_6b0f9bed_serial_str_L000011 ' <symbol:serial_str>
  long @C_s_str
  add SP, #4 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpo8_6b0f9bed_serial_str_L000011_57 ' (symbol refcount = 0)
+' C_s4ts8_6b1caa27_serial_str_L000011_57 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpo9_6b0f9bed_serial_decl_L000012 ' <symbol:serial_decl>
+C_s4ts9_6b1caa27_serial_decl_L000012 ' <symbol:serial_decl>
  jmp #NEWF
  jmp #PSHM
  long $ea8000 ' save registers
@@ -415,13 +415,13 @@ C_scpo9_6b0f9bed_serial_decl_L000012 ' <symbol:serial_decl>
  long @C_s_decl
  add SP, #12 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpo9_6b0f9bed_serial_decl_L000012_58 ' (symbol refcount = 0)
+' C_s4ts9_6b1caa27_serial_decl_L000012_58 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpoa_6b0f9bed_serial_hex_L000013 ' <symbol:serial_hex>
+C_s4tsa_6b1caa27_serial_hex_L000013 ' <symbol:serial_hex>
  jmp #NEWF
  jmp #PSHM
  long $ea0000 ' save registers
@@ -459,13 +459,13 @@ C_scpoa_6b0f9bed_serial_hex_L000013 ' <symbol:serial_hex>
  long @C_s_hex
  add SP, #8 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpoa_6b0f9bed_serial_hex_L000013_59 ' (symbol refcount = 0)
+' C_s4tsa_6b1caa27_serial_hex_L000013_59 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpob_6b0f9bed_serial_ihex_L000014 ' <symbol:serial_ihex>
+C_s4tsb_6b1caa27_serial_ihex_L000014 ' <symbol:serial_ihex>
  jmp #NEWF
  jmp #PSHM
  long $ea0000 ' save registers
@@ -503,13 +503,13 @@ C_scpob_6b0f9bed_serial_ihex_L000014 ' <symbol:serial_ihex>
  long @C_s_ihex
  add SP, #8 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpob_6b0f9bed_serial_ihex_L000014_60 ' (symbol refcount = 0)
+' C_s4tsb_6b1caa27_serial_ihex_L000014_60 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpoc_6b0f9bed_serial_bin_L000015 ' <symbol:serial_bin>
+C_s4tsc_6b1caa27_serial_bin_L000015 ' <symbol:serial_bin>
  jmp #NEWF
  jmp #PSHM
  long $ea0000 ' save registers
@@ -547,13 +547,13 @@ C_scpoc_6b0f9bed_serial_bin_L000015 ' <symbol:serial_bin>
  long @C_s_bin
  add SP, #8 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpoc_6b0f9bed_serial_bin_L000015_61 ' (symbol refcount = 0)
+' C_s4tsc_6b1caa27_serial_bin_L000015_61 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpod_6b0f9bed_serial_ibin_L000016 ' <symbol:serial_ibin>
+C_s4tsd_6b1caa27_serial_ibin_L000016 ' <symbol:serial_ibin>
  jmp #NEWF
  jmp #PSHM
  long $ea0000 ' save registers
@@ -591,13 +591,13 @@ C_scpod_6b0f9bed_serial_ibin_L000016 ' <symbol:serial_ibin>
  long @C_s_ibin
  add SP, #8 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpod_6b0f9bed_serial_ibin_L000016_62 ' (symbol refcount = 0)
+' C_s4tsd_6b1caa27_serial_ibin_L000016_62 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_scpoe_6b0f9bed_serial_padchar_L000017 ' <symbol:serial_padchar>
+C_s4tse_6b1caa27_serial_padchar_L000017 ' <symbol:serial_padchar>
  jmp #NEWF
  jmp #PSHM
  long $ea0000 ' save registers
@@ -637,7 +637,7 @@ C_scpoe_6b0f9bed_serial_padchar_L000017 ' <symbol:serial_padchar>
  long @C_s_padchar
  add SP, #8 ' CALL addrg
  mov r0, #0 ' RET coni
-' C_scpoe_6b0f9bed_serial_padchar_L000017_63 ' (symbol refcount = 0)
+' C_s4tse_6b1caa27_serial_padchar_L000017_63 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
@@ -670,7 +670,7 @@ C_luaopen_serial ' <symbol:luaopen_serial>
  add SP, #8 ' CALL addrg
  mov r2, #0 ' reg ARG coni
  jmp #LODL
- long @C_scpof_6b0f9bed_luaserial_funcs_L000018
+ long @C_s4tsf_6b1caa27_luaserial_funcs_L000018
  mov r3, RI ' reg ARG ADDRG
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -735,7 +735,7 @@ C_luaopen_serial_65_L000066 ' <symbol:65>
  long $43fc0000 ' float
 
  alignl ' align long
-C_scpou_6b0f9bed_47_L000048 ' <symbol:47>
+C_s4tsu_6b1caa27_47_L000048 ' <symbol:47>
  byte 112
  byte 97
  byte 100
@@ -746,7 +746,7 @@ C_scpou_6b0f9bed_47_L000048 ' <symbol:47>
  byte 0
 
  alignl ' align long
-C_scpot_6b0f9bed_45_L000046 ' <symbol:45>
+C_s4tst_6b1caa27_45_L000046 ' <symbol:45>
  byte 105
  byte 98
  byte 105
@@ -754,14 +754,14 @@ C_scpot_6b0f9bed_45_L000046 ' <symbol:45>
  byte 0
 
  alignl ' align long
-C_scpos_6b0f9bed_43_L000044 ' <symbol:43>
+C_s4tss_6b1caa27_43_L000044 ' <symbol:43>
  byte 98
  byte 105
  byte 110
  byte 0
 
  alignl ' align long
-C_scpor_6b0f9bed_41_L000042 ' <symbol:41>
+C_s4tsr_6b1caa27_41_L000042 ' <symbol:41>
  byte 105
  byte 104
  byte 101
@@ -769,14 +769,14 @@ C_scpor_6b0f9bed_41_L000042 ' <symbol:41>
  byte 0
 
  alignl ' align long
-C_scpoq_6b0f9bed_39_L000040 ' <symbol:39>
+C_s4tsq_6b1caa27_39_L000040 ' <symbol:39>
  byte 104
  byte 101
  byte 120
  byte 0
 
  alignl ' align long
-C_scpop_6b0f9bed_37_L000038 ' <symbol:37>
+C_s4tsp_6b1caa27_37_L000038 ' <symbol:37>
  byte 100
  byte 101
  byte 99
@@ -784,20 +784,20 @@ C_scpop_6b0f9bed_37_L000038 ' <symbol:37>
  byte 0
 
  alignl ' align long
-C_scpoo_6b0f9bed_35_L000036 ' <symbol:35>
+C_s4tso_6b1caa27_35_L000036 ' <symbol:35>
  byte 115
  byte 116
  byte 114
  byte 0
 
  alignl ' align long
-C_scpon_6b0f9bed_33_L000034 ' <symbol:33>
+C_s4tsn_6b1caa27_33_L000034 ' <symbol:33>
  byte 116
  byte 120
  byte 0
 
  alignl ' align long
-C_scpom_6b0f9bed_31_L000032 ' <symbol:31>
+C_s4tsm_6b1caa27_31_L000032 ' <symbol:31>
  byte 116
  byte 120
  byte 99
@@ -808,7 +808,7 @@ C_scpom_6b0f9bed_31_L000032 ' <symbol:31>
  byte 0
 
  alignl ' align long
-C_scpol_6b0f9bed_29_L000030 ' <symbol:29>
+C_s4tsl_6b1caa27_29_L000030 ' <symbol:29>
  byte 116
  byte 120
  byte 102
@@ -819,13 +819,13 @@ C_scpol_6b0f9bed_29_L000030 ' <symbol:29>
  byte 0
 
  alignl ' align long
-C_scpok_6b0f9bed_27_L000028 ' <symbol:27>
+C_s4tsk_6b1caa27_27_L000028 ' <symbol:27>
  byte 114
  byte 120
  byte 0
 
  alignl ' align long
-C_scpoj_6b0f9bed_25_L000026 ' <symbol:25>
+C_s4tsj_6b1caa27_25_L000026 ' <symbol:25>
  byte 114
  byte 120
  byte 99
@@ -836,7 +836,7 @@ C_scpoj_6b0f9bed_25_L000026 ' <symbol:25>
  byte 0
 
  alignl ' align long
-C_scpoi_6b0f9bed_23_L000024 ' <symbol:23>
+C_s4tsi_6b1caa27_23_L000024 ' <symbol:23>
  byte 114
  byte 120
  byte 116
@@ -846,7 +846,7 @@ C_scpoi_6b0f9bed_23_L000024 ' <symbol:23>
  byte 0
 
  alignl ' align long
-C_scpoh_6b0f9bed_21_L000022 ' <symbol:21>
+C_s4tsh_6b1caa27_21_L000022 ' <symbol:21>
  byte 114
  byte 120
  byte 99
@@ -857,7 +857,7 @@ C_scpoh_6b0f9bed_21_L000022 ' <symbol:21>
  byte 0
 
  alignl ' align long
-C_scpog_6b0f9bed_19_L000020 ' <symbol:19>
+C_s4tsg_6b1caa27_19_L000020 ' <symbol:19>
  byte 114
  byte 120
  byte 102

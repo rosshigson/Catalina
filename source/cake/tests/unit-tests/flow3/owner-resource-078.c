@@ -4,10 +4,10 @@
 _Uninitialized void* _Owner malloc(unsigned long size);
 
 struct X {
-    char* _Nonnull _Owner text;
+    char* _Notnull _Owner text;
 };
 
-void x_delete(struct X* _Owner  _Nullable p);
+void x_delete(struct X* _Owner  _Opt p);
 
 int main()
 {

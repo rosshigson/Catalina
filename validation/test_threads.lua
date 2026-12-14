@@ -93,5 +93,5 @@ test="Press E (exit), P (ping), S (stop), J (join) or M (move):"
 expect_or_else(test, "Test 7 FAILED");
 print("Test 7 PASSED");
 
-print("\nALL TESTS PASSED\n");
+print("\nALL TESTS COMPLETED\n");
 

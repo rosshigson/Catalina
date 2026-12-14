@@ -105,5 +105,5 @@ expect_or_else(test, "Test 6 FAILED");
 print("Test 6 PASSED");
 
 
-print("\nALL TESTS PASSED\n");
+print("\nALL TESTS COMPLETED\n");
 

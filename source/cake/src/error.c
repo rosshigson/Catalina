@@ -12,11 +12,24 @@
 #include <assert.h>
 #include "error.h"
 #include <errno.h>
+#include <stdint.h>
+#include <limits.h>
 
 #ifdef _WIN32
 #include <winerror.h>
 //#include <winsock2.h>
 #endif
+
+/* past 1024 grows 50% instead of doubling, so big arrays do not jump (old and new blocks are live together during realloc) */
+int grow_int(int capacity, int initial, size_t elem_size)
+{
+    const size_t limit = SIZE_MAX / elem_size;
+    const int max_capacity = limit < INT_MAX ? (int)limit : INT_MAX;
+    if (capacity == 0)
+        return initial < max_capacity ? initial : max_capacity;
+    const int step = capacity < 1024 ? capacity : capacity / 2;
+    return capacity > max_capacity - step ? max_capacity : capacity + step;
+}
 
 void bug()
 {
@@ -30,7 +43,7 @@ void throw_break_point()
     */
 }
 
-const char* _Nonnull get_posix_error_message(int error)
+const char* _Notnull get_posix_error_message(int error)
 {
     switch (error)
     {

@@ -772,7 +772,7 @@ rtc_setfreq setfreq.s 9 export
 _long_service setfreq.s 30 import
 _setjmp setjmp.s 21 export
 siglongjmp setjmp.s 286 export
-longjmp setjmp.s 563 export
+longjmp setjmp.s 553 export
 setlocale setlocal.s 9 export
 _lc setlocal.s 112 export
 strcmp setlocal.s 122 import

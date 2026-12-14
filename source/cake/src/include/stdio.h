@@ -61,13 +61,13 @@
     /* the standard streams are macros over the real libc objects */
     #if defined(_WIN32) && defined(__TINYC__)
         /* tcc links msvcrt.dll: the streams are the first entries of its _iob array (struct _iobuf) */
-        FILE* _Nonnull __iob_func(void);
+        FILE* _Notnull __iob_func(void);
         #define __cake_IOBUF_SIZE (sizeof(void*) == 8 ? 48 : 32)
         #define stdin  ((FILE*)((char*)__iob_func()))
         #define stdout ((FILE*)((char*)__iob_func() + __cake_IOBUF_SIZE))
         #define stderr ((FILE*)((char*)__iob_func() + 2 * __cake_IOBUF_SIZE))
     #elif defined(_WIN32)
-        FILE* _Nonnull __acrt_iob_func(unsigned index);
+        FILE* _Notnull __acrt_iob_func(unsigned index);
         #define stdin  (__acrt_iob_func(0))
         #define stdout (__acrt_iob_func(1))
         #define stderr (__acrt_iob_func(2))
@@ -88,15 +88,15 @@
     int remove(const char* filename);
     int rename(const char* old, const char* new);
     FILE* _Owner tmpfile(void);
-    char* tmpnam(char* _Nullable s);
+    char* tmpnam(char* _Opt s);
 
     /* file access */
     int fclose(FILE* _Owner stream);
-    int fflush(FILE* _Nullable stream);
+    int fflush(FILE* _Opt stream);
     FILE* _Owner fopen(const char* restrict filename, const char* restrict mode);
-    FILE* _Owner freopen(const char* _Nullable restrict filename, const char* restrict mode, FILE* _Owner restrict stream);
-    void setbuf(FILE* restrict stream, char* _Nullable restrict buf);
-    int setvbuf(FILE* restrict stream, char* _Nullable restrict buf, int mode, size_t size);
+    FILE* _Owner freopen(const char* _Opt restrict filename, const char* restrict mode, FILE* _Owner restrict stream);
+    void setbuf(FILE* restrict stream, char* _Opt restrict buf);
+    int setvbuf(FILE* restrict stream, char* _Opt restrict buf, int mode, size_t size);
 
     /* formatted input/output */
     #if defined(_WIN32) && !defined(__TINYC__)
@@ -111,10 +111,10 @@
         #define __cake_PRINTF_LEGACY_VSPRINTF_NULL_TERMINATION (1ULL << 0)
         #define __cake_PRINTF_STANDARD_SNPRINTF_BEHAVIOR       (1ULL << 1)
 
-        int __stdio_common_vfprintf(unsigned long long options, FILE* stream, const char* format, void* _Nullable locale, va_list arg);
-        int __stdio_common_vsprintf(unsigned long long options, char* _Nullable s, size_t n, const char* format, void* _Nullable locale, va_list arg);
-        int __stdio_common_vfscanf(unsigned long long options, FILE* stream, const char* format, void* _Nullable locale, va_list arg);
-        int __stdio_common_vsscanf(unsigned long long options, const char* s, size_t n, const char* format, void* _Nullable locale, va_list arg);
+        int __stdio_common_vfprintf(unsigned long long options, FILE* stream, const char* format, void* _Opt locale, va_list arg);
+        int __stdio_common_vsprintf(unsigned long long options, char* _Opt s, size_t n, const char* format, void* _Opt locale, va_list arg);
+        int __stdio_common_vfscanf(unsigned long long options, FILE* stream, const char* format, void* _Opt locale, va_list arg);
+        int __stdio_common_vsscanf(unsigned long long options, const char* s, size_t n, const char* format, void* _Opt locale, va_list arg);
 
         static inline int vfprintf(FILE* restrict stream, const char* restrict format, va_list arg)
         {
@@ -126,13 +126,13 @@
             return __stdio_common_vfprintf(0, stdout, format, NULL, arg);
         }
 
-        static inline int vsprintf(char* restrict s, const char* restrict format, va_list arg)
+        static inline int vsprintf(_Out char* restrict s, const char* restrict format, va_list arg)
         {
             int r = __stdio_common_vsprintf(__cake_PRINTF_LEGACY_VSPRINTF_NULL_TERMINATION, s, (size_t)-1, format, NULL, arg);
             return r < 0 ? -1 : r;
         }
 
-        static inline int vsnprintf(char* _Nullable restrict s, size_t n, const char* restrict format, va_list arg)
+        static inline int vsnprintf(_Out char* _Opt restrict s, size_t n, const char* restrict format, va_list arg)
         {
             int r = __stdio_common_vsprintf(__cake_PRINTF_STANDARD_SNPRINTF_BEHAVIOR, s, n, format, NULL, arg);
             return r < 0 ? -1 : r;
@@ -171,7 +171,7 @@
             return r;
         }
 
-        static inline int sprintf(char* restrict s, const char* restrict format, ...)
+        static inline int sprintf(_Out char* restrict s, const char* restrict format, ...)
         {
             va_list arg;
             va_start(arg, format);
@@ -180,7 +180,7 @@
             return r;
         }
 
-        static inline int snprintf(char* _Nullable restrict s, size_t n, const char* restrict format, ...)
+        static inline int snprintf(_Out char* _Opt restrict s, size_t n, const char* restrict format, ...)
         {
             va_list arg;
             va_start(arg, format);
@@ -222,15 +222,15 @@
         int fscanf(FILE* restrict stream, const char* restrict format, ...);
         int printf(const char* restrict format, ...);
         int scanf(const char* restrict format, ...);
-        int snprintf(char* _Nullable restrict s, size_t n, const char* restrict format, ...);
-        int sprintf(char* restrict s, const char* restrict format, ...);
+        int snprintf(_Out char* _Opt restrict s, size_t n, const char* restrict format, ...);
+        int sprintf(_Out char* restrict s, const char* restrict format, ...);
         int sscanf(const char* restrict s, const char* restrict format, ...);
         int vfprintf(FILE* restrict stream, const char* restrict format, va_list arg);
         int vfscanf(FILE* restrict stream, const char* restrict format, va_list arg);
         int vprintf(const char* restrict format, va_list arg);
         int vscanf(const char* restrict format, va_list arg);
-        int vsnprintf(char* _Nullable restrict s, size_t n, const char* restrict format, va_list arg);
-        int vsprintf(char* restrict s, const char* restrict format, va_list arg);
+        int vsnprintf(_Out char* _Opt restrict s, size_t n, const char* restrict format, va_list arg);
+        int vsprintf(_Out char* restrict s, const char* restrict format, va_list arg);
         int vsscanf(const char* restrict s, const char* restrict format, va_list arg);
 
         #if defined(_WIN32)
@@ -241,7 +241,7 @@
 
     /* character input/output */
     int fgetc(FILE* stream);
-    char* fgets(char* restrict s, int n, FILE* restrict stream);
+    char* fgets(_Out char* restrict s, int n, FILE* restrict stream);
     int fputc(int c, FILE* stream);
     int fputs(const char* restrict s, FILE* restrict stream);
     int getc(FILE* stream);
@@ -252,7 +252,7 @@
     int ungetc(int c, FILE* stream);
 
     /* direct input/output */
-    size_t fread(void* restrict ptr, size_t size, size_t nmemb, FILE* restrict stream);
+    size_t fread(_Out void* restrict ptr, size_t size, size_t nmemb, FILE* restrict stream);
     size_t fwrite(const void* restrict ptr, size_t size, size_t nmemb, FILE* restrict stream);
 
     /* file positioning */
@@ -266,7 +266,7 @@
     void clearerr(FILE* stream);
     int feof(FILE* stream);
     int ferror(FILE* stream);
-    void perror(const char* _Nullable s);
+    void perror(const char* _Opt s);
 
     #if defined(__linux__) || defined(__APPLE__)
         /* POSIX */
@@ -315,7 +315,7 @@
     #endif
 
     #if defined(_WIN32) && !defined(__TINYC__)
-        FILE* _Nonnull __acrt_iob_func(unsigned _Ix);
+        FILE* _Notnull __acrt_iob_func(unsigned _Ix);
     #endif
 
     int snprintf(_Out char* const _Buffer, size_t const _BufferCount, char const* const _Format, ...);

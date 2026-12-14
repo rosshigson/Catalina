@@ -1,12 +1,12 @@
 #pragma safety enable
 
-/* `if (p)` on a non-_Nullable p keeps a path where the body never ran and .name stays _Uninitialized; an uninitialized owner owns nothing, so free(p) is not a leak */
+/* `if (p)` on a non-_Opt p keeps a path where the body never ran and .name stays _Uninitialized; an uninitialized owner owns nothing, so free(p) is not a leak */
 
-_Uninitialized void * _Nonnull _Owner malloc(int i);
-void free( void * _Owner _Nullable p);
+_Uninitialized void * _Notnull _Owner malloc(int i);
+void free( void * _Owner _Opt p);
 
 struct X {
-  char * _Nonnull _Owner name;
+  char * _Notnull _Owner name;
 };
 
 int main() {

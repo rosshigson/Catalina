@@ -412,28 +412,26 @@ compile_and_run_flash_p1 $1 test_dosfs -C SD -lci -C LARGE
 compile_and_run_sram_p1  $1 test_dosfs -C SD -lcix -C LARGE
 compile_and_run_flash_p1 $1 test_dosfs -C SD -lcix -C SMALL
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -lcx -lm -C SMALL
-compile_and_run_sram_p1  $1 test_dosfs -C SD -lcx -lm -C LARGE
-compile_and_run_flash_p1 $1 test_dosfs -C SD -lcx -lm -C SMALL
+compile_and_run_flash_p1 $1 test_dosfs -C SD -lcx -lm -C LARGE
 compile_and_run_flash_p1 $1 test_dosfs -C SD -lcx -lm -C LARGE
 
 compile_and_run_sram_p1  $1 test_dosfs -C SD -O1 -lc -lm -C LARGE
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O1 -lc -lm -C LARGE
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O1 -lc -lm -C SMALL
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -O2 -lc -lm -C LARGE
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O2 -lc -lm -C SMALL
+compile_and_run_sram_p1  $1 test_dosfs -C SD -O2 -lc -lm -C SMALL
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O2 -lc -lm -C LARGE
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -O3 -lc -lm -C SMALL
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O3 -lc -lm -C LARGE
+compile_and_run_sram_p1  $1 test_dosfs -C SD -O3 -lc -lm -C LARGE
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O3 -lc -lm -C SMALL
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -O4 -lc -lm -C LARGE
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O4 -lc -lm -C SMALL
+compile_and_run_sram_p1  $1 test_dosfs -C SD -O4 -lc -lm -C SMALL
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O4 -lc -lm -C LARGE
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -O5 -lc -lm -C SMALL
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O5 -lc -lm -C LARGE
+compile_and_run_sram_p1  $1 test_dosfs -C SD -O5 -lc -lm -C LARGE
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O5 -lc -lm -C SMALL
 
-compile_and_run_sram_p1  $1 test_dosfs -C SD -O1 -lci -C LARGE
-compile_and_run_flash_p1 $1 test_dosfs -C SD -O1 -lci -C SMALL
+compile_and_run_sram_p1  $1 test_dosfs -C SD -O1 -lci -C SMALL
+compile_and_run_flash_p1 $1 test_dosfs -C SD -O1 -lci -C LARGE
 
 compile_and_run_sram_p1  $1 test_dosfs -C SD -O2 -lci -C SMALL
 compile_and_run_sram_p1  $1 test_dosfs -C SD -O2 -lci -C LARGE
@@ -636,7 +634,7 @@ compile_and_run_p2 $1 test_multiple_cogs -O3 -lcix -C COMPACT
 compile_and_run_p2 $1 test_multiple_cogs -O4 -lcix -C TINY
 compile_and_run_p2 $1 test_multiple_cogs -O4 -lcix -C NATIVE
 
-compile_and_run_p2 $1 test_multiple_cogs -O5 -lcix -C NATIVE
+compile_and_run_p2 $1 test_multiple_cogs -O5 -lcix -C TINY
 compile_and_run_p2 $1 test_multiple_cogs -O5 -lcix -C COMPACT
 
 

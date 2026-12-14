@@ -2,16 +2,16 @@
 
 
 struct Y {
-  char * _Nonnull _Owner p0;
-  int * _Nonnull _Owner p2;
+  char * _Notnull _Owner p0;
+  int * _Notnull _Owner p2;
   double i2;
 };
 
 struct X {
-  char * _Nonnull _Owner text;
-  int * _Nonnull _Owner p1;
+  char * _Notnull _Owner text;
+  int * _Notnull _Owner p1;
   int i;
-  struct Y  * _Nonnull pY;
+  struct Y  * _Notnull pY;
 };
 
 void init(_Out struct X * p);
@@ -21,7 +21,7 @@ int main() {
    struct X x;
    init(&x);
 
-   /* FIXED: the _Out call keeps non-_Nullable pointer/_Owner members non-null, so the compile_asserts hold and destroy(&x) does not warn */
+   /* FIXED: the _Out call keeps non-_Opt pointer/_Owner members non-null, so the compile_asserts hold and destroy(&x) does not warn */
    compile_assert(x.p1 != 0);
    //assert_state(x.i, "zero | not-zero");
    compile_assert(x.pY != 0);

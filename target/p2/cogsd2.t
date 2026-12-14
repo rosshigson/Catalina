@@ -102,7 +102,7 @@ flash_time = _CLOCKFREQ/4
 'code: 2
 'type: long request
 'data: parameter block address (buffaddr, blknum) or (buffaddr|$1000000, blknum, blkcnt}
-'rslt: RES_OK .. RES_PARERR
+'rslt: RES_OK .. RES_PARERR if < 128, or error token with top bit set
 '
 'name: SD_Write - Write a sector
 'code: 3 

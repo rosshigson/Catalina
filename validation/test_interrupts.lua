@@ -74,5 +74,5 @@ test="100:100"
 expect_or_else(test, "Test 5 FAILED");
 print("Test 5 PASSED");
 
-print("\nALL TESTS PASSED\n");
+print("\nALL TESTS COMPLETED\n");
 

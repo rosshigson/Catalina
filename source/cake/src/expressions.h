@@ -149,15 +149,15 @@ struct generic_association
 
     struct type type;
     struct type_name* _Owner p_type_name;
-    struct expression* _Nonnull _Owner expression;
+    struct expression* _Notnull _Owner expression;
 
-    struct token* _Nonnull first_token;
-    struct token* _Nonnull last_token;
+    struct token* _Notnull first_token;
+    struct token* _Notnull last_token;
 
     struct generic_association* _Owner next;
 };
 
-void generic_association_delete(_Dtor struct generic_association* _Owner _Nullable p);
+void generic_association_delete(_Dtor struct generic_association* _Owner _Opt p);
 
 struct generic_assoc_list
 {
@@ -194,11 +194,11 @@ struct generic_selection
     struct expression* p_view_selected_expression; /* Points to the matching expression */
 
     struct generic_assoc_list generic_assoc_list;
-    struct token* _Nonnull first_token;
-    struct token* _Nonnull last_token;
+    struct token* _Notnull first_token;
+    struct token* _Notnull last_token;
 };
 
-void generic_selection_delete(_Dtor struct generic_selection* _Owner _Nullable p);
+void generic_selection_delete(_Dtor struct generic_selection* _Owner _Opt p);
 
 /*
   offsetof member-designator (n3958):
@@ -215,7 +215,7 @@ void generic_selection_delete(_Dtor struct generic_selection* _Owner _Nullable p
 */
 struct offsetof_designator
 {
-    struct token* _Nonnull first_token;
+    struct token* _Notnull first_token;
     struct token* identifier;
     struct expression* _Owner index;
 
@@ -229,7 +229,7 @@ struct offsetof_designator
     struct offsetof_designator* _Owner next;
 };
 
-void offsetof_designator_delete(_Dtor struct offsetof_designator* _Owner _Nullable p);
+void offsetof_designator_delete(_Dtor struct offsetof_designator* _Owner _Opt p);
 
 struct expression
 {
@@ -244,8 +244,8 @@ struct expression
     struct compound_statement* _Owner compound_statement; //function literal (lambda)
     struct generic_selection* _Owner generic_selection; //_Generic
     struct static_assertion * _Owner static_assertion; //_Generic
-    struct token* _Nonnull first_token;
-    struct token* _Nonnull last_token;
+    struct token* _Notnull first_token;
+    struct token* _Notnull last_token;
     
     /* EXPR_UNARY_GCC__BUILTIN_OFFSETOF */
     struct offsetof_designator* _Owner offsetof_member_designator;
@@ -275,7 +275,7 @@ void check_malloc_size_multiple_of_sizeof(const struct parser_ctx* ctx,
                                           const struct type* p_pointer_type,
                                           const struct expression* p_right_expression);
 
-void expression_delete(_Dtor struct expression* _Owner _Nullable p);
+void expression_delete(_Dtor struct expression* _Owner _Opt p);
 
 /*cake extension*/
 struct expression* _Owner checked_expression(struct parser_ctx* ctx, bool is_discarded);
@@ -287,7 +287,7 @@ bool expression_is_subjected_to_lvalue_conversion(const struct expression*);
 
 
 bool expression_is_lvalue(const struct expression* expr);
-void expression_mark_discarded_write(const struct expression* _Nullable p_expression);
+void expression_mark_discarded_write(const struct expression* _Opt p_expression);
 
 bool expression_has_side_effects(const struct expression* expr);
 
@@ -308,4 +308,4 @@ void check_assigment(const struct parser_ctx* ctx,
 struct marker expression_to_marker(const struct expression* p_expression);
 
 void flow_expression_to_string(const struct expression* p_expression, struct osstream* oss);
-const struct expression* _Nonnull skip_parenthesis(const struct expression* expr);
+const struct expression* _Notnull skip_parenthesis(const struct expression* expr);

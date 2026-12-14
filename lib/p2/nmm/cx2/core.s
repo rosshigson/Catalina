@@ -179,7 +179,7 @@ C_jsll_udivmod ' <symbol:jsll_udivmod>
  rdlong r2, r17 ' reg <- INDIRU4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005 ' CALL addrg
+ long @C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r15, r22 ' CVI, CVU or LOAD
  mov r22, r15 ' CVUI
@@ -231,7 +231,7 @@ C_jsll_udivmod_12
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_shfo1_6b0fa256_norm_udivmod32_L000006
+ long @C_shu81_6b1cad4c_norm_udivmod32_L000006
  add SP, #12 ' CALL addrg
  mov r22, #0 ' reg <- coni
  wrlong r22, PTRB[-20/4] ' ASGNU4 addrl4 reg
@@ -255,7 +255,7 @@ C_jsll_udivmod_14
  rdlong r2, r17 ' reg <- INDIRU4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005 ' CALL addrg
+ long @C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r15, r22 ' CVI, CVU or LOAD
  mov r22, r15 ' CVUI
@@ -320,7 +320,7 @@ C_jsll_udivmod_16
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_shfo1_6b0fa256_norm_udivmod32_L000006
+ long @C_shu81_6b1cad4c_norm_udivmod32_L000006
  add SP, #12 ' CALL addrg
 C_jsll_udivmod_17
  rdlong r22, PTRB[-12/4] ' reg <- INDIRU4 addrl4
@@ -345,7 +345,7 @@ C_jsll_udivmod_17
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_shfo1_6b0fa256_norm_udivmod32_L000006
+ long @C_shu81_6b1cad4c_norm_udivmod32_L000006
  add SP, #12 ' CALL addrg
 C_jsll_udivmod_11
  mov r22, r21 ' CVI, CVU or LOAD
@@ -387,7 +387,7 @@ C_jsll_udivmod_20
  rdlong r2, r22 ' reg <- INDIRU4 reg
  mov BC, #4 ' arg size, rpsize = 4, spsize = 4
  calld PA,#CALA
- long @C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005 ' CALL addrg
+ long @C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r15, r22 ' CVI, CVU or LOAD
  mov r22, r15 ' CVUI
@@ -518,7 +518,7 @@ C_jsll_udivmod_24
  mov BC, #16 ' arg size, rpsize = 16, spsize = 16
  sub SP, #12 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_shfo1_6b0fa256_norm_udivmod32_L000006
+ long @C_shu81_6b1cad4c_norm_udivmod32_L000006
  add SP, #12 ' CALL addrg
  rdlong r2, r17 ' reg <- INDIRU4 reg
  rdlong r3, PTRB[-16/4] ' reg <- INDIRU4 addrl4
@@ -640,7 +640,7 @@ C_jsll_udivmod_50
 
 
  alignl ' align long
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005 ' <symbol:CountLeadingZeros>
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005 ' <symbol:CountLeadingZeros>
  calld PA,#PSHM
  long $e00000 ' save registers
  mov r21, #32 ' reg <- coni
@@ -648,75 +648,75 @@ C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005 ' <symbol:CountLeadingZeros>
  shr r22, #16 ' RSHU4 coni
  mov r23, r22 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_53 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_53 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #16 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
  mov r2, r23 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_53
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_53
  mov r22, r2
  shr r22, #8 ' RSHU4 coni
  mov r23, r22 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_55 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_55 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #8 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
  mov r2, r23 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_55
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_55
  mov r22, r2
  shr r22, #4 ' RSHU4 coni
  mov r23, r22 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_57 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_57 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #4 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
  mov r2, r23 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_57
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_57
  mov r22, r2
  shr r22, #2 ' RSHU4 coni
  mov r23, r22 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_59 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_59 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #2 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
  mov r2, r23 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_59
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_59
  mov r22, r2
  shr r22, #1 ' RSHU4 coni
  mov r23, r22 ' CVI, CVU or LOAD
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_61 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_61 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #1 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
  mov r2, r23 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_61
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_61
  mov r22, r2
  and r22, #1 ' BANDU4 coni
  cmp r22,  #0 wz
- if_z jmp #\C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_63 ' EQU4
+ if_z jmp #\C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_63 ' EQU4
  mov r22, r21 ' CVUI
  and r22, cviu_m1 ' zero extend
  subs r22, #1 ' SUBI4 coni
  mov r21, r22 ' CVI, CVU or LOAD
-C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_63
+C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_63
  mov r0, r21 ' CVUI
  and r0, cviu_m1 ' zero extend
-' C_shfo_6b0fa256_C_ountL_eadingZ_eros_L000005_52 ' (symbol refcount = 0)
+' C_shu8_6b1cad4c_C_ountL_eadingZ_eros_L000005_52 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
 
  alignl ' align long
-C_shfo1_6b0fa256_norm_udivmod32_L000006 ' <symbol:norm_udivmod32>
+C_shu81_6b1cad4c_norm_udivmod32_L000006 ' <symbol:norm_udivmod32>
  calld PA,#PSHM
  long $fea800 ' save registers
  mov r22, #16 ' reg <- coni
@@ -765,17 +765,17 @@ C_shfo1_6b0fa256_norm_udivmod32_L000006 ' <symbol:norm_udivmod32>
  mov r23, r20 ' BORI/U
  or r23, r22 ' BORI/U (3)
  cmp r23, r21 wcz 
- if_ae jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_66 ' GEU4
+ if_ae jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_66 ' GEU4
  sub r15, #1 ' SUBU4 coni
  add r23, r2 ' ADDU (1)
  cmp r23, r2 wcz 
- if_b jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_68 ' LTU4
+ if_b jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_68 ' LTU4
  cmp r23, r21 wcz 
- if_ae jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_68 ' GEU4
+ if_ae jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_68 ' GEU4
  sub r15, #1 ' SUBU4 coni
  add r23, r2 ' ADDU (1)
-C_shfo1_6b0fa256_norm_udivmod32_L000006_68
-C_shfo1_6b0fa256_norm_udivmod32_L000006_66
+C_shu81_6b1cad4c_norm_udivmod32_L000006_68
+C_shu81_6b1cad4c_norm_udivmod32_L000006_66
  sub r23, r21 ' SUBU (1)
  #ifndef NO_INTERRUPTS
   stalli
@@ -812,17 +812,17 @@ C_shfo1_6b0fa256_norm_udivmod32_L000006_66
  mov r19, r22 ' BORI/U
  or r19, r20 ' BORI/U (3)
  cmp r19, r21 wcz 
- if_ae jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_70 ' GEU4
+ if_ae jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_70 ' GEU4
  sub r13, #1 ' SUBU4 coni
  add r19, r2 ' ADDU (1)
  cmp r19, r2 wcz 
- if_b jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_72 ' LTU4
+ if_b jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_72 ' LTU4
  cmp r19, r21 wcz 
- if_ae jmp #\C_shfo1_6b0fa256_norm_udivmod32_L000006_72 ' GEU4
+ if_ae jmp #\C_shu81_6b1cad4c_norm_udivmod32_L000006_72 ' GEU4
  sub r13, #1 ' SUBU4 coni
  add r19, r2 ' ADDU (1)
-C_shfo1_6b0fa256_norm_udivmod32_L000006_72
-C_shfo1_6b0fa256_norm_udivmod32_L000006_70
+C_shu81_6b1cad4c_norm_udivmod32_L000006_72
+C_shu81_6b1cad4c_norm_udivmod32_L000006_70
  mov r22, r15
  shl r22, #16 ' LSHU4 coni
  or r22, r13 ' BORI/U (1)
@@ -830,7 +830,7 @@ C_shfo1_6b0fa256_norm_udivmod32_L000006_70
  mov r22, r19 ' SUBU
  sub r22, r21 ' SUBU (3)
  wrlong r22, r4 ' ASGNU4 reg reg
-' C_shfo1_6b0fa256_norm_udivmod32_L000006_65 ' (symbol refcount = 0)
+' C_shu81_6b1cad4c_norm_udivmod32_L000006_65 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 
@@ -1335,24 +1335,21 @@ C_jsll_ushr_131
 
  alignl ' align long
 C_rhll_real_cmp ' <symbol:rhll_real_cmp>
- calld PA,#NEWF
- sub SP, #4
  calld PA,#PSHM
- long $ff0000 ' save registers
+ long $ff8000 ' save registers
  mov r22, r3
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #0 wz
  if_nz jmp #\C_rhll_real_cmp_135 ' NEI4
- rdbyte r22, r3 ' reg <- INDIRU1 reg
- wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ rdbyte r23, r3 ' reg <- INDIRU1 reg
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #60 wz
  if_nz jmp #\C_rhll_real_cmp_137 ' NEI4
  jmp #\@C_rhll_real_cmp_139 ' JUMPV addrg
 C_rhll_real_cmp_137
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #62 wz
  if_nz jmp #\C_rhll_real_cmp_136 ' NEI4
@@ -1375,12 +1372,12 @@ C_rhll_real_cmp_139
  cmps r22, r20 wcz
  if_ae jmp #\C_rhll_real_cmp_145 ' GEI4
 C_rhll_real_cmp_147
- mov r23, #1 ' reg <- coni
+ mov r21, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_146 ' JUMPV addrg
 C_rhll_real_cmp_145
- mov r23, #0 ' reg <- coni
+ mov r21, #0 ' reg <- coni
 C_rhll_real_cmp_146
- mov r0, r23 ' CVI, CVU or LOAD
+ mov r0, r21 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_142
  mov r22, r4
@@ -1400,12 +1397,12 @@ C_rhll_real_cmp_142
  cmps r22, r20 wcz
  if_be jmp #\C_rhll_real_cmp_149 ' LEI4
 C_rhll_real_cmp_151
- mov r21, #1 ' reg <- coni
+ mov r19, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_150 ' JUMPV addrg
 C_rhll_real_cmp_149
- mov r21, #0 ' reg <- coni
+ mov r19, #0 ' reg <- coni
 C_rhll_real_cmp_150
- mov r0, r21 ' CVI, CVU or LOAD
+ mov r0, r19 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_135
  mov r22, r3
@@ -1413,27 +1410,26 @@ C_rhll_real_cmp_135
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #61 wz
  if_nz jmp #\C_rhll_real_cmp_153 ' NEI4
- rdbyte r22, r3 ' reg <- INDIRU1 reg
- wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ rdbyte r23, r3 ' reg <- INDIRU1 reg
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #33 wz
  if_nz jmp #\C_rhll_real_cmp_155 ' NEI4
  jmp #\@C_rhll_real_cmp_157 ' JUMPV addrg
 C_rhll_real_cmp_155
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #61 wz
  if_nz jmp #\C_rhll_real_cmp_158 ' NEI4
  jmp #\@C_rhll_real_cmp_160 ' JUMPV addrg
 C_rhll_real_cmp_158
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #60 wz
  if_nz jmp #\C_rhll_real_cmp_161 ' NEI4
  jmp #\@C_rhll_real_cmp_163 ' JUMPV addrg
 C_rhll_real_cmp_161
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #62 wz
  if_nz jmp #\C_rhll_real_cmp_183 ' NEI4
@@ -1452,12 +1448,12 @@ C_rhll_real_cmp_157
  cmp r22, r20 wz
  if_z jmp #\C_rhll_real_cmp_169 ' EQU4
 C_rhll_real_cmp_171
- mov r23, #1 ' reg <- coni
+ mov r21, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_170 ' JUMPV addrg
 C_rhll_real_cmp_169
- mov r23, #0 ' reg <- coni
+ mov r21, #0 ' reg <- coni
 C_rhll_real_cmp_170
- mov r0, r23 ' CVI, CVU or LOAD
+ mov r0, r21 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_160
  mov r22, r4
@@ -1472,12 +1468,12 @@ C_rhll_real_cmp_160
  rdlong r20, r2 ' reg <- INDIRU4 reg
  cmp r22, r20 wz
  if_nz jmp #\C_rhll_real_cmp_173  ' NEU4
- mov r21, #1 ' reg <- coni
+ mov r19, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_174 ' JUMPV addrg
 C_rhll_real_cmp_173
- mov r21, #0 ' reg <- coni
+ mov r19, #0 ' reg <- coni
 C_rhll_real_cmp_174
- mov r0, r21 ' CVI, CVU or LOAD
+ mov r0, r19 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_163
  mov r22, r4
@@ -1497,12 +1493,12 @@ C_rhll_real_cmp_163
  cmps r22, r20 wcz
  if_a jmp #\C_rhll_real_cmp_176 ' GTI4
 C_rhll_real_cmp_178
- mov r19, #1 ' reg <- coni
+ mov r17, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_177 ' JUMPV addrg
 C_rhll_real_cmp_176
- mov r19, #0 ' reg <- coni
+ mov r17, #0 ' reg <- coni
 C_rhll_real_cmp_177
- mov r0, r19 ' CVI, CVU or LOAD
+ mov r0, r17 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_166
  mov r22, r4
@@ -1522,12 +1518,12 @@ C_rhll_real_cmp_166
  cmps r22, r20 wcz
  if_b jmp #\C_rhll_real_cmp_180 ' LTI4
 C_rhll_real_cmp_182
- mov r17, #1 ' reg <- coni
+ mov r15, #1 ' reg <- coni
  jmp #\@C_rhll_real_cmp_181 ' JUMPV addrg
 C_rhll_real_cmp_180
- mov r17, #0 ' reg <- coni
+ mov r15, #0 ' reg <- coni
 C_rhll_real_cmp_181
- mov r0, r17 ' CVI, CVU or LOAD
+ mov r0, r15 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_cmp_134 ' JUMPV addrg
 C_rhll_real_cmp_183
 C_rhll_real_cmp_153
@@ -1535,32 +1531,28 @@ C_rhll_real_cmp_136
  mov r0, #0 ' reg <- coni
 C_rhll_real_cmp_134
  calld PA,#POPM ' restore registers
- add SP, #4 ' framesize
- calld PA,#RETF
+ calld PA,#RETN
 
 
 ' Catalina Export rhll_real_ucmp
 
  alignl ' align long
 C_rhll_real_ucmp ' <symbol:rhll_real_ucmp>
- calld PA,#NEWF
- sub SP, #4
  calld PA,#PSHM
- long $fa0000 ' save registers
+ long $fa8000 ' save registers
  mov r22, r3
  adds r22, #1 ' ADDP4 coni
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #0 wz
  if_nz jmp #\C_rhll_real_ucmp_185 ' NEI4
- rdbyte r22, r3 ' reg <- INDIRU1 reg
- wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ rdbyte r23, r3 ' reg <- INDIRU1 reg
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #60 wz
  if_nz jmp #\C_rhll_real_ucmp_187 ' NEI4
  jmp #\@C_rhll_real_ucmp_189 ' JUMPV addrg
 C_rhll_real_ucmp_187
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #62 wz
  if_nz jmp #\C_rhll_real_ucmp_186 ' NEI4
@@ -1581,12 +1573,12 @@ C_rhll_real_ucmp_189
  cmp r22, r20 wcz 
  if_ae jmp #\C_rhll_real_ucmp_195 ' GEU4
 C_rhll_real_ucmp_197
- mov r23, #1 ' reg <- coni
+ mov r21, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_196 ' JUMPV addrg
 C_rhll_real_ucmp_195
- mov r23, #0 ' reg <- coni
+ mov r21, #0 ' reg <- coni
 C_rhll_real_ucmp_196
- mov r0, r23 ' CVI, CVU or LOAD
+ mov r0, r21 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_192
  mov r22, r4
@@ -1604,12 +1596,12 @@ C_rhll_real_ucmp_192
  cmp r22, r20 wcz 
  if_be jmp #\C_rhll_real_ucmp_199 ' LEU4
 C_rhll_real_ucmp_201
- mov r21, #1 ' reg <- coni
+ mov r19, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_200 ' JUMPV addrg
 C_rhll_real_ucmp_199
- mov r21, #0 ' reg <- coni
+ mov r19, #0 ' reg <- coni
 C_rhll_real_ucmp_200
- mov r0, r21 ' CVI, CVU or LOAD
+ mov r0, r19 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_185
  mov r22, r3
@@ -1617,27 +1609,26 @@ C_rhll_real_ucmp_185
  rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
  cmps r22,  #61 wz
  if_nz jmp #\C_rhll_real_ucmp_203 ' NEI4
- rdbyte r22, r3 ' reg <- INDIRU1 reg
- wrbyte r22, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ rdbyte r23, r3 ' reg <- INDIRU1 reg
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #33 wz
  if_nz jmp #\C_rhll_real_ucmp_205 ' NEI4
  jmp #\@C_rhll_real_ucmp_207 ' JUMPV addrg
 C_rhll_real_ucmp_205
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #61 wz
  if_nz jmp #\C_rhll_real_ucmp_208 ' NEI4
  jmp #\@C_rhll_real_ucmp_210 ' JUMPV addrg
 C_rhll_real_ucmp_208
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #60 wz
  if_nz jmp #\C_rhll_real_ucmp_211 ' NEI4
  jmp #\@C_rhll_real_ucmp_213 ' JUMPV addrg
 C_rhll_real_ucmp_211
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r22, r23 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #62 wz
  if_nz jmp #\C_rhll_real_ucmp_233 ' NEI4
@@ -1656,12 +1647,12 @@ C_rhll_real_ucmp_207
  cmp r22, r20 wz
  if_z jmp #\C_rhll_real_ucmp_219 ' EQU4
 C_rhll_real_ucmp_221
- mov r23, #1 ' reg <- coni
+ mov r21, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_220 ' JUMPV addrg
 C_rhll_real_ucmp_219
- mov r23, #0 ' reg <- coni
+ mov r21, #0 ' reg <- coni
 C_rhll_real_ucmp_220
- mov r0, r23 ' CVI, CVU or LOAD
+ mov r0, r21 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_210
  mov r22, r4
@@ -1676,12 +1667,12 @@ C_rhll_real_ucmp_210
  rdlong r20, r2 ' reg <- INDIRU4 reg
  cmp r22, r20 wz
  if_nz jmp #\C_rhll_real_ucmp_223  ' NEU4
- mov r21, #1 ' reg <- coni
+ mov r19, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_224 ' JUMPV addrg
 C_rhll_real_ucmp_223
- mov r21, #0 ' reg <- coni
+ mov r19, #0 ' reg <- coni
 C_rhll_real_ucmp_224
- mov r0, r21 ' CVI, CVU or LOAD
+ mov r0, r19 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_213
  mov r22, r4
@@ -1699,12 +1690,12 @@ C_rhll_real_ucmp_213
  cmp r22, r20 wcz 
  if_a jmp #\C_rhll_real_ucmp_226 ' GTU4
 C_rhll_real_ucmp_228
- mov r19, #1 ' reg <- coni
+ mov r17, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_227 ' JUMPV addrg
 C_rhll_real_ucmp_226
- mov r19, #0 ' reg <- coni
+ mov r17, #0 ' reg <- coni
 C_rhll_real_ucmp_227
- mov r0, r19 ' CVI, CVU or LOAD
+ mov r0, r17 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_216
  mov r22, r4
@@ -1722,12 +1713,12 @@ C_rhll_real_ucmp_216
  cmp r22, r20 wcz 
  if_b jmp #\C_rhll_real_ucmp_230 ' LTU4
 C_rhll_real_ucmp_232
- mov r17, #1 ' reg <- coni
+ mov r15, #1 ' reg <- coni
  jmp #\@C_rhll_real_ucmp_231 ' JUMPV addrg
 C_rhll_real_ucmp_230
- mov r17, #0 ' reg <- coni
+ mov r15, #0 ' reg <- coni
 C_rhll_real_ucmp_231
- mov r0, r17 ' CVI, CVU or LOAD
+ mov r0, r15 ' CVI, CVU or LOAD
  jmp #\@C_rhll_real_ucmp_184 ' JUMPV addrg
 C_rhll_real_ucmp_233
 C_rhll_real_ucmp_203
@@ -1735,7 +1726,6 @@ C_rhll_real_ucmp_186
  mov r0, #0 ' reg <- coni
 C_rhll_real_ucmp_184
  calld PA,#POPM ' restore registers
- add SP, #4 ' framesize
- calld PA,#RETF
+ calld PA,#RETN
 
 ' end

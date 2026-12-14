@@ -318,9 +318,32 @@ DRESULT SD_disk_read (
     return RES_PARERR; // cannot do it!
   }
 
-
+#ifdef __CATALINA_LARGE
+  {
+     int i, offs = 0;
+     char local[SECTOR_SIZE];
+     for (i = 0; i < count; i++) {
+        res = _long_service_2(SVC_SD_READ, (long)local, blknum);
+#if DEBUG_READSECTOR
+        t_string(1, "SVC_SD_READ returned ");
+        t_integer(1, res);
+        t_string(1, "\n");
+#endif  
+        if (res == 0) {
+           memcpy(&buff[offs], local, SECTOR_SIZE);
+        }
+        else {
+           break;
+        }
+        blknum++;
+        offs += SECTOR_SIZE;
+     }
+  }
+#else
   // bit 24 is used to indicate a count is specified (otherwise 1 is assumed)
   res = _long_service_3(SVC_SD_READ, (long)buff|0x1000000, (long)blknum, (long)count);
+#endif
+
 #if DEBUG_READSECTOR
   t_string(1, "\nReadSector ");
   t_integer(1, blknum);
@@ -362,8 +385,30 @@ DRESULT SD_disk_write (
     return RES_PARERR; // cannot do it!
   }
 
+#ifdef __CATALINA_LARGE
+  {
+     int i, offs = 0;
+     char local[SECTOR_SIZE];
+     for (i = 0; i < count; i++) {
+        memcpy(local, &buff[offs], SECTOR_SIZE);
+        res = _long_service_2(SVC_SD_WRITE, (long)local, blknum);
+#if DEBUG_WRITESECTOR
+        t_string(1, "SVC_SD_WRITE returned ");
+        t_integer(1, res);
+        t_string(1, "\n");
+#endif  
+        if (res != 0) {
+           break;
+        }
+        blknum++;
+        offs += SECTOR_SIZE;
+     }
+  }
+#else
   // bit 24 is used to indicate a count is specified (otherwise 1 is assumed)
   res = _long_service_3(SVC_SD_WRITE, (long)buff|0x1000000, (long)blknum, (long)count);
+#endif
+
 #if DEBUG_WRITESECTOR
   if (res == 0) {
     printf("WRITE OK, SECTOR %lu\n", blknum);

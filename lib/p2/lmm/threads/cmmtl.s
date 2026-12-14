@@ -1433,7 +1433,7 @@ CGI_DATA        = MEM_LOCK - 4                        ' $7BDDC CHECK cgi_data.e 
 ' assuming FAT32 is in use and we have a cluster size of 32768 (note that
 ' smaller clusters will result in correspondingly smaller load sizes):
 '
-MAX_LOAD_SIZE  = 4194304                       ' we want 4MB loads (2^22 bytes)
+MAX_LOAD_SIZE  = 8388608                       ' we want 8MB loads (2^23 bytes)
                                                ' (if this is changed, check catalyst.h
                                                ' and Catalina_SD_Loader.spin)
 MAX_CLUS_SIZE  = 32768                         ' assumed cluster size (2^15 bytes)

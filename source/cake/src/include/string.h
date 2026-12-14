@@ -18,26 +18,26 @@
     #endif
 
     /* copying */
-    void* _Nonnull memcpy(_Out void* restrict s1, const void* restrict s2, size_t n);
-    void* _Nonnull memccpy(void* restrict s1, const void* restrict s2, int c, size_t n);
-    void* _Nonnull memmove(void* s1, const void* s2, size_t n);
-    char* _Nonnull strcpy(char* restrict s1, const char* restrict s2);
-    char* _Nonnull strncpy(char* restrict s1, const char* restrict s2, size_t n);
+    void* _Notnull memcpy(_Out void* restrict s1, const void* restrict s2, size_t n);
+    void* _Notnull memccpy(void* restrict s1, const void* restrict s2, int c, size_t n);
+    void* _Notnull memmove(void* s1, const void* s2, size_t n);
+    char* _Notnull strcpy(_Out char* restrict s1, const char* restrict s2);
+    char* _Notnull strncpy(_Out char* restrict s1, const char* restrict s2, size_t n);
     char* _Owner strdup(const char* s);
     #if !defined(_WIN32)
         char* _Owner strndup(const char* s, size_t n);
     #endif
 
     /* concatenation */
-    char* _Nonnull strcat(char* restrict s1, const char* restrict s2);
-    char* _Nonnull strncat(char* restrict s1, const char* restrict s2, size_t n);
+    char* _Notnull strcat(char* restrict s1, const char* restrict s2);
+    char* _Notnull strncat(char* restrict s1, const char* restrict s2, size_t n);
 
     /* comparison */
     int memcmp(const void* s1, const void* s2, size_t n);
     int strcmp(const char* s1, const char* s2);
     int strcoll(const char* s1, const char* s2);
     int strncmp(const char* s1, const char* s2, size_t n);
-    size_t strxfrm(char* _Nullable restrict s1, const char* restrict s2, size_t n);
+    size_t strxfrm(char* _Opt restrict s1, const char* restrict s2, size_t n);
 
     /* search */
     void* memchr(const void* s, int c, size_t n);
@@ -47,20 +47,20 @@
     char* strrchr(const char* s, int c);
     size_t strspn(const char* s1, const char* s2);
     char* strstr(const char* s1, const char* s2);
-    char* strtok(char* _Nullable restrict s1, const char* restrict s2);
+    char* strtok(char* _Opt restrict s1, const char* restrict s2);
 
     /* miscellaneous */
-    void* _Nonnull memset(_Out void* s, int c, size_t n);
+    void* _Notnull memset(_Out void* s, int c, size_t n);
     #if defined(__linux__)
-        void* _Nonnull memset_explicit(void* s, int c, size_t n);
+        void* _Notnull memset_explicit(void* s, int c, size_t n);
     #endif
-    char* _Nonnull strerror(int errnum);
+    char* _Notnull strerror(int errnum);
     size_t strlen(const char* s);
     size_t strnlen(const char* s, size_t maxlen);
 
     #if defined(__linux__) || defined(__APPLE__)
         /* POSIX */
-        char* strtok_r(char* _Nullable restrict s, const char* restrict sep, char** restrict lasts);
+        char* strtok_r(char* _Opt restrict s, const char* restrict sep, char** restrict lasts);
         int strcasecmp(const char* s1, const char* s2);
         int strncasecmp(const char* s1, const char* s2, size_t n);
     #endif
@@ -73,7 +73,7 @@
         errno_t strcpy_s(char* restrict s1, rsize_t s1max, const char* restrict s2);
         errno_t strcat_s(char* restrict s1, rsize_t s1max, const char* restrict s2);
         errno_t strncpy_s(char* restrict s1, rsize_t s1max, const char* restrict s2, rsize_t n);
-        char* strtok_s(char* _Nullable restrict s1, const char* restrict s2, char** restrict ptr);
+        char* strtok_s(char* _Opt restrict s1, const char* restrict s2, char** restrict ptr);
         int _stricmp(const char* s1, const char* s2);
         int _strnicmp(const char* s1, const char* s2, size_t n);
         int stricmp(const char* s1, const char* s2);
@@ -86,8 +86,8 @@
 #else
 
     char* _Owner strdup(const char* src);
-    void* _Nonnull memset(_Out void* s, int c, __CAKE_SIZE_TYPE__ n);
-    void* _Nonnull memcpy(_Out void* restrict s1, const void* restrict s2, __CAKE_SIZE_TYPE__ n);
+    void* _Notnull memset(_Out void* s, int c, __CAKE_SIZE_TYPE__ n);
+    void* _Notnull memcpy(_Out void* restrict s1, const void* restrict s2, __CAKE_SIZE_TYPE__ n);
     void* memchr(const void* s, int c, __CAKE_SIZE_TYPE__ n);
     char* strchr(const char* s, int c);
     char* strpbrk(const char* s1, const char* s2);

@@ -11,7 +11,7 @@ BEGIN {
 }
 /^' Optimized by Catalina Optimizer / { 
    /* for the second pass, we use larger numbers (to avoid label collisions) */
-   p = 100000;
+   p = 1000000;
    print "' Optimized (pass 2) by Catalina Optimizer 1.0"
 }
 /^' Catalina Optimized Warning / { next }

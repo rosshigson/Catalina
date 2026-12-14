@@ -106,7 +106,7 @@
 #define MAX_SYMBOL_LEN   32
 #endif
 #else
-#define MAX_SYMBOLS    50000
+#define MAX_SYMBOLS    400000 // 400000 is required for NetHack. Was 50000
 #define MAX_SYMBOL_LEN   65
 #endif
 

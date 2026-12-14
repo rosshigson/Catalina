@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_r_L000004 ' <symbol:r>
+C_s2k0_6b1cacc4_sinus_L000001_r_L000004 ' <symbol:r>
  long $be2aaaab ' float
  long $3c088889 ' float
  long $b9500d01 ' float
@@ -26,7 +26,7 @@ C_sse8_6b0fa16b_sinus_L000001_r_L000004 ' <symbol:r>
 DAT ' code segment
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001 ' <symbol:sinus>
+C_s2k0_6b1cacc4_sinus_L000001 ' <symbol:sinus>
  calld PA,#NEWF
  sub SP, #12
  calld PA,#PSHM
@@ -39,56 +39,56 @@ C_sse8_6b0fa16b_sinus_L000001 ' <symbol:sinus>
  calld PA,#CALA
  long @C_isnan ' CALL addrg
  cmps r0,  #0 wz
- if_z jmp #\C_sse8_6b0fa16b_sinus_L000001_5 ' EQI4
+ if_z jmp #\C_s2k0_6b1cacc4_sinus_L000001_5 ' EQI4
  mov r22, #33 ' reg <- coni
  wrlong r22, ##@C_errno ' ASGNI4 addrg reg
  mov r0, r23 ' CVI, CVU or LOAD
- jmp #\@C_sse8_6b0fa16b_sinus_L000001_2 ' JUMPV addrg
-C_sse8_6b0fa16b_sinus_L000001_5
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_9_L000010
+ jmp #\@C_s2k0_6b1cacc4_sinus_L000001_2 ' JUMPV addrg
+C_s2k0_6b1cacc4_sinus_L000001_5
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_9_L000010
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_ae jmp #\C_sse8_6b0fa16b_sinus_L000001_7 ' GEF4
+ if_ae jmp #\C_s2k0_6b1cacc4_sinus_L000001_7 ' GEF4
  xor r23, Bit31 ' NEGF4
  mov r19, ##-1 ' reg <- con
-C_sse8_6b0fa16b_sinus_L000001_7
+C_s2k0_6b1cacc4_sinus_L000001_7
  cmps r21,  #0 wz
- if_z jmp #\C_sse8_6b0fa16b_sinus_L000001_11 ' EQI4
+ if_z jmp #\C_s2k0_6b1cacc4_sinus_L000001_11 ' EQI4
  mov r19, #1 ' reg <- coni
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_13_L000014
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_13_L000014
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
- jmp #\@C_sse8_6b0fa16b_sinus_L000001_12 ' JUMPV addrg
-C_sse8_6b0fa16b_sinus_L000001_11
+ jmp #\@C_s2k0_6b1cacc4_sinus_L000001_12 ' JUMPV addrg
+C_s2k0_6b1cacc4_sinus_L000001_11
  wrlong r23, PTRB[-8/4] ' ASGNF4 addrl4 reg
-C_sse8_6b0fa16b_sinus_L000001_12
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_15_L000016
+C_s2k0_6b1cacc4_sinus_L000001_12
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_15_L000016
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  rdlong r20, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_17_L000018
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_17_L000018
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
  rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_21_L000022
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_21_L000022
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_b jmp #\C_sse8_6b0fa16b_sinus_L000001_19 ' LTF4
- mov r0, ##@C_sse8_6b0fa16b_sinus_L000001_9_L000010
+ if_b jmp #\C_s2k0_6b1cacc4_sinus_L000001_19 ' LTF4
+ mov r0, ##@C_s2k0_6b1cacc4_sinus_L000001_9_L000010
  rdlong r0, r0 ' reg <- INDIRF4 addrg
- jmp #\@C_sse8_6b0fa16b_sinus_L000001_2 ' JUMPV addrg
-C_sse8_6b0fa16b_sinus_L000001_19
+ jmp #\@C_s2k0_6b1cacc4_sinus_L000001_2 ' JUMPV addrg
+C_s2k0_6b1cacc4_sinus_L000001_19
  mov r2, FP
  sub r2, #-(-8) ' reg ARG ADDRLi
  rdlong r3, PTRB[-8/4] ' reg <- INDIRF4 addrl4
@@ -99,7 +99,7 @@ C_sse8_6b0fa16b_sinus_L000001_19
  add SP, #4 ' CALL addrg
  mov r2, FP
  sub r2, #-(-12) ' reg ARG ADDRLi
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_17_L000018
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_17_L000018
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  rdlong r20, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  mov r0, r22 ' setup r0/r1 (2)
@@ -112,24 +112,24 @@ C_sse8_6b0fa16b_sinus_L000001_19
  long @C_modf
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_9_L000010
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_9_L000010
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_z jmp #\C_sse8_6b0fa16b_sinus_L000001_23 ' EQF4
+ if_z jmp #\C_s2k0_6b1cacc4_sinus_L000001_23 ' EQF4
  neg r19, r19 ' NEGI4
-C_sse8_6b0fa16b_sinus_L000001_23
+C_s2k0_6b1cacc4_sinus_L000001_23
  cmps r21,  #0 wz
- if_z jmp #\C_sse8_6b0fa16b_sinus_L000001_25 ' EQI4
+ if_z jmp #\C_s2k0_6b1cacc4_sinus_L000001_25 ' EQI4
  rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_17_L000018
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_17_L000018
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r22 ' setup r0/r1 (2)
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FSUB ' SUBF4
  wrlong r0, PTRB[-8/4] ' ASGNF4 addrl4 reg
-C_sse8_6b0fa16b_sinus_L000001_25
+C_s2k0_6b1cacc4_sinus_L000001_25
  mov r2, FP
  sub r2, #-(-12) ' reg ARG ADDRLi
  mov r3, r23 ' CVI, CVU or LOAD
@@ -141,7 +141,7 @@ C_sse8_6b0fa16b_sinus_L000001_25
  wrlong r0, PTRB[-16/4] ' ASGNF4 addrl4 reg
  rdlong r22, PTRB[-8/4] ' reg <- INDIRF4 addrl4
  rdlong r20, PTRB[-12/4] ' reg <- INDIRF4 addrl4
- mov r18, ##@C_sse8_6b0fa16b_sinus_L000001_27_L000028
+ mov r18, ##@C_s2k0_6b1cacc4_sinus_L000001_27_L000028
  rdlong r18, r18 ' reg <- INDIRF4 addrg
  mov r0, r18 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
@@ -155,7 +155,7 @@ C_sse8_6b0fa16b_sinus_L000001_25
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r23, r0 ' CVI, CVU or LOAD
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_29_L000030
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_29_L000030
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r20 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
@@ -164,15 +164,15 @@ C_sse8_6b0fa16b_sinus_L000001_25
  mov r0, r23 ' setup r0/r1 (1)
  calld PA,#FSUB ' SUBF4
  mov r23, r0 ' CVI, CVU or LOAD
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_9_L000010
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_9_L000010
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FCMP
- if_ae jmp #\C_sse8_6b0fa16b_sinus_L000001_31 ' GEF4
+ if_ae jmp #\C_s2k0_6b1cacc4_sinus_L000001_31 ' GEF4
  neg r19, r19 ' NEGI4
  xor r23, Bit31 ' NEGF4
-C_sse8_6b0fa16b_sinus_L000001_31
+C_s2k0_6b1cacc4_sinus_L000001_31
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r23 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
@@ -182,48 +182,48 @@ C_sse8_6b0fa16b_sinus_L000001_31
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
  wrlong r0, PTRB[-12/4] ' ASGNF4 addrl4 reg
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4+4+4+4+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4+4+4+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r0, r20 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4+4+4+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4+4+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4+4+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r20, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004+4
+ mov r20, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004+4
  rdlong r20, r20 ' reg <- INDIRF4 addrg
  mov r1, r20 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FMUL ' MULF4
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_r_L000004
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_r_L000004
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r1, r22 ' setup r0/r1 (2)
  calld PA,#FADD ' ADDF4
@@ -237,15 +237,15 @@ C_sse8_6b0fa16b_sinus_L000001_31
  mov r23, r0 ' CVI, CVU or LOAD
  mov r22, ##-1 ' reg <- con
  cmps r19, r22 wz
- if_nz jmp #\C_sse8_6b0fa16b_sinus_L000001_62 ' NEI4
+ if_nz jmp #\C_s2k0_6b1cacc4_sinus_L000001_62 ' NEI4
  mov r17, r23
  xor r17, Bit31 ' NEGF4
- jmp #\@C_sse8_6b0fa16b_sinus_L000001_63 ' JUMPV addrg
-C_sse8_6b0fa16b_sinus_L000001_62
+ jmp #\@C_s2k0_6b1cacc4_sinus_L000001_63 ' JUMPV addrg
+C_s2k0_6b1cacc4_sinus_L000001_62
  mov r17, r23 ' CVI, CVU or LOAD
-C_sse8_6b0fa16b_sinus_L000001_63
+C_s2k0_6b1cacc4_sinus_L000001_63
  mov r0, r17 ' CVI, CVU or LOAD
-C_sse8_6b0fa16b_sinus_L000001_2
+C_s2k0_6b1cacc4_sinus_L000001_2
  calld PA,#POPM ' restore registers
  add SP, #12 ' framesize
  calld PA,#RETF
@@ -264,7 +264,7 @@ C_sin ' <symbol:sin>
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sse8_6b0fa16b_sinus_L000001
+ long @C_s2k0_6b1cacc4_sinus_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 ' C_sin_64 ' (symbol refcount = 0)
@@ -280,7 +280,7 @@ C_cos ' <symbol:cos>
  calld PA,#PSHM
  long $c00000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov r22, ##@C_sse8_6b0fa16b_sinus_L000001_9_L000010
+ mov r22, ##@C_s2k0_6b1cacc4_sinus_L000001_9_L000010
  rdlong r22, r22 ' reg <- INDIRF4 addrg
  mov r0, r23 ' setup r0/r1 (2)
  mov r1, r22 ' setup r0/r1 (2)
@@ -293,7 +293,7 @@ C_cos_66
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sse8_6b0fa16b_sinus_L000001
+ long @C_s2k0_6b1cacc4_sinus_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
 ' C_cos_65 ' (symbol refcount = 0)
@@ -312,31 +312,31 @@ C_cos_66
 DAT ' const data segment
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_29_L000030 ' <symbol:29>
+C_s2k0_6b1cacc4_sinus_L000001_29_L000030 ' <symbol:29>
  long $b715777a ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_27_L000028 ' <symbol:27>
+C_s2k0_6b1cacc4_sinus_L000001_27_L000028 ' <symbol:27>
  long $40491000 ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_21_L000022 ' <symbol:21>
+C_s2k0_6b1cacc4_sinus_L000001_21_L000022 ' <symbol:21>
  long $7ea2f983 ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_17_L000018 ' <symbol:17>
+C_s2k0_6b1cacc4_sinus_L000001_17_L000018 ' <symbol:17>
  long $3f000000 ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_15_L000016 ' <symbol:15>
+C_s2k0_6b1cacc4_sinus_L000001_15_L000016 ' <symbol:15>
  long $3ea2f983 ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_13_L000014 ' <symbol:13>
+C_s2k0_6b1cacc4_sinus_L000001_13_L000014 ' <symbol:13>
  long $3fc90fdb ' float
 
  alignl ' align long
-C_sse8_6b0fa16b_sinus_L000001_9_L000010 ' <symbol:9>
+C_s2k0_6b1cacc4_sinus_L000001_9_L000010 ' <symbol:9>
  long $0 ' float
 
 ' Catalina Code

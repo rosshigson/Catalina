@@ -14,6 +14,7 @@
 #include <stdlib.h>
 
 #include "console.h"
+#include "error.h"
 #include "fs.h"
 #include "osstream.h"
 #include "tokenizer.h"
@@ -33,7 +34,7 @@
 #endif
 
 
-bool token_is_newline(const struct token* _Nullable token)
+bool token_is_newline(const struct token* _Opt token)
 {
     if (token == NULL)
         return false;
@@ -41,7 +42,7 @@ bool token_is_newline(const struct token* _Nullable token)
     return token->type == TK_NEWLINE;
 }
 
-bool token_is_one_space(const struct token* _Nullable token)
+bool token_is_one_space(const struct token* _Opt token)
 {
     if (token == NULL)
         return false;
@@ -153,7 +154,7 @@ void token_list_swap(struct token_list* a, struct token_list* b)
     *b = temp;
 }
 
-void token_delete(_Dtor struct token* _Owner _Nullable p)
+void token_delete(_Dtor struct token* _Owner _Opt p)
 {
     if (p)
     {
@@ -167,7 +168,7 @@ void token_delete(_Dtor struct token* _Owner _Nullable p)
     }
 }
 
-void token_list_set_file(struct token_list* list, const struct token* _Nullable filetoken, int line, int col)
+void token_list_set_file(struct token_list* list, const struct token* _Opt filetoken, int line, int col)
 {
     struct token* p = list->head;
     while (p)
@@ -211,15 +212,23 @@ char* _Owner token_list_join_tokens(struct token_list* list, bool bliteral)
         if (has_space)
             ss_fprintf(&ss, " ");
 
+        /* C 6.10.5.2p2: a \ is inserted only before " and \ of a string literal or character constant */
+        const bool escape = current->type == TK_STRING_LITERAL || current->type == TK_CHAR_CONSTANT;
         const char* p = current->lexeme;
         while (*p)
         {
-            if (*p == '"')
+            if (escape && *p == '"')
+            {
                 ss_fprintf(&ss, "\\\"");
-            else if (*p == '\\')
+            }
+            else if (escape && *p == '\\')
+            {
                 ss_fprintf(&ss, "\\\\");
+            }
             else
+            {
                 ss_fprintf(&ss, "%c", *p);
+            }
             p++;
         }
 
@@ -260,7 +269,7 @@ bool token_list_is_equal(const struct token_list* list_a, const struct token_lis
     return p_tka == NULL && p_tkb == NULL;
 }
 
-struct token* _Nonnull token_list_add(struct token_list* list, struct token* _Owner pnew)
+struct token* _Notnull token_list_add(struct token_list* list, struct token* _Owner pnew)
 {
     assert(pnew->next == NULL);
     assert(pnew->prev == NULL);
@@ -388,7 +397,7 @@ bool token_is_identifier_or_keyword(enum token_type t)
     case TK_KEYWORD_CAKE_UNINITIALIZED:
     case TK_KEYWORD_CAKE_CLEAR:
     case TK_KEYWORD_CAKE_VIEW:
-    case TK_KEYWORD_CAKE_NULLABLE:
+    case TK_KEYWORD_CAKE_OPT:
     case TK_KEYWORD_CAKE_NONNULL:
 
 
@@ -419,7 +428,7 @@ bool token_is_identifier_or_keyword(enum token_type t)
 
 
 
-bool token_is_final(const struct token* _Nullable p)
+bool token_is_final(const struct token* _Opt p)
 {
     if (p == NULL)
         return false;
@@ -497,7 +506,7 @@ void token_list_append_list(struct token_list* restrict dest, _Clear struct toke
 
 struct token* _Owner clone_token(const struct token* p)
 {
-    _Nullable struct token* _Owner token = calloc(1, sizeof * token);
+    struct token* _Owner token = calloc(1, sizeof * token);
     if (token == NULL)
         return NULL;
 
@@ -650,7 +659,7 @@ void print_token(bool color_enabled, const struct token* p_token)
         printf(COLOR_RESET);
 }
 
-void print_tokens(bool color_enabled, const struct token* _Nullable p_token)
+void print_tokens(bool color_enabled, const struct token* _Opt p_token)
 {
     printf("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n");
 
@@ -715,7 +724,7 @@ bool token_is_find_definition_cursor(const struct token* p_token, const struct o
     return token_is_in_find_definition_file(p_token, options);
 }
 
-void print_position(const char* _Nullable path, int line, int col, enum diagnostic_ouput_format format, bool color_enabled, bool fullpath)
+void print_position(const char* _Opt path, int line, int col, enum diagnostic_ouput_format format, bool color_enabled, bool fullpath)
 {
     struct osstream ss = { 0 };
     ss_print_position(&ss,
@@ -776,7 +785,7 @@ static void ss_print_path(struct osstream* ss, const char* path, bool fullpath)
 }
 
 void ss_print_position(struct osstream* ss,
-                       const char* _Nullable path,
+                       const char* _Opt path,
                        int line, int col,
                        enum diagnostic_ouput_format format,
                        bool color_enabled,
@@ -805,7 +814,7 @@ void ss_print_position(struct osstream* ss,
 }
 
 void ss_print_diagnostic_header(struct osstream* ss,
-                                const char* _Nullable path,
+                                const char* _Opt path,
                                 int line, int col,
                                 enum diagnostic_ouput_format format,
                                 bool color_enabled,
@@ -1139,7 +1148,7 @@ static void hexadecimal_digit_sequence(struct stream* stream)
     /*
      hexadecimal-digit-sequence:
      hexadecimal-digit
-     hexadecimal-digit ’_Nullable hexadecimal-digit
+     hexadecimal-digit ’_Opt hexadecimal-digit
     */
 
     stream_match(stream);
@@ -1383,6 +1392,7 @@ enum token_type parse_number_core(struct stream* stream, char suffix[4], _Out ch
         stream_match(stream);
         stream_match(stream);
 
+        const char after_point = stream->current[0] == '.' ? stream->current[1] : '\0';
         if (is_hexadecimal_digit(stream))
         {
             while (is_hexadecimal_digit(stream) ||
@@ -1390,6 +1400,10 @@ enum token_type parse_number_core(struct stream* stream, char suffix[4], _Out ch
             {
                 stream_match(stream);
             }
+        }
+        else if (isxdigit((unsigned char)after_point))
+        {
+            /* hexadecimal-fractional-constant: the digits before the point are optional (0x.8p1) */
         }
         else
         {
@@ -1915,7 +1929,7 @@ static bool rename_list_contains(const struct rename_list* list, const struct re
     return found;
 }
 
-void rename_record(struct options* options, const struct token* p_token, const struct token* _Nullable p_declaration_name)
+void rename_record(struct options* options, const struct token* p_token, const struct token* _Opt p_declaration_name)
 {
     struct rename_list* list = options->p_rename_list;
     if (list == NULL || p_declaration_name == NULL ||
@@ -1928,8 +1942,10 @@ void rename_record(struct options* options, const struct token* p_token, const s
 
     if (list->pending_size == list->pending_capacity)
     {
-        const int capacity = list->pending_capacity == 0 ? 16 : list->pending_capacity * 2;
-        struct rename_pending* _Owner p = realloc(list->pending, capacity * sizeof(struct rename_pending));
+        const int capacity = grow_int(list->pending_capacity, 16, sizeof(struct rename_pending));
+        struct rename_pending* _Owner p = NULL;
+        if (capacity != list->pending_capacity)
+            p = realloc(list->pending, capacity * sizeof(struct rename_pending));
         if (p == NULL)
             return;
         list->pending = p; //lint 26
@@ -1985,8 +2001,10 @@ bool rename_list_commit(struct rename_list* list, const struct options* options)
 
             if (list->size == list->capacity)
             {
-                const int capacity = list->capacity == 0 ? 16 : list->capacity * 2;
-                struct rename_item* _Owner p = realloc(list->data, capacity * sizeof(struct rename_item));
+                const int capacity = grow_int(list->capacity, 16, sizeof(struct rename_item));
+                struct rename_item* _Owner p = NULL;
+                if (capacity != list->capacity)
+                    p = realloc(list->data, capacity * sizeof(struct rename_item));
                 if (p == NULL)
                     break;
                 list->data = p; //lint 26

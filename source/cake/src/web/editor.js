@@ -188,21 +188,24 @@ function validate(model)
 function ReportIssue()
 {
     var source = inputEditor.getValue();
-    var generates = outputEditor.getValue();
-
-    var to = -2;// document.getElementById("outtype").value;
+    var generated = outputEditor.getValue();
+    var diagnostics = document.getElementById("output").innerText;
     var options = document.getElementById("options").value;
+    var targetSelect = document.getElementById("target");
+    var target = targetSelect.options[targetSelect.selectedIndex].text;
 
     var title = "unexpected result";
-    var textbeforecode = "I believe the following code is not producing the expected result or diagnostics.\n";
-
-    var generatesText = "Is generating:\n";
+    var body = "I believe the following code is not producing the expected result or diagnostics.\n" +
+        "\nTarget: " + target + "\n" +
+        "\nOptions: " + options + "\n" +
+        "\n```c\n" + source + "\n```\n" +
+        "\nGenerated code:\n" +
+        "\n```c\n" + generated + "\n```\n" +
+        "\nOutput (diagnostics):\n" +
+        "\n```\n" + diagnostics + "\n```\n";
 
     var link = "https://github.com/thradams/cake/issues/new?title=" + encodeURIComponent(title) +
-        "&body=" + encodeURIComponent(textbeforecode + "\n```c\n" + source + "\n```\n");
-    "&body=" + encodeURIComponent(textbeforecode + "\n```c\n" + source + "\n```\n") +
-        encodeURIComponent(generatesText + "\n```c\n" + generates + "\n```\n");
-
+        "&body=" + encodeURIComponent(body);
 
     window.open(link, '_blank');
 }

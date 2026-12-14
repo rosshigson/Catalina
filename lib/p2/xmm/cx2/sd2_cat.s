@@ -301,7 +301,7 @@ C_fio_crc7_3
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  jmp #CALA
- long @C_s538_6b0f9f0e_crc7_byte_L000001
+ long @C_sksc_6b1cabaa_crc7_byte_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r19, r22 ' CVI, CVU or LOAD
@@ -320,7 +320,7 @@ C_fio_crc7_4
 
 
  alignl ' align long
-C_s538_6b0f9f0e_crc7_byte_L000001 ' <symbol:crc7_byte>
+C_sksc_6b1cabaa_crc7_byte_L000001 ' <symbol:crc7_byte>
  jmp #PSHM
  long $500000 ' save registers
  mov r22, r3 ' CVUI
@@ -338,7 +338,7 @@ C_s538_6b0f9f0e_crc7_byte_L000001 ' <symbol:crc7_byte>
  mov r22, BC ' reg <- INDIRU1 reg
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
-' C_s538_6b0f9f0e_crc7_byte_L000001_6 ' (symbol refcount = 0)
+' C_sksc_6b1cabaa_crc7_byte_L000001_6 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETN
 
@@ -472,18 +472,17 @@ C_S_D__disk_initialize ' <symbol:SD_disk_initialize>
  alignl ' align long
 C_S_D__disk_read ' <symbol:SD_disk_read>
  jmp #NEWF
- sub SP, #8
+ jmp #LODL
+ long 512
+ sub SP, RI
  jmp #PSHM
- long $f80000 ' save registers
+ long $eaa800 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov RI, r21
  jmp #RLNG
- mov r22, BC ' reg <- INDIRU4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ mov r17, BC ' reg <- INDIRU4 reg
  mov r22, r21
  adds r22, #4 ' ADDP4 coni
  mov RI, r22
@@ -496,33 +495,60 @@ C_S_D__disk_read ' <symbol:SD_disk_read>
  jmp #JMPA
  long @C_S_D__disk_read_14 ' JUMPV addrg
 C_S_D__disk_read_15
- mov r2, r19 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 regl
+ mov r22, #0 ' reg <- coni
+ mov r11, r22 ' CVI, CVU or LOAD
+ mov r13, r22 ' CVI, CVU or LOAD
+ jmp #JMPA
+ long @C_S_D__disk_read_20 ' JUMPV addrg
+C_S_D__disk_read_17
+ mov r2, r17 ' CVI, CVU or LOAD
+ jmp #LODF
+ long -516
+ mov r22, RI ' reg <- addrl
  mov r3, r22 ' CVI, CVU or LOAD
- mov r22, r23 ' CVI, CVU or LOAD
- jmp #LODL
- long 16777216
- mov r20, RI ' reg <- con
- mov r4, r22 ' BORI/U
- or r4, r20 ' BORI/U (3)
- mov r5, #40 ' reg ARG coni
- mov BC, #16 ' arg size, rpsize = 16, spsize = 16
- sub SP, #12 ' stack space for reg ARGs
+ mov r4, #40 ' reg ARG coni
+ mov BC, #12 ' arg size, rpsize = 12, spsize = 12
+ sub SP, #8 ' stack space for reg ARGs
  jmp #CALA
- long @C__long_service_3
- add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 regl
- mov r0, r22 ' CVI, CVU or LOAD
+ long @C__long_service_2
+ add SP, #8 ' CALL addrg
+ mov r15, r0 ' CVI, CVU or LOAD
+ cmps r15,  #0 wz
+ jmp #BRNZ
+ long @C_S_D__disk_read_19 ' NEI4
+ jmp #LODL
+ long 512
+ mov r2, RI ' reg ARG con
+ jmp #LODF
+ long -516
+ mov r3, RI ' reg ARG ADDRL
+ mov r4, r11 ' ADDI/P
+ adds r4, r23 ' ADDI/P (3)
+ mov BC, #12 ' arg size, rpsize = 12, spsize = 12
+ sub SP, #8 ' stack space for reg ARGs
+ jmp #CALA
+ long @C_memcpy
+ add SP, #8 ' CALL addrg
+' C_S_D__disk_read_22 ' (symbol refcount = 0)
+ add r17, #1 ' ADDU4 coni
+ jmp #LODL
+ long 512
+ mov r22, RI ' reg <- con
+ adds r11, r22 ' ADDI/P (1)
+' C_S_D__disk_read_18 ' (symbol refcount = 0)
+ adds r13, #1 ' ADDI4 coni
+C_S_D__disk_read_20
+ mov r22, r13 ' CVI, CVU or LOAD
+ cmp r22, r19 wz,wc 
+ jmp #BR_B
+ long @C_S_D__disk_read_17' LTU4
+C_S_D__disk_read_19
+ mov r0, r15 ' CVI, CVU or LOAD
 C_S_D__disk_read_14
  jmp #POPM ' restore registers
- add SP, #8 ' framesize
+ jmp #LODL
+ long 512
+ add SP, RI ' framesize
  jmp #RETF
 
 
@@ -531,18 +557,17 @@ C_S_D__disk_read_14
  alignl ' align long
 C_S_D__disk_write ' <symbol:SD_disk_write>
  jmp #NEWF
- sub SP, #8
+ jmp #LODL
+ long 512
+ sub SP, RI
  jmp #PSHM
- long $f80000 ' save registers
+ long $eaa800 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
  mov RI, r21
  jmp #RLNG
- mov r22, BC ' reg <- INDIRU4 reg
- mov RI, FP
- sub RI, #-(-8)
- wrlong r22, RI ' ASGNU4 addrli reg
+ mov r17, BC ' reg <- INDIRU4 reg
  mov r22, r21
  adds r22, #4 ' ADDP4 coni
  mov RI, r22
@@ -550,38 +575,67 @@ C_S_D__disk_write ' <symbol:SD_disk_write>
  mov r22, BC ' reg <- INDIRU4 reg
  cmp r22,  #0 wz
  jmp #BR_Z
- long @C_S_D__disk_write_18 ' EQU4
+ long @C_S_D__disk_write_24 ' EQU4
  mov r0, #4 ' reg <- coni
  jmp #JMPA
- long @C_S_D__disk_write_17 ' JUMPV addrg
-C_S_D__disk_write_18
- mov r2, r19 ' CVI, CVU or LOAD
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRU4 regl
- mov r3, r22 ' CVI, CVU or LOAD
- mov r22, r23 ' CVI, CVU or LOAD
+ long @C_S_D__disk_write_23 ' JUMPV addrg
+C_S_D__disk_write_24
+ mov r22, #0 ' reg <- coni
+ mov r11, r22 ' CVI, CVU or LOAD
+ mov r13, r22 ' CVI, CVU or LOAD
+ jmp #JMPA
+ long @C_S_D__disk_write_29 ' JUMPV addrg
+C_S_D__disk_write_26
  jmp #LODL
- long 16777216
- mov r20, RI ' reg <- con
- mov r4, r22 ' BORI/U
- or r4, r20 ' BORI/U (3)
- mov r5, #41 ' reg ARG coni
- mov BC, #16 ' arg size, rpsize = 16, spsize = 16
- sub SP, #12 ' stack space for reg ARGs
+ long 512
+ mov r2, RI ' reg ARG con
+ mov r3, r11 ' ADDI/P
+ adds r3, r23 ' ADDI/P (3)
+ jmp #LODF
+ long -516
+ mov r4, RI ' reg ARG ADDRL
+ mov BC, #12 ' arg size, rpsize = 12, spsize = 12
+ sub SP, #8 ' stack space for reg ARGs
  jmp #CALA
- long @C__long_service_3
- add SP, #12 ' CALL addrg
- mov RI, FP
- sub RI, #-(-12)
- wrlong r0, RI ' ASGNI4 addrli reg
- mov r22, FP
- sub r22, #-(-12) ' reg <- addrli
- rdlong r22, r22 ' reg <- INDIRI4 regl
- mov r0, r22 ' CVI, CVU or LOAD
-C_S_D__disk_write_17
+ long @C_memcpy
+ add SP, #8 ' CALL addrg
+ mov r2, r17 ' CVI, CVU or LOAD
+ jmp #LODF
+ long -516
+ mov r22, RI ' reg <- addrl
+ mov r3, r22 ' CVI, CVU or LOAD
+ mov r4, #41 ' reg ARG coni
+ mov BC, #12 ' arg size, rpsize = 12, spsize = 12
+ sub SP, #8 ' stack space for reg ARGs
+ jmp #CALA
+ long @C__long_service_2
+ add SP, #8 ' CALL addrg
+ mov r15, r0 ' CVI, CVU or LOAD
+ cmps r15,  #0 wz
+ jmp #BR_Z
+ long @C_S_D__disk_write_30 ' EQI4
+ jmp #JMPA
+ long @C_S_D__disk_write_28 ' JUMPV addrg
+C_S_D__disk_write_30
+ add r17, #1 ' ADDU4 coni
+ jmp #LODL
+ long 512
+ mov r22, RI ' reg <- con
+ adds r11, r22 ' ADDI/P (1)
+' C_S_D__disk_write_27 ' (symbol refcount = 0)
+ adds r13, #1 ' ADDI4 coni
+C_S_D__disk_write_29
+ mov r22, r13 ' CVI, CVU or LOAD
+ cmp r22, r19 wz,wc 
+ jmp #BR_B
+ long @C_S_D__disk_write_26' LTU4
+C_S_D__disk_write_28
+ mov r0, r15 ' CVI, CVU or LOAD
+C_S_D__disk_write_23
  jmp #POPM ' restore registers
- add SP, #8 ' framesize
+ jmp #LODL
+ long 512
+ add SP, RI ' framesize
  jmp #RETF
 
 
@@ -605,7 +659,7 @@ C_S_D__disk_ioctl ' <symbol:SD_disk_ioctl>
  mov r19, r0 ' CVI, CVU or LOAD
  cmps r19,  #128 wz,wc
  jmp #BR_B
- long @C_S_D__disk_ioctl_21 ' LTI4
+ long @C_S_D__disk_ioctl_33 ' LTI4
  mov r2, r19 ' CVI, CVU or LOAD
  mov r3, #0 ' reg ARG coni
  mov r4, FP
@@ -621,9 +675,9 @@ C_S_D__disk_ioctl ' <symbol:SD_disk_ioctl>
  jmp #CPYB
  long 8 ' ASGNB
  mov r19, #0 ' reg <- coni
-C_S_D__disk_ioctl_21
+C_S_D__disk_ioctl_33
  mov r0, r19 ' CVI, CVU or LOAD
-' C_S_D__disk_ioctl_20 ' (symbol refcount = 0)
+' C_S_D__disk_ioctl_32 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #8 ' framesize
  jmp #RETF
@@ -652,7 +706,7 @@ C_S_D__disk_deinitialize ' <symbol:SD_disk_deinitialize>
  rdlong r22, r22 ' reg <- INDIRI4 regl
  mov r0, r22 ' CVUI
  and r0, cviu_m1 ' zero extend
-' C_S_D__disk_deinitialize_23 ' (symbol refcount = 0)
+' C_S_D__disk_deinitialize_35 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
@@ -660,7 +714,7 @@ C_S_D__disk_deinitialize ' <symbol:SD_disk_deinitialize>
 
 ' Catalina Import _int64
 
-' Catalina Import _long_service_3
+' Catalina Import memcpy
 
 ' Catalina Import _long_service_2
 

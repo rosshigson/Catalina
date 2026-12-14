@@ -21,7 +21,7 @@
 #define TYPE_QUALIFIER_CAKE_MASK \
     (TYPE_QUALIFIER_CAKE_OWNER | \
      TYPE_QUALIFIER_CAKE_VIEW  | \
-     TYPE_QUALIFIER_CAKE_NULLABLE   | \
+     TYPE_QUALIFIER_CAKE_OPT   | \
      TYPE_QUALIFIER_CAKE_NONNULL | \
      TYPE_QUALIFIER_CAKE_DTOR  | \
      TYPE_QUALIFIER_CAKE_OUT  | \
@@ -197,11 +197,11 @@ void print_type_qualifier_flags(struct osstream* ss, bool* first, enum type_qual
     if (e_type_qualifier_flags & TYPE_QUALIFIER_CAKE_VIEW)
         print_item(ss, first, "_View");
 
-    if (e_type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE)
-        print_item(ss, first, "_Nullable");
+    if (e_type_qualifier_flags & TYPE_QUALIFIER_CAKE_OPT)
+        print_item(ss, first, "_Opt");
 
     if (e_type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL)
-        print_item(ss, first, "_Nonnull");
+        print_item(ss, first, "_Notnull");
 
 }
 
@@ -342,6 +342,34 @@ void type_integer_promotion(struct type* a)
     }
 }
 
+/* C 6.3.1.1p2: the value of a bit-field narrower than int is int, also when unsigned (same rule as codegen_print_bitfield_promoted_type) */
+static void type_bitfield_value_promotion(struct type* p_type, const struct platform* target)
+{
+    const int width = type_get_bitfield_width(p_type);
+    const int int_n_bits = target->int_n_bits;
+    p_type->array_num_elements = 0;
+    p_type->storage_class_specifier_flags &= ~STORAGE_SPECIFIER_BITFIELD;
+
+    if (p_type->type_specifier_flags & (TYPE_SPECIFIER_BITINT | TYPE_SPECIFIER_ENUM))
+    {
+        /* bit-precise integers are not promoted, enums keep their type */
+    }
+    else if (target->dialect_msvc_like_bitfield_promotion && type_is_unsigned_integer(p_type))
+    {
+        /* MSVC: an unsigned bit-field keeps its unsigned type (unsigned :3 + 0 is unsigned int) */
+    }
+    else if (type_is_unsigned_integer(p_type) ? width < int_n_bits : width <= int_n_bits)
+    {
+        p_type->type_specifier_flags = TYPE_SPECIFIER_INT;
+    }
+    else if (width == int_n_bits)
+    {
+        p_type->type_specifier_flags = TYPE_SPECIFIER_UNSIGNED | TYPE_SPECIFIER_INT;
+    }
+
+    type_integer_promotion(p_type);
+}
+
 void type_remove_non_cake_qualifiers(struct type* p_type)
 {
     p_type->type_qualifier_flags &= TYPE_QUALIFIER_CAKE_MASK;
@@ -352,7 +380,7 @@ void type_remove_all_qualifiers(struct type* p_type)
     p_type->type_qualifier_flags = TYPE_QUALIFIER_NONE;
 }
 
-struct type type_lvalue_conversion(const struct type* p_type)
+struct type type_lvalue_conversion(const struct type* p_type, const struct platform* target)
 {
 
     enum type_category category = type_get_category(p_type);
@@ -365,7 +393,7 @@ struct type type_lvalue_conversion(const struct type* p_type)
            "pointer to function returning type".
         */
         struct type t = type_add_pointer(p_type);
-        t.type_qualifier_flags &= ~TYPE_QUALIFIER_CAKE_NULLABLE;
+        t.type_qualifier_flags &= ~TYPE_QUALIFIER_CAKE_OPT;
         t.storage_class_specifier_flags &= ~STORAGE_SPECIFIER_PARAMETER;
         t.category = t.category;
         return t;
@@ -381,7 +409,7 @@ struct type type_lvalue_conversion(const struct type* p_type)
         */
         struct type t = get_array_item_type(p_type);
         struct type t2 = (p_type->storage_class_specifier_flags & STORAGE_SPECIFIER_PARAMETER) ?
-            type_param_array_to_pointer(p_type) : /*int a[_Nullable 2] is int* _Nullable a*/
+            type_param_array_to_pointer(p_type) : /*int a[_Opt 2] is int* _Opt a*/
             type_add_pointer(&t);
 
 
@@ -416,9 +444,7 @@ struct type type_lvalue_conversion(const struct type* p_type)
      */
     if (type_is_bitfield(&t))
     {
-        t.array_num_elements = 0;
-        t.storage_class_specifier_flags &= ~STORAGE_SPECIFIER_BITFIELD;
-        type_integer_promotion(&t);
+        type_bitfield_value_promotion(&t, target);
     }
 
     t.category = type_get_category(&t);
@@ -432,6 +458,8 @@ void print_type_core(struct osstream* ss, const struct type* p_type, bool onlyde
 
     while (p)
     {
+        const enum type_qualifier_flags qualifiers = p->type_qualifier_flags;
+
         if (onlydeclarator && p->next == NULL)
             break;
 
@@ -442,9 +470,29 @@ void print_type_core(struct osstream* ss, const struct type* p_type, bool onlyde
             struct osstream local = { 0 };
             bool first = true;
 
-            print_type_qualifier_flags(&local, &first, p->type_qualifier_flags);
+            print_type_qualifier_flags(&local, &first, qualifiers);
 
-            if (p->struct_or_union_specifier)
+            const struct struct_or_union_specifier* p_short_definition =
+                p->struct_or_union_specifier ? get_struct_or_union_definition(p->struct_or_union_specifier) : NULL;
+
+            if (p_short_definition &&
+                struct_or_union_specifier_is_short(p_short_definition) &&
+                p_short_definition->has_anonymous_tag)
+            {
+                /* abstract struct without tag: its list is its name */
+                ss_fprintf(&local, "%sshort struct {", first ? "" : " ");
+                for (const struct member_declaration* p_entry = p_short_definition->member_declaration_list.head;
+                     p_entry;
+                     p_entry = p_entry->next)
+                {
+                    if (p_entry->specifier_qualifier_list && p_entry->specifier_qualifier_list->struct_or_union_specifier)
+                    {
+                        ss_fprintf(&local, " struct %s;", p_entry->specifier_qualifier_list->struct_or_union_specifier->tag_name);
+                    }
+                }
+                ss_fprintf(&local, " }");
+            }
+            else if (p->struct_or_union_specifier)
             {
                 ss_fprintf(&local, "%sstruct %s", first ? "" : " ", p->struct_or_union_specifier->tag_name);
             }
@@ -511,7 +559,7 @@ void print_type_core(struct osstream* ss, const struct type* p_type, bool onlyde
                 b = false;
             }
 
-            print_type_qualifier_flags(ss, &b, p->type_qualifier_flags);
+            print_type_qualifier_flags(ss, &b, qualifiers);
 
             if (p->array_num_elements > 0)
             {
@@ -564,9 +612,9 @@ void print_type_core(struct osstream* ss, const struct type* p_type, bool onlyde
             ss_fprintf(&local, "*");
             bool first = false;
             const int size_before_qualifiers = local.size;
-            print_type_qualifier_flags(&local, &first, p->type_qualifier_flags);
+            print_type_qualifier_flags(&local, &first, qualifiers);
 
-            /* '* _Nullable' followed by more declarator: '* _Nullable *', not '* _Nullable*' (messages only; code generation keeps its output) */
+            /* '* _Opt' followed by more declarator: '* _Opt *', not '* _Opt*' (messages only; code generation keeps its output) */
             if (!printname && local.size > size_before_qualifiers && ss->c_str && ss->c_str[0] != '\0')
                 ss_fprintf(&local, " ");
 
@@ -674,7 +722,7 @@ void type_destroy(_Dtor struct type* p_type)
 
 }
 
-void type_delete(struct type* _Owner _Nullable p_type)
+void type_delete(struct type* _Owner _Opt p_type)
 {
     if (p_type)
     {
@@ -767,6 +815,14 @@ bool type_is_array_of_unknown_size(const struct type* p_type)
     return p_type->category == TYPE_CATEGORY_ARRAY &&
         p_type->array_num_elements == 0 &&
         p_type->p_array_num_elements_expression == NULL;
+}
+
+/* this array level has a dimension that is not a constant expression: int[n] */
+bool type_array_size_is_runtime(const struct type* p_type)
+{
+    return p_type->category == TYPE_CATEGORY_ARRAY &&
+        p_type->p_array_num_elements_expression != NULL &&
+        !object_has_constant_value(&p_type->p_array_num_elements_expression->object);
 }
 
 const struct type* type_get_complete_array(const struct type* p_type)
@@ -993,16 +1049,16 @@ bool type_has_typedef(const struct type* p_type)
     return false;
 }
 
-bool type_is_nullable(const struct type* p_type, bool nullable_enabled)
+bool type_is_nonnull(const struct type* p_type)
 {
-    if (nullable_enabled)
-    {
-        return p_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE;
-    }
-
-    //If  nullable_enabled is disabled then all pointers are nullable
-    return true;
+    return p_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL;
 }
+
+bool type_is_opt(const struct type* p_type)
+{
+    return p_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OPT;
+}
+
 
 bool type_is_view(const struct type* p_type)
 {
@@ -1343,23 +1399,23 @@ bool type_is_enumerator(const struct type* p_type)
 */
 struct tag_compare_frame
 {
-    const struct struct_or_union_specifier* _Nonnull a;
-    const struct struct_or_union_specifier* _Nonnull b;
+    const struct struct_or_union_specifier* _Notnull a;
+    const struct struct_or_union_specifier* _Notnull b;
     const struct tag_compare_frame* previous;
 };
 
 static bool type_is_same_impl(const struct type* a,
                               const struct type* b,
                               bool compare_qualifiers,
-                              const struct tag_compare_frame* _Nullable p_frames);
+                              const struct tag_compare_frame* _Opt p_frames);
 
 static bool struct_or_union_specifier_is_same_content_impl(const struct struct_or_union_specifier* a,
                                                            const struct struct_or_union_specifier* b,
-                                                           const struct tag_compare_frame* _Nullable p_frames);
+                                                           const struct tag_compare_frame* _Opt p_frames);
 
 static bool struct_or_union_specifier_is_compatible_impl(const struct struct_or_union_specifier* a,
                                                          const struct struct_or_union_specifier* b,
-                                                         const struct tag_compare_frame* _Nullable p_frames);
+                                                         const struct tag_compare_frame* _Opt p_frames);
 
 /* C23 6.2.7 (N3037): same members, names, types, bit-field widths and alignment; both must be complete */
 bool struct_or_union_specifier_is_same_content(const struct struct_or_union_specifier* a,
@@ -1370,7 +1426,7 @@ bool struct_or_union_specifier_is_same_content(const struct struct_or_union_spec
 
 static bool struct_or_union_specifier_is_same_content_impl(const struct struct_or_union_specifier* a,
                                                            const struct struct_or_union_specifier* b,
-                                                           const struct tag_compare_frame* _Nullable p_frames)
+                                                           const struct tag_compare_frame* _Opt p_frames)
 {
     bool same = true;
 
@@ -1536,7 +1592,7 @@ bool struct_or_union_specifier_is_compatible(const struct struct_or_union_specif
 
 static bool struct_or_union_specifier_is_compatible_impl(const struct struct_or_union_specifier* a,
                                                          const struct struct_or_union_specifier* b,
-                                                         const struct tag_compare_frame* _Nullable p_frames)
+                                                         const struct tag_compare_frame* _Opt p_frames)
 {
     bool compatible = true;
 
@@ -1545,7 +1601,12 @@ static bool struct_or_union_specifier_is_compatible_impl(const struct struct_or_
         return true;
     }
 
-    if (a->first_token->type != b->first_token->type ||
+    if (struct_or_union_specifier_is_short(a) || struct_or_union_specifier_is_short(b))
+    {
+        /* abstract struct: compatible when both list the same structs, the tag does not matter */
+        compatible = short_struct_is_same_list(a, b);
+    }
+    else if (a->first_token->type != b->first_token->type ||
         strcmp(a->tag_name, b->tag_name) != 0)
     {
         compatible = false;
@@ -1618,6 +1679,37 @@ bool type_is_struct_or_union(const struct type* p_type)
         p_type->type_specifier_flags & TYPE_SPECIFIER_STRUCT_OR_UNION;
 }
 
+bool type_is_struct_with_flexible_array_member(const struct type* p_type)
+{
+    bool result = false;
+    if (type_is_struct_or_union(p_type) && p_type->struct_or_union_specifier != NULL)
+    {
+        const struct struct_or_union_specifier* p_complete =
+            get_complete_struct_or_union_specifier(p_type->struct_or_union_specifier);
+
+        /* the last member declarator of the last member declaration */
+        const struct member_declaration* p_last_declaration = p_complete ? p_complete->member_declaration_list.head : NULL;
+        while (p_last_declaration && p_last_declaration->next)
+        {
+            p_last_declaration = p_last_declaration->next;
+        }
+
+        if (p_last_declaration && p_last_declaration->member_declarator_list_opt)
+        {
+            const struct member_declarator* p_last_declarator = p_last_declaration->member_declarator_list_opt->head;
+            while (p_last_declarator && p_last_declarator->next)
+            {
+                p_last_declarator = p_last_declarator->next;
+            }
+
+            result = p_last_declarator &&
+                p_last_declarator->declarator &&
+                type_is_array_of_unknown_size(&p_last_declarator->declarator->object.type);
+        }
+    }
+    return result;
+}
+
 bool type_is_union(const struct type* p_type)
 {
     if (type_get_category(p_type) != TYPE_CATEGORY_ITSELF)
@@ -1647,14 +1739,11 @@ bool type_is_vla(const struct type* p_type)
 
     while (it && type_is_array(it))
     {
-        if (it->p_array_num_elements_expression)
+        if (type_array_size_is_runtime(it))
         {
-            if (!object_has_constant_value(&it->p_array_num_elements_expression->object))
-            {
-                // int a[7][n]
-                //if any of the array is not constant then it is vla
-                return true;
-            }
+            // int a[7][n]
+            //if any of the array is not constant then it is vla
+            return true;
         }
         it = it->next;
     }
@@ -2156,7 +2245,7 @@ struct type type_param_array_to_pointer(const struct type* p_type)
          void F(int a[static const 5]) {
           static_assert((typeof(a)) == (int* const));
         }
-         int a[_Nullable 2] is int* _Nullable a
+         int a[_Opt 2] is int* _Opt a
         */
         t2.type_qualifier_flags |= (p_type->type_qualifier_flags & ~TYPE_QUALIFIER_ARRAY_BRACKET);
     }
@@ -2432,14 +2521,12 @@ struct type type_common(const struct type* p_type1, const struct type* p_type2, 
     */
     if (type_is_bitfield(&promoted_a))
     {
-        promoted_a.array_num_elements = 0;
-        promoted_a.storage_class_specifier_flags &= ~STORAGE_SPECIFIER_BITFIELD;
+        type_bitfield_value_promotion(&promoted_a, target);
     }
 
     if (type_is_bitfield(&promoted_b))
     {
-        promoted_b.array_num_elements = 0;
-        promoted_b.storage_class_specifier_flags &= ~STORAGE_SPECIFIER_BITFIELD;
+        type_bitfield_value_promotion(&promoted_b, target);
     }
 
     /*
@@ -2639,7 +2726,7 @@ struct type type_dup(const struct type* p_type)
 }
 
 static enum sizeof_result get_offsetof_struct(struct struct_or_union_specifier* complete_struct_or_union_specifier,
-    const char* member, size_t* sz, struct type* _Nullable p_member_type_out, const struct platform* target)
+    const char* member, size_t* sz, struct type* _Opt p_member_type_out, const struct platform* target)
 {
     enum sizeof_result sizeof_result = SIZEOF_RESULT_OK;
 
@@ -2658,6 +2745,7 @@ static enum sizeof_result get_offsetof_struct(struct struct_or_union_specifier* 
         /* bitfield packing state — mirrors get_sizeof_struct exactly */
         size_t bf_storage_bits = 0;
         size_t bf_bits_used = 0;
+        bool bf_run_open = false; /* previous member was a bit-field */
 
         struct member_declaration* d = complete_struct_or_union_specifier->member_declaration_list.head;
         while (d)
@@ -2747,6 +2835,13 @@ static enum sizeof_result get_offsetof_struct(struct struct_or_union_specifier* 
                             }
                             else
                             {
+                                if (target->lcc_like_bitfield_layout && !bf_run_open &&
+                                    field_align > 0 && size % field_align != 0)
+                                {
+                                    /* LCC: a bit-field after a non-bit-field member starts a new unit */
+                                    size += field_align - (size % field_align);
+                                }
+                                bf_run_open = true;
                                 size_t bit = size * 8 + bf_bits_used;
                                 size_t unit_bits = field_type_size * 8;
                                 if (pack_alignment == 0 && unit_bits > 0 &&
@@ -2836,6 +2931,7 @@ static enum sizeof_result get_offsetof_struct(struct struct_or_union_specifier* 
                     else if (md->declarator)
                     {
                         /* Normal (non-bitfield) member — flush any open bitfield unit first */
+                        bf_run_open = false;
                         if (bf_bits_used > 0)
                         {
                             if (!is_union)
@@ -2898,6 +2994,7 @@ static enum sizeof_result get_offsetof_struct(struct struct_or_union_specifier* 
             else if (d->specifier_qualifier_list)
             {
                 /* Flush any open bitfield unit before an anonymous struct/union */
+                bf_run_open = false;
                 if (bf_bits_used > 0)
                 {
                     if (!is_union)
@@ -2993,6 +3090,30 @@ enum sizeof_result get_sizeof_struct(struct struct_or_union_specifier* complete_
     const bool is_union =
         (complete_struct_or_union_specifier->first_token->type == TK_KEYWORD_UNION);
 
+    if (struct_or_union_specifier_is_short(complete_struct_or_union_specifier))
+    {
+        /* abstract struct: only the common initial members of the listed structs */
+        struct struct_or_union_specifier* p_first_struct = get_short_struct_first_struct(complete_struct_or_union_specifier);
+        const int common_count = short_struct_common_member_count(complete_struct_or_union_specifier, target);
+        size_t short_size = 0;
+        size_t short_align = 1;
+        for (int i = 0; p_first_struct && i < common_count && sizeof_result == SIZEOF_RESULT_OK; i++)
+        {
+            struct member_declarator* p_common = find_member_declarator_by_index(&p_first_struct->member_declaration_list, i);
+            if (p_common && p_common->declarator)
+            {
+                size_t member_size = 0;
+                sizeof_result = type_get_sizeof(&p_common->declarator->object.type, &member_size, target);
+                const size_t member_align = type_get_alignof(&p_common->declarator->object.type, target);
+                if (member_align > short_align)
+                    short_align = member_align;
+                short_size = (short_size + member_align - 1) / member_align * member_align + member_size;
+            }
+        }
+        *sz = (short_size + short_align - 1) / short_align * short_align;
+        return sizeof_result;
+    }
+
     size_t size = 0;
     try
     {
@@ -3007,6 +3128,7 @@ enum sizeof_result get_sizeof_struct(struct struct_or_union_specifier* complete_
          */
         size_t bf_storage_bits = 0;
         size_t bf_bits_used = 0;
+        bool bf_run_open = false; /* previous member was a bit-field */
 
         struct member_declaration* d = complete_struct_or_union_specifier->member_declaration_list.head;
         while (d)
@@ -3095,6 +3217,13 @@ enum sizeof_result get_sizeof_struct(struct struct_or_union_specifier* complete_
                             }
                             else
                             {
+                                if (target->lcc_like_bitfield_layout && !bf_run_open &&
+                                    field_align > 0 && size % field_align != 0)
+                                {
+                                    /* LCC: a bit-field after a non-bit-field member starts a new unit */
+                                    size += field_align - (size % field_align);
+                                }
+                                bf_run_open = true;
                                 size_t bit = size * 8 + bf_bits_used;
                                 size_t unit_bits = field_type_size * 8;
                                 if (pack_alignment == 0 && unit_bits > 0 &&
@@ -3205,6 +3334,7 @@ enum sizeof_result get_sizeof_struct(struct struct_or_union_specifier* complete_
                          * Normal (non-bitfield) member.
                          * First flush any open bitfield storage unit.
                          */
+                        bf_run_open = false;
                         if (bf_bits_used > 0)
                         {
                             if (!is_union)
@@ -3286,6 +3416,7 @@ enum sizeof_result get_sizeof_struct(struct struct_or_union_specifier* complete_
             else if (d->specifier_qualifier_list)
             {
                 /* Flush any open bitfield storage unit before an anonymous struct/union */
+                bf_run_open = false;
                 if (bf_bits_used > 0)
                 {
                     if (!is_union)
@@ -3392,6 +3523,25 @@ size_t type_get_alignof(const struct type* p_type, const struct platform* target
 size_t get_alignof_struct(struct struct_or_union_specifier* complete_struct_or_union_specifier, const struct platform* target)
 {
     const bool msvc_target = target->msvc_like_bitfield_layout;
+
+    if (struct_or_union_specifier_is_short(complete_struct_or_union_specifier))
+    {
+        /* abstract struct: alignment of the common initial members */
+        struct struct_or_union_specifier* p_first_struct = get_short_struct_first_struct(complete_struct_or_union_specifier);
+        const int common_count = short_struct_common_member_count(complete_struct_or_union_specifier, target);
+        size_t short_align = 1;
+        for (int i = 0; p_first_struct && i < common_count; i++)
+        {
+            struct member_declarator* p_common = find_member_declarator_by_index(&p_first_struct->member_declaration_list, i);
+            if (p_common && p_common->declarator)
+            {
+                const size_t member_align = type_get_alignof(&p_common->declarator->object.type, target);
+                if (member_align > short_align)
+                    short_align = member_align;
+            }
+        }
+        return short_align;
+    }
 
     size_t align = 0;
     struct member_declaration* d = complete_struct_or_union_specifier->member_declaration_list.head;
@@ -3672,7 +3822,7 @@ size_t type_get_alignof(const struct type* p_type, const struct platform* target
     return align;
 }
 
-enum sizeof_result type_get_offsetof(const struct type* p_type, const char* member, size_t* size, struct type* _Nullable p_member_type_out, const struct platform* target)
+enum sizeof_result type_get_offsetof(const struct type* p_type, const char* member, size_t* size, struct type* _Opt p_member_type_out, const struct platform* target)
 {
     *size = 0; //out
 
@@ -4226,7 +4376,7 @@ bool type_is_same(const struct type* a, const struct type* b, bool compare_quali
 static bool type_is_same_impl(const struct type* a,
                               const struct type* b,
                               bool compare_qualifiers,
-                              const struct tag_compare_frame* _Nullable p_frames)
+                              const struct tag_compare_frame* _Opt p_frames)
 {
     const struct type* pa = a;
     const struct type* pb = b;
@@ -4247,6 +4397,8 @@ static bool type_is_same_impl(const struct type* a,
         if (pa->array_num_elements != pb->array_num_elements &&
             !type_is_array_of_unknown_size(pa) &&
             !type_is_array_of_unknown_size(pb) &&
+            !type_array_size_is_runtime(pa) &&
+            !type_array_size_is_runtime(pb) && /* 6.7.6.2p6: int[n] is compatible with any size */
             !((pa->storage_class_specifier_flags & STORAGE_SPECIFIER_PARAMETER) &&
               (pb->storage_class_specifier_flags & STORAGE_SPECIFIER_PARAMETER)))
         {
@@ -4409,7 +4561,7 @@ static bool type_is_same_impl(const struct type* a,
             enum type_qualifier_flags bq = pb->type_qualifier_flags;
 
             unsigned int all = (TYPE_QUALIFIER_CAKE_OWNER | TYPE_QUALIFIER_CAKE_VIEW |
-             TYPE_QUALIFIER_CAKE_NULLABLE | TYPE_QUALIFIER_CAKE_DTOR | TYPE_QUALIFIER_CAKE_OUT |
+             TYPE_QUALIFIER_CAKE_OPT | TYPE_QUALIFIER_CAKE_DTOR | TYPE_QUALIFIER_CAKE_OUT |
              TYPE_QUALIFIER_CAKE_UNINIT | TYPE_QUALIFIER_CAKE_CLEAR | TYPE_QUALIFIER_CAKE_NONNULL);
 
             aq = aq & ~all;
@@ -4621,7 +4773,7 @@ bool type_is_compatible(const struct type* a, const struct type* b)
 }
 
 /*
-  Cake extensions, not C23: _Nullable, _Owner, [[nodiscard]] and [[noreturn]]
+  Cake extensions, not C23: _Opt, _Owner, [[nodiscard]] and [[noreturn]]
   in assignment, as flow.md A15 says. src is assigned to dest; both are
   already lvalue converted. type_is_compatible checks the C rules; this
   only checks the extensions and stops where the C types differ.
@@ -4640,16 +4792,19 @@ bool type_extensions_are_compatible(const struct type* src, const struct type* d
 
     while (pa && pb && pa->category == pb->category)
     {
-        const bool a_opt = pa->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE;
-        const bool b_opt = pb->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE;
+        /* below level 0 nothing is a parameter: nullable unless _Notnull */
+        const bool a_opt = !(pa->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL);
+        const bool b_opt = !(pb->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL);
         const bool a_owner = pa->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER;
         const bool b_owner = pb->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OWNER;
 
         if (is_result)
         {
-            /* A15.3: the result may remove _Nullable, _Owner must match */
+            /* A15.3: the result may remove _Opt, _Owner must match */
             if ((a_opt && !b_opt) || a_owner != b_owner)
+            {
                 return false;
+            }
         }
         else if (level == 1 &&
                  (pa->storage_class_specifier_flags & STORAGE_SPECIFIER_BLOCK_SCOPE) &&
@@ -4663,12 +4818,12 @@ bool type_extensions_are_compatible(const struct type* src, const struct type* d
             /* A15.2 */
             if (pb->type_qualifier_flags & TYPE_QUALIFIER_CONST)
             {
-                if (a_opt && !b_opt) /* read only: may add _Nullable */
+                if (a_opt && !b_opt) /* read only: may add _Opt */
                     return false;
             }
             else if (pb->type_qualifier_flags & TYPE_QUALIFIER_CAKE_OUT)
             {
-                if (b_opt && !a_opt) /* write only: may remove _Nullable */
+                if (b_opt && !a_opt) /* write only: may remove _Opt */
                     return false;
             }
             else if (a_opt != b_opt)
@@ -4679,17 +4834,26 @@ bool type_extensions_are_compatible(const struct type* src, const struct type* d
 
         if (pa->category == TYPE_CATEGORY_FUNCTION)
         {
-            /* A15.3: the function may add _Nullable to a parameter, _Owner must match */
+            /* A15.3: the function may add _Opt to a parameter, _Owner must match */
             const struct param* p_param_a = pa->params.head;
             const struct param* p_param_b = pb->params.head;
             while (p_param_a && p_param_b)
             {
                 const enum type_qualifier_flags aq = p_param_a->type.type_qualifier_flags;
                 const enum type_qualifier_flags bq = p_param_b->type.type_qualifier_flags;
-                if ((bq & TYPE_QUALIFIER_CAKE_NULLABLE) && !(aq & TYPE_QUALIFIER_CAKE_NULLABLE))
+                if ((bq & TYPE_QUALIFIER_CAKE_OPT) && !(aq & TYPE_QUALIFIER_CAKE_OPT))
+                {
                     return false;
+                }
+                /* _Notnull of the parameters must match */
+                if ((aq & TYPE_QUALIFIER_CAKE_NONNULL) != (bq & TYPE_QUALIFIER_CAKE_NONNULL))
+                {
+                    return false;
+                }
                 if ((aq & TYPE_QUALIFIER_CAKE_OWNER) != (bq & TYPE_QUALIFIER_CAKE_OWNER))
+                {
                     return false;
+                }
                 p_param_a = p_param_a->next;
                 p_param_b = p_param_b->next;
             }
@@ -4710,11 +4874,17 @@ bool type_extensions_are_compatible(const struct type* src, const struct type* d
       is a value that keeps the attribute in its type.
     */
     if (!has_function)
+    {
         return true;
+    }
     if ((a_attributes & STD_ATTRIBUTE_NODISCARD) && !(b_attributes & STD_ATTRIBUTE_NODISCARD))
+    {
         return false;
+    }
     if ((a_attributes & STD_ATTRIBUTE_NORETURN) != (b_attributes & STD_ATTRIBUTE_NORETURN))
+    {
         return false;
+    }
 
     return true;
 }
@@ -4929,11 +5099,11 @@ void type_list_push_back(struct type_list* type_list, struct type* _Owner new_bo
     type_list->tail = new_book;
 }
 
-void make_type_using_declarator_core(struct parser_ctx* ctx, struct declarator* pdeclarator, char* _Nullable* ppname, struct type_list* list);
+void make_type_using_declarator_core(struct parser_ctx* ctx, struct declarator* pdeclarator, char** ppname, struct type_list* list);
 
 void  make_type_using_direct_declarator(struct parser_ctx* ctx,
     struct direct_declarator* pdirectdeclarator,
-    char* _Nullable* ppname,
+    char** ppname,
     struct type_list* list)
 {
     try
@@ -5083,7 +5253,7 @@ void  make_type_using_direct_declarator(struct parser_ctx* ctx,
 }
 
 void make_type_using_declarator_core(struct parser_ctx* ctx, struct declarator* pdeclarator,
-    char* _Nullable* ppname, struct type_list* list)
+    char** ppname, struct type_list* list)
 {
     try
     {
@@ -5216,7 +5386,28 @@ struct declarator* declarator_get_typedef_declarator(struct declarator* pdeclara
     return (struct declarator*) declarator_get_typedef_declarator_const(pdeclarator);
 }
 
-static bool is_valid_type(const struct parser_ctx* ctx, const struct token* _Nullable p_token, const struct type* p_type)
+/* abstract struct: true when the type is an abstract struct or an array of them; prints the abstract struct type into ss */
+bool type_is_abstract_struct(const struct type* p_type, struct osstream* ss, const struct platform* target)
+{
+    bool result = false;
+    if (type_is_array(p_type))
+    {
+        struct type item = get_array_item_type(p_type);
+        result = type_is_abstract_struct(&item, ss, target);
+        type_destroy(&item);
+    }
+    else if (type_is_struct_or_union(p_type) && p_type->struct_or_union_specifier)
+    {
+        result = struct_or_union_specifier_is_short(p_type->struct_or_union_specifier);
+        if (result)
+        {
+            print_type_no_names(ss, p_type, target);
+        }
+    }
+    return result;
+}
+
+static bool is_valid_type(const struct parser_ctx* ctx, const struct token* _Opt p_token, const struct type* p_type)
 {
     if (p_token == NULL)
         p_token = ctx->current;
@@ -5308,75 +5499,6 @@ static bool is_valid_type(const struct parser_ctx* ctx, const struct token* _Nul
     }
 
     return true;
-}
-
-/*
-    Nullability defaults are applied while the type is made, so every type made
-    from the same declarator agrees: a pointer member and a pointer result are
-    nullable unless written _Nonnull (flow.md 2.1). Writing the default is
-    reported (warning 122), but not for a type copied from a typedef.
-*/
-static void type_apply_nullability_defaults(struct parser_ctx* ctx, const struct declarator* pdeclarator, struct type* p_type)
-{
-    /* a pointer or function typedef brings its own annotations: they were written there, not here */
-    const struct declarator* p_typedef = declarator_get_typedef_declarator((struct declarator*)pdeclarator);
-    const bool written_here = p_typedef == NULL ||
-        (!type_is_pointer(&p_typedef->object.type) && !type_is_function(&p_typedef->object.type));
-    /* the type is made again for every use (p->m): report only when the declaration itself is made */
-    const bool first_make = pdeclarator->object.type.next == NULL &&
-        pdeclarator->object.type.type_specifier_flags == 0 &&
-        pdeclarator->object.type.struct_or_union_specifier == NULL &&
-        pdeclarator->object.type.enum_specifier == NULL;
-    const struct token* p_token = pdeclarator->first_token_opt ? pdeclarator->first_token_opt : ctx->current;
-
-    const bool is_member = pdeclarator->specifier_qualifier_list != NULL &&
-        pdeclarator->declaration_specifiers == NULL &&
-        pdeclarator->name_opt != NULL;
-    if (is_member && type_is_pointer(p_type) &&
-        !(p_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL))
-    {
-        if ((p_type->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE) && written_here && first_make && ctx->options.safety_enabled)
-        {
-            diagnostic(W_REDUNDANT_NULLABILITY, ctx, p_token, NULL,
-                       "redundant '_Nullable': a pointer member is nullable by default");
-        }
-        p_type->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_NULLABLE;
-    }
-
-    for (struct type* p = p_type; p != NULL; p = p->next)
-    {
-        /* a _Dtor object may be partly built: its members may already be null */
-        if (!type_is_pointer(p) &&
-            (p->type_qualifier_flags & TYPE_QUALIFIER_CAKE_DTOR) &&
-            (p->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE) &&
-            written_here && first_make && ctx->options.safety_enabled)
-        {
-            diagnostic(W_REDUNDANT_NULLABILITY, ctx, p_token, NULL,
-                       "redundant '_Nullable': the members of a _Dtor object may already be null");
-        }
-
-        /* a pointer reached through a pointer was written by someone else: nullable unless _Nonnull */
-        if (p->category == TYPE_CATEGORY_POINTER && p->next != NULL &&
-            type_is_pointer(p->next) &&
-            !(p->next->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL))
-        {
-            p->next->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_NULLABLE;
-        }
-
-        if (p->category != TYPE_CATEGORY_FUNCTION || p->next == NULL)
-            continue;
-        struct type* p_return = p->next;
-        if (type_is_pointer(p_return) && !(p_return->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NONNULL))
-        {
-            if ((p_return->type_qualifier_flags & TYPE_QUALIFIER_CAKE_NULLABLE) && written_here && first_make &&
-                p == p_type && ctx->options.safety_enabled)
-            {
-                diagnostic(W_REDUNDANT_NULLABILITY, ctx, p_token, NULL,
-                           "redundant '_Nullable': a pointer return is nullable by default");
-            }
-            p_return->type_qualifier_flags |= TYPE_QUALIFIER_CAKE_NULLABLE;
-        }
-    }
 }
 
 struct type make_type_using_declarator(struct parser_ctx* ctx, struct declarator* pdeclarator)
@@ -5630,8 +5752,6 @@ struct type make_type_using_declarator(struct parser_ctx* ctx, struct declarator
             }
             p_item_type->type_qualifier_flags |= TYPE_QUALIFIER_CONST;
         }
-
-        type_apply_nullability_defaults(ctx, pdeclarator, &r);
 
         if (!is_valid_type(ctx, pdeclarator->first_token_opt, &r))
         {

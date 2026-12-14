@@ -1,6 +1,6 @@
 #pragma safety enable
 
-/* T** nullability: checking pp then *pp narrows (*pp)->member; `*pp = get(); static_debug(*pp)` used to crash on a NULL REF target; two documented gaps: unchecked *pp does not warn, and narrowing after `*pp = get()` does not reach `(*pp)->` */
+/* T** nullability: checking pp then *pp narrows (*pp)->member; `*pp = get(); static_debug(*pp)` used to crash on a NULL REF target; a documented gap: narrowing after `*pp = get()` does not reach `(*pp)->` */
 
 struct node
 {
@@ -10,7 +10,7 @@ struct node
 
 struct node* get();
 
-int both_levels_checked(struct node* _Nullable const* _Nullable pp)
+int both_levels_checked(struct node* const* _Opt pp)
 {
     if (pp)
     {
@@ -23,13 +23,13 @@ int both_levels_checked(struct node* _Nullable const* _Nullable pp)
     return -1;
 }
 
-int pp_unchecked(struct node* _Nullable const* _Nullable pp)
+int pp_unchecked(struct node* const* _Opt pp)
 {
     /* pp itself was never checked */
-    return (*pp)->value; //lint 33 possible null pointer dereference
+    return (*pp)->value; //lint 33 33 pp and *pp may be null
 }
 
-int chain_both_links_checked(const struct node* _Nullable p)
+int chain_both_links_checked(const struct node* _Opt p)
 {
     if (p && p->next)
     {
@@ -39,7 +39,7 @@ int chain_both_links_checked(const struct node* _Nullable p)
     return -1;
 }
 
-void assign_through_pp_no_crash(struct node* _Nullable* _Nullable pp)
+void assign_through_pp_no_crash(struct node** _Opt pp)
 {
     if (pp)
     {
@@ -48,17 +48,16 @@ void assign_through_pp_no_crash(struct node* _Nullable* _Nullable pp)
     }
 }
 
-int pp_checked_star_pp_not_checked(struct node* _Nullable const* _Nullable pp)
+int pp_checked_star_pp_not_checked(struct node* const* _Opt pp)
 {
     if (pp)
     {
-        /* known gap: *pp is never checked here but flow3 does not warn */
-        return (*pp)->value;
+        return (*pp)->value; //lint 33 *pp is not checked
     }
     return -1;
 }
 
-int chain_only_first_link_checked(const struct node* _Nullable p)
+int chain_only_first_link_checked(const struct node* _Opt p)
 {
     if (p)
     {
@@ -68,7 +67,7 @@ int chain_only_first_link_checked(const struct node* _Nullable p)
     return -1;
 }
 
-int assign_then_check_still_warns(struct node* _Nullable* _Nullable pp)
+int assign_then_check_still_warns(struct node** _Opt pp)
 {
     if (pp)
     {

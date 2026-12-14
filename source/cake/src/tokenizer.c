@@ -91,14 +91,14 @@ static bool is_builtin_macro(const char* name);
 
 struct macro_parameter
 {
-    const char* _Nonnull _Owner name;
+    const char* _Notnull _Owner name;
     struct macro_parameter* _Owner next;
 };
 
 struct macro
 {
     const struct token* p_name_token;
-    const char* _Nonnull _Owner name;
+    const char* _Notnull _Owner name;
     struct token_list replacement_list; /*copy*/
     struct macro_parameter* _Owner parameters;
     bool is_function;
@@ -106,7 +106,7 @@ struct macro
     bool def_macro;
 };
 
-void macro_delete(_Dtor struct macro* _Owner _Nullable macro);
+void macro_delete(_Dtor struct macro* _Owner _Opt macro);
 bool macro_is_same(const struct macro* macro_a, const struct macro* macro_b);
 
 void include_dir_list_destroy(_Dtor struct include_dir_list* list)
@@ -182,7 +182,7 @@ static void tokenizer_diagnostic(enum diagnostic_id w, struct tokenizer_ctx* ctx
     }
 }
 
-void pre_unexpected_end_of_file(const struct token* _Nullable p_token, struct preprocessor_ctx* ctx)
+void pre_unexpected_end_of_file(const struct token* _Opt p_token, struct preprocessor_ctx* ctx)
 {
     preprocessor_diagnostic(C_ERROR_UNEXPECTED_TOKEN,
                             ctx,
@@ -190,7 +190,7 @@ void pre_unexpected_end_of_file(const struct token* _Nullable p_token, struct pr
                             "unexpected end of file");
 }
 
-bool preprocessor_diagnostic(enum diagnostic_id w, struct preprocessor_ctx* ctx, const struct token* _Nullable p_token_opt, const char* fmt, ...)
+bool preprocessor_diagnostic(enum diagnostic_id w, struct preprocessor_ctx* ctx, const struct token* _Opt p_token_opt, const char* fmt, ...)
 {
     struct marker marker = { 0 };
 
@@ -293,7 +293,7 @@ struct include_dir* include_dir_add(struct include_dir_list* list, const char* p
         if (p_new_include_dir == NULL)
             throw;
 
-        
+
         char normalized[FS_MAX_PATH] = { 0 };
         snprintf(normalized, sizeof normalized, "%s", path);
         path_normalize(normalized);
@@ -556,7 +556,7 @@ const char* _Owner find_and_read_include_file(struct preprocessor_ctx* ctx,
 /*used to check recursion*/
 struct macro_expanded
 {
-    const char* _Nonnull name;
+    const char* _Notnull name;
     struct macro_expanded* p_previous;
 };
 
@@ -605,7 +605,7 @@ struct macro_argument
     struct macro_argument* _Owner next; /*linked list*/
 };
 
-void macro_argument_delete(struct macro_argument* _Owner _Nullable p);
+void macro_argument_delete(struct macro_argument* _Owner _Opt p);
 
 struct token_list copy_argument_list_tokens(struct token_list* list)
 {
@@ -637,7 +637,7 @@ struct token_list copy_argument_list_tokens(struct token_list* list)
             continue;
         }
 
-        if (current == NULL) 
+        if (current == NULL)
             break;
 
         struct token* token = token_list_clone_and_add(&r, current);
@@ -666,7 +666,7 @@ struct token_list copy_argument_list_tokens(struct token_list* list)
     return r;
 }
 
-void macro_argument_delete(struct macro_argument* _Owner _Nullable p)
+void macro_argument_delete(struct macro_argument* _Owner _Opt p)
 {
     if (p)
     {
@@ -764,7 +764,7 @@ void argument_list_add(struct macro_argument_list* list, struct macro_argument* 
     }
 }
 
-void macro_parameters_delete(_Dtor struct macro_parameter* _Owner _Nullable parameters)
+void macro_parameters_delete(_Dtor struct macro_parameter* _Owner _Opt parameters)
 {
     struct macro_parameter* _Owner p = parameters;
     while (p)
@@ -800,7 +800,7 @@ bool macro_is_same(const struct macro* macro_a, const struct macro* macro_b)
 
     return p_a == NULL && p_b == NULL;
 }
-void macro_delete(struct macro* _Owner _Nullable macro)
+void macro_delete(struct macro* _Owner _Opt macro)
 {
     if (macro)
     {
@@ -915,227 +915,227 @@ enum token_type is_punctuator(struct stream* stream)
     */
     switch (stream->current[0])
     {
-        case '[':
-            type = '[';
-            stream_match(stream);
+    case '[':
+        type = '[';
+        stream_match(stream);
         break;
-        case ']':
-            type = ']';
-            stream_match(stream);
+    case ']':
+        type = ']';
+        stream_match(stream);
         break;
-        case '(':
-            type = '(';
-            stream_match(stream);
+    case '(':
+        type = '(';
+        stream_match(stream);
         break;
-        case ')':
-            type = ')';
-            stream_match(stream);
+    case ')':
+        type = ')';
+        stream_match(stream);
         break;
-        case '{':
-            type = '{';
-            stream_match(stream);
+    case '{':
+        type = '{';
+        stream_match(stream);
         break;
-        case '}':
-            type = '}';
-            stream_match(stream);
+    case '}':
+        type = '}';
+        stream_match(stream);
         break;
-        case ';':
-            type = ';';
-            stream_match(stream);
+    case ';':
+        type = ';';
+        stream_match(stream);
         break;
-        case ',':
-            type = ',';
-            stream_match(stream);
+    case ',':
+        type = ',';
+        stream_match(stream);
         break;
-        case '!':
-            type = '!';
+    case '!':
+        type = '!';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '!=';
+            stream_match(stream);
+        }
+        break;
+    case ':':
+        type = ':';
+        stream_match(stream);
+        if (stream->current[0] == ':')
+        {
+            type = '::';
+            stream_match(stream);
+        }
+        break;
+    case '~':
+        type = '~';
+        stream_match(stream);
+        break;
+    case '?':
+        type = '?';
+        stream_match(stream);
+        break;
+    case '/':
+        type = '/';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '/=';
+            stream_match(stream);
+        }
+        break;
+    case '*':
+        type = '*';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '*=';
+            stream_match(stream);
+        }
+        break;
+    case '%':
+        type = '%';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '%=';
+            stream_match(stream);
+        }
+        break;
+    case '-':
+        type = '-';
+        stream_match(stream);
+        if (stream->current[0] == '>')
+        {
+            type = '->';
+            stream_match(stream);
+        }
+        else if (stream->current[0] == '-')
+        {
+            type = '--';
+            stream_match(stream);
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '-=';
+            stream_match(stream);
+        }
+        break;
+    case '|':
+        type = '|';
+        stream_match(stream);
+        if (stream->current[0] == '|')
+        {
+            type = '||';
+            stream_match(stream);
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '|=';
+            stream_match(stream);
+        }
+        break;
+    case '+':
+        type = '+';
+        stream_match(stream);
+        if (stream->current[0] == '+')
+        {
+            type = '++';
+            stream_match(stream);
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '+=';
+            stream_match(stream);
+        }
+        break;
+    case '=':
+        type = '=';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '==';
+            stream_match(stream);
+        }
+        break;
+    case '^':
+        type = '^';
+        stream_match(stream);
+        if (stream->current[0] == '=')
+        {
+            type = '^=';
+            stream_match(stream);
+        }
+        break;
+    case '&':
+        type = '&';
+        stream_match(stream);
+        if (stream->current[0] == '&')
+        {
+            type = '&&';
+            stream_match(stream);
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '&=';
+            stream_match(stream);
+        }
+        break;
+    case '>':
+        type = '>';
+        stream_match(stream);
+        if (stream->current[0] == '>')
+        {
+            type = '>>';
             stream_match(stream);
             if (stream->current[0] == '=')
             {
-                type = '!=';
+                type = '>>=';
                 stream_match(stream);
             }
-        break;
-        case ':':
-            type = ':';
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '>=';
             stream_match(stream);
-            if (stream->current[0] == ':')
-            {
-                type = '::';
-                stream_match(stream);
-            }
-        break;
-        case '~':
-            type = '~';
-            stream_match(stream);
-        break;
-        case '?':
-            type = '?';
-            stream_match(stream);
-        break;
-        case '/':
-            type = '/';
-            stream_match(stream);
-            if (stream->current[0] == '=')
-            {
-                type = '/=';
-                stream_match(stream);
-            }
-        break;
-        case '*':
-            type = '*';
-            stream_match(stream);
-            if (stream->current[0] == '=')
-            {
-                type = '*=';
-                stream_match(stream);
-            }
-        break;
-        case '%':
-            type = '%';
-            stream_match(stream);
-            if (stream->current[0] == '=')
-            {
-                type = '%=';
-                stream_match(stream);
-            }
-        break;
-        case '-':
-            type = '-';
-            stream_match(stream);
-            if (stream->current[0] == '>')
-            {
-                type = '->';
-                stream_match(stream);
-            }
-            else if (stream->current[0] == '-')
-            {
-                type = '--';
-                stream_match(stream);
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '-=';
-                stream_match(stream);
-            }
-        break;
-        case '|':
-            type = '|';
-            stream_match(stream);
-            if (stream->current[0] == '|')
-            {
-                type = '||';
-                stream_match(stream);
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '|=';
-                stream_match(stream);
-            }
-        break;
-        case '+':
-            type = '+';
-            stream_match(stream);
-            if (stream->current[0] == '+')
-            {
-                type = '++';
-                stream_match(stream);
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '+=';
-                stream_match(stream);
-            }
-        break;
-        case '=':
-            type = '=';
-            stream_match(stream);
-            if (stream->current[0] == '=')
-            {
-                type = '==';
-                stream_match(stream);
-            }
-        break;
-        case '^':
-            type = '^';
-            stream_match(stream);
-            if (stream->current[0] == '=')
-            {
-                type = '^=';
-                stream_match(stream);
-            }
-        break;
-        case '&':
-            type = '&';
-            stream_match(stream);
-            if (stream->current[0] == '&')
-            {
-                type = '&&';
-                stream_match(stream);
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '&=';
-                stream_match(stream);
-            }
-        break;
-        case '>':
-            type = '>';
-            stream_match(stream);
-            if (stream->current[0] == '>')
-            {
-                type = '>>';
-                stream_match(stream);
-                if (stream->current[0] == '=')
-                {
-                    type = '>>=';
-                    stream_match(stream);
-                }
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '>=';
-                stream_match(stream);
-            }
+        }
 
         break;
-        case '<':
-            type = '<';
+    case '<':
+        type = '<';
+        stream_match(stream);
+        if (stream->current[0] == '<')
+        {
+            type = '<<';
             stream_match(stream);
-            if (stream->current[0] == '<')
+            if (stream->current[0] == '=')
             {
-                type = '<<';
-                stream_match(stream);
-                if (stream->current[0] == '=')
-                {
-                    type = '<<=';
-                    stream_match(stream);
-                }
-            }
-            else if (stream->current[0] == '=')
-            {
-                type = '<=';
+                type = '<<=';
                 stream_match(stream);
             }
+        }
+        else if (stream->current[0] == '=')
+        {
+            type = '<=';
+            stream_match(stream);
+        }
         break;
-        case '#':
-            type = '#';
+    case '#':
+        type = '#';
+        stream_match(stream);
+        if (stream->current[0] == '#')
+        {
+            type = '##';
             stream_match(stream);
-            if (stream->current[0] == '#')
-            {
-                type = '##';
-                stream_match(stream);
-            }
+        }
         break;
-        case '.':
-            type = '.';
+    case '.':
+        type = '.';
+        stream_match(stream);
+        if (stream->current[0] == '.' && stream->current[1] == '.')
+        {
+            type = '...';
             stream_match(stream);
-            if (stream->current[0] == '.' && stream->current[1] == '.')
-            {
-                type = '...';
-                stream_match(stream);
-                stream_match(stream);
-            }
+            stream_match(stream);
+        }
         break;
     }
     return type;
@@ -1195,27 +1195,27 @@ static bool is_valid_scape_sequence(char c)
 {
     switch (c)
     {
-        case '\'':
-        case '"':
-        case '?':
-        case '\\':
-        case 'a':
-        case 'b':
-        case 'f':
-        case 'n':
-        case 'r':
-        case 't':
-        case 'v':
-        case 'x':
-        case 'u':
-        case 'U':
-        case '\n':
-        case '\r':
-        case '\0': /*unterminated - already reported by the caller*/
+    case '\'':
+    case '"':
+    case '?':
+    case '\\':
+    case 'a':
+    case 'b':
+    case 'f':
+    case 'n':
+    case 'r':
+    case 't':
+    case 'v':
+    case 'x':
+    case 'u':
+    case 'U':
+    case '\n':
+    case '\r':
+    case '\0': /*unterminated - already reported by the caller*/
+        return true;
+    default:
+        if (c >= '0' && c <= '7')
             return true;
-        default:
-            if (c >= '0' && c <= '7')
-                return true;
         break;
     }
 
@@ -1441,7 +1441,7 @@ static struct token* _Owner ppnumber(struct stream* stream)
 }
 
 struct token_list embed_tokenizer(struct preprocessor_ctx* ctx,
-                                  const struct token* position,
+    const struct token* position,
                                   const char* filename_opt,
                                   int level, enum token_flags addflags,
                                   long long limit, /* -1 no limit */
@@ -1568,7 +1568,7 @@ struct token_list embed_tokenizer(struct preprocessor_ctx* ctx,
 
         assert(list.head != NULL);
         *p_count = count;
-    }
+        }
     catch
     {
     }
@@ -1577,7 +1577,7 @@ struct token_list embed_tokenizer(struct preprocessor_ctx* ctx,
         fclose(file);
 
     return list;
-}
+    }
 
 static bool set_sliced_flag(const struct stream* stream, struct token* p_new_token)
 {
@@ -1605,7 +1605,7 @@ static bool set_sliced_flag(const struct stream* stream, struct token* p_new_tok
     return p_new_token->flags & TK_FLAG_SLICED;
 }
 
-struct token_list tokenizer(struct tokenizer_ctx* ctx, const char* text, const char* _Nullable filename_opt, int level, enum token_flags addflags)
+struct token_list tokenizer(struct tokenizer_ctx* ctx, const char* text, const char* _Opt filename_opt, int level, enum token_flags addflags)
 {
     struct token_list list = { 0 };
 
@@ -1954,7 +1954,7 @@ struct token_list tokenizer(struct tokenizer_ctx* ctx, const char* text, const c
                 has_space = false;
 
                 continue;
-            }            
+            }
         }
     }
     catch
@@ -1965,7 +1965,7 @@ struct token_list tokenizer(struct tokenizer_ctx* ctx, const char* text, const c
     return list;
 }
 
-bool preprocessor_token_ahead_is_identifier(const struct token* _Nullable p, const char* lexeme);
+bool preprocessor_token_ahead_is_identifier(const struct token* _Opt p, const char* lexeme);
 struct token_list group_part(struct preprocessor_ctx* ctx, struct token_list* input_list, bool is_active, int level);
 struct token_list group_opt(struct preprocessor_ctx* ctx, struct token_list* input_list, bool is_active, int level)
 {
@@ -2128,7 +2128,7 @@ static bool preprocessor_token_ahead_skiping_blanks_and_new_line(struct token* p
     return current && current->type == t;
 }
 
-bool preprocessor_token_ahead_is_identifier(const struct token* _Nullable p, const char* lexeme)
+bool preprocessor_token_ahead_is_identifier(const struct token* _Opt p, const char* lexeme)
 {
     if (p == NULL)
         return false;
@@ -2141,7 +2141,7 @@ bool preprocessor_token_ahead_is_identifier(const struct token* _Nullable p, con
     return false;
 }
 
-static void skip_blanks_level( struct token_list* dest, struct token_list* input_list, int level)
+static void skip_blanks_level(struct token_list* dest, struct token_list* input_list, int level)
 {
     while (input_list->head)
     {
@@ -2160,7 +2160,7 @@ static void skip_blanks_level( struct token_list* dest, struct token_list* input
     }
 }
 
-static void skip_blanks( struct token_list* dest, struct token_list* input_list)
+static void skip_blanks(struct token_list* dest, struct token_list* input_list)
 {
     while (input_list->head)
     {
@@ -2174,7 +2174,7 @@ static void skip_blanks( struct token_list* dest, struct token_list* input_list)
     }
 }
 
-static void skip_blanks_including_newline( struct token_list* dest, struct token_list* input_list)
+static void skip_blanks_including_newline(struct token_list* dest, struct token_list* input_list)
 {
     while (input_list->head)
     {
@@ -2274,7 +2274,7 @@ above - clang reports those as defined, and SDK headers rely on it
 which would otherwise turn every later __has_include into 0).
 */
 /* -find-definition: p_token, the name of macro, is under the cursor */
-static void find_definition_macro(struct preprocessor_ctx* ctx, const struct token* _Nullable p_token, const struct macro* _Nullable macro)
+static void find_definition_macro(struct preprocessor_ctx* ctx, const struct token* _Opt p_token, const struct macro* _Opt macro)
 {
     /* -rename phase 2: a use (or the #define) of the macro being renamed */
     if (p_token && macro && ctx->options.p_rename_list)
@@ -2314,7 +2314,7 @@ static bool preprocessor_name_is_defined(struct preprocessor_ctx* ctx, const str
 Evaluate a clang query operator to "0" or "1" for the given target.
 'op' is the operator name, 'arg' the (single) argument text.
 */
-static const char* _Nonnull clang_query_operator_value(const struct platform* target, const char* op, const char* arg)
+static const char* _Notnull clang_query_operator_value(const struct platform* target, const char* op, const char* arg)
 {
     if (strcmp(op, "__has_builtin") == 0)
     {
@@ -2368,11 +2368,11 @@ static const char* _Nonnull clang_query_operator_value(const struct platform* ta
         return "0";
     }
 
-    /* cake has _Nullable / _Nonnull: keep SDK headers from defining them empty */
+    /* clang nullability (_Nullable etc.) is off: SDK headers must not rely on it */
     if ((strcmp(op, "__has_feature") == 0 || strcmp(op, "__has_extension") == 0) &&
         strcmp(arg, "nullability") == 0)
     {
-        return "1";
+        return "0";
     }
 
     /*
@@ -2391,7 +2391,7 @@ long long preprocessor_constant_expression(struct preprocessor_ctx* ctx,
                                            struct token_list* output_list,
                                            struct token_list* input_list);
 
-struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx, struct macro_expanded* _Nullable p_list, struct token_list* oldlist, int level, const struct token* _Nullable origin);
+struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx, struct macro_expanded* _Opt p_list, struct token_list* oldlist, int level, const struct token* _Opt origin);
 
 struct embed_params
 {
@@ -2624,7 +2624,7 @@ static void preprocessor_auto_complete(struct preprocessor_ctx* ctx, const struc
   __has_embed tokens are just popped.
 */
 static void embed_consume(const struct preprocessor_ctx* ctx,
-                          struct token_list* _Nullable dest,
+                          struct token_list* _Opt dest,
                           struct token_list* input_list,
                           int level,
                           bool is_active)
@@ -2636,7 +2636,7 @@ static void embed_consume(const struct preprocessor_ctx* ctx,
 }
 
 static void embed_skip_blanks(const struct preprocessor_ctx* ctx,
-                              struct token_list* _Nullable dest,
+                              struct token_list* _Opt dest,
                               struct token_list* input_list,
                               int level,
                               bool is_active)
@@ -2657,7 +2657,7 @@ static void embed_skip_blanks(const struct preprocessor_ctx* ctx,
   Returns false on error (diagnostic already emitted).
 */
 static bool embed_parse_parameters(struct preprocessor_ctx* ctx,
-                                   struct token_list* _Nullable dest,
+                                   struct token_list* _Opt dest,
                                    struct token_list* input_list,
                                    int level,
                                    bool is_active,
@@ -2910,7 +2910,7 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                     throw;
                 }
 
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 if (input_list->head == NULL)
                 {
@@ -2926,7 +2926,7 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                     has_parentesis = true;
                 }
 
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 if (input_list->head == NULL)
                 {
@@ -3004,9 +3004,9 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                     throw;
                 }
                 token_list_pop_front(input_list); //pop __has_embed
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
                 token_list_pop_front(input_list); //pop (
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 char path[100] = { 0 };
                 bool is_angle_bracket_form = false;
@@ -3142,7 +3142,7 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
             }
             else if (input_list->head->type == TK_IDENTIFIER &&
                 (strcmp(input_list->head->lexeme, "__has_include") == 0 ||
-                 strcmp(input_list->head->lexeme, "__has_include_next") == 0))
+                    strcmp(input_list->head->lexeme, "__has_include_next") == 0))
             {
                 const bool is_include_next = strcmp(input_list->head->lexeme, "__has_include_next") == 0;
 
@@ -3151,9 +3151,9 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                 snprintf(current_file_full_path, sizeof current_file_full_path, "%s", input_list->head->token_origin ? input_list->head->token_origin->lexeme : "");
 
                 token_list_pop_front(input_list); //pop __has_include
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
                 token_list_pop_front(input_list); //pop (
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 char path[100] = { 0 };
                 bool is_angle_bracket_form = false;
@@ -3166,11 +3166,13 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
 
                 if (input_list->head->type == TK_STRING_LITERAL)
                 {
-                    if (!checked_strcat(path, sizeof(path), input_list->head->lexeme))
+                    if (!checked_strcat(path, sizeof(path), input_list->head->lexeme + 1))
                     {
                         preprocessor_diagnostic(C_ERROR_PATH_TOO_LONG, ctx, input_list->head, "include path is too long (limit is %d characters)", (int)sizeof(path) - 1);
                         throw;
                     }
+                    /* remove the closing quote, as #include does */
+                    path[strlen(path) - 1] = '\0';
                     token_list_pop_front(input_list); //pop "file"
                 }
                 else
@@ -3202,13 +3204,16 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                     token_list_pop_front(input_list); //pop >
                 }
 
-                char fullpath[300] = { 0 };
+                /* the quoted form first searches the directory of the current file */
+                char current_file_dir[FS_MAX_PATH] = { 0 };
+                snprintf(current_file_dir, sizeof current_file_dir, "%s", current_file_full_path);
+                dirname(current_file_dir);
 
                 char full_path_result[200] = { 0 };
                 bool already_included = false;
                 const char* _Owner s = find_and_read_include_file(ctx,
                                                                        path,
-                                                                       fullpath,
+                                                                       current_file_dir,
                                                                        current_file_full_path,
                                                                        is_angle_bracket_form,
                                                                        &already_included,
@@ -3216,7 +3221,8 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                                                                        sizeof full_path_result,
                     is_include_next);
 
-                bool has_include = s != NULL;
+                /* a #pragma once file that was already included also exists */
+                bool has_include = s != NULL || already_included;
                 free(s);
 
                 struct token* _Owner p_new_token = calloc(1, sizeof * p_new_token);
@@ -3243,9 +3249,9 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                 strcmp(input_list->head->lexeme, "__has_c_attribute") == 0)
             {
                 token_list_pop_front(input_list); //pop __has_include
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
                 token_list_pop_front(input_list); //pop (
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 if (input_list->head == NULL)
                 {
@@ -3341,9 +3347,9 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
                 snprintf(op, sizeof op, "%s", input_list->head->lexeme);
 
                 token_list_pop_front(input_list); //pop operator name
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
                 token_list_pop_front(input_list); //pop (
-                skip_blanks( &r, input_list);
+                skip_blanks(&r, input_list);
 
                 if (input_list->head == NULL)
                 {
@@ -3415,7 +3421,7 @@ struct token_list process_defined(struct preprocessor_ctx* ctx, struct token_lis
     return r;
 }
 
-struct token_list process_identifiers( _Dtor struct token_list* list)
+struct token_list process_identifiers(_Dtor struct token_list* list)
 {
     assert(!token_list_is_empty(list));
 
@@ -3502,10 +3508,10 @@ long long preprocessor_constant_expression(struct preprocessor_ctx* ctx,
                                            struct token_list* output_list,
                                            struct token_list* input_list)
 {
-if (output_list == input_list)
-{
-  return 0;
-}
+    if (output_list == input_list)
+    {
+        return 0;
+    }
     assert(input_list->head != NULL);
 
     struct token* first = input_list->head;
@@ -3560,7 +3566,7 @@ if (output_list == input_list)
         }
         else
         {
-            struct token_list list4 = process_identifiers( &list3);
+            struct token_list list4 = process_identifiers(&list3);
 
             assert(list4.head != NULL);
 
@@ -3660,7 +3666,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
        # ifndef identifier new-line group_opt
     */
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx);
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head == NULL)
             throw;
@@ -3669,7 +3675,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
         if (strcmp(input_list->head->lexeme, "ifdef") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //ifdef
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -3682,7 +3688,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
                 *p_result = preprocessor_name_is_defined(ctx, input_list->head) ? 1 : 0;
                 //printf("#ifdef %s (%s)\n", input_list->head->lexeme, *p_result ? "true" : "false");
                 match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
             }
             else
             {
@@ -3696,7 +3702,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
         else if (strcmp(input_list->head->lexeme, "ifndef") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //ifndef
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -3708,7 +3714,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
             {
                 *p_result = preprocessor_name_is_defined(ctx, input_list->head) ? 0 : 1;
                 match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
             }
             else
             {
@@ -3722,7 +3728,7 @@ struct token_list if_group(struct preprocessor_ctx* ctx, struct token_list* inpu
         else if (strcmp(input_list->head->lexeme, "if") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //if
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
             if (is_active)
             {
                 struct token_list r0 = { 0 };
@@ -3774,7 +3780,7 @@ struct token_list elif_group(struct preprocessor_ctx* ctx, struct token_list* in
       # elifndef identifier new-line group_opt
     */
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx);
-        skip_blanks( &r, input_list);
+        skip_blanks(&r, input_list);
 
         if (input_list->head == NULL)
             throw;
@@ -3783,7 +3789,7 @@ struct token_list elif_group(struct preprocessor_ctx* ctx, struct token_list* in
         if (strcmp(input_list->head->lexeme, "elif") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-            skip_blanks( &r, input_list);
+            skip_blanks(&r, input_list);
 
             if (is_active)
             {
@@ -3802,7 +3808,7 @@ struct token_list elif_group(struct preprocessor_ctx* ctx, struct token_list* in
         else if (strcmp(input_list->head->lexeme, "elifdef") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-            skip_blanks( &r, input_list);
+            skip_blanks(&r, input_list);
 
             if (input_list->head == NULL)
                 throw;
@@ -3816,7 +3822,7 @@ struct token_list elif_group(struct preprocessor_ctx* ctx, struct token_list* in
         else if (strcmp(input_list->head->lexeme, "elifndef") == 0)
         {
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-            skip_blanks( &r, input_list);
+            skip_blanks(&r, input_list);
 
             if (input_list->head == NULL)
                 throw;
@@ -3828,7 +3834,7 @@ struct token_list elif_group(struct preprocessor_ctx* ctx, struct token_list* in
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
         }
         *p_elif_result = (result != 0);
-        skip_blanks( &r, input_list);
+        skip_blanks(&r, input_list);
         match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
         struct token_list r2 = group_opt(ctx, input_list, is_active && *p_elif_result, level);
         token_list_append_list(&r, &r2);
@@ -3910,11 +3916,11 @@ struct token_list else_group(struct preprocessor_ctx* ctx, struct token_list* in
     try
     {
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx);
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
         if (ctx->n_errors > 0) throw;
 
         match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //else
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
         match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
 
         struct token_list r2 = group_opt(ctx, input_list, is_active, level);
@@ -3940,9 +3946,9 @@ struct token_list endif_line(struct preprocessor_ctx* ctx, struct token_list* in
     struct token_list r = { 0 };
 
     match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx); //#
-    skip_blanks_level( &r, input_list, level);
+    skip_blanks_level(&r, input_list, level);
     match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //endif
-    skip_blanks_level( &r, input_list, level);
+    skip_blanks_level(&r, input_list, level);
     match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
 
     return r;
@@ -3950,7 +3956,7 @@ struct token_list endif_line(struct preprocessor_ctx* ctx, struct token_list* in
 struct token_list identifier_list(struct preprocessor_ctx* ctx, struct macro* macro, struct token_list* input_list, int level);
 struct token_list replacement_list(struct preprocessor_ctx* ctx, struct macro* macro, struct token_list* input_list, int level);
 
-struct token_list def_line(struct preprocessor_ctx* ctx, struct token_list* input_list, int level, struct macro* _Nullable* pp_macro)
+struct token_list def_line(struct preprocessor_ctx* ctx, struct token_list* input_list, int level, struct macro* * pp_macro)
 {
     //https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3524.txt
 
@@ -3980,7 +3986,7 @@ def-line:
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx); //#
 
         match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //def
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head == NULL)
         {
@@ -4032,7 +4038,7 @@ def-line:
             macro->is_function = true;
 
             match_token_level(&r, input_list, '(', level, ctx);
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -4063,13 +4069,13 @@ def-line:
 
                 // _Assert(false);
                 match_token_level(&r, input_list, '...', level, ctx); //nome da macro
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
                 match_token_level(&r, input_list, ')', level, ctx); //nome da macro
             }
             else if (input_list->head->type == ')')
             {
                 match_token_level(&r, input_list, ')', level, ctx);
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
             }
             else
             {
@@ -4077,7 +4083,7 @@ def-line:
                 token_list_append_list(&r, &r3);
                 token_list_destroy(&r3);
 
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
                 if (input_list->head == NULL)
                 {
                     macro_delete(macro);
@@ -4113,7 +4119,7 @@ def-line:
 
                     match_token_level(&r, input_list, '...', level, ctx);
                 }
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
                 match_token_level(&r, input_list, ')', level, ctx);
             }
         }
@@ -4121,7 +4127,7 @@ def-line:
         {
             macro->is_function = false;
         }
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
         if (input_list->head == NULL)
         {
             macro_delete(macro);
@@ -4195,9 +4201,9 @@ struct token_list enddef_line(struct preprocessor_ctx* ctx, struct token_list* i
         }
 
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx); //#
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
         match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //enddef
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
         match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
     }
     catch
@@ -4277,7 +4283,7 @@ struct token_list if_section(struct preprocessor_ctx* ctx, struct token_list* in
         if (input_list->head == NULL)
         {
             preprocessor_diagnostic(C_ERROR_UNEXPECTED_TOKEN, ctx, r2.tail, "missing #endif");
-            token_list_destroy(&r2);         
+            token_list_destroy(&r2);
             throw;
         }
 
@@ -4296,7 +4302,7 @@ struct token_list if_section(struct preprocessor_ctx* ctx, struct token_list* in
         if (input_list->head == NULL)
         {
             preprocessor_diagnostic(C_ERROR_UNEXPECTED_TOKEN, ctx, r.tail, "missing #endif");
-            token_list_destroy(&r2);            
+            token_list_destroy(&r2);
             throw;
         }
 
@@ -4345,7 +4351,7 @@ struct token_list identifier_list(struct preprocessor_ctx* ctx, struct macro* ma
       identifier
       identifier-list , identifier
     */
-        skip_blanks( &r, input_list);
+        skip_blanks(&r, input_list);
 
         if (input_list->head == NULL)
             throw;
@@ -4367,7 +4373,7 @@ struct token_list identifier_list(struct preprocessor_ctx* ctx, struct macro* ma
         struct macro_parameter* p_last_parameter = macro->parameters;
 
         match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-        skip_blanks( &r, input_list);
+        skip_blanks(&r, input_list);
 
         if (input_list->head == NULL)
         {
@@ -4377,7 +4383,7 @@ struct token_list identifier_list(struct preprocessor_ctx* ctx, struct macro* ma
         while (input_list->head->type == ',')
         {
             match_token_level(&r, input_list, ',', level, ctx);
-            skip_blanks( &r, input_list);
+            skip_blanks(&r, input_list);
 
             if (input_list->head == NULL)
             {
@@ -4417,7 +4423,7 @@ struct token_list identifier_list(struct preprocessor_ctx* ctx, struct macro* ma
             p_last_parameter = p_last_parameter->next;
 
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx);
-            skip_blanks( &r, input_list);
+            skip_blanks(&r, input_list);
 
             if (input_list->head == NULL)
             {
@@ -4532,10 +4538,10 @@ void print_path(const char* path, bool fullpath)
 }
 
 struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx,
-                                                 struct macro_expanded* _Nullable p_list,
+    struct macro_expanded* _Opt p_list,
                                                  struct token_list* oldlist,
                                                  int level,
-                                                 const struct token* _Nullable origin);
+                                                 const struct token* _Opt origin);
 
 /* the text of an #error/#warning as written: comments dropped, blanks collapsed to one space */
 static void directive_message(const struct token_list* list, struct osstream* ss)
@@ -4565,14 +4571,14 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
         # "include" pp-tokens new-line
         # "embed" pp-tokens new-line
         # "define" identifier replacement-list new-line
-        # "define" identifier ( identifier-list _Nullable ) replacement-list new-line
+        # "define" identifier ( identifier-list _Opt ) replacement-list new-line
         # "define" identifier ( ... ) replacement-list new-line
         # "define" identifier ( identifier-list , ... ) replacement-list new-line
         # "undef" identifier new-line
         # "line" pp-tokens new-line
-        # "error" pp-tokens _Nullable new-line
-        # "warning" pp-tokens _Nullable new-line
-        # "pragma" pp-tokens _Nullable new-line
+        # "error" pp-tokens _Opt new-line
+        # "warning" pp-tokens _Opt new-line
+        # "pragma" pp-tokens _Opt new-line
         # new-line
 */
 
@@ -4598,7 +4604,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
 
         //struct token* const ptoken = input_list->head;
         match_token_level(&r, input_list, TK_PREPROCESSOR_LINE, level, ctx);
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head == NULL)
         {
@@ -4614,7 +4620,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
           # include pp-tokens new-line
         */
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //include
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -4822,7 +4828,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
 
             match_token_level(p_list, input_list, TK_IDENTIFIER, level, ctx); //embed
 
-            skip_blanks_level( p_list, input_list, level);
+            skip_blanks_level(p_list, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -5007,7 +5013,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
             # define identifier ( identifier-list , ... ) replacement-list new-line
         */
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //define
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -5053,7 +5059,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                 macro->is_function = true;
 
                 match_token_level(&r, input_list, '(', level, ctx);
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
 
                 if (input_list->head == NULL)
                 {
@@ -5084,13 +5090,13 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
 
                     // _Assert(false);
                     match_token_level(&r, input_list, '...', level, ctx); //nome da macro
-                    skip_blanks_level( &r, input_list, level);
+                    skip_blanks_level(&r, input_list, level);
                     match_token_level(&r, input_list, ')', level, ctx); //nome da macro
                 }
                 else if (input_list->head->type == ')')
                 {
                     match_token_level(&r, input_list, ')', level, ctx);
-                    skip_blanks_level( &r, input_list, level);
+                    skip_blanks_level(&r, input_list, level);
                 }
                 else
                 {
@@ -5099,7 +5105,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                     token_list_append_list(&r, &r3);
                     token_list_destroy(&r3);
 
-                    skip_blanks_level( &r, input_list, level);
+                    skip_blanks_level(&r, input_list, level);
                     if (input_list->head == NULL)
                     {
                         macro_delete(macro);
@@ -5135,7 +5141,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
 
                         match_token_level(&r, input_list, '...', level, ctx);
                     }
-                    skip_blanks_level( &r, input_list, level);
+                    skip_blanks_level(&r, input_list, level);
                     match_token_level(&r, input_list, ')', level, ctx);
                 }
             }
@@ -5143,7 +5149,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
             {
                 macro->is_function = false;
             }
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
             if (input_list->head == NULL)
             {
                 macro_delete(macro);
@@ -5177,9 +5183,9 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                     if (!in_included_file)
                     {
                         if (preprocessor_diagnostic(W_MACRO_REDEFINITION,
-                                                    ctx,
-                                                    macro->p_name_token,
-                                                    "macro '%s' redefined", macro->p_name_token->lexeme))
+                            ctx,
+                            macro->p_name_token,
+                            "macro '%s' redefined", macro->p_name_token->lexeme))
                         {
                             preprocessor_diagnostic(W_LOCATION,
                                                     ctx,
@@ -5204,7 +5210,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
          # undef identifier new-line
         */
             match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //undef
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -5215,7 +5221,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
             /* #undef names the macro: -find-definition / -rename */
             find_definition_macro(ctx, input_list->head, find_macro(ctx, input_list->head->lexeme));
 
-            struct macro* _Owner macro = (struct macro*) hashmap_remove(&ctx->macros, input_list->head->lexeme, NULL);
+            struct macro* _Owner macro = (struct macro*)hashmap_remove(&ctx->macros, input_list->head->lexeme, NULL);
             assert(find_macro(ctx, input_list->head->lexeme) == NULL);
             if (macro)
             {
@@ -5227,7 +5233,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                 match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //undef
                 /*no warnings*/
             }
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
             match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
         }
         else if (strcmp(input_list->head->lexeme, "line") == 0)
@@ -5356,7 +5362,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                 r.tail->type = TK_PRAGMA;
                 r.tail->flags |= TK_FLAG_FINAL;
             }
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
 
             if (input_list->head == NULL)
             {
@@ -5373,7 +5379,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
                 {
                     r.tail->flags |= TK_FLAG_FINAL;
                 }
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
             }
 
             if (input_list->head == NULL)
@@ -5393,7 +5399,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
             else if (strcmp(input_list->head->lexeme, "dir") == 0)
             {
                 match_token_level(&r, input_list, TK_IDENTIFIER, level, ctx); //pragma
-                skip_blanks_level( &r, input_list, level);
+                skip_blanks_level(&r, input_list, level);
 
                 if (input_list->head == NULL)
                 {
@@ -5423,7 +5429,7 @@ struct token_list control_line(struct preprocessor_ctx* ctx, struct token_list* 
         }
         else if (input_list->head->type == TK_NEWLINE)
         {
-            skip_blanks_level( &r, input_list, level);
+            skip_blanks_level(&r, input_list, level);
             match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
         }
         else
@@ -5450,7 +5456,7 @@ static struct token_list non_directive(struct preprocessor_ctx* ctx, struct toke
   pp-tokens new-line
  */
     struct token_list r = pp_tokens_opt(ctx, input_list, level, is_active);
-    skip_blanks_level( &r, input_list, level);
+    skip_blanks_level(&r, input_list, level);
     match_token_level(&r, input_list, TK_NEWLINE, level, ctx);
     return r;
 }
@@ -5483,13 +5489,13 @@ static struct macro_argument_list collect_macro_arguments(struct preprocessor_ct
         int count = 1;
 
         /* skip spaces after macro name */
-        skip_blanks_including_newline( &macro_argument_list.tokens, input_list);
+        skip_blanks_including_newline(&macro_argument_list.tokens, input_list);
 
         /* macro is function-like */
         match_token_level(&macro_argument_list.tokens, input_list, '(', level, ctx);
 
         /* skip spaces after ( */
-        skip_blanks_including_newline( &macro_argument_list.tokens, input_list);
+        skip_blanks_including_newline(&macro_argument_list.tokens, input_list);
 
         if (input_list->head == NULL)
         {
@@ -5644,10 +5650,10 @@ static struct macro_argument_list collect_macro_arguments(struct preprocessor_ct
     return macro_argument_list;
 }
 
-struct token_list expand_macro(struct preprocessor_ctx* ctx, struct macro_expanded* _Nullable p_list, struct macro* macro, struct macro_argument_list* arguments, int level, const struct token* _Nullable origin);
-struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx, struct macro_expanded* _Nullable p_list, struct token_list* oldlist, int level, const struct token* _Nullable origin);
+struct token_list expand_macro(struct preprocessor_ctx* ctx, struct macro_expanded* _Opt p_list, struct macro* macro, struct macro_argument_list* arguments, int level, const struct token* _Opt origin);
+struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx, struct macro_expanded* _Opt p_list, struct token_list* oldlist, int level, const struct token* _Opt origin);
 
-struct token_list macro_copy_replacement_list(struct preprocessor_ctx* ctx, const struct macro* macro, const struct token* _Nullable origin);
+struct token_list macro_copy_replacement_list(struct preprocessor_ctx* ctx, const struct macro* macro, const struct token* _Opt origin);
 
 /*
     #define hash_hash # ## #
@@ -5777,9 +5783,9 @@ check if the argument list that corresponds to a trailing ...
 of the parameter list is present and has a non-empty substitution.
 */
 static bool has_argument_list_empty_substitution(struct preprocessor_ctx* ctx,
-                                                 struct macro_expanded* _Nullable p_list_opt,
+                                                 struct macro_expanded* _Opt p_list_opt,
                                                  struct macro_argument_list* p_macro_argument_list,
-                                                 const struct token* _Nullable origin)
+                                                 const struct token* _Opt origin)
 {
     if (p_macro_argument_list->head == NULL)
         return true;
@@ -5806,22 +5812,12 @@ static bool has_argument_list_empty_substitution(struct preprocessor_ctx* ctx,
     return false;
 }
 
-static struct token_list replace_macro_arguments(struct preprocessor_ctx* ctx, struct macro_expanded* _Nullable p_list_opt, struct token_list* input_list, struct macro_argument_list* arguments, const struct token* _Nullable origin)
+static struct token_list replace_macro_arguments(struct preprocessor_ctx* ctx, struct macro_expanded* _Opt p_list_opt, struct token_list* input_list, struct macro_argument_list* arguments, const struct token* _Opt origin)
 {
     struct token_list r = { 0 };
 
     try
     {
-        /*clear previous usage*/
-        struct macro_argument* p = arguments->head;
-        while (p)
-        {
-            struct macro_argument* next = p->next;
-            p->already_expanded = false;
-            token_list_clear(&p->expanded_list);
-            p = next;
-        }
-
         while (input_list->head)
         {
             assert(!(input_list->head->flags & TK_FLAG_HAS_NEWLINE_BEFORE));
@@ -5838,6 +5834,82 @@ static struct token_list replace_macro_arguments(struct preprocessor_ctx* ctx, s
 
                     const bool discard_va_opt =
                         has_argument_list_empty_substitution(ctx, p_list_opt, arguments, origin);
+
+                    if (r.tail != NULL && r.tail->type == '#')
+                    {
+                        /* #__VA_OPT__(content): content is replaced, ## applied, then it becomes one string literal (C23 6.10.5.2) */
+                        struct token* p_close = input_list->head;
+                        for (; p_close; p_close = p_close->next)
+                        {
+                            if (p_close->type == '(') parenteses_count++;
+                            else if (p_close->type == ')') parenteses_count--;
+
+                            if (parenteses_count == 0)
+                                break;
+                        }
+
+                        if (p_close == NULL)
+                        {
+                            pre_unexpected_end_of_file(r.tail, ctx);
+                            throw;
+                        }
+
+                        struct token_list content = { 0 };
+                        if (p_close != input_list->head)
+                        {
+                            content = token_list_remove_get(input_list, input_list->head, p_close->prev);
+                        }
+                        token_list_pop_front(input_list); //pop )
+
+                        struct token_list replaced = { 0 };
+                        if (!discard_va_opt && content.head != NULL)
+                        {
+                            struct token_list substituted = replace_macro_arguments(ctx, p_list_opt, &content, arguments, origin);
+                            replaced = concatenate(ctx, &substituted);
+                            token_list_destroy(&substituted);
+                        }
+                        token_list_destroy(&content);
+
+                        /* placemarkers are removed before the content is stringified */
+                        struct token* p_token = replaced.head;
+                        while (p_token)
+                        {
+                            struct token* p_next = p_token->next;
+                            if (p_token->type == TK_PLACEMARKER)
+                            {
+                                token_list_remove(&replaced, p_token, p_token);
+                            }
+                            p_token = p_next;
+                        }
+
+                        if (ctx->n_errors > 0)
+                        {
+                            token_list_destroy(&replaced);
+                            throw;
+                        }
+
+                        char* _Owner s = token_list_join_tokens(&replaced, true);
+                        token_list_destroy(&replaced);
+                        if (s == NULL)
+                        {
+                            throw;
+                        }
+
+                        struct token* _Owner p_new_token = calloc(1, sizeof * p_new_token);
+                        if (p_new_token == NULL)
+                        {
+                            free(s);
+                            throw;
+                        }
+
+                        /* the # is replaced by the string literal */
+                        p_new_token->lexeme = s;
+                        p_new_token->type = TK_STRING_LITERAL;
+                        p_new_token->flags = r.tail->flags;
+                        token_list_pop_back(&r);
+                        token_list_add(&r, p_new_token);
+                        continue;
+                    }
 
                     if (discard_va_opt)
                     {
@@ -6034,7 +6106,7 @@ static struct token_list replace_macro_arguments(struct preprocessor_ctx* ctx, s
 
 struct token_list concatenate(struct preprocessor_ctx* ctx, struct token_list* input_list);
 
-static bool macro_already_expanded(struct macro_expanded* _Nullable p_list, const char* name)
+static bool macro_already_expanded(struct macro_expanded* _Opt p_list, const char* name)
 {
     struct macro_expanded* p_item = p_list;
     while (p_item)
@@ -6075,12 +6147,12 @@ static char* _Owner decode_pragma_string(const char* literal)
             p++;
             switch (*p)
             {
-                case '"':
-                case '\\':
+            case '"':
+            case '\\':
                 break;
 
-                default:
-                    len++;
+            default:
+                len++;
             }
         }
 
@@ -6100,12 +6172,12 @@ static char* _Owner decode_pragma_string(const char* literal)
             p++;
             switch (*p)
             {
-                case '"':
-                case '\\':
+            case '"':
+            case '\\':
                 break;
 
-                default:
-                    *out++ = '\\';
+            default:
+                *out++ = '\\';
                 break;
             }
         }
@@ -6142,7 +6214,7 @@ static struct token_list operator_pragma(struct preprocessor_ctx* ctx, struct to
             r.tail->flags |= TK_FLAG_FINAL;
         }
 
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head->type != '(')
         {
@@ -6155,7 +6227,7 @@ static struct token_list operator_pragma(struct preprocessor_ctx* ctx, struct to
 
         token_list_pop_front(input_list); // (
 
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head->type != TK_STRING_LITERAL)
         {
@@ -6199,7 +6271,7 @@ static struct token_list operator_pragma(struct preprocessor_ctx* ctx, struct to
             token_list_destroy(&r0);
         }
 
-        skip_blanks_level( &r, input_list, level);
+        skip_blanks_level(&r, input_list, level);
 
         if (input_list->head->type != ')')
         {
@@ -6230,10 +6302,10 @@ static struct token_list operator_pragma(struct preprocessor_ctx* ctx, struct to
 }
 
 struct token_list replacement_list_reexamination(struct preprocessor_ctx* ctx,
-                                                 struct macro_expanded* _Nullable p_list_opt,
+    struct macro_expanded* _Opt p_list_opt,
                                                  struct token_list* oldlist,
                                                  int level,
-                                                 const struct token* _Nullable origin)
+                                                 const struct token* _Opt origin)
 {
     struct token_list r = { 0 };
     try
@@ -6441,17 +6513,17 @@ void remove_line_continuation(char* s)
 }
 
 struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
-                                             const struct token_list* list,
+    const struct token_list* list,
     bool new_line_is_space)
 {
     //Makes a copy of the tokens by trimming the beginning and end 
     //any space in comments etc. becomes a single space
     struct token_list r = { 0 };
-     
-    try 
+
+    try
     {
         const struct token* current = list->head;
-    
+
         /* remove all leading whitespace */
         if (!new_line_is_space)
         {
@@ -6467,10 +6539,10 @@ struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
                 current = current->next;
             }
         }
-    
+
         /* remove leading space flag if present */
         bool is_first = true;
-    
+
         for (; current;)
         {
             if (!new_line_is_space)
@@ -6479,7 +6551,7 @@ struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
                 {
                     if (current == list->tail)
                         break;
-    
+
                     current = current->next;
                     continue;
                 }
@@ -6490,16 +6562,16 @@ struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
                 {
                     if (current == list->tail)
                         break;
-    
+
                     current = current->next;
                     continue;
                 }
             }
             if (current == NULL) throw;
-            
+
             struct token* token_added = token_list_clone_and_add(&r, current);
             if (token_added == NULL) throw; /* out of memory */
-    
+
             if (!ctx->options.preprocess_def_macro && token_added->type == TK_PREPROCESSOR_LINE)
             {
                 token_added->type = '#';
@@ -6510,7 +6582,7 @@ struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
                     token_added->lexeme = p_new_lexeme;
                 }
             }
-    
+
             if (token_added->flags & TK_FLAG_HAS_NEWLINE_BEFORE)
             {
                 token_added->flags = token_added->flags & ~TK_FLAG_HAS_NEWLINE_BEFORE;
@@ -6523,26 +6595,26 @@ struct token_list copy_replacement_list_core(const struct preprocessor_ctx* ctx,
                 is_first = false;
             }
             remove_line_continuation(token_added->lexeme);
-    
+
             if (current == list->tail)
                 break;
             current = current->next;
-    
+
         }
     }
-    catch 
+    catch
     {
     }
     return r;
 }
 
 struct token_list copy_replacement_list(const struct preprocessor_ctx* ctx,
-                                        const struct token_list* list)
+    const struct token_list* list)
 {
     return copy_replacement_list_core(ctx, list, !ctx->options.preprocess_def_macro);
 }
 
-struct token_list macro_copy_replacement_list(struct preprocessor_ctx* ctx, const struct macro* macro, const struct token* _Nullable origin)
+struct token_list macro_copy_replacement_list(struct preprocessor_ctx* ctx, const struct macro* macro, const struct token* _Opt origin)
 {
     /*dynamic content macros*/
     if (strcmp(macro->name, "__LINE__") == 0)
@@ -6604,11 +6676,11 @@ struct token_list macro_copy_replacement_list(struct preprocessor_ctx* ctx, cons
 void print_literal2(const char* s);
 
 struct token_list expand_macro(struct preprocessor_ctx* ctx,
-                               struct macro_expanded* _Nullable p_list_of_macro_expanded_opt,
+    struct macro_expanded* _Opt p_list_of_macro_expanded_opt,
                                struct macro* macro,
                                struct macro_argument_list* arguments,
                                int level,
-                               const struct token* _Nullable origin)
+                               const struct token* _Opt origin)
 {
     macro->used = true;
 
@@ -6619,10 +6691,19 @@ struct token_list expand_macro(struct preprocessor_ctx* ctx,
 
         if (macro->is_function)
         {
+            /* clear previous usage: each argument is expanded once per invocation, also inside #__VA_OPT__ */
+            struct macro_argument* p_argument = arguments->head;
+            while (p_argument)
+            {
+                p_argument->already_expanded = false;
+                token_list_clear(&p_argument->expanded_list);
+                p_argument = p_argument->next;
+            }
+
             struct token_list copy = macro_copy_replacement_list(ctx, macro, origin);
             struct token_list copy2 = replace_macro_arguments(ctx, p_list_of_macro_expanded_opt, &copy, arguments, origin);
 
-            _Nullable struct macro_expanded macro_expanded = { 0 };
+            struct macro_expanded macro_expanded = { 0 };
             macro_expanded.name = macro->name;
             macro_expanded.p_previous = p_list_of_macro_expanded_opt;
 
@@ -6640,7 +6721,7 @@ struct token_list expand_macro(struct preprocessor_ctx* ctx,
         {
             struct token_list copy = macro_copy_replacement_list(ctx, macro, origin);
 
-            _Nullable struct macro_expanded macro_expanded = { 0 };
+            struct macro_expanded macro_expanded = { 0 };
             macro_expanded.name = macro->name;
             macro_expanded.p_previous = p_list_of_macro_expanded_opt;
 
@@ -6736,8 +6817,8 @@ static struct token_list text_line(struct preprocessor_ctx* ctx, struct token_li
                 macro = find_macro(ctx, input_list->head->lexeme);
                 if (macro &&
                     ((input_list->head->flags & TK_FLAG_MACRO_NOT_INVOKED) ||
-                     (macro->is_function &&
-                      !preprocessor_token_ahead_skiping_blanks_and_new_line(input_list->head, '('))))
+                        (macro->is_function &&
+                            !preprocessor_token_ahead_skiping_blanks_and_new_line(input_list->head, '('))))
                 {
                     macro = NULL;
                 }
@@ -6843,8 +6924,8 @@ static struct token_list text_line(struct preprocessor_ctx* ctx, struct token_li
                         macro = find_macro(ctx, input_list->head->lexeme);
                         if (macro &&
                             ((input_list->head->flags & TK_FLAG_MACRO_NOT_INVOKED) ||
-                             (macro->is_function &&
-                              !preprocessor_token_ahead_skiping_blanks_and_new_line(input_list->head, '('))))
+                                (macro->is_function &&
+                                    !preprocessor_token_ahead_skiping_blanks_and_new_line(input_list->head, '('))))
                         {
                             macro = NULL;
                         }
@@ -7206,7 +7287,7 @@ int preprocessor_load_config(struct preprocessor_ctx* ctx)
         }
         return ENOENT;
     }
-    
+
     struct json_value* _Owner root = json_parse(str, NULL);
     free(str);
 
@@ -7269,7 +7350,7 @@ static void add_builtin_define(struct preprocessor_ctx* ctx, const char* text)
 }
 
 /* C spelling of an integer object_type; with is_unsigned, the unsigned one */
-static const char* _Nonnull object_type_spelling(enum object_type type, bool is_unsigned)
+static const char* _Notnull object_type_spelling(enum object_type type, bool is_unsigned)
 {
     switch (type)
     {
@@ -7306,8 +7387,8 @@ void add_standard_macros(struct preprocessor_ctx* ctx, const struct platform* ta
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     };
 
-    
-    
+
+
 
     struct tokenizer_ctx tctx = { 0 };
     add_builtin_define(ctx, "#define __CAKE__  1\n");
@@ -7453,230 +7534,230 @@ void add_standard_macros(struct preprocessor_ctx* ctx, const struct platform* ta
     ctx->options.diagnostic_stack.stack[ctx->options.diagnostic_stack.top_index] = w;
 }
 
-const char* _Nonnull get_token_name(enum token_type tk)
+const char* _Notnull get_token_name(enum token_type tk)
 {
     switch (tk)
     {
-        case TK_NONE: return "TK_NONE";
-        case TK_NEWLINE: return "TK_NEWLINE";
-        case TK_WHITE_SPACE: return "TK_WHITE_SPACE";
-        case TK_EXCLAMATION_MARK: return "TK_EXCLAMATION_MARK";
-        case TK_QUOTATION_MARK: return "TK_QUOTATION_MARK";
-        case TK_NUMBER_SIGN: return "TK_NUMBER_SIGN";
-        case TK_DOLLAR_SIGN: return "TK_DOLLAR_SIGN";
-        case TK_PERCENT_SIGN: return "TK_PERCENT_SIGN";
-        case TK_AMPERSAND: return "TK_AMPERSAND";
-        case TK_APOSTROPHE: return "TK_APOSTROPHE";
-        case TK_LEFT_PARENTHESIS: return "TK_LEFT_PARENTHESIS";
-        case TK_RIGHT_PARENTHESIS: return "TK_RIGHT_PARENTHESIS";
-        case TK_ASTERISK: return "TK_ASTERISK";
-        case TK_PLUS_SIGN: return "TK_PLUS_SIGN";
-        case TK_COMMA: return "TK_COMMA";
-        case TK_HYPHEN_MINUS: return "TK_HYPHEN_MINUS";
-        case TK_FULL_STOP: return "TK_FULL_STOP";
-        case TK_SOLIDUS: return "TK_SOLIDUS";
-        case TK_COLON: return "TK_COLON";
-        case TK_SEMICOLON: return "TK_SEMICOLON";
-        case TK_LESS_THAN_SIGN: return "TK_LESS_THAN_SIGN";
-        case TK_EQUALS_SIGN: return "TK_EQUALS_SIGN";
-        case TK_GREATER_THAN_SIGN: return "TK_GREATER_THAN_SIGN";
-        case TK_LESS_EQUAL: return "TK_LESS_EQUAL";
-        case TK_GREATER_EQUAL: return "TK_GREATER_EQUAL";
-        case TK_EQUAL_EQUAL: return "TK_EQUAL_EQUAL";
-        case TK_NOT_EQUAL: return "TK_NOT_EQUAL";
-        case TK_QUESTION_MARK: return "TK_QUESTION_MARK";
-        case TK_COMMERCIAL_AT: return "TK_COMMERCIAL_AT";
-        case TK_LEFT_SQUARE_BRACKET: return "TK_LEFT_SQUARE_BRACKET";
-        case TK_REVERSE_SOLIDUS: return "TK_REVERSE_SOLIDUS";
-        case TK_RIGHT_SQUARE_BRACKET: return "TK_RIGHT_SQUARE_BRACKET";
-        case TK_CIRCUMFLEX_ACCENT: return "TK_CIRCUMFLEX_ACCENT";
-        case TK_FLOW_LINE: return "TK_FLOW_LINE";
-        case TK_GRAVE_ACCENT: return "TK_GRAVE_ACCENT";
-        case TK_LEFT_CURLY_BRACKET: return "TK_LEFT_CURLY_BRACKET";
-        case TK_VERTICAL_LINE: return "TK_VERTICAL_LINE";
-        case TK_RIGHT_CURLY_BRACKET: return "TK_RIGHT_CURLY_BRACKET";
-        case TK_TILDE: return "TK_TILDE";
-        case TK_PREPROCESSOR_LINE: return "TK_PREPROCESSOR_LINE";
-        case TK_PRAGMA: return "TK_PRAGMA";
-        case TK_STRING_LITERAL: return "TK_STRING_LITERAL";
-        case TK_CHAR_CONSTANT: return "TK_CHAR_CONSTANT";
-        case TK_LINE_COMMENT: return "TK_LINE_COMMENT";
-        case TK_COMMENT: return "TK_COMMENT";
-        case TK_PPNUMBER: return "TK_PPNUMBER";
+    case TK_NONE: return "TK_NONE";
+    case TK_NEWLINE: return "TK_NEWLINE";
+    case TK_WHITE_SPACE: return "TK_WHITE_SPACE";
+    case TK_EXCLAMATION_MARK: return "TK_EXCLAMATION_MARK";
+    case TK_QUOTATION_MARK: return "TK_QUOTATION_MARK";
+    case TK_NUMBER_SIGN: return "TK_NUMBER_SIGN";
+    case TK_DOLLAR_SIGN: return "TK_DOLLAR_SIGN";
+    case TK_PERCENT_SIGN: return "TK_PERCENT_SIGN";
+    case TK_AMPERSAND: return "TK_AMPERSAND";
+    case TK_APOSTROPHE: return "TK_APOSTROPHE";
+    case TK_LEFT_PARENTHESIS: return "TK_LEFT_PARENTHESIS";
+    case TK_RIGHT_PARENTHESIS: return "TK_RIGHT_PARENTHESIS";
+    case TK_ASTERISK: return "TK_ASTERISK";
+    case TK_PLUS_SIGN: return "TK_PLUS_SIGN";
+    case TK_COMMA: return "TK_COMMA";
+    case TK_HYPHEN_MINUS: return "TK_HYPHEN_MINUS";
+    case TK_FULL_STOP: return "TK_FULL_STOP";
+    case TK_SOLIDUS: return "TK_SOLIDUS";
+    case TK_COLON: return "TK_COLON";
+    case TK_SEMICOLON: return "TK_SEMICOLON";
+    case TK_LESS_THAN_SIGN: return "TK_LESS_THAN_SIGN";
+    case TK_EQUALS_SIGN: return "TK_EQUALS_SIGN";
+    case TK_GREATER_THAN_SIGN: return "TK_GREATER_THAN_SIGN";
+    case TK_LESS_EQUAL: return "TK_LESS_EQUAL";
+    case TK_GREATER_EQUAL: return "TK_GREATER_EQUAL";
+    case TK_EQUAL_EQUAL: return "TK_EQUAL_EQUAL";
+    case TK_NOT_EQUAL: return "TK_NOT_EQUAL";
+    case TK_QUESTION_MARK: return "TK_QUESTION_MARK";
+    case TK_COMMERCIAL_AT: return "TK_COMMERCIAL_AT";
+    case TK_LEFT_SQUARE_BRACKET: return "TK_LEFT_SQUARE_BRACKET";
+    case TK_REVERSE_SOLIDUS: return "TK_REVERSE_SOLIDUS";
+    case TK_RIGHT_SQUARE_BRACKET: return "TK_RIGHT_SQUARE_BRACKET";
+    case TK_CIRCUMFLEX_ACCENT: return "TK_CIRCUMFLEX_ACCENT";
+    case TK_FLOW_LINE: return "TK_FLOW_LINE";
+    case TK_GRAVE_ACCENT: return "TK_GRAVE_ACCENT";
+    case TK_LEFT_CURLY_BRACKET: return "TK_LEFT_CURLY_BRACKET";
+    case TK_VERTICAL_LINE: return "TK_VERTICAL_LINE";
+    case TK_RIGHT_CURLY_BRACKET: return "TK_RIGHT_CURLY_BRACKET";
+    case TK_TILDE: return "TK_TILDE";
+    case TK_PREPROCESSOR_LINE: return "TK_PREPROCESSOR_LINE";
+    case TK_PRAGMA: return "TK_PRAGMA";
+    case TK_STRING_LITERAL: return "TK_STRING_LITERAL";
+    case TK_CHAR_CONSTANT: return "TK_CHAR_CONSTANT";
+    case TK_LINE_COMMENT: return "TK_LINE_COMMENT";
+    case TK_COMMENT: return "TK_COMMENT";
+    case TK_PPNUMBER: return "TK_PPNUMBER";
 
-        case TK_KEYWORD_GCC__ATTRIBUTE:return "TK_KEYWORD_GCC__ATTRIBUTE";
-        case TK_KEYWORD_GCC__BUILTIN_VA_LIST:return "TK_KEYWORD_GCC__BUILTIN_VA_LIST";
-        case TK_KEYWORD_MSVC__PTR32:return "TK_KEYWORD_MSVC__PTR32";
-        case TK_KEYWORD_MSVC__PTR64:return "TK_KEYWORD_MSVC__PTR64";
+    case TK_KEYWORD_GCC__ATTRIBUTE:return "TK_KEYWORD_GCC__ATTRIBUTE";
+    case TK_KEYWORD_GCC__BUILTIN_VA_LIST:return "TK_KEYWORD_GCC__BUILTIN_VA_LIST";
+    case TK_KEYWORD_MSVC__PTR32:return "TK_KEYWORD_MSVC__PTR32";
+    case TK_KEYWORD_MSVC__PTR64:return "TK_KEYWORD_MSVC__PTR64";
 
-        case ANY_OTHER_PP_TOKEN: return "ANY_OTHER_PP_TOKEN"; //@ por ex
+    case ANY_OTHER_PP_TOKEN: return "ANY_OTHER_PP_TOKEN"; //@ por ex
 
-            /*PPNUMBER sao convertidos para constantes antes do parse*/
-        case TK_COMPILER_DECIMAL_CONSTANT: return "TK_COMPILER_DECIMAL_CONSTANT";
-        case TK_COMPILER_OCTAL_CONSTANT: return "TK_COMPILER_OCTAL_CONSTANT";
-        case TK_COMPILER_HEXADECIMAL_CONSTANT: return "TK_COMPILER_HEXADECIMAL_CONSTANT";
-        case TK_COMPILER_BINARY_CONSTANT: return "TK_COMPILER_BINARY_CONSTANT";
-        case TK_COMPILER_DECIMAL_FLOATING_CONSTANT: return "TK_COMPILER_DECIMAL_FLOATING_CONSTANT";
-        case TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT: return "TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT";
+        /*PPNUMBER sao convertidos para constantes antes do parse*/
+    case TK_COMPILER_DECIMAL_CONSTANT: return "TK_COMPILER_DECIMAL_CONSTANT";
+    case TK_COMPILER_OCTAL_CONSTANT: return "TK_COMPILER_OCTAL_CONSTANT";
+    case TK_COMPILER_HEXADECIMAL_CONSTANT: return "TK_COMPILER_HEXADECIMAL_CONSTANT";
+    case TK_COMPILER_BINARY_CONSTANT: return "TK_COMPILER_BINARY_CONSTANT";
+    case TK_COMPILER_DECIMAL_FLOATING_CONSTANT: return "TK_COMPILER_DECIMAL_FLOATING_CONSTANT";
+    case TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT: return "TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT";
 
-        case TK_PLACEMARKER: return "TK_PLACEMARKER";
+    case TK_PLACEMARKER: return "TK_PLACEMARKER";
 
-        case TK_BLANKS: return "TK_BLANKS";
-        case TK_PLUSPLUS: return "TK_PLUSPLUS";
-        case TK_MINUSMINUS: return "TK_MINUSMINUS";
-        case TK_ARROW: return "TK_ARROW";
-        case TK_SHIFTLEFT: return "TK_SHIFTLEFT";
-        case TK_SHIFTRIGHT: return "TK_SHIFTRIGHT";
-        case TK_LOGICAL_OPERATOR_OR: return "TK_LOGICAL_OPERATOR_OR";
-        case TK_LOGICAL_OPERATOR_AND: return "TK_LOGICAL_OPERATOR_AND";
+    case TK_BLANKS: return "TK_BLANKS";
+    case TK_PLUSPLUS: return "TK_PLUSPLUS";
+    case TK_MINUSMINUS: return "TK_MINUSMINUS";
+    case TK_ARROW: return "TK_ARROW";
+    case TK_SHIFTLEFT: return "TK_SHIFTLEFT";
+    case TK_SHIFTRIGHT: return "TK_SHIFTRIGHT";
+    case TK_LOGICAL_OPERATOR_OR: return "TK_LOGICAL_OPERATOR_OR";
+    case TK_LOGICAL_OPERATOR_AND: return "TK_LOGICAL_OPERATOR_AND";
 
-        case TK_MACRO_CONCATENATE_OPERATOR: return "TK_MACRO_CONCATENATE_OPERATOR";
+    case TK_MACRO_CONCATENATE_OPERATOR: return "TK_MACRO_CONCATENATE_OPERATOR";
 
-        case TK_IDENTIFIER: return "TK_IDENTIFIER";
-        case TK_IDENTIFIER_RECURSIVE_MACRO: return "TK_IDENTIFIER_RECURSIVE_MACRO"; /*usado para evitar recursao expansao macro*/
+    case TK_IDENTIFIER: return "TK_IDENTIFIER";
+    case TK_IDENTIFIER_RECURSIVE_MACRO: return "TK_IDENTIFIER_RECURSIVE_MACRO"; /*usado para evitar recursao expansao macro*/
 
-        case TK_BEGIN_OF_FILE: return "TK_BEGIN_OF_FILE";
+    case TK_BEGIN_OF_FILE: return "TK_BEGIN_OF_FILE";
 
-            //C23 keywords
-        case TK_KEYWORD_AUTO: return "TK_KEYWORD_AUTO";
-        case TK_KEYWORD_BREAK: return "TK_KEYWORD_BREAK";
-        case TK_KEYWORD_CASE: return "TK_KEYWORD_CASE";
-        case TK_KEYWORD_CONSTEXPR: return "TK_KEYWORD_CONSTEXPR";
-        case TK_KEYWORD_CHAR: return "TK_KEYWORD_CHAR";
-        case TK_KEYWORD_CONST: return "TK_KEYWORD_CONST";
-        case TK_KEYWORD_CONTINUE: return "TK_KEYWORD_CONTINUE";
-        case TK_KEYWORD_CAKE_CATCH: return "TK_KEYWORD_CAKE_CATCH"; /*extension*/
-        case TK_KEYWORD_DEFAULT: return "TK_KEYWORD_DEFAULT";
-        case TK_KEYWORD_DO: return "TK_KEYWORD_DO";
-        case TK_KEYWORD_DEFER: return "TK_KEYWORD_DEFER"; /*extension*/
-        case TK_KEYWORD_DOUBLE: return "TK_KEYWORD_DOUBLE";
-        case TK_KEYWORD_ELSE: return "TK_KEYWORD_ELSE";
-        case TK_KEYWORD_ENUM: return "TK_KEYWORD_ENUM";
-        case TK_KEYWORD_EXTERN: return "TK_KEYWORD_EXTERN";
-        case TK_KEYWORD_FLOAT: return "TK_KEYWORD_FLOAT";
-        case TK_KEYWORD_FOR: return "TK_KEYWORD_FOR";
-        case TK_KEYWORD_GOTO: return "TK_KEYWORD_GOTO";
-        case TK_KEYWORD_IF: return "TK_KEYWORD_IF";
-        case TK_KEYWORD_INLINE: return "TK_KEYWORD_INLINE";
-        case TK_KEYWORD_INT: return "TK_KEYWORD_INT";
-        case TK_KEYWORD_LONG: return "TK_KEYWORD_LONG";
-        case TK_KEYWORD_MSVC__INT8: return "TK_KEYWORD_MSVC__INT8";
-        case TK_KEYWORD_MSVC__INT16: return "TK_KEYWORD_MSVC__INT16";
-        case TK_KEYWORD_MSVC__INT32: return "TK_KEYWORD_MSVC__INT32";
-        case TK_KEYWORD_MSVC__INT64: return "TK_KEYWORD_MSVC__INT64";
-        case TK_KEYWORD_GCC__INT128: return "TK_KEYWORD_GCC__INT128";
+        //C23 keywords
+    case TK_KEYWORD_AUTO: return "TK_KEYWORD_AUTO";
+    case TK_KEYWORD_BREAK: return "TK_KEYWORD_BREAK";
+    case TK_KEYWORD_CASE: return "TK_KEYWORD_CASE";
+    case TK_KEYWORD_CONSTEXPR: return "TK_KEYWORD_CONSTEXPR";
+    case TK_KEYWORD_CHAR: return "TK_KEYWORD_CHAR";
+    case TK_KEYWORD_CONST: return "TK_KEYWORD_CONST";
+    case TK_KEYWORD_CONTINUE: return "TK_KEYWORD_CONTINUE";
+    case TK_KEYWORD_CAKE_CATCH: return "TK_KEYWORD_CAKE_CATCH"; /*extension*/
+    case TK_KEYWORD_DEFAULT: return "TK_KEYWORD_DEFAULT";
+    case TK_KEYWORD_DO: return "TK_KEYWORD_DO";
+    case TK_KEYWORD_DEFER: return "TK_KEYWORD_DEFER"; /*extension*/
+    case TK_KEYWORD_DOUBLE: return "TK_KEYWORD_DOUBLE";
+    case TK_KEYWORD_ELSE: return "TK_KEYWORD_ELSE";
+    case TK_KEYWORD_ENUM: return "TK_KEYWORD_ENUM";
+    case TK_KEYWORD_EXTERN: return "TK_KEYWORD_EXTERN";
+    case TK_KEYWORD_FLOAT: return "TK_KEYWORD_FLOAT";
+    case TK_KEYWORD_FOR: return "TK_KEYWORD_FOR";
+    case TK_KEYWORD_GOTO: return "TK_KEYWORD_GOTO";
+    case TK_KEYWORD_IF: return "TK_KEYWORD_IF";
+    case TK_KEYWORD_INLINE: return "TK_KEYWORD_INLINE";
+    case TK_KEYWORD_INT: return "TK_KEYWORD_INT";
+    case TK_KEYWORD_LONG: return "TK_KEYWORD_LONG";
+    case TK_KEYWORD_MSVC__INT8: return "TK_KEYWORD_MSVC__INT8";
+    case TK_KEYWORD_MSVC__INT16: return "TK_KEYWORD_MSVC__INT16";
+    case TK_KEYWORD_MSVC__INT32: return "TK_KEYWORD_MSVC__INT32";
+    case TK_KEYWORD_MSVC__INT64: return "TK_KEYWORD_MSVC__INT64";
+    case TK_KEYWORD_GCC__INT128: return "TK_KEYWORD_GCC__INT128";
 
-        case TK_KEYWORD_REGISTER: return "TK_KEYWORD_REGISTER";
-        case TK_KEYWORD_RESTRICT: return "TK_KEYWORD_RESTRICT";
-        case TK_KEYWORD_RETURN: return "TK_KEYWORD_RETURN";
-        case TK_KEYWORD_SHORT: return "TK_KEYWORD_SHORT";
-        case TK_KEYWORD_SIGNED: return "TK_KEYWORD_SIGNED";
-        case TK_KEYWORD_SIZEOF: return "TK_KEYWORD_SIZEOF";
+    case TK_KEYWORD_REGISTER: return "TK_KEYWORD_REGISTER";
+    case TK_KEYWORD_RESTRICT: return "TK_KEYWORD_RESTRICT";
+    case TK_KEYWORD_RETURN: return "TK_KEYWORD_RETURN";
+    case TK_KEYWORD_SHORT: return "TK_KEYWORD_SHORT";
+    case TK_KEYWORD_SIGNED: return "TK_KEYWORD_SIGNED";
+    case TK_KEYWORD_SIZEOF: return "TK_KEYWORD_SIZEOF";
 
-        case TK_KEYWORD_STATIC: return "TK_KEYWORD_STATIC";
-        case TK_KEYWORD_STRUCT: return "TK_KEYWORD_STRUCT";
-        case TK_KEYWORD_SWITCH: return "TK_KEYWORD_SWITCH";
-        case TK_KEYWORD_TYPEDEF: return "TK_KEYWORD_TYPEDEF";
-        case TK_KEYWORD_CAKE_TRY: return "TK_KEYWORD_CAKE_TRY"; /*extension*/
-        case TK_KEYWORD_CAKE_THROW: return "TK_KEYWORD_CAKE_THROW"; /*extension*/
-        case TK_KEYWORD_UNION: return "TK_KEYWORD_UNION";
-        case TK_KEYWORD_UNSIGNED: return "TK_KEYWORD_UNSIGNED";
-        case TK_KEYWORD_VOID: return "TK_KEYWORD_VOID";
-        case TK_KEYWORD_VOLATILE: return "TK_KEYWORD_VOLATILE";
-        case TK_KEYWORD_WHILE: return "TK_KEYWORD_WHILE";
+    case TK_KEYWORD_STATIC: return "TK_KEYWORD_STATIC";
+    case TK_KEYWORD_STRUCT: return "TK_KEYWORD_STRUCT";
+    case TK_KEYWORD_SWITCH: return "TK_KEYWORD_SWITCH";
+    case TK_KEYWORD_TYPEDEF: return "TK_KEYWORD_TYPEDEF";
+    case TK_KEYWORD_CAKE_TRY: return "TK_KEYWORD_CAKE_TRY"; /*extension*/
+    case TK_KEYWORD_CAKE_THROW: return "TK_KEYWORD_CAKE_THROW"; /*extension*/
+    case TK_KEYWORD_UNION: return "TK_KEYWORD_UNION";
+    case TK_KEYWORD_UNSIGNED: return "TK_KEYWORD_UNSIGNED";
+    case TK_KEYWORD_VOID: return "TK_KEYWORD_VOID";
+    case TK_KEYWORD_VOLATILE: return "TK_KEYWORD_VOLATILE";
+    case TK_KEYWORD_WHILE: return "TK_KEYWORD_WHILE";
 
-        case TK_KEYWORD__ALIGNAS: return "TK_KEYWORD__ALIGNAS";
-        case TK_KEYWORD__ALIGNOF: return "TK_KEYWORD__ALIGNOF";
-        case TK_KEYWORD__ATOMIC: return "TK_KEYWORD__ATOMIC";
+    case TK_KEYWORD__ALIGNAS: return "TK_KEYWORD__ALIGNAS";
+    case TK_KEYWORD__ALIGNOF: return "TK_KEYWORD__ALIGNOF";
+    case TK_KEYWORD__ATOMIC: return "TK_KEYWORD__ATOMIC";
 
-            //#ifdef _WIN32
-        case TK_KEYWORD_MSVC__FASTCALL: return "TK_KEYWORD_MSVC__FASTCALL";
-        case TK_KEYWORD_MSVC__STDCALL:return "TK_KEYWORD_MSVC__STDCALL";
-        case TK_KEYWORD_MSVC__CDECL:return "TK_KEYWORD_MSVC__CDECL";
-        case TK_KEYWORD_MSVC__DECLSPEC:return "TK_KEYWORD_MSVC__DECLSPEC";
-            //#endif
-        case TK_KEYWORD__ASM: return "TK_KEYWORD__ASM";
-            //end microsoft
-        case TK_KEYWORD__BOOL: return "TK_KEYWORD__BOOL";
-        case TK_KEYWORD__COMPLEX: return "TK_KEYWORD__COMPLEX";
-        case TK_KEYWORD__DECIMAL128: return "TK_KEYWORD__DECIMAL128";
-        case TK_KEYWORD__DECIMAL32: return "TK_KEYWORD__DECIMAL32";
-        case TK_KEYWORD__DECIMAL64: return "TK_KEYWORD__DECIMAL64";
-        case TK_KEYWORD__GENERIC: return "TK_KEYWORD__GENERIC";
-        case TK_KEYWORD__IMAGINARY: return "TK_KEYWORD__IMAGINARY";
-        case TK_KEYWORD__NORETURN: return "TK_KEYWORD__NORETURN";
-        case TK_KEYWORD__STATIC_ASSERT: return "TK_KEYWORD__STATIC_ASSERT";
-        case TK_KEYWORD__COMPILE_ASSERT: return "TK_KEYWORD__COMPILE_ASSERT";
-        case TK_KEYWORD_RUNTIME_ASSERT: return "TK_KEYWORD_RUNTIME_ASSERT";
+        //#ifdef _WIN32
+    case TK_KEYWORD_MSVC__FASTCALL: return "TK_KEYWORD_MSVC__FASTCALL";
+    case TK_KEYWORD_MSVC__STDCALL:return "TK_KEYWORD_MSVC__STDCALL";
+    case TK_KEYWORD_MSVC__CDECL:return "TK_KEYWORD_MSVC__CDECL";
+    case TK_KEYWORD_MSVC__DECLSPEC:return "TK_KEYWORD_MSVC__DECLSPEC";
+        //#endif
+    case TK_KEYWORD__ASM: return "TK_KEYWORD__ASM";
+        //end microsoft
+    case TK_KEYWORD__BOOL: return "TK_KEYWORD__BOOL";
+    case TK_KEYWORD__COMPLEX: return "TK_KEYWORD__COMPLEX";
+    case TK_KEYWORD__DECIMAL128: return "TK_KEYWORD__DECIMAL128";
+    case TK_KEYWORD__DECIMAL32: return "TK_KEYWORD__DECIMAL32";
+    case TK_KEYWORD__DECIMAL64: return "TK_KEYWORD__DECIMAL64";
+    case TK_KEYWORD__GENERIC: return "TK_KEYWORD__GENERIC";
+    case TK_KEYWORD__IMAGINARY: return "TK_KEYWORD__IMAGINARY";
+    case TK_KEYWORD__NORETURN: return "TK_KEYWORD__NORETURN";
+    case TK_KEYWORD__STATIC_ASSERT: return "TK_KEYWORD__STATIC_ASSERT";
+    case TK_KEYWORD__COMPILE_ASSERT: return "TK_KEYWORD__COMPILE_ASSERT";
+    case TK_KEYWORD_RUNTIME_ASSERT: return "TK_KEYWORD_RUNTIME_ASSERT";
 
-        case TK_KEYWORD__THREAD_LOCAL: return "TK_KEYWORD__THREAD_LOCAL";
+    case TK_KEYWORD__THREAD_LOCAL: return "TK_KEYWORD__THREAD_LOCAL";
 
-        case TK_KEYWORD_TYPEOF: return "TK_KEYWORD_TYPEOF"; /*C23*/
+    case TK_KEYWORD_TYPEOF: return "TK_KEYWORD_TYPEOF"; /*C23*/
 
-        case TK_KEYWORD_TRUE: return "TK_KEYWORD_TRUE"; /*C23*/
-        case TK_KEYWORD_FALSE: return "TK_KEYWORD_FALSE"; /*C23*/
-        case TK_KEYWORD_NULLPTR: return "TK_KEYWORD_NULLPTR"; /*C23*/
-        case TK_KEYWORD_TYPEOF_UNQUAL: return "TK_KEYWORD_TYPEOF_UNQUAL"; /*C23*/
-        case TK_KEYWORD__BITINT: return "TK_KEYWORD__BITINT"; /*C23*/
+    case TK_KEYWORD_TRUE: return "TK_KEYWORD_TRUE"; /*C23*/
+    case TK_KEYWORD_FALSE: return "TK_KEYWORD_FALSE"; /*C23*/
+    case TK_KEYWORD_NULLPTR: return "TK_KEYWORD_NULLPTR"; /*C23*/
+    case TK_KEYWORD_TYPEOF_UNQUAL: return "TK_KEYWORD_TYPEOF_UNQUAL"; /*C23*/
+    case TK_KEYWORD__BITINT: return "TK_KEYWORD__BITINT"; /*C23*/
 
-            /*cake extension*/
-        case TK_KEYWORD_CAKE_OWNER: return "TK_KEYWORD_CAKE_OWNER";
-        case TK_KEYWORD_CAKE_OUT: return "TK_KEYWORD__OUT";
-        case TK_KEYWORD_CAKE_DTOR: return "TK_KEYWORD__OBJ_OWNER";
-        case TK_KEYWORD_CAKE_VIEW: return "TK_KEYWORD_CAKE_VIEW";
-        case TK_KEYWORD_CAKE_NULLABLE: return "TK_KEYWORD_CAKE_NULLABLE";
-        case TK_KEYWORD_CAKE_NONNULL: return "TK_KEYWORD_CAKE_NONNULL";
-        case TK_KEYWORD_CAKE_UNINITIALIZED: return "TK_KEYWORD_CAKE_UNINITIALIZED";
-        case TK_KEYWORD_CAKE_CLEAR: return "TK_KEYWORD_CAKE_CLEAR";
+        /*cake extension*/
+    case TK_KEYWORD_CAKE_OWNER: return "TK_KEYWORD_CAKE_OWNER";
+    case TK_KEYWORD_CAKE_OUT: return "TK_KEYWORD__OUT";
+    case TK_KEYWORD_CAKE_DTOR: return "TK_KEYWORD__OBJ_OWNER";
+    case TK_KEYWORD_CAKE_VIEW: return "TK_KEYWORD_CAKE_VIEW";
+    case TK_KEYWORD_CAKE_OPT: return "TK_KEYWORD_CAKE_OPT";
+    case TK_KEYWORD_CAKE_NONNULL: return "TK_KEYWORD_CAKE_NONNULL";
+    case TK_KEYWORD_CAKE_UNINITIALIZED: return "TK_KEYWORD_CAKE_UNINITIALIZED";
+    case TK_KEYWORD_CAKE_CLEAR: return "TK_KEYWORD_CAKE_CLEAR";
 
-            /*extension compile time functions*/
-        case TK_KEYWORD_CAKE_STATIC_DEBUG: return "TK_KEYWORD_CAKE_STATIC_DEBUG"; /*extension*/
-        case TK_KEYWORD_CAKE_STATIC_DEBUG_EX: return "TK_KEYWORD_CAKE_STATIC_DEBUG_EX"; /*extension*/
-        case TK_KEYWORD_STATIC_STATE: return "TK_KEYWORD_STATIC_STATE"; /*extension*/
+        /*extension compile time functions*/
+    case TK_KEYWORD_CAKE_STATIC_DEBUG: return "TK_KEYWORD_CAKE_STATIC_DEBUG"; /*extension*/
+    case TK_KEYWORD_CAKE_STATIC_DEBUG_EX: return "TK_KEYWORD_CAKE_STATIC_DEBUG_EX"; /*extension*/
+    case TK_KEYWORD_STATIC_STATE: return "TK_KEYWORD_STATIC_STATE"; /*extension*/
 
 
-            /*https://en.cppreference.com/w/cpp/header/type_traits*/
+        /*https://en.cppreference.com/w/cpp/header/type_traits*/
 
-        case TK_KEYWORD_IS_POINTER: return "TK_KEYWORD_IS_POINTER";
-        case TK_KEYWORD_IS_LVALUE: return "TK_KEYWORD_IS_LVALUE";
-        case TK_KEYWORD_IS_CONST: return "TK_KEYWORD_IS_CONST";
-        case TK_KEYWORD_IS_OWNER: return "TK_KEYWORD_IS_OWNER";
-        case TK_KEYWORD_IS_ARRAY: return "TK_KEYWORD_IS_ARRAY";
-        case TK_KEYWORD_IS_FUNCTION: return "TK_KEYWORD_IS_FUNCTION";
-        case TK_KEYWORD_IS_SCALAR: return "TK_KEYWORD_IS_SCALAR";
-        case TK_KEYWORD_IS_ARITHMETIC: return "TK_KEYWORD_IS_ARITHMETIC";
-        case TK_KEYWORD_IS_FLOATING_POINT: return "TK_KEYWORD_IS_FLOATING_POINT";
-        case TK_KEYWORD_IS_INTEGRAL: return "TK_KEYWORD_IS_INTEGRAL";
-        case TK_PRAGMA_END: return "TK_PRAGMA_END";
-        case TK_KEYWORD__COUNTOF: return "TK_KEYWORD__COUNTOF";
-        case TK_PLUS_ASSIGN: return "TK_PLUS_ASSIGN";
-        case TK_MINUS_ASSIGN: return "TK_MINUS_ASSIGN";
-        case TK_MULTI_ASSIGN: return "TK_MULTI_ASSIGN";
-        case TK_DIV_ASSIGN: return "TK_DIV_ASSIGN";
-        case TK_MOD_ASSIGN: return "TK_MOD_ASSIGN";
-        case TK_SHIFT_LEFT_ASSIGN: return "TK_SHIFT_LEFT_ASSIGN";
-        case TK_SHIFT_RIGHT_ASSIGN: return "TK_SHIFT_RIGHT_ASSIGN";
-        case TK_AND_ASSIGN: return "TK_AND_ASSIGN";
-        case TK_OR_ASSIGN: return "TK_OR_ASSIGN";
-        case TK_NOT_ASSIGN: return "TK_NOT_ASSIGN";
+    case TK_KEYWORD_IS_POINTER: return "TK_KEYWORD_IS_POINTER";
+    case TK_KEYWORD_IS_LVALUE: return "TK_KEYWORD_IS_LVALUE";
+    case TK_KEYWORD_IS_CONST: return "TK_KEYWORD_IS_CONST";
+    case TK_KEYWORD_IS_OWNER: return "TK_KEYWORD_IS_OWNER";
+    case TK_KEYWORD_IS_ARRAY: return "TK_KEYWORD_IS_ARRAY";
+    case TK_KEYWORD_IS_FUNCTION: return "TK_KEYWORD_IS_FUNCTION";
+    case TK_KEYWORD_IS_SCALAR: return "TK_KEYWORD_IS_SCALAR";
+    case TK_KEYWORD_IS_ARITHMETIC: return "TK_KEYWORD_IS_ARITHMETIC";
+    case TK_KEYWORD_IS_FLOATING_POINT: return "TK_KEYWORD_IS_FLOATING_POINT";
+    case TK_KEYWORD_IS_INTEGRAL: return "TK_KEYWORD_IS_INTEGRAL";
+    case TK_PRAGMA_END: return "TK_PRAGMA_END";
+    case TK_KEYWORD__COUNTOF: return "TK_KEYWORD__COUNTOF";
+    case TK_PLUS_ASSIGN: return "TK_PLUS_ASSIGN";
+    case TK_MINUS_ASSIGN: return "TK_MINUS_ASSIGN";
+    case TK_MULTI_ASSIGN: return "TK_MULTI_ASSIGN";
+    case TK_DIV_ASSIGN: return "TK_DIV_ASSIGN";
+    case TK_MOD_ASSIGN: return "TK_MOD_ASSIGN";
+    case TK_SHIFT_LEFT_ASSIGN: return "TK_SHIFT_LEFT_ASSIGN";
+    case TK_SHIFT_RIGHT_ASSIGN: return "TK_SHIFT_RIGHT_ASSIGN";
+    case TK_AND_ASSIGN: return "TK_AND_ASSIGN";
+    case TK_OR_ASSIGN: return "TK_OR_ASSIGN";
+    case TK_NOT_ASSIGN: return "TK_NOT_ASSIGN";
 
-        case TK_KEYWORD_GCC__BUILTIN_VA_END: return "TK_KEYWORD_GCC__BUILTIN_VA_END";
-        case TK_KEYWORD_GCC__BUILTIN_VA_ARG: return "TK_KEYWORD_GCC__BUILTIN_VA_ARG";
-        case TK_KEYWORD_GCC__BUILTIN_C23_VA_START: return "TK_KEYWORD_GCC__BUILTIN_C23_VA_START";
-        case TK_KEYWORD_GCC__BUILTIN_VA_COPY: return "TK_KEYWORD_GCC__BUILTIN_VA_COPY";
-        case TK_KEYWORD_GCC__BUILTIN_OFFSETOF: return "TK_KEYWORD_GCC__BUILTIN_OFFSETOF";
+    case TK_KEYWORD_GCC__BUILTIN_VA_END: return "TK_KEYWORD_GCC__BUILTIN_VA_END";
+    case TK_KEYWORD_GCC__BUILTIN_VA_ARG: return "TK_KEYWORD_GCC__BUILTIN_VA_ARG";
+    case TK_KEYWORD_GCC__BUILTIN_C23_VA_START: return "TK_KEYWORD_GCC__BUILTIN_C23_VA_START";
+    case TK_KEYWORD_GCC__BUILTIN_VA_COPY: return "TK_KEYWORD_GCC__BUILTIN_VA_COPY";
+    case TK_KEYWORD_GCC__BUILTIN_OFFSETOF: return "TK_KEYWORD_GCC__BUILTIN_OFFSETOF";
 
-        case TK_KEYWORD_MSVC__UNALIGNED: return "TK_KEYWORD_MSVC__UNALIGNED";
-        case TK_KEYWORD_MSVC__TRY: return "TK_KEYWORD_MSVC__TRY";
-        case TK_KEYWORD_MSVC__EXCEPT: return "TK_KEYWORD_MSVC__EXCEPT";
-        case TK_KEYWORD_MSVC__FINALLY: return "TK_KEYWORD_MSVC__FINALLY";
-        case TK_KEYWORD_MSVC__LEAVE: return "TK_KEYWORD_MSVC__LEAVE";
+    case TK_KEYWORD_MSVC__UNALIGNED: return "TK_KEYWORD_MSVC__UNALIGNED";
+    case TK_KEYWORD_MSVC__TRY: return "TK_KEYWORD_MSVC__TRY";
+    case TK_KEYWORD_MSVC__EXCEPT: return "TK_KEYWORD_MSVC__EXCEPT";
+    case TK_KEYWORD_MSVC__FINALLY: return "TK_KEYWORD_MSVC__FINALLY";
+    case TK_KEYWORD_MSVC__LEAVE: return "TK_KEYWORD_MSVC__LEAVE";
     }
     return "TK_X_MISSING_NAME";
 };
 
 /* the text the user wrote, or a readable name for tokens without visible text */
-const char* _Nonnull get_diagnostic_token_text(const struct token* _Nullable p_token)
+const char* _Notnull get_diagnostic_token_text(const struct token* _Opt p_token)
 {
     if (p_token == NULL)
         return "end of file";
@@ -7685,216 +7766,216 @@ const char* _Nonnull get_diagnostic_token_text(const struct token* _Nullable p_t
     return p_token->lexeme;
 }
 
-const char* _Nonnull get_diagnostic_friendly_token_name(enum token_type tk)
+const char* _Notnull get_diagnostic_friendly_token_name(enum token_type tk)
 {
     switch (tk)
     {
-        case TK_NONE: return "?";
-        case TK_NEWLINE: return "new line";
-        case TK_WHITE_SPACE: return "white space";
-        case TK_EXCLAMATION_MARK: return "!";
-        case TK_QUOTATION_MARK: return "\"";
-        case TK_NUMBER_SIGN: return "#";
-        case TK_DOLLAR_SIGN: return "$";
-        case TK_PERCENT_SIGN: return "%";
-        case TK_AMPERSAND: return "&";
-        case TK_APOSTROPHE: return "\'";
-        case TK_LEFT_PARENTHESIS: return "(";
-        case TK_RIGHT_PARENTHESIS: return ")";
-        case TK_ASTERISK: return "*";
-        case TK_PLUS_SIGN: return "+";
-        case TK_COMMA: return ",";
-        case TK_HYPHEN_MINUS: return "-";
-        case TK_FULL_STOP: return ",";
-        case TK_SOLIDUS: return "/";
-        case TK_COLON: return ":";
-        case TK_SEMICOLON: return ";";
-        case TK_LESS_THAN_SIGN: return "<";
-        case TK_EQUALS_SIGN: return "=";
-        case TK_GREATER_THAN_SIGN: return ">";
-        case TK_LESS_EQUAL: return "<=";
-        case TK_GREATER_EQUAL: return ">=";
-        case TK_EQUAL_EQUAL: return "==";
-        case TK_NOT_EQUAL: return "!=";
-        case TK_QUESTION_MARK: return "?";
-        case TK_COMMERCIAL_AT: return "@";
-        case TK_LEFT_SQUARE_BRACKET: return "[";
-        case TK_REVERSE_SOLIDUS: return "//";
-        case TK_RIGHT_SQUARE_BRACKET: return "]";
-        case TK_CIRCUMFLEX_ACCENT: return "^";
-        case TK_FLOW_LINE: return "_";
-        case TK_GRAVE_ACCENT: return "`";
-        case TK_LEFT_CURLY_BRACKET: return "{";
-        case TK_VERTICAL_LINE: return "|";
-        case TK_RIGHT_CURLY_BRACKET: return "}";
-        case TK_TILDE: return "~";
-        case TK_PREPROCESSOR_LINE: return "# preprocessor line";
-        case TK_PRAGMA: return "pragma";
-        case TK_STRING_LITERAL: return "\"literal-string\"";
-        case TK_CHAR_CONSTANT: return "'char-constant'";
-        case TK_LINE_COMMENT: return "//comment";
-        case TK_COMMENT: return "/*comment*/";
-        case TK_PPNUMBER: return "pp-number";
+    case TK_NONE: return "?";
+    case TK_NEWLINE: return "new line";
+    case TK_WHITE_SPACE: return "white space";
+    case TK_EXCLAMATION_MARK: return "!";
+    case TK_QUOTATION_MARK: return "\"";
+    case TK_NUMBER_SIGN: return "#";
+    case TK_DOLLAR_SIGN: return "$";
+    case TK_PERCENT_SIGN: return "%";
+    case TK_AMPERSAND: return "&";
+    case TK_APOSTROPHE: return "\'";
+    case TK_LEFT_PARENTHESIS: return "(";
+    case TK_RIGHT_PARENTHESIS: return ")";
+    case TK_ASTERISK: return "*";
+    case TK_PLUS_SIGN: return "+";
+    case TK_COMMA: return ",";
+    case TK_HYPHEN_MINUS: return "-";
+    case TK_FULL_STOP: return ",";
+    case TK_SOLIDUS: return "/";
+    case TK_COLON: return ":";
+    case TK_SEMICOLON: return ";";
+    case TK_LESS_THAN_SIGN: return "<";
+    case TK_EQUALS_SIGN: return "=";
+    case TK_GREATER_THAN_SIGN: return ">";
+    case TK_LESS_EQUAL: return "<=";
+    case TK_GREATER_EQUAL: return ">=";
+    case TK_EQUAL_EQUAL: return "==";
+    case TK_NOT_EQUAL: return "!=";
+    case TK_QUESTION_MARK: return "?";
+    case TK_COMMERCIAL_AT: return "@";
+    case TK_LEFT_SQUARE_BRACKET: return "[";
+    case TK_REVERSE_SOLIDUS: return "//";
+    case TK_RIGHT_SQUARE_BRACKET: return "]";
+    case TK_CIRCUMFLEX_ACCENT: return "^";
+    case TK_FLOW_LINE: return "_";
+    case TK_GRAVE_ACCENT: return "`";
+    case TK_LEFT_CURLY_BRACKET: return "{";
+    case TK_VERTICAL_LINE: return "|";
+    case TK_RIGHT_CURLY_BRACKET: return "}";
+    case TK_TILDE: return "~";
+    case TK_PREPROCESSOR_LINE: return "# preprocessor line";
+    case TK_PRAGMA: return "pragma";
+    case TK_STRING_LITERAL: return "\"literal-string\"";
+    case TK_CHAR_CONSTANT: return "'char-constant'";
+    case TK_LINE_COMMENT: return "//comment";
+    case TK_COMMENT: return "/*comment*/";
+    case TK_PPNUMBER: return "pp-number";
 
-        case TK_KEYWORD_GCC__ATTRIBUTE:return "__attribute__";
-        case TK_KEYWORD_GCC__BUILTIN_VA_LIST:return "__builtin_va_list";
-        case TK_KEYWORD_MSVC__PTR32:return "__ptr32";
-        case TK_KEYWORD_MSVC__PTR64:return "__ptr64";
+    case TK_KEYWORD_GCC__ATTRIBUTE:return "__attribute__";
+    case TK_KEYWORD_GCC__BUILTIN_VA_LIST:return "__builtin_va_list";
+    case TK_KEYWORD_MSVC__PTR32:return "__ptr32";
+    case TK_KEYWORD_MSVC__PTR64:return "__ptr64";
 
-        case ANY_OTHER_PP_TOKEN: return "any_other_pp_token"; //@ por ex
+    case ANY_OTHER_PP_TOKEN: return "any_other_pp_token"; //@ por ex
 
-            /*PPNUMBER sao convertidos para constantes antes do parse*/
-        case TK_COMPILER_DECIMAL_CONSTANT: return "decimal_constant";
-        case TK_COMPILER_OCTAL_CONSTANT: return "octal_constant";
-        case TK_COMPILER_HEXADECIMAL_CONSTANT: return "hexadecimal_constant";
-        case TK_COMPILER_BINARY_CONSTANT: return "binary_constant";
-        case TK_COMPILER_DECIMAL_FLOATING_CONSTANT: return "decimal_floating_constant";
-        case TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT: return "hexadecimal_floating_constant";
+        /*PPNUMBER sao convertidos para constantes antes do parse*/
+    case TK_COMPILER_DECIMAL_CONSTANT: return "decimal_constant";
+    case TK_COMPILER_OCTAL_CONSTANT: return "octal_constant";
+    case TK_COMPILER_HEXADECIMAL_CONSTANT: return "hexadecimal_constant";
+    case TK_COMPILER_BINARY_CONSTANT: return "binary_constant";
+    case TK_COMPILER_DECIMAL_FLOATING_CONSTANT: return "decimal_floating_constant";
+    case TK_COMPILER_HEXADECIMAL_FLOATING_CONSTANT: return "hexadecimal_floating_constant";
 
-        case TK_PLACEMARKER: return "place-marker";
+    case TK_PLACEMARKER: return "place-marker";
 
-        case TK_BLANKS: return "blanks";
-        case TK_PLUSPLUS: return "++";
-        case TK_MINUSMINUS: return "--";
-        case TK_ARROW: return "->";
-        case TK_SHIFTLEFT: return "<<";
-        case TK_SHIFTRIGHT: return ">>";
-        case TK_LOGICAL_OPERATOR_OR: return "||";
-        case TK_LOGICAL_OPERATOR_AND: return "&&";
+    case TK_BLANKS: return "blanks";
+    case TK_PLUSPLUS: return "++";
+    case TK_MINUSMINUS: return "--";
+    case TK_ARROW: return "->";
+    case TK_SHIFTLEFT: return "<<";
+    case TK_SHIFTRIGHT: return ">>";
+    case TK_LOGICAL_OPERATOR_OR: return "||";
+    case TK_LOGICAL_OPERATOR_AND: return "&&";
 
-        case TK_MACRO_CONCATENATE_OPERATOR: return "TK_MACRO_CONCATENATE_OPERATOR";
+    case TK_MACRO_CONCATENATE_OPERATOR: return "TK_MACRO_CONCATENATE_OPERATOR";
 
-        case TK_IDENTIFIER: return "identifier";
-        case TK_IDENTIFIER_RECURSIVE_MACRO: return "recursive-macro"; /*usado para evitar recursao expansao macro*/
+    case TK_IDENTIFIER: return "identifier";
+    case TK_IDENTIFIER_RECURSIVE_MACRO: return "recursive-macro"; /*usado para evitar recursao expansao macro*/
 
-        case TK_BEGIN_OF_FILE: return "begin-of-file";
+    case TK_BEGIN_OF_FILE: return "begin-of-file";
 
-            //C23 keywords
-        case TK_KEYWORD_AUTO: return "auto";
-        case TK_KEYWORD_BREAK: return "break";
-        case TK_KEYWORD_CASE: return "case";
-        case TK_KEYWORD_CONSTEXPR: return "constexpr";
-        case TK_KEYWORD_CHAR: return "char";
-        case TK_KEYWORD_CONST: return "const";
-        case TK_KEYWORD_CONTINUE: return "continue";
-        case TK_KEYWORD_CAKE_CATCH: return "catch"; /*extension*/
-        case TK_KEYWORD_DEFAULT: return "default";
-        case TK_KEYWORD_DO: return "do";
-        case TK_KEYWORD_DEFER: return "defer"; /*extension*/
-        case TK_KEYWORD_DOUBLE: return "double";
-        case TK_KEYWORD_ELSE: return "else";
-        case TK_KEYWORD_ENUM: return "enum";
-        case TK_KEYWORD_EXTERN: return "extern";
-        case TK_KEYWORD_FLOAT: return "float";
-        case TK_KEYWORD_FOR: return "for";
-        case TK_KEYWORD_GOTO: return "goto";
-        case TK_KEYWORD_IF: return "if";
-        case TK_KEYWORD_INLINE: return "inline";
-        case TK_KEYWORD_INT: return "int";
-        case TK_KEYWORD_LONG: return "long";
-        case TK_KEYWORD_MSVC__INT8: return "__int8";
-        case TK_KEYWORD_MSVC__INT16: return "__int16";
-        case TK_KEYWORD_MSVC__INT32: return "__int32";
-        case TK_KEYWORD_MSVC__INT64: return "__int64";
-        case TK_KEYWORD_GCC__INT128: return "__int128";
+        //C23 keywords
+    case TK_KEYWORD_AUTO: return "auto";
+    case TK_KEYWORD_BREAK: return "break";
+    case TK_KEYWORD_CASE: return "case";
+    case TK_KEYWORD_CONSTEXPR: return "constexpr";
+    case TK_KEYWORD_CHAR: return "char";
+    case TK_KEYWORD_CONST: return "const";
+    case TK_KEYWORD_CONTINUE: return "continue";
+    case TK_KEYWORD_CAKE_CATCH: return "catch"; /*extension*/
+    case TK_KEYWORD_DEFAULT: return "default";
+    case TK_KEYWORD_DO: return "do";
+    case TK_KEYWORD_DEFER: return "defer"; /*extension*/
+    case TK_KEYWORD_DOUBLE: return "double";
+    case TK_KEYWORD_ELSE: return "else";
+    case TK_KEYWORD_ENUM: return "enum";
+    case TK_KEYWORD_EXTERN: return "extern";
+    case TK_KEYWORD_FLOAT: return "float";
+    case TK_KEYWORD_FOR: return "for";
+    case TK_KEYWORD_GOTO: return "goto";
+    case TK_KEYWORD_IF: return "if";
+    case TK_KEYWORD_INLINE: return "inline";
+    case TK_KEYWORD_INT: return "int";
+    case TK_KEYWORD_LONG: return "long";
+    case TK_KEYWORD_MSVC__INT8: return "__int8";
+    case TK_KEYWORD_MSVC__INT16: return "__int16";
+    case TK_KEYWORD_MSVC__INT32: return "__int32";
+    case TK_KEYWORD_MSVC__INT64: return "__int64";
+    case TK_KEYWORD_GCC__INT128: return "__int128";
 
-        case TK_KEYWORD_REGISTER: return "register";
-        case TK_KEYWORD_RESTRICT: return "restrict";
-        case TK_KEYWORD_RETURN: return "return";
-        case TK_KEYWORD_SHORT: return "short";
-        case TK_KEYWORD_SIGNED: return "signed";
-        case TK_KEYWORD_SIZEOF: return "sizeof";
+    case TK_KEYWORD_REGISTER: return "register";
+    case TK_KEYWORD_RESTRICT: return "restrict";
+    case TK_KEYWORD_RETURN: return "return";
+    case TK_KEYWORD_SHORT: return "short";
+    case TK_KEYWORD_SIGNED: return "signed";
+    case TK_KEYWORD_SIZEOF: return "sizeof";
 
-        case TK_KEYWORD_STATIC: return "static";
-        case TK_KEYWORD_STRUCT: return "struct";
-        case TK_KEYWORD_SWITCH: return "switch";
-        case TK_KEYWORD_TYPEDEF: return "typedef";
-        case TK_KEYWORD_CAKE_TRY: return "try"; /*extension*/
-        case TK_KEYWORD_CAKE_THROW: return "throw"; /*extension*/
-        case TK_KEYWORD_UNION: return "union";
-        case TK_KEYWORD_UNSIGNED: return "unsigned";
-        case TK_KEYWORD_VOID: return "void";
-        case TK_KEYWORD_VOLATILE: return "volatile";
-        case TK_KEYWORD_WHILE: return "while";
+    case TK_KEYWORD_STATIC: return "static";
+    case TK_KEYWORD_STRUCT: return "struct";
+    case TK_KEYWORD_SWITCH: return "switch";
+    case TK_KEYWORD_TYPEDEF: return "typedef";
+    case TK_KEYWORD_CAKE_TRY: return "try"; /*extension*/
+    case TK_KEYWORD_CAKE_THROW: return "throw"; /*extension*/
+    case TK_KEYWORD_UNION: return "union";
+    case TK_KEYWORD_UNSIGNED: return "unsigned";
+    case TK_KEYWORD_VOID: return "void";
+    case TK_KEYWORD_VOLATILE: return "volatile";
+    case TK_KEYWORD_WHILE: return "while";
 
-        case TK_KEYWORD__ALIGNAS: return "alignas";
-        case TK_KEYWORD__ALIGNOF: return "alingof";
-        case TK_KEYWORD__ATOMIC: return "atomic";
+    case TK_KEYWORD__ALIGNAS: return "alignas";
+    case TK_KEYWORD__ALIGNOF: return "alingof";
+    case TK_KEYWORD__ATOMIC: return "atomic";
 
-            //#ifdef _WIN32
-        case TK_KEYWORD_MSVC__FASTCALL: return "fastcall";
-        case TK_KEYWORD_MSVC__STDCALL:return "stdcall";
-        case TK_KEYWORD_MSVC__CDECL:return "__cdecl";
-        case TK_KEYWORD_MSVC__DECLSPEC:return "__declspec";
-            //#endif
-        case TK_KEYWORD__ASM: return "__ASM";
-            //end microsoft
-        case TK_KEYWORD__BOOL: return "bool";
-        case TK_KEYWORD__COMPLEX: return "__COMPLEX";
-        case TK_KEYWORD__DECIMAL128: return "_DECIMAL128";
-        case TK_KEYWORD__DECIMAL32: return "_DECIMAL32";
-        case TK_KEYWORD__DECIMAL64: return "_DECIMAL64";
-        case TK_KEYWORD__GENERIC: return "_Generic";
-        case TK_KEYWORD__IMAGINARY: return "_IMAGINARY";
-        case TK_KEYWORD__NORETURN: return "_Noreturn";
-        case TK_KEYWORD__STATIC_ASSERT: return "static_assert";
-        case TK_KEYWORD__COMPILE_ASSERT: return "compile_assert";
-        case TK_KEYWORD__THREAD_LOCAL: return "_THREAD_LOCAL";
+        //#ifdef _WIN32
+    case TK_KEYWORD_MSVC__FASTCALL: return "fastcall";
+    case TK_KEYWORD_MSVC__STDCALL:return "stdcall";
+    case TK_KEYWORD_MSVC__CDECL:return "__cdecl";
+    case TK_KEYWORD_MSVC__DECLSPEC:return "__declspec";
+        //#endif
+    case TK_KEYWORD__ASM: return "__ASM";
+        //end microsoft
+    case TK_KEYWORD__BOOL: return "bool";
+    case TK_KEYWORD__COMPLEX: return "__COMPLEX";
+    case TK_KEYWORD__DECIMAL128: return "_DECIMAL128";
+    case TK_KEYWORD__DECIMAL32: return "_DECIMAL32";
+    case TK_KEYWORD__DECIMAL64: return "_DECIMAL64";
+    case TK_KEYWORD__GENERIC: return "_Generic";
+    case TK_KEYWORD__IMAGINARY: return "_IMAGINARY";
+    case TK_KEYWORD__NORETURN: return "_Noreturn";
+    case TK_KEYWORD__STATIC_ASSERT: return "static_assert";
+    case TK_KEYWORD__COMPILE_ASSERT: return "compile_assert";
+    case TK_KEYWORD__THREAD_LOCAL: return "_THREAD_LOCAL";
 
-        case TK_KEYWORD_TYPEOF: return "typeof"; /*C23*/
+    case TK_KEYWORD_TYPEOF: return "typeof"; /*C23*/
 
-        case TK_KEYWORD_TRUE: return "true"; /*C23*/
-        case TK_KEYWORD_FALSE: return "false"; /*C23*/
-        case TK_KEYWORD_NULLPTR: return "nullptr"; /*C23*/
-        case TK_KEYWORD_TYPEOF_UNQUAL: return "typeof_unqual"; /*C23*/
-        case TK_KEYWORD__BITINT: return "_BitInt"; /*C23*/
+    case TK_KEYWORD_TRUE: return "true"; /*C23*/
+    case TK_KEYWORD_FALSE: return "false"; /*C23*/
+    case TK_KEYWORD_NULLPTR: return "nullptr"; /*C23*/
+    case TK_KEYWORD_TYPEOF_UNQUAL: return "typeof_unqual"; /*C23*/
+    case TK_KEYWORD__BITINT: return "_BitInt"; /*C23*/
 
-            /*cake extension*/
-        case TK_KEYWORD_CAKE_OWNER: return "_Owner";
-        case TK_KEYWORD_CAKE_OUT: return "Out";
-        case TK_KEYWORD_CAKE_DTOR: return "_OBJ_OWNER";
-        case TK_KEYWORD_CAKE_VIEW: return "_view";
-        case TK_KEYWORD_CAKE_NULLABLE: return "_Nullable";
-        case TK_KEYWORD_CAKE_NONNULL: return "_Nonnull";
+        /*cake extension*/
+    case TK_KEYWORD_CAKE_OWNER: return "_Owner";
+    case TK_KEYWORD_CAKE_OUT: return "Out";
+    case TK_KEYWORD_CAKE_DTOR: return "_OBJ_OWNER";
+    case TK_KEYWORD_CAKE_VIEW: return "_view";
+    case TK_KEYWORD_CAKE_OPT: return "_Opt";
+    case TK_KEYWORD_CAKE_NONNULL: return "_Notnull";
 
-            /*extension compile time functions*/
-        case TK_KEYWORD_CAKE_STATIC_DEBUG: return "static_debugex"; /*extension*/
-        case TK_KEYWORD_CAKE_STATIC_DEBUG_EX: return "static_debug_ex"; /*extension*/
-        case TK_KEYWORD_STATIC_STATE: return "assert_state"; /*extension*/
+        /*extension compile time functions*/
+    case TK_KEYWORD_CAKE_STATIC_DEBUG: return "static_debugex"; /*extension*/
+    case TK_KEYWORD_CAKE_STATIC_DEBUG_EX: return "static_debug_ex"; /*extension*/
+    case TK_KEYWORD_STATIC_STATE: return "assert_state"; /*extension*/
 
 
-            /*https://en.cppreference.com/w/cpp/header/type_traits*/
+        /*https://en.cppreference.com/w/cpp/header/type_traits*/
 
-        case TK_KEYWORD_IS_POINTER: return "IS_POINTER";
-        case TK_KEYWORD_IS_LVALUE: return "IS_LVALUE";
-        case TK_KEYWORD_IS_CONST: return "IS_CONST";
-        case TK_KEYWORD_IS_OWNER: return "IS_OWNER";
-        case TK_KEYWORD_IS_ARRAY: return "_is_array";
-        case TK_KEYWORD_IS_FUNCTION: return "_is_function";
-        case TK_KEYWORD_IS_SCALAR: return "_is_scalar";
-        case TK_KEYWORD_IS_ARITHMETIC: return "_is_arithmetic";
-        case TK_KEYWORD_IS_FLOATING_POINT: return "is_floating_point";
-        case TK_KEYWORD_IS_INTEGRAL: return "_is_integral";
-        case TK_PRAGMA_END: return "pragma-end";
-        case TK_KEYWORD__COUNTOF: return "_Countof";
-        case TK_PLUS_ASSIGN: return "+=";
-        case TK_MINUS_ASSIGN: return "-=";
-        case TK_MULTI_ASSIGN: return "*=";
-        case TK_DIV_ASSIGN: return "/=";
-        case TK_MOD_ASSIGN: return "%=";
-        case TK_SHIFT_LEFT_ASSIGN: return "<<=";
-        case TK_SHIFT_RIGHT_ASSIGN: return ">>=";
-        case TK_AND_ASSIGN: return "&=";
-        case TK_OR_ASSIGN: return "|=";
-        case TK_NOT_ASSIGN: return "^=";
+    case TK_KEYWORD_IS_POINTER: return "IS_POINTER";
+    case TK_KEYWORD_IS_LVALUE: return "IS_LVALUE";
+    case TK_KEYWORD_IS_CONST: return "IS_CONST";
+    case TK_KEYWORD_IS_OWNER: return "IS_OWNER";
+    case TK_KEYWORD_IS_ARRAY: return "_is_array";
+    case TK_KEYWORD_IS_FUNCTION: return "_is_function";
+    case TK_KEYWORD_IS_SCALAR: return "_is_scalar";
+    case TK_KEYWORD_IS_ARITHMETIC: return "_is_arithmetic";
+    case TK_KEYWORD_IS_FLOATING_POINT: return "is_floating_point";
+    case TK_KEYWORD_IS_INTEGRAL: return "_is_integral";
+    case TK_PRAGMA_END: return "pragma-end";
+    case TK_KEYWORD__COUNTOF: return "_Countof";
+    case TK_PLUS_ASSIGN: return "+=";
+    case TK_MINUS_ASSIGN: return "-=";
+    case TK_MULTI_ASSIGN: return "*=";
+    case TK_DIV_ASSIGN: return "/=";
+    case TK_MOD_ASSIGN: return "%=";
+    case TK_SHIFT_LEFT_ASSIGN: return "<<=";
+    case TK_SHIFT_RIGHT_ASSIGN: return ">>=";
+    case TK_AND_ASSIGN: return "&=";
+    case TK_OR_ASSIGN: return "|=";
+    case TK_NOT_ASSIGN: return "^=";
 
-        case TK_KEYWORD_GCC__BUILTIN_VA_END: return "__builtin_va_end";
-        case TK_KEYWORD_GCC__BUILTIN_VA_ARG: return "__builtin_va_arg";
-        case TK_KEYWORD_GCC__BUILTIN_C23_VA_START: return "__builtin_c23_va_start";
-        case TK_KEYWORD_GCC__BUILTIN_VA_COPY: return "__builtin_va_copy";
-        case TK_KEYWORD_GCC__BUILTIN_OFFSETOF: return "__builtin_offsetof";
+    case TK_KEYWORD_GCC__BUILTIN_VA_END: return "__builtin_va_end";
+    case TK_KEYWORD_GCC__BUILTIN_VA_ARG: return "__builtin_va_arg";
+    case TK_KEYWORD_GCC__BUILTIN_C23_VA_START: return "__builtin_c23_va_start";
+    case TK_KEYWORD_GCC__BUILTIN_VA_COPY: return "__builtin_va_copy";
+    case TK_KEYWORD_GCC__BUILTIN_OFFSETOF: return "__builtin_offsetof";
 
-        default:
+    default:
         break;
 
     }
@@ -7941,7 +8022,7 @@ int stringify(const char* input, int n, char output[])
 }
 
 /*useful to debug visit.c*/
-void print_literal(const char* _Nullable s)
+void print_literal(const char* _Opt s)
 {
     if (s == NULL)
     {
@@ -7954,11 +8035,11 @@ void print_literal(const char* _Nullable s)
     {
         switch (*s)
         {
-            case '\n':
-                printf("\\n");
+        case '\n':
+            printf("\\n");
             break;
-            default:
-                printf("%c", *s);
+        default:
+            printf("%c", *s);
         }
         s++;
     }
@@ -8085,7 +8166,7 @@ const char* _Owner get_code_as_compiler_see(const struct token_list* list)
     return ss.c_str;
 }
 
-const char* _Owner print_preprocessed_to_string2(const struct token* _Nullable p_token)
+const char* _Owner print_preprocessed_to_string2(const struct token* _Opt p_token)
 {
     /*
   * At level > 0 (i.e. inside the includes)
@@ -9675,8 +9756,8 @@ int test_line_continuation()
 
 int stringify_test()
 {
-    char buffer[200] = {0};
-    int n = stringify("\"ab\\c\"", sizeof buffer, buffer); 
+    char buffer[200] = { 0 };
+    int n = stringify("\"ab\\c\"", sizeof buffer, buffer);
     assert(n == sizeof(STRINGIFY("\"ab\\c\"")));
     const char* r = STRINGIFY("\"ab\\c\"");
 

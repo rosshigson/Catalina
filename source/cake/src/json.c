@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include <stdio.h>
 #include "json.h"
 #include "error.h"
@@ -14,10 +15,10 @@
 
 struct parser
 {
-    const char * _Nonnull start;
-    const char * _Nonnull p;
+    const char * _Notnull start;
+    const char * _Notnull p;
     int depth;
-    struct json_error * _Nonnull error;
+    struct json_error * _Notnull error;
 };
 
 struct buffer
@@ -30,6 +31,10 @@ struct buffer
 static int json_buffer_reserve(struct buffer *b, size_t extra)
 {
     int result = 0;
+    if (extra >= SIZE_MAX - b->length)
+    {
+        return 0;
+    }
     size_t needed = b->length + extra + 1;
     char * _Owner data = NULL;
 
@@ -44,7 +49,7 @@ static int json_buffer_reserve(struct buffer *b, size_t extra)
             size_t capacity = b->capacity ? b->capacity : 16;
             while (capacity < needed)
             {
-                capacity *= 2;
+                capacity = capacity > SIZE_MAX / 2 ? needed : capacity * 2;
             }
 
             data = realloc(b->data, capacity);
@@ -787,7 +792,7 @@ static struct json_value * _Owner json_parse_value(struct parser *parser)
     return result;
 }
 
-struct json_value * _Owner json_parse(const char * _Nullable text, struct json_error * _Nullable error)
+struct json_value * _Owner json_parse(const char * _Opt text, struct json_error * _Opt error)
 {
     struct json_value * _Owner result = NULL;
     /*
@@ -843,7 +848,7 @@ struct json_value * _Owner json_parse(const char * _Nullable text, struct json_e
     return result;
 }
 
-void json_delete(struct json_value * _Owner _Nullable value)
+void json_delete(struct json_value * _Owner _Opt value)
 {
     if (value != NULL)
     {

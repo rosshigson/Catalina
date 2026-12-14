@@ -1,9 +1,9 @@
 #pragma safety enable
 
 void* _Owner calloc(unsigned long n, unsigned long s);
-struct node { int* _Nonnull first; };
-void node_delete(_Dtor struct node* _Owner _Nullable p);
-int* _Nonnull get(void);
+struct node { int* _Notnull first; };
+void node_delete(_Dtor struct node* _Owner _Opt p);
+int* _Notnull get(void);
 int fail(void);
 
 struct node* _Owner make(void)

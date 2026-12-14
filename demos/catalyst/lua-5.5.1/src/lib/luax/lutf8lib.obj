@@ -1,0 +1,1697 @@
+' Catalina Code
+
+DAT ' code segment
+'
+' LCC 4.2 for Parallax Propeller
+' (Catalina v3.15 Code Generator by Ross Higson)
+'
+
+ alignl_label
+C_srjs_6b122c61_u_posrelat_L000004 ' <symbol:u_posrelat>
+ alignl_p1
+ long I32_PSHM + $500000<<S32 ' save registers
+ word I16A_CMPSI + (r3)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjs_6b122c61_u_posrelat_L000004_6)<<S32 ' LTI4 reg coni
+ word I16A_MOV + (r0)<<D16A + (r3)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjs_6b122c61_u_posrelat_L000004_5)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs_6b122c61_u_posrelat_L000004_6
+ word I16A_MOVI + (r22)<<D16A + (0)<<S16A ' reg <- coni
+ word I16A_MOV + (r20)<<D16A + (r3)<<S16A ' CVI, CVU or LOAD
+ word I16A_SUB + (r22)<<D16A + (r20)<<S16A ' SUBU (1)
+ word I16A_CMP + (r22)<<D16A + (r2)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjs_6b122c61_u_posrelat_L000004_8)<<S32 ' LEU4 reg reg
+ word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs_6b122c61_u_posrelat_L000004_5)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs_6b122c61_u_posrelat_L000004_8
+ word I16A_MOV + (r22)<<D16A + (r2)<<S16A ' CVI, CVU or LOAD
+ word I16A_ADDS + (r22)<<D16A + (r3)<<S16A ' ADDI/P (1)
+ word I16A_MOV + (r0)<<D16A + (r22)<<S16A
+ word I16A_ADDSI + (r0)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjs_6b122c61_u_posrelat_L000004_5
+ word I16B_POPM + $80<<S16B ' restore registers, do not pop frame, do return
+ alignl_p1
+
+' Catalina Cnst
+
+DAT ' const data segment
+
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_limits_L000013 ' <symbol:limits>
+ long $ffffffff
+ long $80
+ long $800
+ long $10000
+ long $200000
+ long $4000000
+
+' Catalina Code
+
+DAT ' code segment
+
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010 ' <symbol:utf8_decode>
+ alignl_p1
+ long I32_PSHM + $fa0000<<S32 ' save registers
+ word I16A_RDBYTE + (r22)<<D16A + (r4)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ word I16A_MOV + (r21)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r23)<<D16A + (0)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMP + (r21)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjs1_6b122c61_utf8_decode_L000010_14)<<S32 ' GEU4 reg coni
+ word I16A_MOV + (r23)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_15)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_14
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (254)<<S32
+ word I16A_CMP + (r21)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjs1_6b122c61_utf8_decode_L000010_16)<<S32 ' LTU4 reg coni
+ word I16B_LODL + R0<<D16B
+ alignl_p1
+ long 0 ' RET con
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_11)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_16
+ word I16A_MOVI + (r19)<<D16A + (0)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_21)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_18
+ word I16A_MOV + (r22)<<D16A + (r19)<<S16A
+ word I16A_ADDSI + (r22)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ word I16A_MOV + (r19)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_ADDS + (r22)<<D16A + (r4)<<S16A ' ADDI/P (1)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ word I16A_MOV + (r17)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_MOVI + (r22)<<D32 +(192)<<S32 ' reg <- conli
+ word I16A_AND + (r22)<<D16A + (r17)<<S16A ' BANDI/U (2)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMP + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjs1_6b122c61_utf8_decode_L000010_22)<<S32 ' EQU4 reg coni
+ word I16B_LODL + R0<<D16B
+ alignl_p1
+ long 0 ' RET con
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_11)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_22
+ word I16A_MOV + (r22)<<D16A + (r23)<<S16A
+ word I16A_SHLI + (r22)<<D16A + (6)<<S16A ' SHLU4 reg coni
+ alignl_p1
+ long I32_MOVI + (r20)<<D32 +(63)<<S32 ' reg <- conli
+ word I16A_AND + (r20)<<D16A + (r17)<<S16A ' BANDI/U (2)
+ word I16A_MOV + (r23)<<D16A + (r22)<<S16A ' BORI/U
+ word I16A_OR + (r23)<<D16A + (r20)<<S16A ' BORI/U (3)
+' C_srjs1_6b122c61_utf8_decode_L000010_19 ' (symbol refcount = 0)
+ word I16A_SHLI + (r21)<<D16A + (1)<<S16A ' SHLU4 reg coni
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_21
+ alignl_p1
+ long I32_MOVI + (r22)<<D32 +(64)<<S32 ' reg <- conli
+ word I16A_AND + (r22)<<D16A + (r21)<<S16A ' BANDI/U (2)
+ word I16A_CMPI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjs1_6b122c61_utf8_decode_L000010_18)<<S32 ' NEU4 reg coni
+ alignl_p1
+ long I32_MOVI + (r22)<<D32 +(127)<<S32 ' reg <- conli
+ word I16A_AND + (r22)<<D16A + (r21)<<S16A ' BANDI/U (2)
+ word I16A_MOVI + (r20)<<D16A + (5)<<S16A ' reg <- coni
+ word I16A_MOV + (r0)<<D16A + (r20)<<S16A ' setup r0/r1 (2)
+ word I16A_MOV + (r1)<<D16A + (r19)<<S16A ' setup r0/r1 (2)
+ word I16B_MULT ' MULT(I/U)
+ word I16A_SHL + (r22)<<D16A + (r0)<<S16A ' LSHI/U (1)
+ word I16A_OR + (r23)<<D16A + (r22)<<S16A ' BORI/U (1)
+ word I16B_LODL + (r22)<<D16B
+ alignl_p1
+ long $7fffffff ' reg <- con
+ word I16A_CMP + (r23)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjs1_6b122c61_utf8_decode_L000010_26)<<S32 ' GTU4 reg reg
+ word I16A_MOV + (r22)<<D16A + (r19)<<S16A
+ word I16A_SHLI + (r22)<<D16A + (2)<<S16A ' SHLI4 reg coni
+ word I16B_LODL + (r20)<<D16B
+ alignl_p1
+ long @C_srjs1_6b122c61_utf8_decode_L000010_limits_L000013 ' reg <- addrg
+ word I16A_ADDS + (r22)<<D16A + (r20)<<S16A ' ADDI/P (1)
+ word I16A_RDLONG + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU4 reg
+ word I16A_CMP + (r23)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjs1_6b122c61_utf8_decode_L000010_24)<<S32 ' GEU4 reg reg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_26
+ word I16B_LODL + R0<<D16B
+ alignl_p1
+ long 0 ' RET con
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_11)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_24
+ word I16A_ADDS + (r4)<<D16A + (r19)<<S16A ' ADDI/P (2)
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_15
+ word I16A_CMPSI + (r2)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjs1_6b122c61_utf8_decode_L000010_27)<<S32 ' EQI4 reg coni
+ word I16B_LODL + (r22)<<D16B
+ alignl_p1
+ long $10ffff ' reg <- con
+ word I16A_CMP + (r23)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjs1_6b122c61_utf8_decode_L000010_31)<<S32 ' GTU4 reg reg
+ word I16B_LODL + (r22)<<D16B
+ alignl_p1
+ long $d800 ' reg <- con
+ word I16A_CMP + (r22)<<D16A + (r23)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjs1_6b122c61_utf8_decode_L000010_29)<<S32 ' GTU4 reg reg
+ word I16B_LODL + (r22)<<D16B
+ alignl_p1
+ long $dfff ' reg <- con
+ word I16A_CMP + (r23)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjs1_6b122c61_utf8_decode_L000010_29)<<S32 ' GTU4 reg reg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_31
+ word I16B_LODL + R0<<D16B
+ alignl_p1
+ long 0 ' RET con
+ alignl_p1
+ long I32_JMPA + (@C_srjs1_6b122c61_utf8_decode_L000010_11)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_29
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_27
+ word I16A_MOV + (r22)<<D16A + (r3)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjs1_6b122c61_utf8_decode_L000010_32)<<S32 ' EQU4 reg coni
+ word I16A_WRLONG + (r23)<<D16A + (r3)<<S16A ' ASGNU4 reg reg
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_32
+ word I16A_MOV + (r0)<<D16A + (r4)<<S16A
+ word I16A_ADDSI + (r0)<<D16A + (1)<<S16A ' ADDP4 reg coni
+ alignl_label
+C_srjs1_6b122c61_utf8_decode_L000010_11
+ word I16B_POPM + $80<<S16B ' restore registers, do not pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034 ' <symbol:utflen>
+ alignl_p1
+ long I32_NEWF + 4<<S32
+ alignl_p1
+ long I32_PSHM + $faac00<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOVI + (r17)<<D16A + (0)<<S16A ' reg <- coni
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checklstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r19)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOVI + (r3)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__optinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r2)<<D16A + RI<<S16A ' reg ARG INDIR ADDRLi
+ word I16A_MOV + (r3)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjs_6b122c61_u_posrelat_L000004)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r21)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_LODS + (r2)<<D32S + ((-1)&$7FFFF)<<S32 ' reg ARG cons
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__optinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r2)<<D16A + RI<<S16A ' reg ARG INDIR ADDRLi
+ word I16A_MOV + (r3)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjs_6b122c61_u_posrelat_L000004)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r15)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r2)<<D16A + (4)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_toboolean)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r13)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r22)<<D16A + (1)<<S16A ' reg <- coni
+ word I16A_CMPS + (r22)<<D16A + (r21)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjs3_6b122c61_utflen_L000034_39)<<S32 ' GTI4 reg reg
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A
+ word I16A_SUBSI + (r22)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ word I16A_MOV + (r21)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r20)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMPS + (r22)<<D16A + (r20)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjs3_6b122c61_utflen_L000034_38)<<S32 ' LEI4 reg reg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_39
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs3_6b122c61_utflen_L000034_36_L000037 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_38
+ word I16A_MOV + (r22)<<D16A + (r15)<<S16A
+ word I16A_SUBSI + (r22)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ word I16A_MOV + (r15)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r20)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMPS + (r22)<<D16A + (r20)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjs3_6b122c61_utflen_L000034_42)<<S32 ' LTI4 reg reg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs3_6b122c61_utflen_L000034_40_L000041 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_42
+ alignl_p1
+ long I32_JMPA + (@C_srjs3_6b122c61_utflen_L000034_44)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_43
+ word I16A_CMPSI + (r13)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjs3_6b122c61_utflen_L000034_47)<<S32 ' NEI4 reg coni
+ word I16A_MOVI + (r10)<<D16A + (1)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs3_6b122c61_utflen_L000034_48)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_47
+ word I16A_MOVI + (r10)<<D16A + (0)<<S16A ' reg <- coni
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_48
+ word I16A_MOV + (r2)<<D16A + (r10)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODL + (r3)<<D16B
+ alignl_p1
+ long 0 ' reg ARG con
+ word I16A_MOV + (r4)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r4)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_srjs1_6b122c61_utf8_decode_L000010)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r11)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r22)<<D16A + (r11)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjs3_6b122c61_utflen_L000034_49)<<S32 ' NEU4 reg coni
+ word I16A_MOV + (r2)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
+ alignl_p1
+ long I32_CALA + (@C_lua_pushnil)<<S32 ' CALL addrg
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A
+ word I16A_ADDSI + (r2)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (2)<<S16A ' RET coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs3_6b122c61_utflen_L000034_35)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_49
+ word I16A_MOV + (r22)<<D16A + (r11)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r20)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
+ word I16A_SUB + (r22)<<D16A + (r20)<<S16A ' SUBU (1)
+ word I16A_MOV + (r21)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_ADDSI + (r17)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_44
+ word I16A_CMPS + (r21)<<D16A + (r15)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjs3_6b122c61_utflen_L000034_43)<<S32 ' LEI4 reg reg
+ word I16A_MOV + (r2)<<D16A + (r17)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_35
+ word I16B_POPM + 1<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051 ' <symbol:codepoint>
+ alignl_p1
+ long I32_NEWF + 8<<S32
+ alignl_p1
+ long I32_PSHM + $faac00<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checklstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r21)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOVI + (r3)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__optinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r2)<<D16A + RI<<S16A ' reg ARG INDIR ADDRLi
+ word I16A_MOV + (r3)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjs_6b122c61_u_posrelat_L000004)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r13)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r2)<<D16A + (r13)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__optinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r2)<<D16A + RI<<S16A ' reg ARG INDIR ADDRLi
+ word I16A_MOV + (r3)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjs_6b122c61_u_posrelat_L000004)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r11)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r2)<<D16A + (4)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_toboolean)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r17)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPSI + (r13)<<D16A + (1)<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjs6_6b122c61_codepoint_L000051_55)<<S32 ' GEI4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_53_L000054 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_55
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMPS + (r11)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjs6_6b122c61_codepoint_L000051_56)<<S32 ' LEI4 reg reg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_53_L000054 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_56
+ word I16A_CMPS + (r13)<<D16A + (r11)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjs6_6b122c61_codepoint_L000051_57)<<S32 ' LEI4 reg reg
+ word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs6_6b122c61_codepoint_L000051_52)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_57
+ word I16A_MOV + (r22)<<D16A + (r11)<<S16A ' SUBI/P
+ word I16A_SUBS + (r22)<<D16A + (r13)<<S16A ' SUBI/P (3)
+ word I16B_LODL + (r20)<<D16B
+ alignl_p1
+ long 2147483647 ' reg <- con
+ word I16A_CMPS + (r22)<<D16A + (r20)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjs6_6b122c61_codepoint_L000051_59)<<S32 ' LTI4 reg reg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_61_L000062 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__error)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjs6_6b122c61_codepoint_L000051_52)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_59
+ word I16A_MOV + (r22)<<D16A + (r11)<<S16A ' SUBI/P
+ word I16A_SUBS + (r22)<<D16A + (r13)<<S16A ' SUBI/P (3)
+ word I16A_MOV + (r19)<<D16A + (r22)<<S16A
+ word I16A_ADDSI + (r19)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_61_L000062 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checkstack)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + (r19)<<D16A + (0)<<S16A ' reg <- coni
+ word I16A_MOV + (r15)<<D16A + (r11)<<S16A ' ADDI/P
+ word I16A_ADDS + (r15)<<D16A + (r21)<<S16A ' ADDI/P (3)
+ word I16A_MOV + (r22)<<D16A + (r13)<<S16A
+ word I16A_SUBSI + (r22)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ word I16A_ADDS + (r21)<<D16A + (r22)<<S16A ' ADDI/P (2)
+ alignl_p1
+ long I32_JMPA + (@C_srjs6_6b122c61_codepoint_L000051_66)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_63
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjs6_6b122c61_codepoint_L000051_68)<<S32 ' NEI4 reg coni
+ word I16A_MOVI + (r10)<<D16A + (1)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_JMPA + (@C_srjs6_6b122c61_codepoint_L000051_69)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_68
+ word I16A_MOVI + (r10)<<D16A + (0)<<S16A ' reg <- coni
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_69
+ word I16A_MOV + (r2)<<D16A + (r10)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_MOV + (r3)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOV + (r4)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_srjs1_6b122c61_utf8_decode_L000010)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r21)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjs6_6b122c61_codepoint_L000051_70)<<S32 ' NEU4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_72_L000073 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__error)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjs6_6b122c61_codepoint_L000051_52)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_70
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_MOV + (r2)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_ADDSI + (r19)<<D16A + (1)<<S16A ' ADDI4 reg coni
+' C_srjs6_6b122c61_codepoint_L000051_64 ' (symbol refcount = 0)
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_66
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r20)<<D16A + (r15)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMP + (r22)<<D16A + (r20)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjs6_6b122c61_codepoint_L000051_63)<<S32 ' LTU4 reg reg
+ word I16A_MOV + (r0)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_52
+ word I16B_POPM + 2<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsa_6b122c61_pushutfchar_L000074 ' <symbol:pushutfchar>
+ alignl_p1
+ long I32_NEWF + 0<<S32
+ alignl_p1
+ long I32_PSHM + $e80000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r3)<<S16A ' reg var <- reg arg
+ word I16A_MOV + (r21)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__checkinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r19)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODL + (r22)<<D16B
+ alignl_p1
+ long $7fffffff ' reg <- con
+ word I16A_CMP + (r19)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjsa_6b122c61_pushutfchar_L000074_78)<<S32 ' LEU4 reg reg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjsa_6b122c61_pushutfchar_L000074_76_L000077 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjsa_6b122c61_pushutfchar_L000074_78
+ word I16A_MOV + (r2)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODL + (r3)<<D16B
+ alignl_p1
+ long @C_srjsa_6b122c61_pushutfchar_L000074_79_L000080 ' reg ARG ADDRG
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_pushfstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+' C_srjsa_6b122c61_pushutfchar_L000074_75 ' (symbol refcount = 0)
+ word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsd_6b122c61_utfchar_L000081 ' <symbol:utfchar>
+ alignl_p1
+ long I32_NEWF + 272<<S32
+ alignl_p1
+ long I32_PSHM + $e80000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOV + (r2)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
+ alignl_p1
+ long I32_CALA + (@C_lua_gettop)<<S32 ' CALL addrg
+ word I16A_MOV + (r21)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPSI + (r21)<<D16A + (1)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjsd_6b122c61_utfchar_L000081_83)<<S32 ' NEI4 reg coni
+ word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjsa_6b122c61_pushutfchar_L000074)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ alignl_p1
+ long I32_JMPA + (@C_srjsd_6b122c61_utfchar_L000081_84)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsd_6b122c61_utfchar_L000081_83
+ alignl_p1
+ long I32_LODF + ((-276)&$FFFFFF)<<S32 
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRL
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__buffinit)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + (r19)<<D16A + (1)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_JMPA + (@C_srjsd_6b122c61_utfchar_L000081_88)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsd_6b122c61_utfchar_L000081_85
+ word I16A_MOV + (r2)<<D16A + (r19)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjsa_6b122c61_pushutfchar_L000074)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ alignl_p1
+ long I32_LODF + ((-276)&$FFFFFF)<<S32 
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRL
+ word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
+ alignl_p1
+ long I32_CALA + (@C_luaL__addvalue)<<S32 ' CALL addrg
+' C_srjsd_6b122c61_utfchar_L000081_86 ' (symbol refcount = 0)
+ word I16A_ADDSI + (r19)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjsd_6b122c61_utfchar_L000081_88
+ word I16A_CMPS + (r19)<<D16A + (r21)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjsd_6b122c61_utfchar_L000081_85)<<S32 ' LEI4 reg reg
+ alignl_p1
+ long I32_LODF + ((-276)&$FFFFFF)<<S32 
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRL
+ word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
+ alignl_p1
+ long I32_CALA + (@C_luaL__pushresult)<<S32 ' CALL addrg
+ alignl_label
+C_srjsd_6b122c61_utfchar_L000081_84
+ word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
+' C_srjsd_6b122c61_utfchar_L000081_82 ' (symbol refcount = 0)
+ word I16B_POPM + 68<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089 ' <symbol:byteoffset>
+ alignl_p1
+ long I32_NEWF + 4<<S32
+ alignl_p1
+ long I32_PSHM + $fa8000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checklstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r19)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r2)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__checkinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r17)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjse_6b122c61_byteoffset_L000089_92)<<S32 ' LTI4 reg coni
+ word I16A_MOVI + (r15)<<D16A + (1)<<S16A ' reg <- coni
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_93)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_92
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_MOV + (r15)<<D16A + (r22)<<S16A
+ word I16A_ADDSI + (r15)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_93
+ word I16A_MOV + (r21)<<D16A + (r15)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__optinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r2)<<D16A + RI<<S16A ' reg ARG INDIR ADDRLi
+ word I16A_MOV + (r3)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjs_6b122c61_u_posrelat_L000004)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r21)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + (r22)<<D16A + (1)<<S16A ' reg <- coni
+ word I16A_CMPS + (r22)<<D16A + (r21)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjse_6b122c61_byteoffset_L000089_97)<<S32 ' GTI4 reg reg
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A
+ word I16A_SUBSI + (r22)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ word I16A_MOV + (r21)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r20)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMPS + (r22)<<D16A + (r20)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjse_6b122c61_byteoffset_L000089_96)<<S32 ' LEI4 reg reg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_97
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjse_6b122c61_byteoffset_L000089_94_L000095 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (3)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_96
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjse_6b122c61_byteoffset_L000089_98)<<S32 ' NEI4 reg coni
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_101)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_100
+ word I16A_SUBSI + (r21)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_101
+ word I16A_CMPSI + (r21)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjse_6b122c61_byteoffset_L000089_103)<<S32 ' LEI4 reg coni
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_100)<<S32 ' EQI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_103
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_99)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_98
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjse_6b122c61_byteoffset_L000089_104)<<S32 ' NEI4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjse_6b122c61_byteoffset_L000089_106_L000107 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__error)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_90)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_104
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjse_6b122c61_byteoffset_L000089_108)<<S32 ' GEI4 reg coni
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_111)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_110
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_113
+ word I16A_SUBSI + (r21)<<D16A + (1)<<S16A ' SUBI4 reg coni
+' C_srjse_6b122c61_byteoffset_L000089_114 ' (symbol refcount = 0)
+ word I16A_CMPSI + (r21)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjse_6b122c61_byteoffset_L000089_116)<<S32 ' LEI4 reg coni
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_113)<<S32 ' EQI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_116
+ word I16A_ADDSI + (r17)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_111
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjse_6b122c61_byteoffset_L000089_117)<<S32 ' GEI4 reg coni
+ word I16A_CMPSI + (r21)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_A + (@C_srjse_6b122c61_byteoffset_L000089_110)<<S32 ' GTI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_117
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_109)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_108
+ word I16A_SUBSI + (r17)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_119)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_118
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_121
+ word I16A_ADDSI + (r21)<<D16A + (1)<<S16A ' ADDI4 reg coni
+' C_srjse_6b122c61_byteoffset_L000089_122 ' (symbol refcount = 0)
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_121)<<S32 ' EQI4 reg coni
+ word I16A_SUBSI + (r17)<<D16A + (1)<<S16A ' SUBI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_119
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BRBE + (@C_srjse_6b122c61_byteoffset_L000089_124)<<S32 ' LEI4 reg coni
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMPS + (r21)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjse_6b122c61_byteoffset_L000089_118)<<S32 ' LTI4 reg reg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_124
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_109
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_99
+ word I16A_CMPSI + (r17)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_125)<<S32 ' EQI4 reg coni
+ word I16A_MOV + (r2)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOVI + BC<<D16A + 4<<S16A ' arg size, rpsize = 4, spsize = 4
+ alignl_p1
+ long I32_CALA + (@C_lua_pushnil)<<S32 ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_90)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_125
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A
+ word I16A_ADDSI + (r2)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((128)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ word I16A_CMPSI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_127)<<S32 ' EQI4 reg coni
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjse_6b122c61_byteoffset_L000089_132)<<S32 ' NEI4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjse_6b122c61_byteoffset_L000089_106_L000107 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__error)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjse_6b122c61_byteoffset_L000089_90)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_131
+ word I16A_ADDSI + (r21)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_132
+ word I16A_MOV + (r22)<<D16A + (r21)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r19)<<S16A ' ADDI/P (3)
+ word I16A_ADDSI + (r22)<<D16A + (1)<<S16A ' ADDP4 reg coni
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjse_6b122c61_byteoffset_L000089_131)<<S32 ' EQI4 reg coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_127
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A
+ word I16A_ADDSI + (r2)<<D16A + (1)<<S16A ' ADDI4 reg coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (2)<<S16A ' RET coni
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_90
+ word I16B_POPM + 1<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134 ' <symbol:iter_aux>
+ alignl_p1
+ long I32_NEWF + 12<<S32
+ alignl_p1
+ long I32_PSHM + $fa0000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r3)<<S16A ' reg var <- reg arg
+ word I16A_MOV + (r21)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_MOV + (r2)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checklstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r17)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long 0 ' reg ARG con
+ word I16A_MOVI + (r3)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_tointegerx)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOV + (r19)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMP + (r19)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BRAE + (@C_srjsh_6b122c61_iter_aux_L000134_136)<<S32 ' GEU4 reg reg
+ alignl_p1
+ long I32_JMPA + (@C_srjsh_6b122c61_iter_aux_L000134_139)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_138
+ word I16A_ADDI + (r19)<<D16A + (1)<<S16A ' ADDU4 reg coni
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_139
+ word I16A_MOV + (r22)<<D16A + (r19)<<S16A ' ADDI/P
+ word I16A_ADDS + (r22)<<D16A + (r17)<<S16A ' ADDI/P (3)
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjsh_6b122c61_iter_aux_L000134_138)<<S32 ' EQI4 reg coni
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_136
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_CMP + (r19)<<D16A + (r22)<<S16A
+ alignl_p1
+ long I32_BR_B + (@C_srjsh_6b122c61_iter_aux_L000134_141)<<S32 ' LTU4 reg reg
+ word I16A_MOVI + R0<<D16A + (0)<<S16A ' RET coni
+ alignl_p1
+ long I32_JMPA + (@C_srjsh_6b122c61_iter_aux_L000134_135)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_141
+ word I16A_MOV + (r2)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-16)&$1FF)<<S16B
+ word I16A_MOV + (r3)<<D16A + RI<<S16A ' reg ARG ADDRLi
+ word I16A_MOV + (r4)<<D16A + (r19)<<S16A ' ADDI/P
+ word I16A_ADDS + (r4)<<D16A + (r17)<<S16A ' ADDI/P (3)
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_srjs1_6b122c61_utf8_decode_L000010)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_WRLONG + (r0)<<D16A + RI<<S16A ' ASGNP4 addrl16 reg
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRP4 addrl16
+ word I16A_MOV + (r20)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_CMPI + (r20)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjsh_6b122c61_iter_aux_L000134_145)<<S32 ' EQU4 reg coni
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjsh_6b122c61_iter_aux_L000134_143)<<S32 ' NEI4 reg coni
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_145
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_72_L000073 ' reg ARG ADDRG
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_luaL__error)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+ alignl_p1
+ long I32_JMPA + (@C_srjsh_6b122c61_iter_aux_L000134_135)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_143
+ word I16A_MOV + (r22)<<D16A + (r19)<<S16A
+ word I16A_ADDI + (r22)<<D16A + (1)<<S16A ' ADDU4 reg coni
+ word I16A_MOV + (r2)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16B_LODF + ((-16)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRU4 addrl16
+ word I16A_MOV + (r2)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (2)<<S16A ' RET coni
+ alignl_label
+C_srjsh_6b122c61_iter_aux_L000134_135
+ word I16B_POPM + 3<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsi_6b122c61_iter_auxstrict_L000146 ' <symbol:iter_auxstrict>
+ alignl_p1
+ long I32_NEWF + 0<<S32
+ alignl_p1
+ long I32_PSHM + $c00000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjsh_6b122c61_iter_aux_L000134)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+' C_srjsi_6b122c61_iter_auxstrict_L000146_147 ' (symbol refcount = 0)
+ word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsj_6b122c61_iter_auxlax_L000148 ' <symbol:iter_auxlax>
+ alignl_p1
+ long I32_NEWF + 0<<S32
+ alignl_p1
+ long I32_PSHM + $c00000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOVI + (r2)<<D16A + (0)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_srjsh_6b122c61_iter_aux_L000134)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOV + (r22)<<D16A + (r0)<<S16A ' CVI, CVU or LOAD
+' C_srjsj_6b122c61_iter_auxlax_L000148_149 ' (symbol refcount = 0)
+ word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+ alignl_label
+C_srjsk_6b122c61_iter_codes_L000150 ' <symbol:iter_codes>
+ alignl_p1
+ long I32_NEWF + 8<<S32
+ alignl_p1
+ long I32_PSHM + $f00000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ word I16A_MOVI + (r2)<<D16A + (2)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_toboolean)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_WRLONG + (r0)<<D16A + RI<<S16A ' ASGNI4 addrl16 reg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long 0 ' reg ARG con
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checklstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_WRLONG + (r0)<<D16A + RI<<S16A ' ASGNP4 addrl16 reg
+ word I16B_LODF + ((-12)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRP4 addrl16
+ word I16A_RDBYTE + (r22)<<D16A + (r22)<<S16A ' reg <- INDIRU1 reg
+ word I16B_TRN1 + (r22)<<D16B ' zero extend
+ alignl_p1
+ long I32_LODS + (r20)<<D32S + ((192)&$7FFFF)<<S32 ' reg <- cons
+ word I16A_AND + (r22)<<D16A + (r20)<<S16A ' BANDI/U (1)
+ alignl_p1
+ long I32_MOVI + RI<<D32 + (128)<<S32
+ word I16A_CMPS + (r22)<<D16A + RI<<S16A
+ alignl_p1
+ long I32_BRNZ + (@C_srjsk_6b122c61_iter_codes_L000150_152)<<S32 ' NEI4 reg coni
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjs6_6b122c61_codepoint_L000051_72_L000073 ' reg ARG ADDRG
+ word I16A_MOVI + (r3)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__argerror)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ alignl_label
+C_srjsk_6b122c61_iter_codes_L000150_152
+ word I16A_MOVI + (r22)<<D16A + (0)<<S16A ' reg <- coni
+ word I16A_MOV + (r2)<<D16A + (r22)<<S16A ' CVI, CVU or LOAD
+ word I16B_LODF + ((-8)&$1FF)<<S16B
+ word I16A_RDLONG + (r22)<<D16A + RI<<S16A ' reg <- INDIRI4 addrl16
+ word I16A_CMPSI + (r22)<<D16A + (0)<<S16A
+ alignl_p1
+ long I32_BR_Z + (@C_srjsk_6b122c61_iter_codes_L000150_154)<<S32 ' EQI4 reg coni
+ word I16B_LODL + (r21)<<D16B
+ alignl_p1
+ long @C_srjsj_6b122c61_iter_auxlax_L000148 ' reg <- addrg
+ alignl_p1
+ long I32_JMPA + (@C_srjsk_6b122c61_iter_codes_L000150_155)<<S32 ' JUMPV addrg
+ alignl_label
+C_srjsk_6b122c61_iter_codes_L000150_154
+ word I16B_LODL + (r21)<<D16B
+ alignl_p1
+ long @C_srjsi_6b122c61_iter_auxstrict_L000146 ' reg <- addrg
+ alignl_label
+C_srjsk_6b122c61_iter_codes_L000150_155
+ word I16A_MOV + (r3)<<D16A + (r21)<<S16A ' CVI, CVU or LOAD
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_pushcclosure)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + (r2)<<D16A + (1)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushvalue)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + (r2)<<D16A + (0)<<S16A ' reg ARG coni
+ word I16A_MOV + (r3)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 33<<S16B ' arg size, rpsize = 8, spsize = 8
+ alignl_p1
+ long I32_CALA + (@C_lua_pushinteger)<<S32
+ word I16A_ADDI + SP<<D16A + 4<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (3)<<S16A ' RET coni
+' C_srjsk_6b122c61_iter_codes_L000150_151 ' (symbol refcount = 0)
+ word I16B_POPM + 2<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+' Catalina Cnst
+
+DAT ' const data segment
+
+ alignl_label
+C_srjsl_6b122c61_funcs_L000156 ' <symbol:funcs>
+ long @C_srjsm_6b122c61_157_L000158
+ long @C_srjse_6b122c61_byteoffset_L000089
+ long @C_srjsn_6b122c61_159_L000160
+ long @C_srjs6_6b122c61_codepoint_L000051
+ long @C_srjso_6b122c61_161_L000162
+ long @C_srjsd_6b122c61_utfchar_L000081
+ long @C_srjsp_6b122c61_163_L000164
+ long @C_srjs3_6b122c61_utflen_L000034
+ long @C_srjsq_6b122c61_165_L000166
+ long @C_srjsk_6b122c61_iter_codes_L000150
+ long @C_srjsr_6b122c61_167_L000168
+ long $0
+ long $0
+ long $0
+
+' Catalina Export luaopen_utf8
+
+' Catalina Code
+
+DAT ' code segment
+
+ alignl_label
+C_luaopen_utf8 ' <symbol:luaopen_utf8>
+ alignl_p1
+ long I32_NEWF + 0<<S32
+ alignl_p1
+ long I32_PSHM + $800000<<S32 ' save registers
+ word I16A_MOV + (r23)<<D16A + (r2)<<S16A ' reg var <- reg arg
+ alignl_p1
+ long I32_MOVI + (r2)<<D32 + (68)<<S32 ' reg ARG coni
+ alignl_p1
+ long I32_LODI + (@C_luaopen_utf8_170_L000171)<<S32
+ word I16A_MOV + (r3)<<D16A + RI<<S16A ' reg ARG INDIR ADDRG
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__checkversion_)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + (r2)<<D16A + (6)<<S16A ' reg ARG coni
+ word I16A_MOVI + (r3)<<D16A + (0)<<S16A ' reg ARG coni
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_createtable)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + (r2)<<D16A + (0)<<S16A ' reg ARG coni
+ word I16B_LODL + (r3)<<D16B
+ alignl_p1
+ long @C_srjsl_6b122c61_funcs_L000156 ' reg ARG ADDRG
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_luaL__setfuncs)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + (r2)<<D16A + (14)<<S16A ' reg ARG coni
+ word I16B_LODL + (r3)<<D16B
+ alignl_p1
+ long @C_luaopen_utf8_172_L000173 ' reg ARG ADDRG
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_pushlstring)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16B_LODL + (r2)<<D16B
+ alignl_p1
+ long @C_srjsr_6b122c61_167_L000168 ' reg ARG ADDRG
+ alignl_p1
+ long I32_LODS + (r3)<<D32S + ((-2)&$7FFFF)<<S32 ' reg ARG cons
+ word I16A_MOV + (r4)<<D16A + (r23)<<S16A ' CVI, CVU or LOAD
+ word I16B_CPREP + 50<<S16B ' arg size, rpsize = 12, spsize = 12
+ alignl_p1
+ long I32_CALA + (@C_lua_setfield)<<S32
+ word I16A_ADDI + SP<<D16A + 8<<S16A ' CALL addrg
+ word I16A_MOVI + R0<<D16A + (1)<<S16A ' RET coni
+' C_luaopen_utf8_169 ' (symbol refcount = 0)
+ word I16B_POPM + 0<<S16B ' restore registers, do pop frame, do return
+ alignl_p1
+
+' Catalina Import luaL_pushresult
+
+' Catalina Import luaL_addvalue
+
+' Catalina Import luaL_buffinit
+
+' Catalina Import luaL_setfuncs
+
+' Catalina Import luaL_error
+
+' Catalina Import luaL_checkstack
+
+' Catalina Import luaL_optinteger
+
+' Catalina Import luaL_checkinteger
+
+' Catalina Import luaL_checklstring
+
+' Catalina Import luaL_argerror
+
+' Catalina Import luaL_checkversion_
+
+' Catalina Import lua_setfield
+
+' Catalina Import lua_createtable
+
+' Catalina Import lua_pushcclosure
+
+' Catalina Import lua_pushfstring
+
+' Catalina Import lua_pushlstring
+
+' Catalina Import lua_pushinteger
+
+' Catalina Import lua_pushnil
+
+' Catalina Import lua_toboolean
+
+' Catalina Import lua_tointegerx
+
+' Catalina Import lua_pushvalue
+
+' Catalina Import lua_gettop
+
+' Catalina Cnst
+
+DAT ' const data segment
+
+ alignl_label
+C_luaopen_utf8_172_L000173 ' <symbol:172>
+ byte 91
+ byte 0
+ byte 45
+ byte 127
+ byte 194
+ byte 45
+ byte 253
+ byte 93
+ byte 91
+ byte 128
+ byte 45
+ byte 191
+ byte 93
+ byte 42
+ byte 0
+
+ alignl_label
+C_luaopen_utf8_170_L000171 ' <symbol:170>
+ long $43fc8000 ' float
+
+ alignl_label
+C_srjsr_6b122c61_167_L000168 ' <symbol:167>
+ byte 99
+ byte 104
+ byte 97
+ byte 114
+ byte 112
+ byte 97
+ byte 116
+ byte 116
+ byte 101
+ byte 114
+ byte 110
+ byte 0
+
+ alignl_label
+C_srjsq_6b122c61_165_L000166 ' <symbol:165>
+ byte 99
+ byte 111
+ byte 100
+ byte 101
+ byte 115
+ byte 0
+
+ alignl_label
+C_srjsp_6b122c61_163_L000164 ' <symbol:163>
+ byte 108
+ byte 101
+ byte 110
+ byte 0
+
+ alignl_label
+C_srjso_6b122c61_161_L000162 ' <symbol:161>
+ byte 99
+ byte 104
+ byte 97
+ byte 114
+ byte 0
+
+ alignl_label
+C_srjsn_6b122c61_159_L000160 ' <symbol:159>
+ byte 99
+ byte 111
+ byte 100
+ byte 101
+ byte 112
+ byte 111
+ byte 105
+ byte 110
+ byte 116
+ byte 0
+
+ alignl_label
+C_srjsm_6b122c61_157_L000158 ' <symbol:157>
+ byte 111
+ byte 102
+ byte 102
+ byte 115
+ byte 101
+ byte 116
+ byte 0
+
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_106_L000107 ' <symbol:106>
+ byte 105
+ byte 110
+ byte 105
+ byte 116
+ byte 105
+ byte 97
+ byte 108
+ byte 32
+ byte 112
+ byte 111
+ byte 115
+ byte 105
+ byte 116
+ byte 105
+ byte 111
+ byte 110
+ byte 32
+ byte 105
+ byte 115
+ byte 32
+ byte 97
+ byte 32
+ byte 99
+ byte 111
+ byte 110
+ byte 116
+ byte 105
+ byte 110
+ byte 117
+ byte 97
+ byte 116
+ byte 105
+ byte 111
+ byte 110
+ byte 32
+ byte 98
+ byte 121
+ byte 116
+ byte 101
+ byte 0
+
+ alignl_label
+C_srjse_6b122c61_byteoffset_L000089_94_L000095 ' <symbol:94>
+ byte 112
+ byte 111
+ byte 115
+ byte 105
+ byte 116
+ byte 105
+ byte 111
+ byte 110
+ byte 32
+ byte 111
+ byte 117
+ byte 116
+ byte 32
+ byte 111
+ byte 102
+ byte 32
+ byte 98
+ byte 111
+ byte 117
+ byte 110
+ byte 100
+ byte 115
+ byte 0
+
+ alignl_label
+C_srjsa_6b122c61_pushutfchar_L000074_79_L000080 ' <symbol:79>
+ byte 37
+ byte 85
+ byte 0
+
+ alignl_label
+C_srjsa_6b122c61_pushutfchar_L000074_76_L000077 ' <symbol:76>
+ byte 118
+ byte 97
+ byte 108
+ byte 117
+ byte 101
+ byte 32
+ byte 111
+ byte 117
+ byte 116
+ byte 32
+ byte 111
+ byte 102
+ byte 32
+ byte 114
+ byte 97
+ byte 110
+ byte 103
+ byte 101
+ byte 0
+
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_72_L000073 ' <symbol:72>
+ byte 105
+ byte 110
+ byte 118
+ byte 97
+ byte 108
+ byte 105
+ byte 100
+ byte 32
+ byte 85
+ byte 84
+ byte 70
+ byte 45
+ byte 56
+ byte 32
+ byte 99
+ byte 111
+ byte 100
+ byte 101
+ byte 0
+
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_61_L000062 ' <symbol:61>
+ byte 115
+ byte 116
+ byte 114
+ byte 105
+ byte 110
+ byte 103
+ byte 32
+ byte 115
+ byte 108
+ byte 105
+ byte 99
+ byte 101
+ byte 32
+ byte 116
+ byte 111
+ byte 111
+ byte 32
+ byte 108
+ byte 111
+ byte 110
+ byte 103
+ byte 0
+
+ alignl_label
+C_srjs6_6b122c61_codepoint_L000051_53_L000054 ' <symbol:53>
+ byte 111
+ byte 117
+ byte 116
+ byte 32
+ byte 111
+ byte 102
+ byte 32
+ byte 98
+ byte 111
+ byte 117
+ byte 110
+ byte 100
+ byte 115
+ byte 0
+
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_40_L000041 ' <symbol:40>
+ byte 102
+ byte 105
+ byte 110
+ byte 97
+ byte 108
+ byte 32
+ byte 112
+ byte 111
+ byte 115
+ byte 105
+ byte 116
+ byte 105
+ byte 111
+ byte 110
+ byte 32
+ byte 111
+ byte 117
+ byte 116
+ byte 32
+ byte 111
+ byte 102
+ byte 32
+ byte 98
+ byte 111
+ byte 117
+ byte 110
+ byte 100
+ byte 115
+ byte 0
+
+ alignl_label
+C_srjs3_6b122c61_utflen_L000034_36_L000037 ' <symbol:36>
+ byte 105
+ byte 110
+ byte 105
+ byte 116
+ byte 105
+ byte 97
+ byte 108
+ byte 32
+ byte 112
+ byte 111
+ byte 115
+ byte 105
+ byte 116
+ byte 105
+ byte 111
+ byte 110
+ byte 32
+ byte 111
+ byte 117
+ byte 116
+ byte 32
+ byte 111
+ byte 102
+ byte 32
+ byte 98
+ byte 111
+ byte 117
+ byte 110
+ byte 100
+ byte 115
+ byte 0
+
+' Catalina Code
+
+DAT ' code segment
+' end

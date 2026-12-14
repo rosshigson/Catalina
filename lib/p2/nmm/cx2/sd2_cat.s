@@ -296,7 +296,7 @@ C_fio_crc7_3
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
  calld PA,#CALA
- long @C_sk4o_6b0fa254_crc7_byte_L000001
+ long @C_s7ak_6b1cad4a_crc7_byte_L000001
  add SP, #4 ' CALL addrg
  mov r22, r0 ' CVI, CVU or LOAD
  mov r19, r22 ' CVI, CVU or LOAD
@@ -314,7 +314,7 @@ C_fio_crc7_4
 
 
  alignl ' align long
-C_sk4o_6b0fa254_crc7_byte_L000001 ' <symbol:crc7_byte>
+C_s7ak_6b1cad4a_crc7_byte_L000001 ' <symbol:crc7_byte>
  calld PA,#PSHM
  long $500000 ' save registers
  mov r22, r3 ' CVUI
@@ -326,7 +326,7 @@ C_sk4o_6b0fa254_crc7_byte_L000001 ' <symbol:crc7_byte>
  mov r20, ##@C_crc7_syndrome_table ' reg <- addrg
  adds r22, r20 ' ADDI/P (1)
  rdbyte r0, r22 ' reg <- CVUI4 INDIRU1 reg
-' C_sk4o_6b0fa254_crc7_byte_L000001_6 ' (symbol refcount = 0)
+' C_s7ak_6b1cad4a_crc7_byte_L000001_6 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETN
 

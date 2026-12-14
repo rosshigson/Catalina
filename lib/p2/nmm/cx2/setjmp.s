@@ -302,15 +302,9 @@ C_siglongjmp_1
  add RI, #8
  rdlong r0, RI     ' recover the PC saved by setjmp
  add RI, #4
-
- rdlong PTRA, RI     ' recover the SP saved by setjmp
+ rdlong SP, RI     ' recover the SP saved by setjmp
  add RI, #4
- rdlong PTRB, RI     ' recover the FP saved by setjmp
-
-
-
-
-
+ rdlong FP, RI     ' recover the FP saved by setjmp
  add RI, #4
  rdlong R6, RI     ' recover the R6 saved by setjmp
  add RI, #4
@@ -347,11 +341,7 @@ C_siglongjmp_1
  rdlong R22, RI    ' recover the R22 saved by setjmp
  add RI, #4
  rdlong R23, RI    ' recover the R23 saved by setjmp
-
- wrlong r0, PTRA   ' save the setjmp PC as our return address
-
-
-
+ wrlong r0, SP     ' save the setjmp PC as our return address
  mov r0, r2 wz     ' set up our return value if non-zero ...
  if_nz jmp #@C_siglongjmp_2 ' ... otherwise return a value of one ...
  mov r0, #1        ' ... instead
@@ -579,15 +569,9 @@ C_longjmp_1
  add RI, #8
  rdlong r0, RI     ' recover the PC saved by setjmp
  add RI, #4
-
- rdlong PTRA, RI   ' recover the SP saved by setjmp
+ rdlong SP, RI     ' recover the SP saved by setjmp
  add RI, #4
- rdlong PTRB, RI   ' recover the FP saved by setjmp
-
-
-
-
-
+ rdlong FP, RI     ' recover the FP saved by setjmp
  add RI, #4
  rdlong R6, RI     ' recover the R6 saved by setjmp
  add RI, #4
@@ -624,11 +608,7 @@ C_longjmp_1
  rdlong R22, RI    ' recover the R22 saved by setjmp
  add RI, #4
  rdlong R23, RI    ' recover the R23 saved by setjmp
-
- wrlong r0, PTRA   ' save the setjmp PC as our return address
-
-
-
+ wrlong r0, SP     ' save the setjmp PC as our return address
  mov r0, r2 wz     ' set up our return value if non-zero ...
  if_nz jmp #@C_longjmp_2 ' ... otherwise return a value of one ...
  mov r0, #1        ' ... instead

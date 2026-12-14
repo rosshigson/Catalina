@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sje4_6b0f9c52_nmmd_array_L000001 ' <symbol:nmmd_array>
+C_sk6o_6b1caa56_nmmd_array_L000001 ' <symbol:nmmd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -786,7 +786,7 @@ C__cogstart_N_M_M__cog ' <symbol:_cogstart_NMM_cog>
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
  jmp #LODL
- long @C_sje4_6b0f9c52_nmmd_array_L000001
+ long @C_sk6o_6b1caa56_nmmd_array_L000001
  mov r20, RI ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)

@@ -208,5 +208,5 @@ print("Test 14 PASSED");
 test = "All tests complete!"
 expect_or_else(test, "Test run incomplete");
 
-print("\nALL TESTS PASSED\n");
+print("\nALL TESTS COMPLETED\n");
 

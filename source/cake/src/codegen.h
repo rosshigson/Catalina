@@ -42,7 +42,7 @@ struct codegen_ctx
     struct osstream block_scope_declarators;
 
     /*
-       vm_dim_id of every `__vmN` dimension snapshot declared in the C blocks
+       vm_dim_id of every `__cake_vmN` dimension snapshot declared in the C blocks
        currently open (innermost last). Block-opening code saves
        vm_snapshot_count and restores it when the block closes, so snapshots
        of enclosing blocks stay visible (a VM typedef used in a nested block
@@ -52,6 +52,9 @@ struct codegen_ctx
     int* _Owner vm_snapshot_ids;
     int vm_snapshot_count;
     int vm_snapshot_capacity;
+
+    /* declaration or compound literal being initialized, for #line */
+    const struct token* p_init_token;
 
     struct osstream add_this_before;
     struct osstream add_this_before_external_decl;
@@ -68,6 +71,8 @@ struct codegen_ctx
 
     bool runtime_assert_used;
     char runtime_assert_function_name[50];
+
+    char atomic_lock_name[50]; /* spin lock of the _Atomic helpers with no lock-free primitive */
 
     /*
         set when the user's code calls __assert_fail (e.g. via the glibc
@@ -113,10 +118,10 @@ struct codegen_ctx
         bool end_label_used;
     } break_reference;
 
-    bool is__func__predefined_identifier_added;
+    char func_variable_name[220]; /* __func__ variable of the current function, empty until its first use */
     struct try_statement* p_current_try_statement;
 
-    struct ast* _Nonnull p_ast;
+    struct ast* _Notnull p_ast;
     
     bool error;
 
@@ -125,7 +130,7 @@ struct codegen_ctx
 };
 
 /* Reports a construct the target cannot express and sets ctx->error. */
-void codegen_error(struct codegen_ctx* ctx, const struct token* _Nullable p_token, const char* fmt, ...);
+void codegen_error(struct codegen_ctx* ctx, const struct token* _Opt p_token, const char* fmt, ...);
 
 /* Returns 0 on success, non-zero if code generation failed (ctx->error). */
 int codegen_visit(struct codegen_ctx* ctx, struct osstream* oss);

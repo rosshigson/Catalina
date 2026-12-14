@@ -11,16 +11,12 @@ DAT ' code segment
  alignl ' align long
 C_disk_status ' <symbol:disk_status>
  jmp #NEWF
- sub SP, #4
  jmp #PSHM
- long $e00000 ' save registers
+ long $e80000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r23, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ mov r19, r23 ' CVI, CVU or LOAD
+ mov r22, r19 ' CVUI
+ and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
  long @C_disk_status_5 ' NEI4
@@ -39,7 +35,6 @@ C_disk_status_6
  and r0, cviu_m1 ' zero extend
 ' C_disk_status_1 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
- add SP, #4 ' framesize
  jmp #RETF
 
 
@@ -48,16 +43,12 @@ C_disk_status_6
  alignl ' align long
 C_disk_initialize ' <symbol:disk_initialize>
  jmp #NEWF
- sub SP, #4
  jmp #PSHM
- long $e00000 ' save registers
+ long $e80000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r23, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ mov r19, r23 ' CVI, CVU or LOAD
+ mov r22, r19 ' CVUI
+ and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
  long @C_disk_initialize_11 ' NEI4
@@ -76,7 +67,6 @@ C_disk_initialize_12
  and r0, cviu_m1 ' zero extend
 ' C_disk_initialize_7 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
- add SP, #4 ' framesize
  jmp #RETF
 
 
@@ -85,31 +75,28 @@ C_disk_initialize_12
  alignl ' align long
 C_disk_read ' <symbol:disk_read>
  jmp #NEWF
- sub SP, #12
+ sub SP, #8
  jmp #PSHM
- long $ea8000 ' save registers
+ long $eaa000 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r23, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ mov r13, r23 ' CVI, CVU or LOAD
+ mov r22, r13 ' CVUI
+ and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
  long @C_disk_read_17 ' NEI4
 ' C_disk_read_16 ' (symbol refcount = 0)
  mov r2, r17 ' CVI, CVU or LOAD
  mov r0, FP
- sub r0, #-(-16) ' reg <- addrli
+ sub r0, #-(-12) ' reg <- addrli
  mov r1, r19 ' CVI, CVU or LOAD
  jmp #CPYB
  long 8 ' ASGNB
  mov r3, FP
- sub r3, #-(-16) ' reg ARG ADDRLi
+ sub r3, #-(-12) ' reg ARG ADDRLi
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -125,7 +112,7 @@ C_disk_read_18
  mov r0, r15 ' CVI, CVU or LOAD
 ' C_disk_read_13 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
- add SP, #12 ' framesize
+ add SP, #8 ' framesize
  jmp #RETF
 
 
@@ -134,31 +121,28 @@ C_disk_read_18
  alignl ' align long
 C_disk_write ' <symbol:disk_write>
  jmp #NEWF
- sub SP, #12
+ sub SP, #8
  jmp #PSHM
- long $ea8000 ' save registers
+ long $eaa000 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r23, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ mov r13, r23 ' CVI, CVU or LOAD
+ mov r22, r13 ' CVUI
+ and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
  long @C_disk_write_23 ' NEI4
 ' C_disk_write_22 ' (symbol refcount = 0)
  mov r2, r17 ' CVI, CVU or LOAD
  mov r0, FP
- sub r0, #-(-16) ' reg <- addrli
+ sub r0, #-(-12) ' reg <- addrli
  mov r1, r19 ' CVI, CVU or LOAD
  jmp #CPYB
  long 8 ' ASGNB
  mov r3, FP
- sub r3, #-(-16) ' reg ARG ADDRLi
+ sub r3, #-(-12) ' reg ARG ADDRLi
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -174,7 +158,7 @@ C_disk_write_24
  mov r0, r15 ' CVI, CVU or LOAD
 ' C_disk_write_19 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
- add SP, #12 ' framesize
+ add SP, #8 ' framesize
  jmp #RETF
 
 
@@ -183,18 +167,14 @@ C_disk_write_24
  alignl ' align long
 C_disk_ioctl ' <symbol:disk_ioctl>
  jmp #NEWF
- sub SP, #4
  jmp #PSHM
- long $ea0000 ' save registers
+ long $ea8000 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- mov RI, FP
- sub RI, #-(-8)
- wrbyte r23, RI ' ASGNU1 addrli reg
- mov r22, FP
- sub r22, #-(-8) ' reg <- addrli
- rdbyte r22, r22 ' reg <- CVUI4 INDIRU1 reg
+ mov r15, r23 ' CVI, CVU or LOAD
+ mov r22, r15 ' CVUI
+ and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  jmp #BRNZ
  long @C_disk_ioctl_29 ' NEI4
@@ -217,7 +197,6 @@ C_disk_ioctl_29
  mov r0, r17 ' CVI, CVU or LOAD
 C_disk_ioctl_25
  jmp #POPM ' restore registers
- add SP, #4 ' framesize
  jmp #RETF
 
 

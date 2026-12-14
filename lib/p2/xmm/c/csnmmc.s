@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sqts_6b0f9e3e_nmmd_array_L000001 ' <symbol:nmmd_array>
+C_s8dc_6b1cab43_nmmd_array_L000001 ' <symbol:nmmd_array>
  long $fd900108
  long $fd9001fc
  long $fd900220
@@ -794,7 +794,7 @@ C__cogstart_N_M_M__cog_10
  mov r20, RI ' reg <- addrl
  adds r20, r22 ' ADDI/P (2)
  jmp #LODL
- long @C_sqts_6b0f9e3e_nmmd_array_L000001
+ long @C_s8dc_6b1cab43_nmmd_array_L000001
  mov r18, RI ' reg <- addrg
  adds r22, r18 ' ADDI/P (1)
  mov RI, r22

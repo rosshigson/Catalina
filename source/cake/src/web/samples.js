@@ -121,7 +121,7 @@ sample["C23"]["has-include-has-embed-has-c-attribute"] =
 
 sample["C23"]["improved-enumerations"] =
 `
-//TODO\n//https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3029.htm\n\nenum a {\n\ta0 = 0xFFFFFFFFFFFFFFFFULL\n};\n\nint main () {}\n
+//https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3029.htm\n\n/* constants that do not fit in int keep the type of their expression */\nenum big {\n    small = 1,\n    max_ull = 0xFFFFFFFFFFFFFFFFULL,\n    max_ll = 0x7FFFFFFFFFFFFFFFLL\n};\n\nint main() {\n    static_assert(small == 1);\n    static_assert(max_ull == 0xFFFFFFFFFFFFFFFFULL);\n    static_assert(sizeof(max_ull) == sizeof(unsigned long long));\n    static_assert(sizeof(max_ll) == sizeof(long long));\n    static_assert(sizeof(enum big) >= sizeof(long long));\n}\n
 `;
 
 sample["C23"]["improved-tag-compatibility"] =
@@ -352,7 +352,7 @@ sample["C99"]["designated-initializers"] =
 
 sample["C99"]["flexible-array-members"] =
 `
-\n#include <stdio.h>\n#include <stdlib.h>\n\nstruct X {\n    int count;\n    double values[]; // flexible array\n};\n\n/*\n    The size of a structure with a flexible array member is\n    determined as if the flexible array member were omitted,\n    EXCEPT that it may have more trailing padding than the\n    omission would imply\n*/\n\nint main() {\n\n    int n = 3;\n\n    printf(\"sizeof(struct X) = %d\\n\", (int) sizeof(struct X));\n    printf(\"allocated = %d\\n\", (int) sizeof(struct X) + n * sizeof(double));\n\n    struct X* p = malloc(sizeof(struct X) + n * sizeof(double));\n    if (p == NULL) return 0;\n\n    p->count = n;\n    p->values[0] = 10.0;\n    p->values[1] = 20.0;\n    p->values[2] = 30.0;\n\n    for (int i = 0; i < p->count; ++i)\n        printf(\"%f\\n\", p->values[i]);\n\n    free(p);\n\n    return 0;\n}\n
+/*\n  If the target implements flexible array members, use\n  -flexible-array-member: cake generates a[] instead of a[1].\n*/\n\n#include <stdio.h>\n#include <stdlib.h>\n\nstruct X {\n    int count;\n    double values[]; // flexible array\n};\n\n/*\n    The size of a structure with a flexible array member is\n    determined as if the flexible array member were omitted,\n    EXCEPT that it may have more trailing padding than the\n    omission would imply\n*/\n\nint main() {\n\n    int n = 3;\n\n    printf(\"sizeof(struct X) = %d\\n\", (int) sizeof(struct X));\n    printf(\"allocated = %d\\n\", (int) sizeof(struct X) + n * sizeof(double));\n\n    struct X* p = malloc(sizeof(struct X) + n * sizeof(double));\n    if (p == NULL) return 0;\n\n    p->count = n;\n    p->values[0] = 10.0;\n    p->values[1] = 20.0;\n    p->values[2] = 30.0;\n\n    for (int i = 0; i < p->count; ++i)\n        printf(\"%f\\n\", p->values[i]);\n\n    free(p);\n\n    return 0;\n}\n
 `;
 
 sample["C99"]["func"] =
@@ -491,7 +491,7 @@ sample["extensions"]["checked-expressions-i"] =
 
 sample["extensions"]["checked-expressions-ii"] =
 `
-#pragma safety enable\n\nvoid* _Owner malloc(unsigned long size);\nvoid free(void* _Owner _Nullable ptr);\n\nint main() {\n    try\n    {\n        int * _Owner p = malloc(1)!;\n        *p = 1;\n        free(p);\n    }\n    catch {\n\n    }\n}\n
+#pragma safety enable\n\nvoid* _Owner malloc(unsigned long size);\nvoid free(void* _Owner _Opt ptr);\n\nint main() {\n    try\n    {\n        int * _Owner p = malloc(1)!;\n        *p = 1;\n        free(p);\n    }\n    catch {\n\n    }\n}\n
 `;
 
 sample["extensions"]["countof-enum"] =
@@ -529,6 +529,11 @@ sample["extensions"]["pragma-pack"] =
 /*\n  #pragma pack(n) limits member alignment to at most n bytes for the\n  structs declared while it is in effect. It takes part in sizeof,\n  _Alignof and offsetof, and is carried into the generated code so the\n  host compiler lays the struct out identically.\n*/\n\n#include <stddef.h>\n\n#pragma pack(push, 1)\nstruct packed { char c; int i; };\n#pragma pack(pop)\n\nstruct normal { char c; int i; };\n\nstatic_assert(sizeof(struct packed) == 5);\nstatic_assert(offsetof(struct packed, i) == 1);\nstatic_assert(_Alignof(struct packed) == 1);\nstatic_assert(sizeof(struct normal) == 8);\n\nint main()\n{\n    struct packed p = {0};\n    return p.c;\n}\n
 `;
 
+sample["extensions"]["short-struct"] =
+`
+#include <stdio.h>\n#include <stdlib.h>\n\nstruct box {\n    int type;\n    int w, h;\n};\n\nstruct circle {\n    int type;\n    int r;\n};\n\nshort struct shape {\n    struct box;\n    struct circle;\n};\n\n\nvoid shape_print(const struct shape* p)\n{\n    switch (p->type)\n    {\n        case 0:\n        {\n            const struct box* p_box = (const struct box*) p;\n            printf(\"box %d x %d\\n\", p_box->w, p_box->h);\n        }\n        break;\n        case 1:\n        {\n            const struct circle* p_circle = (const struct circle*) p;\n            printf(\"circle r=%d\\n\", p_circle->r);\n        }\n        break;\n    }\n}\n\nvoid f(const struct shape* p){}\n\nstruct triangle {int i; };\n\nint main(void)\n{\n    struct box box ={.type=0};\n    struct circle circle = {.type=1};\n    \n    struct shape* shapes[] = { &box, &circle };\n\n    f(&box);\n\n    for (int i = 0; i < _Countof(shapes); i++)\n    {\n       shape_print(shapes[i]);  \n    }\n\n    return 0;\n}\n
+`;
+
 sample["extensions"]["traits"] =
 `
 \nint main()\n{\n  int i;\n  static_assert(_is_integral(i));\n  static_assert(_is_floating_point(double) && _is_floating_point(float));\n  static_assert(_is_function(main));\n\n  char * p;\n  static_assert(_is_scalar(p));\n  static_assert(_is_scalar(nullptr));\n\n  int a[10];\n  static_assert(_is_array(a));\n\n}\n
@@ -563,12 +568,12 @@ sample["find-the-bug"]["bug-11"] =
 
 sample["find-the-bug"]["bug-2"] =
 `
-\n#pragma safety enable\n\n#include <stdlib.h>\n#include <string.h>\n\nstruct X {\n  char *_Owner name;\n};\n\nvoid delete(struct X * _Owner _Nullable p)\n{\n    if (p)\n    {\n       /*forgot to free p->name*/\n       free(p);\n    }\n}\n\nint main()\n{\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p)\n    {\n        p->name = strdup(\"a\");\n        delete(p);\n    }\n}\n
+\n#pragma safety enable\n\n#include <stdlib.h>\n#include <string.h>\n\nstruct X {\n  char *_Owner name;\n};\n\nvoid delete(struct X * _Owner _Opt p)\n{\n    if (p)\n    {\n       /*forgot to free p->name*/\n       free(p);\n    }\n}\n\nint main()\n{\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p)\n    {\n        p->name = strdup(\"a\");\n        delete(p);\n    }\n}\n
 `;
 
 sample["find-the-bug"]["bug-3"] =
 `
-#pragma safety enable\n\n#include <stdlib.h>\n#include <string.h>\n\nstruct X {\n  char *_Owner name;\n  char *_Owner surname;\n};\n\nvoid delete(struct X * _Owner _Nullable p)\n{\n    if (p)\n    {\n       free(p->name);\n       /*forgot to free p->surname*/\n       free(p);\n    }\n}\n\nint main()\n{\n    struct X * _Owner p = malloc(sizeof * p);\n    if (p)\n    {\n        p->name = strdup(\"a\");\n        /*p->surname is uninitialized*/\n        delete(p);\n    }\n}\n
+#pragma safety enable\n\n#include <stdlib.h>\n#include <string.h>\n\nstruct X {\n  char *_Owner name;\n  char *_Owner surname;\n};\n\nvoid delete(struct X * _Owner _Opt p)\n{\n    if (p)\n    {\n       free(p->name);\n       /*forgot to free p->surname*/\n       free(p);\n    }\n}\n\nint main()\n{\n    struct X * _Owner p = malloc(sizeof * p);\n    if (p)\n    {\n        p->name = strdup(\"a\");\n        /*p->surname is uninitialized*/\n        delete(p);\n    }\n}\n
 `;
 
 sample["find-the-bug"]["bug-4"] =
@@ -578,7 +583,7 @@ sample["find-the-bug"]["bug-4"] =
 
 sample["find-the-bug"]["bug-5"] =
 `
-#pragma safety enable\n\nvoid* _Owner calloc(unsigned int n, unsigned long size);\nvoid free(void* _Owner _Nullable ptr);\n\nstruct Y {\n    int i; \n};\n\nstruct X {\n    int i; \n    struct Y* pY;\n};\n\nint main() \n{\n    struct X* _Owner pX = calloc(1, sizeof *pX);\n    if (pX) \n    {\n        struct Y* _Owner pY = calloc(1, sizeof *pY);\n        if (pY) \n        {\n            pX->pY = pY;\n            struct X* p = pX;\n            free(pY);            \n            p->pY->i = 1;  // no warning            \n        }\n        free(pX);\n    }\n}\n
+#pragma safety enable\n\nvoid* _Owner calloc(unsigned int n, unsigned long size);\nvoid free(void* _Owner _Opt ptr);\n\nstruct Y {\n    int i; \n};\n\nstruct X {\n    int i; \n    struct Y* pY;\n};\n\nint main() \n{\n    struct X* _Owner pX = calloc(1, sizeof *pX);\n    if (pX) \n    {\n        struct Y* _Owner pY = calloc(1, sizeof *pY);\n        if (pY) \n        {\n            pX->pY = pY;\n            struct X* p = pX;\n            free(pY);            \n            p->pY->i = 1;  // no warning            \n        }\n        free(pX);\n    }\n}\n
 `;
 
 sample["find-the-bug"]["bug-6"] =
@@ -640,12 +645,12 @@ sample["static-analysis"]["implementing-a-destructor-i"] =
 
 sample["static-analysis"]["implementing-a-destructor-ii"] =
 `
-#pragma safety enable\n\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\n\nstruct X {\n    char *_Owner name;\n};\n\nvoid x_destroy(_Dtor struct X * x)\n{\n    free(x->name);\n}\n\nint main() {\n    struct X x = {0};\n    x.name = strdup(\"a\");\n    x_destroy(&x);\n}\n
+#pragma safety enable\n\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\n\nstruct X {\n    char *_Owner name;\n};\n\nvoid x_destroy(_Dtor struct X * x)\n{\n    free(x->name);\n}\n\nint main() {\n    struct X x = {0};\n    x.name = strdup(\"a\");\n    x_destroy(&x);\n}\n
 `;
 
 sample["static-analysis"]["implementing-delete"] =
 `
-#pragma safety enable \n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\n\nstruct X {\n    char * _Owner text;\n};\n\nvoid x_delete(struct X * _Owner _Nullable p)\n{\n    if (p)\n    {\n        free(p->text);\n        free(p);\n    }\n}\n\nint main() {\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p){\n        p->text = strdup(\"a\");\n    }\n    x_delete(p);\n\n}\n
+#pragma safety enable \n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\n\nstruct X {\n    char * _Owner text;\n};\n\nvoid x_delete(struct X * _Owner _Opt p)\n{\n    if (p)\n    {\n        free(p->text);\n        free(p);\n    }\n}\n\nint main() {\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p){\n        p->text = strdup(\"a\");\n    }\n    x_delete(p);\n\n}\n
 `;
 
 sample["static-analysis"]["linked-list"] =
@@ -655,12 +660,12 @@ sample["static-analysis"]["linked-list"] =
 
 sample["static-analysis"]["malloc-free"] =
 `
-#pragma safety enable\n\n_Clear void * _Owner malloc(unsigned long s);\nvoid free(void * _Nullable _Owner p);\n\nint main() {\n    void * _Owner p = malloc(1);\n    free(p);\n}\n
+#pragma safety enable\n\n_Clear void * _Owner malloc(unsigned long s);\nvoid free(void * _Opt _Owner p);\n\nint main() {\n    void * _Owner p = malloc(1);\n    free(p);\n}\n
 `;
 
 sample["static-analysis"]["moving-parts-of-view"] =
 `
-#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\n\nstruct X {\n    char * _Owner name;\n};\n\nstruct Y {\n    struct X x;\n    struct X * px;\n};\n\nvoid x_destroy(_Dtor struct X * p)\n{\n    free(p->name);\n}\n\nvoid f(struct Y * p)\n{\n    x_destroy(&p->x);\n    x_destroy(p->px);\n}\n\nint main() {\n    struct Y y = {};\n    y.x.name = strdup(\"a\");\n    f(&y);\n    free(y.x.name);\n}\n
+#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\n\nstruct X {\n    char * _Owner name;\n};\n\nstruct Y {\n    struct X x;\n    struct X * px;\n};\n\nvoid x_destroy(_Dtor struct X * p)\n{\n    free(p->name);\n}\n\nvoid f(struct Y * p)\n{\n    x_destroy(&p->x);\n    x_destroy(p->px);\n}\n\nint main() {\n    struct Y y = {};\n    y.x.name = strdup(\"a\");\n    f(&y);\n    free(y.x.name);\n}\n
 `;
 
 sample["static-analysis"]["mtx-t"] =
@@ -670,17 +675,17 @@ sample["static-analysis"]["mtx-t"] =
 
 sample["static-analysis"]["override-state-realloc"] =
 `
-#pragma safety enable\n\nvoid* _Owner realloc(void* _Nullable ptr, unsigned size);\n_Uninitialized void* _Owner malloc(unsigned long size);\nvoid free(void* _Owner _Nullable ptr);\n\nvoid f()\n{\n    void * _Owner p = malloc(1);\n    void * _Owner p2 = realloc(p, 2);\n    if (p2 != 0)\n    {\n        p = p2; //lint26 (semantic of realloc)\n    }\n    free(p);\n}\n
+#pragma safety enable\n\nvoid* _Owner realloc(void* _Opt ptr, unsigned size);\n_Uninitialized void* _Owner malloc(unsigned long size);\nvoid free(void* _Owner _Opt ptr);\n\nvoid f()\n{\n    void * _Owner p = malloc(1);\n    void * _Owner p2 = realloc(p, 2);\n    if (p2 != 0)\n    {\n        p = p2; //lint26 (semantic of realloc)\n    }\n    free(p);\n}\n
 `;
 
 sample["static-analysis"]["owner-assignment"] =
 `
-#pragma safety enable\n\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\n\nint main()\n{\n    const char * _Owner s1 = strdup(\"hi\");\n    const char * _Owner s2 = nullptr;\n\n    s2 = s1; /*moved*/\n\n    free((void* _Owner)s2);\n}\n
+#pragma safety enable\n\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\n\nint main()\n{\n    const char * _Owner s1 = strdup(\"hi\");\n    const char * _Owner s2 = nullptr;\n\n    s2 = s1; /*moved*/\n\n    free((void* _Owner)s2);\n}\n
 `;
 
 sample["static-analysis"]["owner-pointer-owns-two-objects"] =
 `
-#pragma safety enable\n\nvoid * _Owner calloc(unsigned long i, unsigned long sz);\nchar * _Owner strdup(const char* );\nvoid free(void * _Owner _Nullable p);\n\nstruct X {\n    char *_Owner name;\n};\n\nint main()\n{\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p) {\n\n        p->name = strdup(\"hi\");\n        struct X x = {0};\n        x = *p;\n        free(x.name);\n\n        free(p);\n    }\n}\n
+#pragma safety enable\n\nvoid * _Owner calloc(unsigned long i, unsigned long sz);\nchar * _Owner strdup(const char* );\nvoid free(void * _Owner _Opt p);\n\nstruct X {\n    char *_Owner name;\n};\n\nint main()\n{\n    struct X * _Owner p = calloc(1, sizeof * p);\n    if (p) {\n\n        p->name = strdup(\"hi\");\n        struct X x = {0};\n        x = *p;\n        free(x.name);\n\n        free(p);\n    }\n}\n
 `;
 
 sample["static-analysis"]["socket"] =
@@ -690,17 +695,17 @@ _Owner int socket();\nvoid close(_Owner int fd);\n\nint main()\n{\n    _Owner in
 
 sample["static-analysis"]["takes-ownership"] =
 `
-#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\nvoid printf(char char* fmt, ...);\n\nvoid takes_ownership(char * _Owner _Nullable some_string)\n{\n    if (some_string)\n    {\n        printf(\"%s\", some_string);\n        free(some_string);\n    }\n}\n\nint main()\n{\n    _Owner auto s = strdup(\"hello\");\n    takes_ownership(s /*moved here*/ );\n}\n
+#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\nvoid printf(char char* fmt, ...);\n\nvoid takes_ownership(char * _Owner _Opt some_string)\n{\n    if (some_string)\n    {\n        printf(\"%s\", some_string);\n        free(some_string);\n    }\n}\n\nint main()\n{\n    _Owner auto s = strdup(\"hello\");\n    takes_ownership(s /*moved here*/ );\n}\n
 `;
 
 sample["static-analysis"]["use-after-free-via-member-pointer"] =
 `
-#pragma safety enable\nvoid* _Owner malloc(unsigned long n);\nvoid free(void* _Owner _Nullable p);\n\nstruct S { int a; };\n\nint f(void)\n{\n    struct S* _Owner s = malloc(sizeof(struct S));\n    if (!s) return 0;\n    s->a = 1;\n    int* q = &s->a;\n    free(s);\n    return *q;   // use after free\n}\n
+#pragma safety enable\nvoid* _Owner malloc(unsigned long n);\nvoid free(void* _Owner _Opt p);\n\nstruct S { int a; };\n\nint f(void)\n{\n    struct S* _Owner s = malloc(sizeof(struct S));\n    if (!s) return 0;\n    s->a = 1;\n    int* q = &s->a;\n    free(s);\n    return *q;   // use after free\n}\n
 `;
 
 sample["static-analysis"]["using-moved-object"] =
 `
-#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Nullable _Owner p);\nvoid printf(char char* fmt, ...);\n\nstruct user\n{\n    int id;\n    char* _Owner name;\n};\n\nvoid set_id(struct user* p, int id){}\n\nint main()\n{\n    _Nullable struct user user = {};\n    user.name = strdup(\"a\");\n    char* _Owner name = user.name;\n    free(name);\n    set_id(&user, 1); //warning: object 'user.name' was moved  \n}\n
+#pragma safety enable\n\n_Clear void * _Owner calloc(unsigned long n, unsigned long s);\nchar * _Owner strdup(const char* s);\nvoid free(void * _Opt _Owner p);\nvoid printf(char char* fmt, ...);\n\nstruct user\n{\n    int id;\n    char* _Owner name;\n};\n\nvoid set_id(struct user* p, int id){}\n\nint main()\n{\n    _Opt struct user user = {};\n    user.name = strdup(\"a\");\n    char* _Owner name = user.name;\n    free(name);\n    set_id(&user, 1); //warning: object 'user.name' was moved  \n}\n
 `;
 
 sample["static-analysis"]["view-qualifier"] =

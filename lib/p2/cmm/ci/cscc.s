@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl_label
-C_snis_6b0fa09c_cmmd_array_L000001 ' <symbol:cmmd_array>
+C_sblg_6b1cac66_cmmd_array_L000001 ' <symbol:cmmd_array>
  long $fd900154
  long $0
  long $0
@@ -776,7 +776,7 @@ C__cogstart_C__cog ' <symbol:_cogstart_C_cog>
  word I16A_MOV + (r2)<<D16A + (r17)<<S16A ' CVI, CVU or LOAD
  word I16B_LODL + (r22)<<D16B
  alignl_p1
- long @C_snis_6b0fa09c_cmmd_array_L000001 ' reg <- addrg
+ long @C_sblg_6b1cac66_cmmd_array_L000001 ' reg <- addrg
  word I16A_MOV + (r3)<<D16A + (r22)<<S16A
  word I16A_SARI + (r3)<<D16A + (2)<<S16A ' SHRI4 reg coni
  word I16B_LODF + ((-28)&$1FF)<<S16B

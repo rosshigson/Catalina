@@ -1,9 +1,9 @@
 #pragma safety enable
 
 void* _Owner malloc(unsigned long n);
-void free(void* _Owner _Nullable p);
+void free(void* _Owner _Opt p);
 
-int* _Nonnull first(int* p);
+int* _Notnull first(int* p);
 
 /* the result is the value of p at the call, not the variable p */
 int value_at_call(void)

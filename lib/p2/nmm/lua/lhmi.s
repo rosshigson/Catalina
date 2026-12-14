@@ -11,59 +11,59 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_s8dcq_6b0fa19d_luahmi_funcs_L000030 ' <symbol:luahmi_funcs>
- long @C_s8dcr_6b0fa19d_31_L000032
- long @C_s8dc_6b0fa19d_hmi_version_L000004
- long @C_s8dcs_6b0fa19d_33_L000034
- long @C_s8dc1_6b0fa19d_hmi_k_get_L000005
- long @C_s8dct_6b0fa19d_35_L000036
- long @C_s8dc2_6b0fa19d_hmi_k_wait_L000006
- long @C_s8dcu_6b0fa19d_37_L000038
- long @C_s8dc3_6b0fa19d_hmi_k_new_L000007
- long @C_s8dcv_6b0fa19d_39_L000040
- long @C_s8dc4_6b0fa19d_hmi_k_ready_L000008
- long @C_s8dc10_6b0fa19d_41_L000042
- long @C_s8dc5_6b0fa19d_hmi_k_clear_L000009
- long @C_s8dc11_6b0fa19d_43_L000044
- long @C_s8dc6_6b0fa19d_hmi_m_button_L000010
- long @C_s8dc12_6b0fa19d_45_L000046
- long @C_s8dc7_6b0fa19d_hmi_m_abs_x_L000011
- long @C_s8dc13_6b0fa19d_47_L000048
- long @C_s8dc8_6b0fa19d_hmi_m_abs_y_L000012
- long @C_s8dc14_6b0fa19d_49_L000050
- long @C_s8dc9_6b0fa19d_hmi_m_delta_x_L000013
- long @C_s8dc15_6b0fa19d_51_L000052
- long @C_s8dca_6b0fa19d_hmi_m_delta_y_L000014
- long @C_s8dc16_6b0fa19d_53_L000054
- long @C_s8dcb_6b0fa19d_hmi_m_reset_L000015
- long @C_s8dc17_6b0fa19d_55_L000056
- long @C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016
- long @C_s8dc18_6b0fa19d_57_L000058
- long @C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017
- long @C_s8dc19_6b0fa19d_59_L000060
- long @C_s8dce_6b0fa19d_hmi_m_bound_x_L000018
- long @C_s8dc1a_6b0fa19d_61_L000062
- long @C_s8dcf_6b0fa19d_hmi_m_bound_y_L000019
- long @C_s8dc1b_6b0fa19d_63_L000064
- long @C_s8dcg_6b0fa19d_hmi_t_geometry_L000020
- long @C_s8dc1c_6b0fa19d_65_L000066
- long @C_s8dch_6b0fa19d_hmi_t_char_L000021
- long @C_s8dc1d_6b0fa19d_67_L000068
- long @C_s8dci_6b0fa19d_hmi_t_mode_L000022
- long @C_s8dc1e_6b0fa19d_69_L000070
- long @C_s8dcj_6b0fa19d_hmi_t_setpos_L000023
- long @C_s8dc1f_6b0fa19d_71_L000072
- long @C_s8dck_6b0fa19d_hmi_t_getpos_L000024
- long @C_s8dc1g_6b0fa19d_73_L000074
- long @C_s8dcl_6b0fa19d_hmi_t_scroll_L000025
- long @C_s8dc1h_6b0fa19d_75_L000076
- long @C_s8dcm_6b0fa19d_hmi_t_color_L000026
- long @C_s8dc1i_6b0fa19d_77_L000078
- long @C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027
- long @C_s8dc1j_6b0fa19d_79_L000080
- long @C_s8dco_6b0fa19d_hmi_t_color_bg_L000028
- long @C_s8dc1k_6b0fa19d_81_L000082
- long @C_s8dcp_6b0fa19d_hmi_t_string_L000029
+C_seusq_6b1cacdc_luahmi_funcs_L000030 ' <symbol:luahmi_funcs>
+ long @C_seusr_6b1cacdc_31_L000032
+ long @C_seus_6b1cacdc_hmi_version_L000004
+ long @C_seuss_6b1cacdc_33_L000034
+ long @C_seus1_6b1cacdc_hmi_k_get_L000005
+ long @C_seust_6b1cacdc_35_L000036
+ long @C_seus2_6b1cacdc_hmi_k_wait_L000006
+ long @C_seusu_6b1cacdc_37_L000038
+ long @C_seus3_6b1cacdc_hmi_k_new_L000007
+ long @C_seusv_6b1cacdc_39_L000040
+ long @C_seus4_6b1cacdc_hmi_k_ready_L000008
+ long @C_seus10_6b1cacdc_41_L000042
+ long @C_seus5_6b1cacdc_hmi_k_clear_L000009
+ long @C_seus11_6b1cacdc_43_L000044
+ long @C_seus6_6b1cacdc_hmi_m_button_L000010
+ long @C_seus12_6b1cacdc_45_L000046
+ long @C_seus7_6b1cacdc_hmi_m_abs_x_L000011
+ long @C_seus13_6b1cacdc_47_L000048
+ long @C_seus8_6b1cacdc_hmi_m_abs_y_L000012
+ long @C_seus14_6b1cacdc_49_L000050
+ long @C_seus9_6b1cacdc_hmi_m_delta_x_L000013
+ long @C_seus15_6b1cacdc_51_L000052
+ long @C_seusa_6b1cacdc_hmi_m_delta_y_L000014
+ long @C_seus16_6b1cacdc_53_L000054
+ long @C_seusb_6b1cacdc_hmi_m_reset_L000015
+ long @C_seus17_6b1cacdc_55_L000056
+ long @C_seusc_6b1cacdc_hmi_m_bound_limits_L000016
+ long @C_seus18_6b1cacdc_57_L000058
+ long @C_seusd_6b1cacdc_hmi_m_bound_scales_L000017
+ long @C_seus19_6b1cacdc_59_L000060
+ long @C_seuse_6b1cacdc_hmi_m_bound_x_L000018
+ long @C_seus1a_6b1cacdc_61_L000062
+ long @C_seusf_6b1cacdc_hmi_m_bound_y_L000019
+ long @C_seus1b_6b1cacdc_63_L000064
+ long @C_seusg_6b1cacdc_hmi_t_geometry_L000020
+ long @C_seus1c_6b1cacdc_65_L000066
+ long @C_seush_6b1cacdc_hmi_t_char_L000021
+ long @C_seus1d_6b1cacdc_67_L000068
+ long @C_seusi_6b1cacdc_hmi_t_mode_L000022
+ long @C_seus1e_6b1cacdc_69_L000070
+ long @C_seusj_6b1cacdc_hmi_t_setpos_L000023
+ long @C_seus1f_6b1cacdc_71_L000072
+ long @C_seusk_6b1cacdc_hmi_t_getpos_L000024
+ long @C_seus1g_6b1cacdc_73_L000074
+ long @C_seusl_6b1cacdc_hmi_t_scroll_L000025
+ long @C_seus1h_6b1cacdc_75_L000076
+ long @C_seusm_6b1cacdc_hmi_t_color_L000026
+ long @C_seus1i_6b1cacdc_77_L000078
+ long @C_seusn_6b1cacdc_hmi_t_color_fg_L000027
+ long @C_seus1j_6b1cacdc_79_L000080
+ long @C_seuso_6b1cacdc_hmi_t_color_bg_L000028
+ long @C_seus1k_6b1cacdc_81_L000082
+ long @C_seusp_6b1cacdc_hmi_t_string_L000029
  long $0
  long $0
 
@@ -72,7 +72,7 @@ C_s8dcq_6b0fa19d_luahmi_funcs_L000030 ' <symbol:luahmi_funcs>
 DAT ' code segment
 
  alignl ' align long
-C_s8dcp_6b0fa19d_hmi_t_string_L000029 ' <symbol:hmi_t_string>
+C_seusp_6b1cacdc_hmi_t_string_L000029 ' <symbol:hmi_t_string>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -82,7 +82,7 @@ C_s8dcp_6b0fa19d_hmi_t_string_L000029 ' <symbol:hmi_t_string>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcp_6b0fa19d_hmi_t_string_L000029_84 ' LEI4
+ if_be jmp #\C_seusp_6b1cacdc_hmi_t_string_L000029_84 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -123,16 +123,16 @@ C_s8dcp_6b0fa19d_hmi_t_string_L000029 ' <symbol:hmi_t_string>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dcp_6b0fa19d_hmi_t_string_L000029_83 ' JUMPV addrg
-C_s8dcp_6b0fa19d_hmi_t_string_L000029_84
+ jmp #\@C_seusp_6b1cacdc_hmi_t_string_L000029_83 ' JUMPV addrg
+C_seusp_6b1cacdc_hmi_t_string_L000029_84
  mov r0, #0 ' reg <- coni
-C_s8dcp_6b0fa19d_hmi_t_string_L000029_83
+C_seusp_6b1cacdc_hmi_t_string_L000029_83
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc_6b0fa19d_hmi_version_L000004 ' <symbol:hmi_version>
+C_seus_6b1cacdc_hmi_version_L000004 ' <symbol:hmi_version>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e00000 ' save registers
@@ -142,7 +142,7 @@ C_s8dc_6b0fa19d_hmi_version_L000004 ' <symbol:hmi_version>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dc_6b0fa19d_hmi_version_L000004_87 ' LEI4
+ if_be jmp #\C_seus_6b1cacdc_hmi_version_L000004_87 ' LEI4
  mov r2, ##0 ' reg ARG con
  mov r3, #1 ' reg ARG coni
  mov r4, r23 ' CVI, CVU or LOAD
@@ -159,7 +159,7 @@ C_s8dc_6b0fa19d_hmi_version_L000004 ' <symbol:hmi_version>
  calld PA,#CALA
  long @C_lua_settop
  add SP, #4 ' CALL addrg
- mov r2, ##@C_s8dc_6b0fa19d_hmi_version_L000004_91_L000092 ' reg ARG ADDRG
+ mov r2, ##@C_seus_6b1cacdc_hmi_version_L000004_91_L000092 ' reg ARG ADDRG
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
@@ -167,7 +167,7 @@ C_s8dc_6b0fa19d_hmi_version_L000004 ' <symbol:hmi_version>
  long @C_strcmp
  add SP, #4 ' CALL addrg
  cmps r0,  #0 wz
- if_nz jmp #\C_s8dc_6b0fa19d_hmi_version_L000004_89 ' NEI4
+ if_nz jmp #\C_seus_6b1cacdc_hmi_version_L000004_89 ' NEI4
  mov r2, #504 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -175,9 +175,9 @@ C_s8dc_6b0fa19d_hmi_version_L000004 ' <symbol:hmi_version>
  calld PA,#CALA
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
- jmp #\@C_s8dc_6b0fa19d_hmi_version_L000004_88 ' JUMPV addrg
-C_s8dc_6b0fa19d_hmi_version_L000004_89
- mov r2, ##@C_s8dc_6b0fa19d_hmi_version_L000004_95_L000096 ' reg ARG ADDRG
+ jmp #\@C_seus_6b1cacdc_hmi_version_L000004_88 ' JUMPV addrg
+C_seus_6b1cacdc_hmi_version_L000004_89
+ mov r2, ##@C_seus_6b1cacdc_hmi_version_L000004_95_L000096 ' reg ARG ADDRG
  mov r3, r21 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
  sub SP, #4 ' stack space for reg ARGs
@@ -185,7 +185,7 @@ C_s8dc_6b0fa19d_hmi_version_L000004_89
  long @C_strcmp
  add SP, #4 ' CALL addrg
  cmps r0,  #0 wz
- if_nz jmp #\C_s8dc_6b0fa19d_hmi_version_L000004_93 ' NEI4
+ if_nz jmp #\C_seus_6b1cacdc_hmi_version_L000004_93 ' NEI4
  mov r2, #2 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -193,8 +193,8 @@ C_s8dc_6b0fa19d_hmi_version_L000004_89
  calld PA,#CALA
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
- jmp #\@C_s8dc_6b0fa19d_hmi_version_L000004_88 ' JUMPV addrg
-C_s8dc_6b0fa19d_hmi_version_L000004_93
+ jmp #\@C_seus_6b1cacdc_hmi_version_L000004_88 ' JUMPV addrg
+C_seus_6b1cacdc_hmi_version_L000004_93
  mov r2, ##810 ' reg ARG con
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -202,8 +202,8 @@ C_s8dc_6b0fa19d_hmi_version_L000004_93
  calld PA,#CALA
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
- jmp #\@C_s8dc_6b0fa19d_hmi_version_L000004_88 ' JUMPV addrg
-C_s8dc_6b0fa19d_hmi_version_L000004_87
+ jmp #\@C_seus_6b1cacdc_hmi_version_L000004_88 ' JUMPV addrg
+C_seus_6b1cacdc_hmi_version_L000004_87
  mov r2, #0 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -218,15 +218,15 @@ C_s8dc_6b0fa19d_hmi_version_L000004_87
  calld PA,#CALA
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
-C_s8dc_6b0fa19d_hmi_version_L000004_88
+C_seus_6b1cacdc_hmi_version_L000004_88
  mov r0, #1 ' reg <- coni
-' C_s8dc_6b0fa19d_hmi_version_L000004_86 ' (symbol refcount = 0)
+' C_seus_6b1cacdc_hmi_version_L000004_86 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc1_6b0fa19d_hmi_k_get_L000005 ' <symbol:hmi_k_get>
+C_seus1_6b1cacdc_hmi_k_get_L000005 ' <symbol:hmi_k_get>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -243,13 +243,13 @@ C_s8dc1_6b0fa19d_hmi_k_get_L000005 ' <symbol:hmi_k_get>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc1_6b0fa19d_hmi_k_get_L000005_97 ' (symbol refcount = 0)
+' C_seus1_6b1cacdc_hmi_k_get_L000005_97 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc2_6b0fa19d_hmi_k_wait_L000006 ' <symbol:hmi_k_wait>
+C_seus2_6b1cacdc_hmi_k_wait_L000006 ' <symbol:hmi_k_wait>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -266,13 +266,13 @@ C_s8dc2_6b0fa19d_hmi_k_wait_L000006 ' <symbol:hmi_k_wait>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc2_6b0fa19d_hmi_k_wait_L000006_98 ' (symbol refcount = 0)
+' C_seus2_6b1cacdc_hmi_k_wait_L000006_98 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc3_6b0fa19d_hmi_k_new_L000007 ' <symbol:hmi_k_new>
+C_seus3_6b1cacdc_hmi_k_new_L000007 ' <symbol:hmi_k_new>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -289,13 +289,13 @@ C_s8dc3_6b0fa19d_hmi_k_new_L000007 ' <symbol:hmi_k_new>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc3_6b0fa19d_hmi_k_new_L000007_99 ' (symbol refcount = 0)
+' C_seus3_6b1cacdc_hmi_k_new_L000007_99 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc4_6b0fa19d_hmi_k_ready_L000008 ' <symbol:hmi_k_ready>
+C_seus4_6b1cacdc_hmi_k_ready_L000008 ' <symbol:hmi_k_ready>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -312,13 +312,13 @@ C_s8dc4_6b0fa19d_hmi_k_ready_L000008 ' <symbol:hmi_k_ready>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc4_6b0fa19d_hmi_k_ready_L000008_100 ' (symbol refcount = 0)
+' C_seus4_6b1cacdc_hmi_k_ready_L000008_100 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc5_6b0fa19d_hmi_k_clear_L000009 ' <symbol:hmi_k_clear>
+C_seus5_6b1cacdc_hmi_k_clear_L000009 ' <symbol:hmi_k_clear>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -335,13 +335,13 @@ C_s8dc5_6b0fa19d_hmi_k_clear_L000009 ' <symbol:hmi_k_clear>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc5_6b0fa19d_hmi_k_clear_L000009_101 ' (symbol refcount = 0)
+' C_seus5_6b1cacdc_hmi_k_clear_L000009_101 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc6_6b0fa19d_hmi_m_button_L000010 ' <symbol:hmi_m_button>
+C_seus6_6b1cacdc_hmi_m_button_L000010 ' <symbol:hmi_m_button>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e00000 ' save registers
@@ -351,7 +351,7 @@ C_s8dc6_6b0fa19d_hmi_m_button_L000010 ' <symbol:hmi_m_button>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dc6_6b0fa19d_hmi_m_button_L000010_103 ' LEI4
+ if_be jmp #\C_seus6_6b1cacdc_hmi_m_button_L000010_103 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -380,16 +380,16 @@ C_s8dc6_6b0fa19d_hmi_m_button_L000010 ' <symbol:hmi_m_button>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dc6_6b0fa19d_hmi_m_button_L000010_102 ' JUMPV addrg
-C_s8dc6_6b0fa19d_hmi_m_button_L000010_103
+ jmp #\@C_seus6_6b1cacdc_hmi_m_button_L000010_102 ' JUMPV addrg
+C_seus6_6b1cacdc_hmi_m_button_L000010_103
  mov r0, #0 ' reg <- coni
-C_s8dc6_6b0fa19d_hmi_m_button_L000010_102
+C_seus6_6b1cacdc_hmi_m_button_L000010_102
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc7_6b0fa19d_hmi_m_abs_x_L000011 ' <symbol:hmi_m_abs_x>
+C_seus7_6b1cacdc_hmi_m_abs_x_L000011 ' <symbol:hmi_m_abs_x>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -406,13 +406,13 @@ C_s8dc7_6b0fa19d_hmi_m_abs_x_L000011 ' <symbol:hmi_m_abs_x>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc7_6b0fa19d_hmi_m_abs_x_L000011_105 ' (symbol refcount = 0)
+' C_seus7_6b1cacdc_hmi_m_abs_x_L000011_105 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc8_6b0fa19d_hmi_m_abs_y_L000012 ' <symbol:hmi_m_abs_y>
+C_seus8_6b1cacdc_hmi_m_abs_y_L000012 ' <symbol:hmi_m_abs_y>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -429,13 +429,13 @@ C_s8dc8_6b0fa19d_hmi_m_abs_y_L000012 ' <symbol:hmi_m_abs_y>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc8_6b0fa19d_hmi_m_abs_y_L000012_106 ' (symbol refcount = 0)
+' C_seus8_6b1cacdc_hmi_m_abs_y_L000012_106 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dc9_6b0fa19d_hmi_m_delta_x_L000013 ' <symbol:hmi_m_delta_x>
+C_seus9_6b1cacdc_hmi_m_delta_x_L000013 ' <symbol:hmi_m_delta_x>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -452,13 +452,13 @@ C_s8dc9_6b0fa19d_hmi_m_delta_x_L000013 ' <symbol:hmi_m_delta_x>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dc9_6b0fa19d_hmi_m_delta_x_L000013_107 ' (symbol refcount = 0)
+' C_seus9_6b1cacdc_hmi_m_delta_x_L000013_107 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dca_6b0fa19d_hmi_m_delta_y_L000014 ' <symbol:hmi_m_delta_y>
+C_seusa_6b1cacdc_hmi_m_delta_y_L000014 ' <symbol:hmi_m_delta_y>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -475,13 +475,13 @@ C_s8dca_6b0fa19d_hmi_m_delta_y_L000014 ' <symbol:hmi_m_delta_y>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dca_6b0fa19d_hmi_m_delta_y_L000014_108 ' (symbol refcount = 0)
+' C_seusa_6b1cacdc_hmi_m_delta_y_L000014_108 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcb_6b0fa19d_hmi_m_reset_L000015 ' <symbol:hmi_m_reset>
+C_seusb_6b1cacdc_hmi_m_reset_L000015 ' <symbol:hmi_m_reset>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -498,13 +498,13 @@ C_s8dcb_6b0fa19d_hmi_m_reset_L000015 ' <symbol:hmi_m_reset>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dcb_6b0fa19d_hmi_m_reset_L000015_109 ' (symbol refcount = 0)
+' C_seusb_6b1cacdc_hmi_m_reset_L000015_109 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016 ' <symbol:hmi_m_bound_limits>
+C_seusc_6b1cacdc_hmi_m_bound_limits_L000016 ' <symbol:hmi_m_bound_limits>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea8000 ' save registers
@@ -514,7 +514,7 @@ C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016 ' <symbol:hmi_m_bound_limits>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016_111 ' LEI4
+ if_be jmp #\C_seusc_6b1cacdc_hmi_m_bound_limits_L000016_111 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -570,16 +570,16 @@ C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016 ' <symbol:hmi_m_bound_limits>
  long @C_m_bound_limits
  add SP, #20 ' CALL addrg
  mov r0, #0 ' reg <- coni
- jmp #\@C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016_110 ' JUMPV addrg
-C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016_111
+ jmp #\@C_seusc_6b1cacdc_hmi_m_bound_limits_L000016_110 ' JUMPV addrg
+C_seusc_6b1cacdc_hmi_m_bound_limits_L000016_111
  mov r0, #0 ' reg <- coni
-C_s8dcc_6b0fa19d_hmi_m_bound_limits_L000016_110
+C_seusc_6b1cacdc_hmi_m_bound_limits_L000016_110
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017 ' <symbol:hmi_m_bound_scales>
+C_seusd_6b1cacdc_hmi_m_bound_scales_L000017 ' <symbol:hmi_m_bound_scales>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -589,7 +589,7 @@ C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017 ' <symbol:hmi_m_bound_scales>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017_114 ' LEI4
+ if_be jmp #\C_seusd_6b1cacdc_hmi_m_bound_scales_L000017_114 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -622,16 +622,16 @@ C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017 ' <symbol:hmi_m_bound_scales>
  long @C_m_bound_scales
  add SP, #8 ' CALL addrg
  mov r0, #0 ' reg <- coni
- jmp #\@C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017_113 ' JUMPV addrg
-C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017_114
+ jmp #\@C_seusd_6b1cacdc_hmi_m_bound_scales_L000017_113 ' JUMPV addrg
+C_seusd_6b1cacdc_hmi_m_bound_scales_L000017_114
  mov r0, #0 ' reg <- coni
-C_s8dcd_6b0fa19d_hmi_m_bound_scales_L000017_113
+C_seusd_6b1cacdc_hmi_m_bound_scales_L000017_113
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dce_6b0fa19d_hmi_m_bound_x_L000018 ' <symbol:hmi_m_bound_x>
+C_seuse_6b1cacdc_hmi_m_bound_x_L000018 ' <symbol:hmi_m_bound_x>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -648,13 +648,13 @@ C_s8dce_6b0fa19d_hmi_m_bound_x_L000018 ' <symbol:hmi_m_bound_x>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dce_6b0fa19d_hmi_m_bound_x_L000018_116 ' (symbol refcount = 0)
+' C_seuse_6b1cacdc_hmi_m_bound_x_L000018_116 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcf_6b0fa19d_hmi_m_bound_y_L000019 ' <symbol:hmi_m_bound_y>
+C_seusf_6b1cacdc_hmi_m_bound_y_L000019 ' <symbol:hmi_m_bound_y>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -671,13 +671,13 @@ C_s8dcf_6b0fa19d_hmi_m_bound_y_L000019 ' <symbol:hmi_m_bound_y>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dcf_6b0fa19d_hmi_m_bound_y_L000019_117 ' (symbol refcount = 0)
+' C_seusf_6b1cacdc_hmi_m_bound_y_L000019_117 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcg_6b0fa19d_hmi_t_geometry_L000020 ' <symbol:hmi_t_geometry>
+C_seusg_6b1cacdc_hmi_t_geometry_L000020 ' <symbol:hmi_t_geometry>
  calld PA,#NEWF
  calld PA,#PSHM
  long $c00000 ' save registers
@@ -694,13 +694,13 @@ C_s8dcg_6b0fa19d_hmi_t_geometry_L000020 ' <symbol:hmi_t_geometry>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_s8dcg_6b0fa19d_hmi_t_geometry_L000020_118 ' (symbol refcount = 0)
+' C_seusg_6b1cacdc_hmi_t_geometry_L000020_118 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dch_6b0fa19d_hmi_t_char_L000021 ' <symbol:hmi_t_char>
+C_seush_6b1cacdc_hmi_t_char_L000021 ' <symbol:hmi_t_char>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -710,7 +710,7 @@ C_s8dch_6b0fa19d_hmi_t_char_L000021 ' <symbol:hmi_t_char>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dch_6b0fa19d_hmi_t_char_L000021_120 ' LEI4
+ if_be jmp #\C_seush_6b1cacdc_hmi_t_char_L000021_120 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -750,16 +750,16 @@ C_s8dch_6b0fa19d_hmi_t_char_L000021 ' <symbol:hmi_t_char>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dch_6b0fa19d_hmi_t_char_L000021_119 ' JUMPV addrg
-C_s8dch_6b0fa19d_hmi_t_char_L000021_120
+ jmp #\@C_seush_6b1cacdc_hmi_t_char_L000021_119 ' JUMPV addrg
+C_seush_6b1cacdc_hmi_t_char_L000021_120
  mov r0, #0 ' reg <- coni
-C_s8dch_6b0fa19d_hmi_t_char_L000021_119
+C_seush_6b1cacdc_hmi_t_char_L000021_119
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dci_6b0fa19d_hmi_t_mode_L000022 ' <symbol:hmi_t_mode>
+C_seusi_6b1cacdc_hmi_t_mode_L000022 ' <symbol:hmi_t_mode>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -769,7 +769,7 @@ C_s8dci_6b0fa19d_hmi_t_mode_L000022 ' <symbol:hmi_t_mode>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dci_6b0fa19d_hmi_t_mode_L000022_123 ' LEI4
+ if_be jmp #\C_seusi_6b1cacdc_hmi_t_mode_L000022_123 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -809,16 +809,16 @@ C_s8dci_6b0fa19d_hmi_t_mode_L000022 ' <symbol:hmi_t_mode>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dci_6b0fa19d_hmi_t_mode_L000022_122 ' JUMPV addrg
-C_s8dci_6b0fa19d_hmi_t_mode_L000022_123
+ jmp #\@C_seusi_6b1cacdc_hmi_t_mode_L000022_122 ' JUMPV addrg
+C_seusi_6b1cacdc_hmi_t_mode_L000022_123
  mov r0, #0 ' reg <- coni
-C_s8dci_6b0fa19d_hmi_t_mode_L000022_122
+C_seusi_6b1cacdc_hmi_t_mode_L000022_122
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcj_6b0fa19d_hmi_t_setpos_L000023 ' <symbol:hmi_t_setpos>
+C_seusj_6b1cacdc_hmi_t_setpos_L000023 ' <symbol:hmi_t_setpos>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
@@ -828,7 +828,7 @@ C_s8dcj_6b0fa19d_hmi_t_setpos_L000023 ' <symbol:hmi_t_setpos>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcj_6b0fa19d_hmi_t_setpos_L000023_126 ' LEI4
+ if_be jmp #\C_seusj_6b1cacdc_hmi_t_setpos_L000023_126 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -877,16 +877,16 @@ C_s8dcj_6b0fa19d_hmi_t_setpos_L000023 ' <symbol:hmi_t_setpos>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dcj_6b0fa19d_hmi_t_setpos_L000023_125 ' JUMPV addrg
-C_s8dcj_6b0fa19d_hmi_t_setpos_L000023_126
+ jmp #\@C_seusj_6b1cacdc_hmi_t_setpos_L000023_125 ' JUMPV addrg
+C_seusj_6b1cacdc_hmi_t_setpos_L000023_126
  mov r0, #0 ' reg <- coni
-C_s8dcj_6b0fa19d_hmi_t_setpos_L000023_125
+C_seusj_6b1cacdc_hmi_t_setpos_L000023_125
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dck_6b0fa19d_hmi_t_getpos_L000024 ' <symbol:hmi_t_getpos>
+C_seusk_6b1cacdc_hmi_t_getpos_L000024 ' <symbol:hmi_t_getpos>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e00000 ' save registers
@@ -896,7 +896,7 @@ C_s8dck_6b0fa19d_hmi_t_getpos_L000024 ' <symbol:hmi_t_getpos>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dck_6b0fa19d_hmi_t_getpos_L000024_129 ' LEI4
+ if_be jmp #\C_seusk_6b1cacdc_hmi_t_getpos_L000024_129 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -925,16 +925,16 @@ C_s8dck_6b0fa19d_hmi_t_getpos_L000024 ' <symbol:hmi_t_getpos>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dck_6b0fa19d_hmi_t_getpos_L000024_128 ' JUMPV addrg
-C_s8dck_6b0fa19d_hmi_t_getpos_L000024_129
+ jmp #\@C_seusk_6b1cacdc_hmi_t_getpos_L000024_128 ' JUMPV addrg
+C_seusk_6b1cacdc_hmi_t_getpos_L000024_129
  mov r0, #0 ' reg <- coni
-C_s8dck_6b0fa19d_hmi_t_getpos_L000024_128
+C_seusk_6b1cacdc_hmi_t_getpos_L000024_128
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcl_6b0fa19d_hmi_t_scroll_L000025 ' <symbol:hmi_t_scroll>
+C_seusl_6b1cacdc_hmi_t_scroll_L000025 ' <symbol:hmi_t_scroll>
  calld PA,#NEWF
  calld PA,#PSHM
  long $ea0000 ' save registers
@@ -944,7 +944,7 @@ C_s8dcl_6b0fa19d_hmi_t_scroll_L000025 ' <symbol:hmi_t_scroll>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcl_6b0fa19d_hmi_t_scroll_L000025_132 ' LEI4
+ if_be jmp #\C_seusl_6b1cacdc_hmi_t_scroll_L000025_132 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -993,16 +993,16 @@ C_s8dcl_6b0fa19d_hmi_t_scroll_L000025 ' <symbol:hmi_t_scroll>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dcl_6b0fa19d_hmi_t_scroll_L000025_131 ' JUMPV addrg
-C_s8dcl_6b0fa19d_hmi_t_scroll_L000025_132
+ jmp #\@C_seusl_6b1cacdc_hmi_t_scroll_L000025_131 ' JUMPV addrg
+C_seusl_6b1cacdc_hmi_t_scroll_L000025_132
  mov r0, #0 ' reg <- coni
-C_s8dcl_6b0fa19d_hmi_t_scroll_L000025_131
+C_seusl_6b1cacdc_hmi_t_scroll_L000025_131
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcm_6b0fa19d_hmi_t_color_L000026 ' <symbol:hmi_t_color>
+C_seusm_6b1cacdc_hmi_t_color_L000026 ' <symbol:hmi_t_color>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -1012,7 +1012,7 @@ C_s8dcm_6b0fa19d_hmi_t_color_L000026 ' <symbol:hmi_t_color>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcm_6b0fa19d_hmi_t_color_L000026_135 ' LEI4
+ if_be jmp #\C_seusm_6b1cacdc_hmi_t_color_L000026_135 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1052,16 +1052,16 @@ C_s8dcm_6b0fa19d_hmi_t_color_L000026 ' <symbol:hmi_t_color>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dcm_6b0fa19d_hmi_t_color_L000026_134 ' JUMPV addrg
-C_s8dcm_6b0fa19d_hmi_t_color_L000026_135
+ jmp #\@C_seusm_6b1cacdc_hmi_t_color_L000026_134 ' JUMPV addrg
+C_seusm_6b1cacdc_hmi_t_color_L000026_135
  mov r0, #0 ' reg <- coni
-C_s8dcm_6b0fa19d_hmi_t_color_L000026_134
+C_seusm_6b1cacdc_hmi_t_color_L000026_134
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027 ' <symbol:hmi_t_color_fg>
+C_seusn_6b1cacdc_hmi_t_color_fg_L000027 ' <symbol:hmi_t_color_fg>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -1071,7 +1071,7 @@ C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027 ' <symbol:hmi_t_color_fg>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027_138 ' LEI4
+ if_be jmp #\C_seusn_6b1cacdc_hmi_t_color_fg_L000027_138 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1111,16 +1111,16 @@ C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027 ' <symbol:hmi_t_color_fg>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027_137 ' JUMPV addrg
-C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027_138
+ jmp #\@C_seusn_6b1cacdc_hmi_t_color_fg_L000027_137 ' JUMPV addrg
+C_seusn_6b1cacdc_hmi_t_color_fg_L000027_138
  mov r0, #0 ' reg <- coni
-C_s8dcn_6b0fa19d_hmi_t_color_fg_L000027_137
+C_seusn_6b1cacdc_hmi_t_color_fg_L000027_137
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
 
  alignl ' align long
-C_s8dco_6b0fa19d_hmi_t_color_bg_L000028 ' <symbol:hmi_t_color_bg>
+C_seuso_6b1cacdc_hmi_t_color_bg_L000028 ' <symbol:hmi_t_color_bg>
  calld PA,#NEWF
  calld PA,#PSHM
  long $e80000 ' save registers
@@ -1130,7 +1130,7 @@ C_s8dco_6b0fa19d_hmi_t_color_bg_L000028 ' <symbol:hmi_t_color_bg>
  calld PA,#CALA
  long @C_lua_gettop ' CALL addrg
  cmps r0,  #0 wcz
- if_be jmp #\C_s8dco_6b0fa19d_hmi_t_color_bg_L000028_141 ' LEI4
+ if_be jmp #\C_seuso_6b1cacdc_hmi_t_color_bg_L000028_141 ' LEI4
  mov r2, #1 ' reg ARG coni
  mov r3, r23 ' CVI, CVU or LOAD
  mov BC, #8 ' arg size, rpsize = 8, spsize = 8
@@ -1170,10 +1170,10 @@ C_s8dco_6b0fa19d_hmi_t_color_bg_L000028 ' <symbol:hmi_t_color_bg>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
- jmp #\@C_s8dco_6b0fa19d_hmi_t_color_bg_L000028_140 ' JUMPV addrg
-C_s8dco_6b0fa19d_hmi_t_color_bg_L000028_141
+ jmp #\@C_seuso_6b1cacdc_hmi_t_color_bg_L000028_140 ' JUMPV addrg
+C_seuso_6b1cacdc_hmi_t_color_bg_L000028_141
  mov r0, #0 ' reg <- coni
-C_s8dco_6b0fa19d_hmi_t_color_bg_L000028_140
+C_seuso_6b1cacdc_hmi_t_color_bg_L000028_140
  calld PA,#POPM ' restore registers
  calld PA,#RETF
 
@@ -1205,7 +1205,7 @@ C_luaopen_hmi ' <symbol:luaopen_hmi>
  long @C_lua_createtable
  add SP, #8 ' CALL addrg
  mov r2, #0 ' reg ARG coni
- mov r3, ##@C_s8dcq_6b0fa19d_luahmi_funcs_L000030 ' reg ARG ADDRG
+ mov r3, ##@C_seusq_6b1cacdc_luahmi_funcs_L000030 ' reg ARG ADDRG
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -1293,7 +1293,7 @@ C_luaopen_hmi_144_L000145 ' <symbol:144>
  long $43fc0000 ' float
 
  alignl ' align long
-C_s8dc_6b0fa19d_hmi_version_L000004_95_L000096 ' <symbol:95>
+C_seus_6b1cacdc_hmi_version_L000004_95_L000096 ' <symbol:95>
  byte 104
  byte 97
  byte 114
@@ -1305,14 +1305,14 @@ C_s8dc_6b0fa19d_hmi_version_L000004_95_L000096 ' <symbol:95>
  byte 0
 
  alignl ' align long
-C_s8dc_6b0fa19d_hmi_version_L000004_91_L000092 ' <symbol:91>
+C_seus_6b1cacdc_hmi_version_L000004_91_L000092 ' <symbol:91>
  byte 108
  byte 117
  byte 97
  byte 0
 
  alignl ' align long
-C_s8dc1k_6b0fa19d_81_L000082 ' <symbol:81>
+C_seus1k_6b1cacdc_81_L000082 ' <symbol:81>
  byte 116
  byte 95
  byte 115
@@ -1324,7 +1324,7 @@ C_s8dc1k_6b0fa19d_81_L000082 ' <symbol:81>
  byte 0
 
  alignl ' align long
-C_s8dc1j_6b0fa19d_79_L000080 ' <symbol:79>
+C_seus1j_6b1cacdc_79_L000080 ' <symbol:79>
  byte 116
  byte 95
  byte 99
@@ -1338,7 +1338,7 @@ C_s8dc1j_6b0fa19d_79_L000080 ' <symbol:79>
  byte 0
 
  alignl ' align long
-C_s8dc1i_6b0fa19d_77_L000078 ' <symbol:77>
+C_seus1i_6b1cacdc_77_L000078 ' <symbol:77>
  byte 116
  byte 95
  byte 99
@@ -1352,7 +1352,7 @@ C_s8dc1i_6b0fa19d_77_L000078 ' <symbol:77>
  byte 0
 
  alignl ' align long
-C_s8dc1h_6b0fa19d_75_L000076 ' <symbol:75>
+C_seus1h_6b1cacdc_75_L000076 ' <symbol:75>
  byte 116
  byte 95
  byte 99
@@ -1363,7 +1363,7 @@ C_s8dc1h_6b0fa19d_75_L000076 ' <symbol:75>
  byte 0
 
  alignl ' align long
-C_s8dc1g_6b0fa19d_73_L000074 ' <symbol:73>
+C_seus1g_6b1cacdc_73_L000074 ' <symbol:73>
  byte 116
  byte 95
  byte 115
@@ -1375,7 +1375,7 @@ C_s8dc1g_6b0fa19d_73_L000074 ' <symbol:73>
  byte 0
 
  alignl ' align long
-C_s8dc1f_6b0fa19d_71_L000072 ' <symbol:71>
+C_seus1f_6b1cacdc_71_L000072 ' <symbol:71>
  byte 116
  byte 95
  byte 103
@@ -1387,7 +1387,7 @@ C_s8dc1f_6b0fa19d_71_L000072 ' <symbol:71>
  byte 0
 
  alignl ' align long
-C_s8dc1e_6b0fa19d_69_L000070 ' <symbol:69>
+C_seus1e_6b1cacdc_69_L000070 ' <symbol:69>
  byte 116
  byte 95
  byte 115
@@ -1399,7 +1399,7 @@ C_s8dc1e_6b0fa19d_69_L000070 ' <symbol:69>
  byte 0
 
  alignl ' align long
-C_s8dc1d_6b0fa19d_67_L000068 ' <symbol:67>
+C_seus1d_6b1cacdc_67_L000068 ' <symbol:67>
  byte 116
  byte 95
  byte 109
@@ -1409,7 +1409,7 @@ C_s8dc1d_6b0fa19d_67_L000068 ' <symbol:67>
  byte 0
 
  alignl ' align long
-C_s8dc1c_6b0fa19d_65_L000066 ' <symbol:65>
+C_seus1c_6b1cacdc_65_L000066 ' <symbol:65>
  byte 116
  byte 95
  byte 99
@@ -1419,7 +1419,7 @@ C_s8dc1c_6b0fa19d_65_L000066 ' <symbol:65>
  byte 0
 
  alignl ' align long
-C_s8dc1b_6b0fa19d_63_L000064 ' <symbol:63>
+C_seus1b_6b1cacdc_63_L000064 ' <symbol:63>
  byte 116
  byte 95
  byte 103
@@ -1433,7 +1433,7 @@ C_s8dc1b_6b0fa19d_63_L000064 ' <symbol:63>
  byte 0
 
  alignl ' align long
-C_s8dc1a_6b0fa19d_61_L000062 ' <symbol:61>
+C_seus1a_6b1cacdc_61_L000062 ' <symbol:61>
  byte 109
  byte 95
  byte 98
@@ -1446,7 +1446,7 @@ C_s8dc1a_6b0fa19d_61_L000062 ' <symbol:61>
  byte 0
 
  alignl ' align long
-C_s8dc19_6b0fa19d_59_L000060 ' <symbol:59>
+C_seus19_6b1cacdc_59_L000060 ' <symbol:59>
  byte 109
  byte 95
  byte 98
@@ -1459,7 +1459,7 @@ C_s8dc19_6b0fa19d_59_L000060 ' <symbol:59>
  byte 0
 
  alignl ' align long
-C_s8dc18_6b0fa19d_57_L000058 ' <symbol:57>
+C_seus18_6b1cacdc_57_L000058 ' <symbol:57>
  byte 109
  byte 95
  byte 98
@@ -1477,7 +1477,7 @@ C_s8dc18_6b0fa19d_57_L000058 ' <symbol:57>
  byte 0
 
  alignl ' align long
-C_s8dc17_6b0fa19d_55_L000056 ' <symbol:55>
+C_seus17_6b1cacdc_55_L000056 ' <symbol:55>
  byte 109
  byte 95
  byte 98
@@ -1495,7 +1495,7 @@ C_s8dc17_6b0fa19d_55_L000056 ' <symbol:55>
  byte 0
 
  alignl ' align long
-C_s8dc16_6b0fa19d_53_L000054 ' <symbol:53>
+C_seus16_6b1cacdc_53_L000054 ' <symbol:53>
  byte 109
  byte 95
  byte 114
@@ -1506,7 +1506,7 @@ C_s8dc16_6b0fa19d_53_L000054 ' <symbol:53>
  byte 0
 
  alignl ' align long
-C_s8dc15_6b0fa19d_51_L000052 ' <symbol:51>
+C_seus15_6b1cacdc_51_L000052 ' <symbol:51>
  byte 109
  byte 95
  byte 100
@@ -1519,7 +1519,7 @@ C_s8dc15_6b0fa19d_51_L000052 ' <symbol:51>
  byte 0
 
  alignl ' align long
-C_s8dc14_6b0fa19d_49_L000050 ' <symbol:49>
+C_seus14_6b1cacdc_49_L000050 ' <symbol:49>
  byte 109
  byte 95
  byte 100
@@ -1532,7 +1532,7 @@ C_s8dc14_6b0fa19d_49_L000050 ' <symbol:49>
  byte 0
 
  alignl ' align long
-C_s8dc13_6b0fa19d_47_L000048 ' <symbol:47>
+C_seus13_6b1cacdc_47_L000048 ' <symbol:47>
  byte 109
  byte 95
  byte 97
@@ -1543,7 +1543,7 @@ C_s8dc13_6b0fa19d_47_L000048 ' <symbol:47>
  byte 0
 
  alignl ' align long
-C_s8dc12_6b0fa19d_45_L000046 ' <symbol:45>
+C_seus12_6b1cacdc_45_L000046 ' <symbol:45>
  byte 109
  byte 95
  byte 97
@@ -1554,7 +1554,7 @@ C_s8dc12_6b0fa19d_45_L000046 ' <symbol:45>
  byte 0
 
  alignl ' align long
-C_s8dc11_6b0fa19d_43_L000044 ' <symbol:43>
+C_seus11_6b1cacdc_43_L000044 ' <symbol:43>
  byte 109
  byte 95
  byte 98
@@ -1566,7 +1566,7 @@ C_s8dc11_6b0fa19d_43_L000044 ' <symbol:43>
  byte 0
 
  alignl ' align long
-C_s8dc10_6b0fa19d_41_L000042 ' <symbol:41>
+C_seus10_6b1cacdc_41_L000042 ' <symbol:41>
  byte 107
  byte 95
  byte 99
@@ -1577,7 +1577,7 @@ C_s8dc10_6b0fa19d_41_L000042 ' <symbol:41>
  byte 0
 
  alignl ' align long
-C_s8dcv_6b0fa19d_39_L000040 ' <symbol:39>
+C_seusv_6b1cacdc_39_L000040 ' <symbol:39>
  byte 107
  byte 95
  byte 114
@@ -1588,7 +1588,7 @@ C_s8dcv_6b0fa19d_39_L000040 ' <symbol:39>
  byte 0
 
  alignl ' align long
-C_s8dcu_6b0fa19d_37_L000038 ' <symbol:37>
+C_seusu_6b1cacdc_37_L000038 ' <symbol:37>
  byte 107
  byte 95
  byte 110
@@ -1597,7 +1597,7 @@ C_s8dcu_6b0fa19d_37_L000038 ' <symbol:37>
  byte 0
 
  alignl ' align long
-C_s8dct_6b0fa19d_35_L000036 ' <symbol:35>
+C_seust_6b1cacdc_35_L000036 ' <symbol:35>
  byte 107
  byte 95
  byte 119
@@ -1607,7 +1607,7 @@ C_s8dct_6b0fa19d_35_L000036 ' <symbol:35>
  byte 0
 
  alignl ' align long
-C_s8dcs_6b0fa19d_33_L000034 ' <symbol:33>
+C_seuss_6b1cacdc_33_L000034 ' <symbol:33>
  byte 107
  byte 95
  byte 103
@@ -1616,7 +1616,7 @@ C_s8dcs_6b0fa19d_33_L000034 ' <symbol:33>
  byte 0
 
  alignl ' align long
-C_s8dcr_6b0fa19d_31_L000032 ' <symbol:31>
+C_seusr_6b1cacdc_31_L000032 ' <symbol:31>
  byte 118
  byte 101
  byte 114

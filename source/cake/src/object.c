@@ -17,6 +17,7 @@
 #include "parser.h"
 
 #include <string.h>
+#include <errno.h>
 #include <math.h>
 #include "fp_to_string.h"
 #include "integer128.h"
@@ -348,7 +349,7 @@ void object_destroy(_Dtor struct object* p)
     }
 } //lint 29 assert line 484
 
-void object_delete(struct object* _Nullable _Owner p)
+void object_delete(struct object* _Opt _Owner p)
 {
     if (p)
     {
@@ -364,6 +365,14 @@ bool object_has_all_members_constants(const struct object* object)
         object = object_get_referenced(object);
     }
 
+    if (type_is_array(&object->type) &&
+        object->members.count < object->type.array_num_elements &&
+        object->state != CONSTANT_VALUE_STATE_CONSTANT)
+    {
+        /* a missing element has the array's state */
+        return false;
+    }
+
     if (object->members.head != NULL)
     {
         const struct object* member = object->members.head;
@@ -376,20 +385,30 @@ bool object_has_all_members_constants(const struct object* object)
         return true; /* all members passed */
     }
 
+    if (type_is_array(&object->type))
+    {
+        /* a missing element has the array's state */
+        return object->state == CONSTANT_VALUE_STATE_CONSTANT;
+    }
+
     return object_has_constant_value(object);
 }
 
 bool object_has_constant_value(const struct object* a)
 {
     a = object_get_referenced(a);
-    return a->state == CONSTANT_VALUE_STATE_CONSTANT;
+    /* an array's state is the state of a missing element, its value is an address */
+    return !type_is_array(&a->type) &&
+        a->state == CONSTANT_VALUE_STATE_CONSTANT;
 }
 
 bool object_has_known_value(const struct object* a)
 {
     a = object_get_referenced(a);
-    return a->state == CONSTANT_VALUE_STATE_CONSTANT ||
-        a->state == CONSTANT_VALUE_EQUAL;
+    /* an array's state is the state of a missing element, its value is an address */
+    return !type_is_array(&a->type) &&
+        (a->state == CONSTANT_VALUE_STATE_CONSTANT ||
+         a->state == CONSTANT_VALUE_EQUAL);
 }
 
 struct object object_make_size_t(const struct platform* target, unsigned long long value)
@@ -786,7 +805,7 @@ struct object object_cast(const struct platform* target, enum object_type dest_t
 
 void object_default_initialization(struct object* p_object, bool is_constant)
 {
-    if (p_object->members.head == NULL)
+    if (p_object->members.head == NULL || type_is_array(&p_object->type))
     {
         if (is_constant)
             p_object->state = CONSTANT_VALUE_STATE_CONSTANT;
@@ -814,7 +833,7 @@ void object_default_initialization(struct object* p_object, bool is_constant)
     }
 }
 
-struct object* _Nonnull object_get_non_const_referenced(struct object* p_object)
+struct object* _Notnull object_get_non_const_referenced(struct object* p_object)
 {
     if (p_object->p_ref != NULL)
     {
@@ -824,7 +843,7 @@ struct object* _Nonnull object_get_non_const_referenced(struct object* p_object)
     return p_object;
 }
 
-const struct object* _Nonnull object_get_referenced(const struct object* p_object)
+const struct object* _Notnull object_get_referenced(const struct object* p_object)
 {
     if (p_object->p_ref != NULL)
     {
@@ -1000,7 +1019,7 @@ bool object_is_derived(const struct object* p_object)
     if (p_object->p_ref != NULL)
         return false;
 
-    return p_object->members.head != NULL;
+    return p_object->members.head != NULL || type_is_array(&p_object->type);
 }
 
 bool object_is_reference(const struct object* p_object)
@@ -1022,8 +1041,10 @@ const struct object* object_get_member_const(const struct object* p_object, size
 {
     p_object = object_get_referenced(p_object);
 
-    if (p_object->members.head == NULL)
-        return NULL; //tODO
+    if (type_is_array(&p_object->type))
+    {
+        return object_array_get(p_object, index);
+    }
 
     const struct object* it = p_object->members.head;
     size_t count = 0;
@@ -1043,32 +1064,265 @@ struct object* object_get_member(const struct object* p_object, size_t index)
     return (struct object*)object_get_member_const(p_object, index);
 }
 
+struct object* _Owner make_object_ptr_core(const struct type* p_type,
+    const char* member_designator,
+    enum make_state make_state,
+    const struct platform* target,
+    int* errnoarg);
+
+struct object* object_array_get(const struct object* p_array, size_t index)
+{
+    p_array = object_get_referenced(p_array);
+
+    const struct object* p_tail = p_array->members.tail;
+    if (p_tail != NULL && p_tail->my_index_on_array <= index)
+    {
+        /* appending in order is the common case */
+        return p_tail->my_index_on_array == index ? (struct object*)p_tail : NULL;
+    }
+
+    for (const struct object* it = p_array->members.head; it != NULL; it = it->next)
+    {
+        if (it->my_index_on_array == index)
+        {
+            return (struct object*)it;
+        }
+        if (it->my_index_on_array > index)
+        {
+            break;
+        }
+    }
+    return NULL;
+}
+
+static enum make_state object_array_element_make_state(const struct object* p_array)
+{
+    switch (p_array->state)
+    {
+    case CONSTANT_VALUE_STATE_CONSTANT:
+        return MAKE_STATE_ZERO_CONSTANT;
+    case CONSTANT_VALUE_EQUAL:
+        return MAKE_STATE_ZERO;
+    case CONSTANT_VALUE_STATE_ANY:
+        return MAKE_STATE_ANY;
+    case CONSTANT_VALUE_STATE_UNINITIALIZED:
+        break;
+    }
+    return MAKE_STATE_UNITIALIZED;
+}
+
+/* inserts p_element in a list sorted by my_index_on_array */
+static void object_list_insert_sorted(struct object_list* list, struct object* _Owner p_element)
+{
+    if (list->tail == NULL || list->tail->my_index_on_array < p_element->my_index_on_array)
+    {
+        object_list_push(list, p_element);
+        return;
+    }
+
+    /* before the first element with a greater index */
+    struct object* _Owner* pp = &list->head;
+    while (*pp != NULL && (*pp)->my_index_on_array < p_element->my_index_on_array)
+    {
+        pp = &(*pp)->next;
+    }
+    assert(p_element->next == NULL);
+    p_element->next = *pp; //lint 26 32 32
+    *pp = p_element; //lint 26 32 32 32
+    list->count++;
+} //lint 72
+
+struct object* object_array_get_or_add(struct object* p_array, size_t index, int* errnoarg, const struct platform* target)
+{
+    p_array = object_get_non_const_referenced(p_array);
+
+    struct object* p_found = object_array_get(p_array, index);
+    if (p_found != NULL)
+    {
+        return p_found;
+    }
+
+    const bool is_rest = index == OBJECT_ARRAY_REST_INDEX;
+    if (!type_is_array(&p_array->type) ||
+        (!is_rest && p_array->type.array_num_elements > 0 && index >= p_array->type.array_num_elements))
+    {
+        return NULL;
+    }
+
+    char name[200] = { 0 };
+    if (is_rest)
+    {
+        snprintf(name, sizeof name, "%s[*]", p_array->member_designator ? p_array->member_designator : "");
+    }
+    else
+    {
+        snprintf(name, sizeof name, "%s[%zu]", p_array->member_designator ? p_array->member_designator : "", index);
+    }
+
+    struct type item_type = get_array_item_type(&p_array->type);
+    struct object* _Owner p_element = make_object_ptr_core(&item_type, name, object_array_element_make_state(p_array), target, errnoarg);
+    type_destroy(&item_type);
+
+    if (p_element == NULL)
+    {
+        return NULL;
+    }
+
+    /* the element has the array's state (make_object_ptr_core leaves pointers uninitialized) */
+    if (p_array->state == CONSTANT_VALUE_STATE_CONSTANT || p_array->state == CONSTANT_VALUE_EQUAL)
+    {
+        object_default_initialization(p_element, p_array->state == CONSTANT_VALUE_STATE_CONSTANT);
+    }
+    else if (p_array->state == CONSTANT_VALUE_STATE_ANY)
+    {
+        object_set_any(p_element);
+    }
+
+    p_element->parent = p_array;
+    p_element->my_index_on_array = index;
+    object_list_insert_sorted(&p_array->members, p_element);
+    return object_array_get(p_array, index);
+}
+
+void object_array_delete_element(struct object* p_array, size_t index)
+{
+    if (p_array->members.head == NULL)
+    {
+        return;
+    }
+
+    if (p_array->members.head->my_index_on_array == index)
+    {
+        struct object* _Owner p_first = p_array->members.head;
+        p_array->members.head = p_first->next;
+        p_first->next = NULL;
+        if (p_array->members.head == NULL)
+        {
+            p_array->members.tail = NULL;
+        }
+        p_array->members.count--;
+        object_delete(p_first);
+        return;
+    }
+
+    struct object* p_previous = p_array->members.head;
+    while (p_previous->next != NULL && p_previous->next->my_index_on_array != index)
+    {
+        p_previous = p_previous->next;
+    }
+    if (p_previous->next == NULL)
+    {
+        return;
+    }
+
+    struct object* _Owner p_element = p_previous->next; //lint 32 32
+    p_previous->next = p_element->next; //lint 26 32 32 32
+    p_element->next = NULL;
+    if (p_array->members.tail == p_element)
+    {
+        p_array->members.tail = p_previous;
+    }
+    p_array->members.count--;
+    object_delete(p_element); //lint 32
+}
+
+/* the designators of p_object and of its members that start with old_prefix start with new_prefix */
+static void object_rename_designator_prefix(struct object* p_object, const char* old_prefix, const char* new_prefix)
+{
+    const size_t old_length = strlen(old_prefix);
+    if (p_object->member_designator != NULL && strncmp(p_object->member_designator, old_prefix, old_length) == 0)
+    {
+        char name[200] = { 0 };
+        snprintf(name, sizeof name, "%s%s", new_prefix, p_object->member_designator + old_length);
+        char* _Owner p_new_name = strdup(name);
+        if (p_new_name != NULL)
+        {
+            free(p_object->member_designator);
+            p_object->member_designator = p_new_name;
+        }
+    }
+    for (struct object* it = p_object->members.head; it != NULL; it = it->next)
+    {
+        object_rename_designator_prefix(it, old_prefix, new_prefix);
+    }
+}
+
+/* when only the element index is missing, the rest stands for it: it becomes it, so its flow entries are kept */
+struct object* object_array_rest_to_element(struct object* p_array, size_t index)
+{
+    struct object* p_result = NULL;
+    struct object* p_rest = p_array->members.tail;
+    if (p_rest != NULL && p_rest->my_index_on_array == OBJECT_ARRAY_REST_INDEX)
+    {
+        /* the rest is always the last member: unlink it */
+        struct object* _Owner p_unlinked = NULL;
+        if (p_array->members.head == p_rest)
+        {
+            p_unlinked = p_array->members.head;
+            p_array->members.head = NULL;
+            p_array->members.tail = NULL;
+        }
+        else
+        {
+            struct object* p_previous = p_array->members.head;
+            while (p_previous != NULL && p_previous->next != p_rest)
+            {
+                p_previous = p_previous->next;
+            }
+            if (p_previous != NULL)
+            {
+                p_unlinked = p_previous->next;
+                p_previous->next = NULL;
+                p_array->members.tail = p_previous;
+            }
+        }
+
+        if (p_unlinked != NULL)
+        {
+            p_array->members.count--;
+
+            /* "a[*]" becomes "a[1]", also in the names of its members ("a[*].x") */
+            char old_name[200] = { 0 };
+            snprintf(old_name, sizeof old_name, "%s", p_unlinked->member_designator ? p_unlinked->member_designator : "");
+            char new_name[200] = { 0 };
+            snprintf(new_name, sizeof new_name, "%s[%zu]", p_array->member_designator ? p_array->member_designator : "", index);
+            object_rename_designator_prefix(p_unlinked, old_name, new_name);
+            /* back in the list, in index order */
+            p_unlinked->my_index_on_array = index;
+            object_list_insert_sorted(&p_array->members, p_unlinked);
+            p_result = object_array_get(p_array, index);
+        }
+    }
+    return p_result;
+}
+
+/* sets the state and value of an object and all of its members */
+static void object_set_state_all(struct object* p_object, const struct object* p_from)
+{
+    p_object->state = p_from->state;
+    p_object->value = p_from->value;
+    for (struct object* it = p_object->members.head; it != NULL; it = it->next)
+    {
+        object_set_state_all(it, p_from);
+    }
+}
+
 /* when p_object is an element of an array, returns the array and the element index */
 const struct object* object_get_array_of_element(const struct object* p_object, size_t* p_index)
 {
-    const struct object* p_array = NULL;
     const struct object* p_parent = p_object->parent;
     if (p_parent != NULL && p_parent != p_object && type_is_array(&p_parent->type))
     {
-        size_t index = 0;
-        for (const struct object* it = p_parent->members.head; it != NULL; it = it->next)
-        {
-            if (it == p_object)
-            {
-                p_array = p_parent;
-                *p_index = index;
-                break;
-            }
-            index++;
-        }
+        *p_index = p_object->my_index_on_array;
+        return p_parent;
     }
-    return p_array;
+    return NULL;
 }
 
 int object_set(
     struct parser_ctx* ctx,
     struct object* to,
-    struct expression* _Nullable p_init_expression,
+    struct expression* _Opt p_init_expression,
     const struct object* from,
     bool is_constant,
     bool requires_constant_initialization)
@@ -1079,7 +1333,41 @@ int object_set(
 
         to->p_init_expression = p_init_expression;
 
-        if (object_is_derived(to))
+        if (type_is_array(&to->type))
+        {
+            /* a missing element of from has from's state; past the end of from, to is zero ("char s[10] = "ab"") */
+            const bool from_covers_to = from->type.array_num_elements >= to->type.array_num_elements;
+            if (from_covers_to)
+            {
+                to->state = from->state;
+                to->value = from->value;
+            }
+            else
+            {
+                object_default_initialization(to, is_constant);
+            }
+            for (struct object* it = to->members.head; it != NULL; it = it->next)
+            {
+                if (it->my_index_on_array < from->type.array_num_elements &&
+                    object_array_get(from, it->my_index_on_array) == NULL)
+                {
+                    object_set_state_all(it, from);
+                }
+            }
+            /* adding to the elements of to does not end the elements of from */
+            for (const struct object* it_from = from->members.head; it_from != NULL; it_from = it_from->next) //lint 31
+            {
+                int errnoarg = 0;
+                struct object* it_to = object_array_get_or_add(to, it_from->my_index_on_array, &errnoarg, &ctx->options.platform);
+                if (it_to == NULL)
+                {
+                    continue;
+                }
+                if (object_set(ctx, it_to, NULL, it_from, is_constant, requires_constant_initialization) != 0) //lint 31
+                    throw;
+            }
+        }
+        else if (object_is_derived(to))
         {
             struct object* it_to = to->members.head;
             const struct object* it_from = from->members.head;
@@ -1370,7 +1658,8 @@ int object_set(
 struct object* _Owner make_object_ptr_core(const struct type* p_type,
     const char* member_designator,
     enum make_state make_state,
-    const struct platform* target)
+    const struct platform* target,
+    int* errnoarg)
 {
     struct object* _Owner p_object = NULL;
 
@@ -1380,7 +1669,10 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
         {
             p_object = calloc(1, sizeof * p_object);
             if (p_object == NULL)
+            {
+                *errnoarg = ENOMEM;
                 throw;
+            }
             p_object->member_designator = strdup(member_designator);
             p_object->type = type_dup(p_type);
             return p_object;
@@ -1390,7 +1682,10 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
         {
             p_object = calloc(1, sizeof * p_object);
             if (p_object == NULL)
+            {
+                *errnoarg = ENOMEM;
                 throw;
+            }
 
             *p_object = object_make_nullptr(target);
             p_object->state = CONSTANT_VALUE_STATE_UNINITIALIZED;
@@ -1407,35 +1702,31 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
         {
             p_object = calloc(1, sizeof * p_object);
             if (p_object == NULL)
+            {
+                *errnoarg = ENOMEM;
                 throw;
+            }
             p_object->type = type_dup(p_type);
             p_object->member_designator = strdup(member_designator);
 
-            if (p_type->array_num_elements > 0 && make_state != MAKE_STATE_ANY_LAZY_ARRAYS)
+            /* elements are made when set (object_array_get_or_add); a missing element has this state */
+            switch (make_state)
             {
-                struct type array_item_type = get_array_item_type(p_type);
-
-                //too big..
-                const unsigned long long max_elements = p_type->array_num_elements > 1000 ? 1000 : p_type->array_num_elements;
-
-                for (unsigned long long i = 0; i < max_elements; i++)
-                {
-                    char buffer[200] = { 0 };
-                    snprintf(buffer, sizeof buffer, "%s[%llu]", member_designator, i);
-                    struct object* _Owner p_member_obj = make_object_ptr_core(&array_item_type, buffer, make_state, target);
-                    if (p_member_obj == NULL)
-                    {
-                        type_destroy(&array_item_type);
-                        throw;
-                    }
-                    p_member_obj->parent = p_object;
-
-                    free(p_member_obj->member_designator);
-                    p_member_obj->member_designator = strdup(buffer);
-                    object_list_push(&p_object->members, p_member_obj);
-                }
-                type_destroy(&array_item_type);
+            case MAKE_STATE_ZERO_CONSTANT:
+                p_object->state = CONSTANT_VALUE_STATE_CONSTANT;
+                break;
+            case MAKE_STATE_ZERO:
+                p_object->state = CONSTANT_VALUE_EQUAL;
+                break;
+            case MAKE_STATE_UNITIALIZED:
+                p_object->state = CONSTANT_VALUE_STATE_UNINITIALIZED;
+                break;
+            case MAKE_STATE_ANY:
+            case MAKE_STATE_ANY_LAZY_ARRAYS:
+                p_object->state = CONSTANT_VALUE_STATE_ANY;
+                break;
             }
+            p_object->value.host_integer128 = integer128_from_signed(0);
 
             return p_object;
         }
@@ -1455,7 +1746,10 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
 
             p_object = calloc(1, sizeof * p_object);
             if (p_object == NULL)
+            {
+                *errnoarg = ENOMEM;
                 throw;
+            }
 
             switch (make_state)
             {
@@ -1497,13 +1791,29 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
             throw;
         }
 
+        /* abstract struct: the members are the common ones of the first listed struct */
+        int short_struct_common_count = -1;
+        if (struct_or_union_specifier_is_short(p_struct_or_union_specifier))
+        {
+            short_struct_common_count = short_struct_common_member_count(p_struct_or_union_specifier, target);
+            p_struct_or_union_specifier = get_short_struct_first_struct(p_struct_or_union_specifier);
+            if (p_struct_or_union_specifier == NULL)
+            {
+                throw;
+            }
+        }
+
         p_object = calloc(1, sizeof * p_object);
         if (p_object == NULL)
+        {
+            *errnoarg = ENOMEM;
             throw;
+        }
 
         p_object->member_designator = strdup(member_designator);
         p_object->type = type_dup(p_type);
 
+        int member_count = 0;
         struct member_declaration* p_member_declaration =
             p_struct_or_union_specifier->member_declaration_list.head;
 
@@ -1516,7 +1826,11 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
 
                 while (p_member_declarator)
                 {
-                    if (p_member_declarator->declarator)
+                    if (p_member_declarator->declarator && short_struct_common_count >= 0 && member_count >= short_struct_common_count)
+                    {
+                        /* not a common member */
+                    }
+                    else if (p_member_declarator->declarator)
                     {
                         char buffer[200] = { 0 };
                         if (p_member_declarator->declarator->name_opt)
@@ -1530,7 +1844,7 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
                             */
                         }
 
-                        struct object* _Owner p_member_obj = make_object_ptr_core(&p_member_declarator->declarator->object.type, buffer, make_state, target);
+                        struct object* _Owner p_member_obj = make_object_ptr_core(&p_member_declarator->declarator->object.type, buffer, make_state, target, errnoarg);
                         if (p_member_obj == NULL)
                             throw;
 
@@ -1539,6 +1853,11 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
                         free(p_member_obj->member_designator);
                         p_member_obj->member_designator = strdup(buffer);
                         object_list_push(&p_object->members, p_member_obj);
+                    }
+
+                    if (p_member_declarator->declarator)
+                    {
+                        member_count++;
                     }
                     p_member_declarator = p_member_declarator->next;
                 }
@@ -1556,7 +1875,7 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
                     /* anonymous members are accessed as members of the parent */
                     snprintf(buffer, sizeof buffer, "%s", member_designator);
 
-                    struct object* _Owner p_member_obj = make_object_ptr_core(&t, buffer, make_state, target);
+                    struct object* _Owner p_member_obj = make_object_ptr_core(&t, buffer, make_state, target, errnoarg);
                     if (p_member_obj == NULL)
                         throw;
 
@@ -1585,7 +1904,8 @@ struct object* _Owner make_object_ptr_core(const struct type* p_type,
 
 struct object* _Owner make_object_ptr(const struct type* p_type, enum make_state make_state, const struct platform* target)
 {
-    return make_object_ptr_core(p_type, "", make_state, target);
+    int errnoarg = 0;
+    return make_object_ptr_core(p_type, "", make_state, target, &errnoarg);
 }
 
 int make_object_with_member_designator(const struct type* p_type,
@@ -1608,7 +1928,8 @@ int make_object_with_member_designator(const struct type* p_type,
     assert(obj->members.head == NULL);
     assert(obj->next == NULL);
 
-    struct object* _Owner p = make_object_ptr_core(&type_copy, name, make_state, target);
+    int errnoarg = 0;
+    struct object* _Owner p = make_object_ptr_core(&type_copy, name, make_state, target, &errnoarg);
     if (p)
     {
         *obj = *p; //not an error    
@@ -1635,7 +1956,7 @@ int make_object_with_member_designator(const struct type* p_type,
     */
     type_destroy(&obj->type);
     obj->type = type_copy; /*moved*/
-    return 1;
+    return errnoarg != 0 ? errnoarg : 1;
 }
 
 struct object object_dup(const struct object* src)
@@ -1654,6 +1975,7 @@ struct object object_dup(const struct object* src)
         result.p_init_expression = (struct expression*)src->p_init_expression;
         result.p_ref = (struct object*)src->p_ref;
         result.next = NULL;
+        result.my_index_on_array = src->my_index_on_array;
 
         for (const struct object* p = src->members.head; p; p = p->next)
         {
@@ -1831,6 +2153,13 @@ enum object_type type_to_object_type(const struct type* type, const struct platf
             return (enum object_type)(TYPE_SIGNED_BITINT_1 + (width - 1));
     }
 
+    if ((type->type_specifier_flags & TYPE_SPECIFIER_ENUM) && type->enum_specifier)
+    {
+        const struct enum_specifier* p_complete_enum = get_complete_enum_specifier(type->enum_specifier);
+        if (p_complete_enum)
+            return type_specifier_to_object_type(p_complete_enum->integer_type.type_specifier_flags, target);
+    }
+
     return type_specifier_to_object_type(type->type_specifier_flags, target);
 }
 
@@ -1965,35 +2294,15 @@ void object_print_to_debug(const struct object* object, const struct platform* t
 }
 
 /*
-   extends the array to the max_index returning the added item.
+   makes the element max_index of an array without size (only the elements that were set are stored), returning it.
 */
 struct object* object_extend_array_to_index(const struct type* p_type, struct object* a, size_t max_index, bool is_constant, const struct platform* target)
 {
-    try
-    {
-        for (size_t count = a->members.count; count < (max_index + 1); count++)
-        {
-            char name[50] = { 0 };
-            snprintf(name, sizeof name, "[%zu]", count);
-
-            struct object* _Owner p = make_object_ptr_core(p_type,
-                name,
-                is_constant ? MAKE_STATE_ZERO_CONSTANT : MAKE_STATE_ZERO,
-                target);
-            if (p == NULL)
-                throw;
-
-            p->parent = a;
-            object_default_initialization(p, is_constant);
-            object_list_push(&a->members, p);
-        }
-    }
-    catch
-    {
-
-    }
-
-    return a->members.tail;
+    (void)p_type;
+    (void)is_constant;
+    int errnoarg = 0;
+    struct object* p = object_array_get_or_add(a, max_index, &errnoarg, target);
+    return p != NULL ? p : a->members.tail;
 }
 
 bool object_is_promoted(const struct object* a)

@@ -115,7 +115,7 @@ enum type_qualifier_flags
 
     TYPE_QUALIFIER_CAKE_OWNER = 1 << 4,
     TYPE_QUALIFIER_CAKE_VIEW = 1 << 5,
-    TYPE_QUALIFIER_CAKE_NULLABLE = 1 << 6,
+    TYPE_QUALIFIER_CAKE_OPT = 1 << 6,
 
     TYPE_QUALIFIER_CAKE_DTOR = 1 << 7,
     TYPE_QUALIFIER_CAKE_OUT = 1 << 8,
@@ -151,6 +151,9 @@ enum storage_class_specifier_flags
 
     /*extra flag just to annotate this*/
     STORAGE_SPECIFIER_CONSTEXPR_STATIC = 1 << 7,
+
+    /*object is used in a way that needs its storage (&x, non-constant read)*/
+    STORAGE_SPECIFIER_ODR_USED = 1 << 8,
 
     /*it is a function parameter*/
     STORAGE_SPECIFIER_PARAMETER = 1 << 11,
@@ -354,6 +357,7 @@ bool type_is_enum(const struct type* p_type);
 bool type_is_enumerator(const struct type* p_type);
 bool type_is_array(const struct type* p_type);
 bool type_is_array_of_unknown_size(const struct type* p_type);
+bool type_array_size_is_runtime(const struct type* p_type);
 bool type_has_different_array_parameter_size(const struct type* a, const struct type* b);
 const struct type* type_get_complete_array(const struct type* p_type);
 
@@ -369,7 +373,11 @@ bool type_is_pointed_void(const struct type* p_type);
 bool type_is_constexpr(const struct type* p_type);
 bool type_is_const_or_constexpr(const struct type* p_type);
 bool type_has_typedef(const struct type* p_type);
-bool type_is_nullable(const struct type* p_type, bool nullable_enabled);bool type_is_view(const struct type* p_type);
+
+bool type_is_nonnull(const struct type* p_type);
+bool type_is_opt(const struct type* p_type);
+
+bool type_is_view(const struct type* p_type);
 
 bool type_is_owner(const struct type* p_type);
 
@@ -401,6 +409,9 @@ int type_get_integer_rank(const struct type* p_type1, const struct platform* tar
 bool type_is_arithmetic(const struct type* p_type);
 
 bool type_is_struct_or_union(const struct type* p_type);
+
+/* struct whose last member is a flexible array member (int a[]) */
+bool type_is_struct_with_flexible_array_member(const struct type* p_type);
 bool struct_or_union_specifier_is_same_content(const struct struct_or_union_specifier* a,
                                                const struct struct_or_union_specifier* b);
 bool enum_specifier_is_same_content(const struct enum_specifier* a, const struct enum_specifier* b);
@@ -448,7 +459,7 @@ bool type_is_unnamed_bitfield(const struct type* p_type);
 struct argument_expression;
 
 
-struct type type_lvalue_conversion(const struct type* p_type);
+struct type type_lvalue_conversion(const struct type* p_type, const struct platform* target);
 void type_remove_all_qualifiers(struct type* p_type);
 void type_remove_non_cake_qualifiers(struct type* p_type);
 void type_swap(struct type* a, struct type* b);
@@ -458,6 +469,8 @@ void type_integer_promotion(struct type* a);
 
 struct type type_remove_pointer(const struct type* p_type);
 struct type get_array_item_type(const struct type* p_type);
+/* abstract struct: true when the type is an abstract struct or an array of them; prints it into ss */
+bool type_is_abstract_struct(const struct type* p_type, struct osstream* ss, const struct platform* target);
 
 struct type type_param_array_to_pointer(const struct type* p_type);
 
@@ -496,7 +509,7 @@ enum sizeof_result
 
 enum sizeof_result type_get_sizeof(const struct type* p_type, size_t* size, const struct platform* target);
 
-enum sizeof_result type_get_offsetof(const struct type* p_type, const char* member, size_t* size, struct type* _Nullable p_member_type_out, const struct platform* target);
+enum sizeof_result type_get_offsetof(const struct type* p_type, const char* member, size_t* size, struct type* _Opt p_member_type_out, const struct platform* target);
 
 void type_get_integer_range(const struct type* p_type, const struct platform* target, long long* min, unsigned long long* max);
 

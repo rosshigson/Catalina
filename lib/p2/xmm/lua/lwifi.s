@@ -11,45 +11,45 @@ DAT ' code segment
 DAT ' const data segment
 
  alignl ' align long
-C_srroj_6b0f9e32_luawifi_funcs_L000022 ' <symbol:luawifi_funcs>
- long @C_srrok_6b0f9e32_23_L000024
- long @C_srro_6b0f9e32_lwifi_R_E_C_V__L000003
- long @C_srrol_6b0f9e32_25_L000026
- long @C_srro1_6b0f9e32_lwifi_S_E_N_D__L000004
- long @C_srrom_6b0f9e32_27_L000028
- long @C_srro2_6b0f9e32_lwifi_R_E_P_L_Y__L000005
- long @C_srron_6b0f9e32_29_L000030
- long @C_srro3_6b0f9e32_lwifi_P_A_T_H__L000006
- long @C_srroo_6b0f9e32_31_L000032
- long @C_srro4_6b0f9e32_lwifi_A_R_G__L000007
- long @C_srrop_6b0f9e32_33_L000034
- long @C_srro5_6b0f9e32_lwifi_S_E_N_D__D_A_T_A__L000008
- long @C_srroq_6b0f9e32_35_L000036
- long @C_srro6_6b0f9e32_lwifi_S_E_T__L000009
- long @C_srror_6b0f9e32_37_L000038
- long @C_srro7_6b0f9e32_lwifi_C_H_E_C_K__L000010
- long @C_srros_6b0f9e32_39_L000040
- long @C_srro8_6b0f9e32_lwifi_J_O_I_N__L000011
- long @C_srrot_6b0f9e32_41_L000042
- long @C_srro9_6b0f9e32_lwifi_P_O_L_L__L000012
- long @C_srrou_6b0f9e32_43_L000044
- long @C_srroa_6b0f9e32_lwifi_C_L_O_S_E__L000013
- long @C_srrov_6b0f9e32_45_L000046
- long @C_srrob_6b0f9e32_lwifi_C_O_N_N_E_C_T__L000014
- long @C_srro10_6b0f9e32_47_L000048
- long @C_srroc_6b0f9e32_lwifi_L_I_S_T_E_N__L000015
- long @C_srro11_6b0f9e32_49_L000050
- long @C_srrod_6b0f9e32_lwifi_P_G_M__L000016
- long @C_srro12_6b0f9e32_51_L000052
- long @C_srroe_6b0f9e32_lwifi_R_E_S_E_T__L000017
- long @C_srro13_6b0f9e32_53_L000054
- long @C_srrof_6b0f9e32_lwifi_B_R_E_A_K__L000018
- long @C_srro14_6b0f9e32_55_L000056
- long @C_srrog_6b0f9e32_lwifi_O_K__L000019
- long @C_srro15_6b0f9e32_57_L000058
- long @C_srroh_6b0f9e32_lwifi_A_U_T_O__L000020
- long @C_srro16_6b0f9e32_59_L000060
- long @C_srroi_6b0f9e32_lwifi_I_N_I_T__L000021
+C_sbs0j_6b1cab3d_luawifi_funcs_L000022 ' <symbol:luawifi_funcs>
+ long @C_sbs0k_6b1cab3d_23_L000024
+ long @C_sbs0_6b1cab3d_lwifi_R_E_C_V__L000003
+ long @C_sbs0l_6b1cab3d_25_L000026
+ long @C_sbs01_6b1cab3d_lwifi_S_E_N_D__L000004
+ long @C_sbs0m_6b1cab3d_27_L000028
+ long @C_sbs02_6b1cab3d_lwifi_R_E_P_L_Y__L000005
+ long @C_sbs0n_6b1cab3d_29_L000030
+ long @C_sbs03_6b1cab3d_lwifi_P_A_T_H__L000006
+ long @C_sbs0o_6b1cab3d_31_L000032
+ long @C_sbs04_6b1cab3d_lwifi_A_R_G__L000007
+ long @C_sbs0p_6b1cab3d_33_L000034
+ long @C_sbs05_6b1cab3d_lwifi_S_E_N_D__D_A_T_A__L000008
+ long @C_sbs0q_6b1cab3d_35_L000036
+ long @C_sbs06_6b1cab3d_lwifi_S_E_T__L000009
+ long @C_sbs0r_6b1cab3d_37_L000038
+ long @C_sbs07_6b1cab3d_lwifi_C_H_E_C_K__L000010
+ long @C_sbs0s_6b1cab3d_39_L000040
+ long @C_sbs08_6b1cab3d_lwifi_J_O_I_N__L000011
+ long @C_sbs0t_6b1cab3d_41_L000042
+ long @C_sbs09_6b1cab3d_lwifi_P_O_L_L__L000012
+ long @C_sbs0u_6b1cab3d_43_L000044
+ long @C_sbs0a_6b1cab3d_lwifi_C_L_O_S_E__L000013
+ long @C_sbs0v_6b1cab3d_45_L000046
+ long @C_sbs0b_6b1cab3d_lwifi_C_O_N_N_E_C_T__L000014
+ long @C_sbs010_6b1cab3d_47_L000048
+ long @C_sbs0c_6b1cab3d_lwifi_L_I_S_T_E_N__L000015
+ long @C_sbs011_6b1cab3d_49_L000050
+ long @C_sbs0d_6b1cab3d_lwifi_P_G_M__L000016
+ long @C_sbs012_6b1cab3d_51_L000052
+ long @C_sbs0e_6b1cab3d_lwifi_R_E_S_E_T__L000017
+ long @C_sbs013_6b1cab3d_53_L000054
+ long @C_sbs0f_6b1cab3d_lwifi_B_R_E_A_K__L000018
+ long @C_sbs014_6b1cab3d_55_L000056
+ long @C_sbs0g_6b1cab3d_lwifi_O_K__L000019
+ long @C_sbs015_6b1cab3d_57_L000058
+ long @C_sbs0h_6b1cab3d_lwifi_A_U_T_O__L000020
+ long @C_sbs016_6b1cab3d_59_L000060
+ long @C_sbs0i_6b1cab3d_lwifi_I_N_I_T__L000021
  long $0
  long $0
 
@@ -58,7 +58,7 @@ C_srroj_6b0f9e32_luawifi_funcs_L000022 ' <symbol:luawifi_funcs>
 DAT ' code segment
 
  alignl ' align long
-C_srrof_6b0f9e32_lwifi_B_R_E_A_K__L000018 ' <symbol:lwifi_BREAK>
+C_sbs0f_6b1cab3d_lwifi_B_R_E_A_K__L000018 ' <symbol:lwifi_BREAK>
  jmp #NEWF
  jmp #PSHM
  long $800000 ' save registers
@@ -67,13 +67,13 @@ C_srrof_6b0f9e32_lwifi_B_R_E_A_K__L000018 ' <symbol:lwifi_BREAK>
  jmp #CALA
  long @C_wifi_B_R_E_A_K_ ' CALL addrg
  mov r0, #0 ' reg <- coni
-' C_srrof_6b0f9e32_lwifi_B_R_E_A_K__L000018_61 ' (symbol refcount = 0)
+' C_sbs0f_6b1cab3d_lwifi_B_R_E_A_K__L000018_61 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srroe_6b0f9e32_lwifi_R_E_S_E_T__L000017 ' <symbol:lwifi_RESET>
+C_sbs0e_6b1cab3d_lwifi_R_E_S_E_T__L000017 ' <symbol:lwifi_RESET>
  jmp #NEWF
  jmp #PSHM
  long $800000 ' save registers
@@ -82,13 +82,13 @@ C_srroe_6b0f9e32_lwifi_R_E_S_E_T__L000017 ' <symbol:lwifi_RESET>
  jmp #CALA
  long @C_wifi_R_E_S_E_T_ ' CALL addrg
  mov r0, #0 ' reg <- coni
-' C_srroe_6b0f9e32_lwifi_R_E_S_E_T__L000017_62 ' (symbol refcount = 0)
+' C_sbs0e_6b1cab3d_lwifi_R_E_S_E_T__L000017_62 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srrod_6b0f9e32_lwifi_P_G_M__L000016 ' <symbol:lwifi_PGM>
+C_sbs0d_6b1cab3d_lwifi_P_G_M__L000016 ' <symbol:lwifi_PGM>
  jmp #NEWF
  jmp #PSHM
  long $800000 ' save registers
@@ -97,13 +97,13 @@ C_srrod_6b0f9e32_lwifi_P_G_M__L000016 ' <symbol:lwifi_PGM>
  jmp #CALA
  long @C_wifi_P_G_M_ ' CALL addrg
  mov r0, #0 ' reg <- coni
-' C_srrod_6b0f9e32_lwifi_P_G_M__L000016_63 ' (symbol refcount = 0)
+' C_sbs0d_6b1cab3d_lwifi_P_G_M__L000016_63 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srrog_6b0f9e32_lwifi_O_K__L000019 ' <symbol:lwifi_OK>
+C_sbs0g_6b1cab3d_lwifi_O_K__L000019 ' <symbol:lwifi_OK>
  jmp #NEWF
  jmp #PSHM
  long $c00000 ' save registers
@@ -120,13 +120,13 @@ C_srrog_6b0f9e32_lwifi_O_K__L000019 ' <symbol:lwifi_OK>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srrog_6b0f9e32_lwifi_O_K__L000019_64 ' (symbol refcount = 0)
+' C_sbs0g_6b1cab3d_lwifi_O_K__L000019_64 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srroi_6b0f9e32_lwifi_I_N_I_T__L000021 ' <symbol:lwifi_INIT>
+C_sbs0i_6b1cab3d_lwifi_I_N_I_T__L000021 ' <symbol:lwifi_INIT>
  jmp #NEWF
  jmp #PSHM
  long $eaa000 ' save registers
@@ -192,13 +192,13 @@ C_srroi_6b0f9e32_lwifi_I_N_I_T__L000021 ' <symbol:lwifi_INIT>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srroi_6b0f9e32_lwifi_I_N_I_T__L000021_65 ' (symbol refcount = 0)
+' C_sbs0i_6b1cab3d_lwifi_I_N_I_T__L000021_65 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srroh_6b0f9e32_lwifi_A_U_T_O__L000020 ' <symbol:lwifi_AUTO>
+C_sbs0h_6b1cab3d_lwifi_A_U_T_O__L000020 ' <symbol:lwifi_AUTO>
  jmp #NEWF
  jmp #PSHM
  long $c00000 ' save registers
@@ -215,13 +215,13 @@ C_srroh_6b0f9e32_lwifi_A_U_T_O__L000020 ' <symbol:lwifi_AUTO>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srroh_6b0f9e32_lwifi_A_U_T_O__L000020_66 ' (symbol refcount = 0)
+' C_sbs0h_6b1cab3d_lwifi_A_U_T_O__L000020_66 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srroc_6b0f9e32_lwifi_L_I_S_T_E_N__L000015 ' <symbol:lwifi_LISTEN>
+C_sbs0c_6b1cab3d_lwifi_L_I_S_T_E_N__L000015 ' <symbol:lwifi_LISTEN>
  jmp #NEWF
  sub SP, #8
  jmp #PSHM
@@ -279,14 +279,14 @@ C_srroc_6b0f9e32_lwifi_L_I_S_T_E_N__L000015 ' <symbol:lwifi_LISTEN>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #2 ' reg <- coni
-' C_srroc_6b0f9e32_lwifi_L_I_S_T_E_N__L000015_67 ' (symbol refcount = 0)
+' C_sbs0c_6b1cab3d_lwifi_L_I_S_T_E_N__L000015_67 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #8 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srrob_6b0f9e32_lwifi_C_O_N_N_E_C_T__L000014 ' <symbol:lwifi_CONNECT>
+C_sbs0b_6b1cab3d_lwifi_C_O_N_N_E_C_T__L000014 ' <symbol:lwifi_CONNECT>
  jmp #NEWF
  sub SP, #8
  jmp #PSHM
@@ -342,14 +342,14 @@ C_srrob_6b0f9e32_lwifi_C_O_N_N_E_C_T__L000014 ' <symbol:lwifi_CONNECT>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #2 ' reg <- coni
-' C_srrob_6b0f9e32_lwifi_C_O_N_N_E_C_T__L000014_68 ' (symbol refcount = 0)
+' C_sbs0b_6b1cab3d_lwifi_C_O_N_N_E_C_T__L000014_68 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #8 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srroa_6b0f9e32_lwifi_C_L_O_S_E__L000013 ' <symbol:lwifi_CLOSE>
+C_sbs0a_6b1cab3d_lwifi_C_L_O_S_E__L000013 ' <symbol:lwifi_CLOSE>
  jmp #NEWF
  jmp #PSHM
  long $e00000 ' save registers
@@ -375,13 +375,13 @@ C_srroa_6b0f9e32_lwifi_C_L_O_S_E__L000013 ' <symbol:lwifi_CLOSE>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srroa_6b0f9e32_lwifi_C_L_O_S_E__L000013_69 ' (symbol refcount = 0)
+' C_sbs0a_6b1cab3d_lwifi_C_L_O_S_E__L000013_69 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #RETF
 
 
  alignl ' align long
-C_srro9_6b0f9e32_lwifi_P_O_L_L__L000012 ' <symbol:lwifi_POLL>
+C_sbs09_6b1cab3d_lwifi_P_O_L_L__L000012 ' <symbol:lwifi_POLL>
  jmp #NEWF
  sub SP, #16
  jmp #PSHM
@@ -450,14 +450,14 @@ C_srro9_6b0f9e32_lwifi_P_O_L_L__L000012 ' <symbol:lwifi_POLL>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #4 ' reg <- coni
-' C_srro9_6b0f9e32_lwifi_P_O_L_L__L000012_70 ' (symbol refcount = 0)
+' C_sbs09_6b1cab3d_lwifi_P_O_L_L__L000012_70 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #16 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srro_6b0f9e32_lwifi_R_E_C_V__L000003 ' <symbol:lwifi_RECV>
+C_sbs0_6b1cab3d_lwifi_R_E_C_V__L000003 ' <symbol:lwifi_RECV>
  jmp #NEWF
  jmp #LODL
  long 520
@@ -528,7 +528,7 @@ C_srro_6b0f9e32_lwifi_R_E_C_V__L000003 ' <symbol:lwifi_RECV>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #3 ' reg <- coni
-' C_srro_6b0f9e32_lwifi_R_E_C_V__L000003_72 ' (symbol refcount = 0)
+' C_sbs0_6b1cab3d_lwifi_R_E_C_V__L000003_72 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #LODL
  long 520
@@ -537,7 +537,7 @@ C_srro_6b0f9e32_lwifi_R_E_C_V__L000003 ' <symbol:lwifi_RECV>
 
 
  alignl ' align long
-C_srro1_6b0f9e32_lwifi_S_E_N_D__L000004 ' <symbol:lwifi_SEND>
+C_sbs01_6b1cab3d_lwifi_S_E_N_D__L000004 ' <symbol:lwifi_SEND>
  jmp #NEWF
  sub SP, #4
  jmp #PSHM
@@ -591,14 +591,14 @@ C_srro1_6b0f9e32_lwifi_S_E_N_D__L000004 ' <symbol:lwifi_SEND>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srro1_6b0f9e32_lwifi_S_E_N_D__L000004_73 ' (symbol refcount = 0)
+' C_sbs01_6b1cab3d_lwifi_S_E_N_D__L000004_73 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srro2_6b0f9e32_lwifi_R_E_P_L_Y__L000005 ' <symbol:lwifi_REPLY>
+C_sbs02_6b1cab3d_lwifi_R_E_P_L_Y__L000005 ' <symbol:lwifi_REPLY>
  jmp #NEWF
  sub SP, #4
  jmp #PSHM
@@ -672,14 +672,14 @@ C_srro2_6b0f9e32_lwifi_R_E_P_L_Y__L000005 ' <symbol:lwifi_REPLY>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srro2_6b0f9e32_lwifi_R_E_P_L_Y__L000005_74 ' (symbol refcount = 0)
+' C_sbs02_6b1cab3d_lwifi_R_E_P_L_Y__L000005_74 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srro3_6b0f9e32_lwifi_P_A_T_H__L000006 ' <symbol:lwifi_PATH>
+C_sbs03_6b1cab3d_lwifi_P_A_T_H__L000006 ' <symbol:lwifi_PATH>
  jmp #NEWF
  jmp #LODL
  long 516
@@ -726,7 +726,7 @@ C_srro3_6b0f9e32_lwifi_P_A_T_H__L000006 ' <symbol:lwifi_PATH>
  long @C_lua_pushstring
  add SP, #4 ' CALL addrg
  mov r0, #2 ' reg <- coni
-' C_srro3_6b0f9e32_lwifi_P_A_T_H__L000006_75 ' (symbol refcount = 0)
+' C_sbs03_6b1cab3d_lwifi_P_A_T_H__L000006_75 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #LODL
  long 516
@@ -735,7 +735,7 @@ C_srro3_6b0f9e32_lwifi_P_A_T_H__L000006 ' <symbol:lwifi_PATH>
 
 
  alignl ' align long
-C_srro4_6b0f9e32_lwifi_A_R_G__L000007 ' <symbol:lwifi_ARG>
+C_sbs04_6b1cab3d_lwifi_A_R_G__L000007 ' <symbol:lwifi_ARG>
  jmp #NEWF
  jmp #LODL
  long 516
@@ -794,7 +794,7 @@ C_srro4_6b0f9e32_lwifi_A_R_G__L000007 ' <symbol:lwifi_ARG>
  long @C_lua_pushstring
  add SP, #4 ' CALL addrg
  mov r0, #2 ' reg <- coni
-' C_srro4_6b0f9e32_lwifi_A_R_G__L000007_76 ' (symbol refcount = 0)
+' C_sbs04_6b1cab3d_lwifi_A_R_G__L000007_76 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #LODL
  long 516
@@ -803,7 +803,7 @@ C_srro4_6b0f9e32_lwifi_A_R_G__L000007 ' <symbol:lwifi_ARG>
 
 
  alignl ' align long
-C_srro5_6b0f9e32_lwifi_S_E_N_D__D_A_T_A__L000008 ' <symbol:lwifi_SEND_DATA>
+C_sbs05_6b1cab3d_lwifi_S_E_N_D__D_A_T_A__L000008 ' <symbol:lwifi_SEND_DATA>
  jmp #NEWF
  sub SP, #4
  jmp #PSHM
@@ -866,14 +866,14 @@ C_srro5_6b0f9e32_lwifi_S_E_N_D__D_A_T_A__L000008 ' <symbol:lwifi_SEND_DATA>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srro5_6b0f9e32_lwifi_S_E_N_D__D_A_T_A__L000008_77 ' (symbol refcount = 0)
+' C_sbs05_6b1cab3d_lwifi_S_E_N_D__D_A_T_A__L000008_77 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srro6_6b0f9e32_lwifi_S_E_T__L000009 ' <symbol:lwifi_SET>
+C_sbs06_6b1cab3d_lwifi_S_E_T__L000009 ' <symbol:lwifi_SET>
  jmp #NEWF
  sub SP, #4
  jmp #PSHM
@@ -921,14 +921,14 @@ C_srro6_6b0f9e32_lwifi_S_E_T__L000009 ' <symbol:lwifi_SET>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srro6_6b0f9e32_lwifi_S_E_T__L000009_78 ' (symbol refcount = 0)
+' C_sbs06_6b1cab3d_lwifi_S_E_T__L000009_78 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
 
 
  alignl ' align long
-C_srro7_6b0f9e32_lwifi_C_H_E_C_K__L000010 ' <symbol:lwifi_CHECK>
+C_sbs07_6b1cab3d_lwifi_C_H_E_C_K__L000010 ' <symbol:lwifi_CHECK>
  jmp #NEWF
  jmp #LODL
  long 516
@@ -978,7 +978,7 @@ C_srro7_6b0f9e32_lwifi_C_H_E_C_K__L000010 ' <symbol:lwifi_CHECK>
  long @C_lua_pushstring
  add SP, #4 ' CALL addrg
  mov r0, #2 ' reg <- coni
-' C_srro7_6b0f9e32_lwifi_C_H_E_C_K__L000010_79 ' (symbol refcount = 0)
+' C_sbs07_6b1cab3d_lwifi_C_H_E_C_K__L000010_79 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  jmp #LODL
  long 516
@@ -987,7 +987,7 @@ C_srro7_6b0f9e32_lwifi_C_H_E_C_K__L000010 ' <symbol:lwifi_CHECK>
 
 
  alignl ' align long
-C_srro8_6b0f9e32_lwifi_J_O_I_N__L000011 ' <symbol:lwifi_JOIN>
+C_sbs08_6b1cab3d_lwifi_J_O_I_N__L000011 ' <symbol:lwifi_JOIN>
  jmp #NEWF
  sub SP, #4
  jmp #PSHM
@@ -1035,7 +1035,7 @@ C_srro8_6b0f9e32_lwifi_J_O_I_N__L000011 ' <symbol:lwifi_JOIN>
  long @C_lua_pushinteger
  add SP, #4 ' CALL addrg
  mov r0, #1 ' reg <- coni
-' C_srro8_6b0f9e32_lwifi_J_O_I_N__L000011_80 ' (symbol refcount = 0)
+' C_sbs08_6b1cab3d_lwifi_J_O_I_N__L000011_80 ' (symbol refcount = 0)
  jmp #POPM ' restore registers
  add SP, #4 ' framesize
  jmp #RETF
@@ -1069,7 +1069,7 @@ C_luaopen_wifi ' <symbol:luaopen_wifi>
  add SP, #8 ' CALL addrg
  mov r2, #0 ' reg ARG coni
  jmp #LODL
- long @C_srroj_6b0f9e32_luawifi_funcs_L000022
+ long @C_sbs0j_6b1cab3d_luawifi_funcs_L000022
  mov r3, RI ' reg ARG ADDRG
  mov r4, r23 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
@@ -1146,7 +1146,7 @@ C_luaopen_wifi_82_L000083 ' <symbol:82>
  long $43fc0000 ' float
 
  alignl ' align long
-C_srro16_6b0f9e32_59_L000060 ' <symbol:59>
+C_sbs016_6b1cab3d_59_L000060 ' <symbol:59>
  byte 73
  byte 78
  byte 73
@@ -1154,7 +1154,7 @@ C_srro16_6b0f9e32_59_L000060 ' <symbol:59>
  byte 0
 
  alignl ' align long
-C_srro15_6b0f9e32_57_L000058 ' <symbol:57>
+C_sbs015_6b1cab3d_57_L000058 ' <symbol:57>
  byte 65
  byte 85
  byte 84
@@ -1162,13 +1162,13 @@ C_srro15_6b0f9e32_57_L000058 ' <symbol:57>
  byte 0
 
  alignl ' align long
-C_srro14_6b0f9e32_55_L000056 ' <symbol:55>
+C_sbs014_6b1cab3d_55_L000056 ' <symbol:55>
  byte 79
  byte 75
  byte 0
 
  alignl ' align long
-C_srro13_6b0f9e32_53_L000054 ' <symbol:53>
+C_sbs013_6b1cab3d_53_L000054 ' <symbol:53>
  byte 66
  byte 82
  byte 69
@@ -1177,7 +1177,7 @@ C_srro13_6b0f9e32_53_L000054 ' <symbol:53>
  byte 0
 
  alignl ' align long
-C_srro12_6b0f9e32_51_L000052 ' <symbol:51>
+C_sbs012_6b1cab3d_51_L000052 ' <symbol:51>
  byte 82
  byte 69
  byte 83
@@ -1186,14 +1186,14 @@ C_srro12_6b0f9e32_51_L000052 ' <symbol:51>
  byte 0
 
  alignl ' align long
-C_srro11_6b0f9e32_49_L000050 ' <symbol:49>
+C_sbs011_6b1cab3d_49_L000050 ' <symbol:49>
  byte 80
  byte 71
  byte 77
  byte 0
 
  alignl ' align long
-C_srro10_6b0f9e32_47_L000048 ' <symbol:47>
+C_sbs010_6b1cab3d_47_L000048 ' <symbol:47>
  byte 76
  byte 73
  byte 83
@@ -1203,7 +1203,7 @@ C_srro10_6b0f9e32_47_L000048 ' <symbol:47>
  byte 0
 
  alignl ' align long
-C_srrov_6b0f9e32_45_L000046 ' <symbol:45>
+C_sbs0v_6b1cab3d_45_L000046 ' <symbol:45>
  byte 67
  byte 79
  byte 78
@@ -1214,7 +1214,7 @@ C_srrov_6b0f9e32_45_L000046 ' <symbol:45>
  byte 0
 
  alignl ' align long
-C_srrou_6b0f9e32_43_L000044 ' <symbol:43>
+C_sbs0u_6b1cab3d_43_L000044 ' <symbol:43>
  byte 67
  byte 76
  byte 79
@@ -1223,7 +1223,7 @@ C_srrou_6b0f9e32_43_L000044 ' <symbol:43>
  byte 0
 
  alignl ' align long
-C_srrot_6b0f9e32_41_L000042 ' <symbol:41>
+C_sbs0t_6b1cab3d_41_L000042 ' <symbol:41>
  byte 80
  byte 79
  byte 76
@@ -1231,7 +1231,7 @@ C_srrot_6b0f9e32_41_L000042 ' <symbol:41>
  byte 0
 
  alignl ' align long
-C_srros_6b0f9e32_39_L000040 ' <symbol:39>
+C_sbs0s_6b1cab3d_39_L000040 ' <symbol:39>
  byte 74
  byte 79
  byte 73
@@ -1239,7 +1239,7 @@ C_srros_6b0f9e32_39_L000040 ' <symbol:39>
  byte 0
 
  alignl ' align long
-C_srror_6b0f9e32_37_L000038 ' <symbol:37>
+C_sbs0r_6b1cab3d_37_L000038 ' <symbol:37>
  byte 67
  byte 72
  byte 69
@@ -1248,14 +1248,14 @@ C_srror_6b0f9e32_37_L000038 ' <symbol:37>
  byte 0
 
  alignl ' align long
-C_srroq_6b0f9e32_35_L000036 ' <symbol:35>
+C_sbs0q_6b1cab3d_35_L000036 ' <symbol:35>
  byte 83
  byte 69
  byte 84
  byte 0
 
  alignl ' align long
-C_srrop_6b0f9e32_33_L000034 ' <symbol:33>
+C_sbs0p_6b1cab3d_33_L000034 ' <symbol:33>
  byte 83
  byte 69
  byte 78
@@ -1268,14 +1268,14 @@ C_srrop_6b0f9e32_33_L000034 ' <symbol:33>
  byte 0
 
  alignl ' align long
-C_srroo_6b0f9e32_31_L000032 ' <symbol:31>
+C_sbs0o_6b1cab3d_31_L000032 ' <symbol:31>
  byte 65
  byte 82
  byte 71
  byte 0
 
  alignl ' align long
-C_srron_6b0f9e32_29_L000030 ' <symbol:29>
+C_sbs0n_6b1cab3d_29_L000030 ' <symbol:29>
  byte 80
  byte 65
  byte 84
@@ -1283,7 +1283,7 @@ C_srron_6b0f9e32_29_L000030 ' <symbol:29>
  byte 0
 
  alignl ' align long
-C_srrom_6b0f9e32_27_L000028 ' <symbol:27>
+C_sbs0m_6b1cab3d_27_L000028 ' <symbol:27>
  byte 82
  byte 69
  byte 80
@@ -1292,7 +1292,7 @@ C_srrom_6b0f9e32_27_L000028 ' <symbol:27>
  byte 0
 
  alignl ' align long
-C_srrol_6b0f9e32_25_L000026 ' <symbol:25>
+C_sbs0l_6b1cab3d_25_L000026 ' <symbol:25>
  byte 83
  byte 69
  byte 78
@@ -1300,7 +1300,7 @@ C_srrol_6b0f9e32_25_L000026 ' <symbol:25>
  byte 0
 
  alignl ' align long
-C_srrok_6b0f9e32_23_L000024 ' <symbol:23>
+C_sbs0k_6b1cab3d_23_L000024 ' <symbol:23>
  byte 82
  byte 69
  byte 67

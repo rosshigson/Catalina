@@ -145,11 +145,6 @@ void diagnostic_remove(struct diagnostic* d, enum diagnostic_id w)
 }
 
 
-/* pointers without _Nullable are non-null when the contracts are checked */
-bool options_default_nonnull(const struct options* options)
-{
-    return options->safety_enabled;
-}
 
 /* false when the option that emits w is off, so a //lint for it is not unnecessary */
 bool diagnostic_can_happen(const struct options* options, enum diagnostic_id w)
@@ -161,7 +156,7 @@ bool diagnostic_can_happen(const struct options* options, enum diagnostic_id w)
     case W_POINTER_TO_OWNER_EXPECTED:
     case W_OWNER_ALIASED_BY_NON_OWNER_POINTER:
     case W_MOVE_FROM_CONST_OWNER:
-        return options->safety_enabled;
+        return options->enable_cake_contracts;
     default:
         break;
     }
@@ -202,6 +197,7 @@ int get_diagnostic_phase(enum diagnostic_id w)
     case W_FLOW_PARAM_UNINITIALIZED_AT_EXIT:
     case W_FLOW_NOT_DONE:
     case W_FLOW_RETURN_TYPE:
+    case W_FLOW_FUNCTION_NEVER_RETURNS:
     case W_FLOW_RESTRICT_ARGUMENTS_ALIAS:
     case W_FLOW_RESTRICT_PARAMETER_RETURNED:
     case W_FLOW_ARGUMENT_SMALLER_THAN_ARRAY_PARAMETER:
@@ -327,6 +323,9 @@ int fill_options(struct options* options,
     /*first loop used to collect options*/
     for (int i = 1; i < argc; i++)
     {
+        if (argv[i] == NULL)
+            continue;
+
         if (argv[i][0] != '-')
             continue;
 
@@ -366,6 +365,12 @@ int fill_options(struct options* options,
         if (strcmp(argv[i], "-no-bitfields") == 0)
         {
             options->no_bitfields = true;
+            continue;
+        }
+
+        if (strcmp(argv[i], "-flexible-array-member") == 0)
+        {
+            options->flexible_array_member = true;
             continue;
         }
 
@@ -506,7 +511,13 @@ int fill_options(struct options* options,
 
         if (has_prefix(argv[i], "-flow-limit="))
         {
-            options->flow_max_tracked_objects = atoi(argv[i] + (sizeof("-flow-limit=") - 1));
+            options->flow_max_tracked_objects = atoi(argv[i] + (sizeof("-flow-limit=") - 1)); //lint 35
+            continue;
+        }
+
+        if (strcmp(argv[i], "-no-register") == 0)
+        {
+            options->no_register_temporaries = true;
             continue;
         }
 
@@ -525,7 +536,7 @@ int fill_options(struct options* options,
 
         if (strcmp(argv[i], "-safety") == 0)
         {
-            options->safety_enabled = true;
+            options->enable_cake_contracts = true;
             options->flow_analysis = true;
             continue;
         }
@@ -621,7 +632,7 @@ int fill_options(struct options* options,
         if (has_prefix(argv[i], "-format-lines="))
         {
             int first = 0, last = 0;
-            if (sscanf(argv[i] + strlen("-format-lines="), "%d:%d", &first, &last) == 2)
+            if (sscanf(argv[i] + strlen("-format-lines="), "%d:%d", &first, &last) == 2) //lint 35
             {
                 options->format_first_line = first;
                 options->format_last_line = last;
@@ -665,7 +676,7 @@ int fill_options(struct options* options,
 
         if (has_prefix(argv[i], "-target="))
         {
-            int r = parse_target(argv[i] + (sizeof("-target=") - 1), &options->platform);
+            int r = parse_target(argv[i] + (sizeof("-target=") - 1), &options->platform); //lint 35
             if (r != 0)
             {
                 printf("Invalid target. Options: ");
@@ -710,7 +721,7 @@ int fill_options(struct options* options,
             }
             const bool enable_warning = (argv[i][2] != 'd');
 
-            const int w = atoi(argv[i] + (enable_warning ? 2 : 3));
+            const int w = atoi(argv[i] + (enable_warning ? 2 : 3)); //lint 35
 
             if (!is_diagnostic_configurable(w))
             {
@@ -743,6 +754,10 @@ int fill_options(struct options* options,
         printf("unknown option '%s'", argv[i]);
         return 1;
     }
+
+    /* after -target=, which replaces the whole platform */
+    if (options->flexible_array_member)
+        options->platform.code_flexible_array_member = true;
 
     /* after -Wall/-w..., which would turn it into a warning (dropped inside headers) */
     if (options_is_find_request(options))
@@ -881,7 +896,7 @@ void print_help()
     print_option("-Werror", "Treats every enabled warning as an error");
     print_option("-flow", "Runs flow analysis, including null checks (same as #pragma flow enable)");
     print_option("-flow-limit=N", "Objects tracked per function before flow analysis stops (same as #pragma flow limit N)");
-    print_option("-safety", "Checks Cake contracts: _Owner, _Nullable, _Out..., pointers non-null by default; turns on -flow (same as #pragma safety enable)");
+    print_option("-safety", "Checks Cake contracts: _Owner, _Opt, _Out..., parameters non-null by default; turns on -flow (same as #pragma safety enable)");
     print_option("-sarif ", "Generates sarif files");
     print_option("-H", "Print the name of each header file used");
     print_option("-sarif-path", "Set sarif output dir");
@@ -893,12 +908,14 @@ void print_help()
     print_option("-complete line col", "Prints the names that can be written at line col");
 
     print_option("-line-directives", "Emmits #line directives");
+    print_option("-no-register", "temporaries are not declared register");
     print_option("-msvc-output", "Output is compatible with visual studio");
     print_option("-fdiagnostics-color=never", "Output will not use colors");
     print_option("-dump-tokens", "Output tokens before preprocessor");
     print_option("-dump-pp-tokens", "Output tokens after preprocessor");    
     print_option("-const-literal", "literal string becomes const");
     print_option("-no-bitfields", "Generated code stores bitfields in plain integer members");
+    print_option("-flexible-array-member", "Generate flexible array members as a[] on any target (the C compiler must accept it); targets gcc, clang, msvc and tcc already do");
     print_option("-dont-generate-time-stamp", "Do not include the timestamp comment in the generated file");
     print_option("-keep-inactive-tokens", "Keep tokens from inactive preprocessor blocks (e.g. #if 0) in memory instead of discarding them");
     print_option("-preprocess-def-macro", "preprocess def macros after expansion");

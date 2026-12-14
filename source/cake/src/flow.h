@@ -10,8 +10,8 @@
 
 struct flow_label_state
 {
-    const char* _Nonnull label_name;
-    struct flow_branch* _Nonnull p_flow_branch;
+    const char* _Notnull label_name;
+    struct flow_branch* _Notnull p_flow_branch;
 };
 
 /*
@@ -109,7 +109,7 @@ struct flow_reported_finding
 
 struct flow_ctx
 {
-    struct parser_ctx* _Nonnull const ctx;
+    struct parser_ctx* _Notnull const ctx;
 
     clock_t function_start_time; /* see flow_start_visit_declaration */
     bool stopped; /* the analysis of the current function was stopped, see flow_check_limits */
@@ -123,6 +123,7 @@ struct flow_ctx
      */
     struct function_declarator* p_current_function_declarator;
     struct type* p_return_type;
+    bool function_has_return; /* a return was visited in the current function */
 
     struct flow_branch* p_throw_join_map;  /*map where throws are joined*/
     bool throw_join_reached;    /* a throw reached p_throw_join_map */
@@ -158,8 +159,8 @@ struct flow_ctx
     int labels_size;
 
     /* pointees of the restrict parameters of the function: the result cannot point into them */
-    const struct object* _Nullable restrict_pointees[16];
-    const struct declarator* _Nullable restrict_parameters[16];
+    const struct object* restrict_pointees[16];
+    const struct declarator* restrict_parameters[16];
     int restrict_pointees_count;
 
     /*
@@ -194,6 +195,9 @@ struct flow_ctx
 
     struct flow_allocated_object_arena allocated_object_arena;
     struct flow_branch_arena flow_branch_arena;
+    struct object** _Owner p_arrays_with_rest; /* arrays that got a rest element (flow_array_rest), in order; the rests are removed after each declaration */
+    int arrays_with_rest_size;
+    int arrays_with_rest_capacity;
     struct flow_branch* p_current_flow_branch;
     int next_branch_id;
 

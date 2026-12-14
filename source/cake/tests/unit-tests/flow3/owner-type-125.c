@@ -4,8 +4,8 @@ struct X {
     char* _Owner name;
 };
 
-struct X* _Nonnull _Owner make();
-void del(struct X* _Owner _Nullable p);
+struct X* _Notnull _Owner make();
+void del(struct X* _Owner _Opt p);
 
 int main()
 {

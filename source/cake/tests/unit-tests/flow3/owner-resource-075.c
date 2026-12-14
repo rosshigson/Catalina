@@ -4,10 +4,10 @@
 struct X
 {
     int i;
-    void * _Nonnull p;
+    void * _Notnull p;
 };
 _Uninitialized void *_Owner malloc(int i, int sz);
-void free(void *_Owner _Nullable p);
+void free(void *_Owner _Opt p);
 
 int main()
 {

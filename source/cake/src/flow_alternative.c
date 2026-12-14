@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdint.h>
+#include <errno.h>
 
 #include "flow_branch.h"
 
@@ -25,7 +26,7 @@ union flow_alt_pool_node
 struct flow_alt_pool
 {
     union flow_alt_pool_node* free_list;
-    union flow_alt_pool_node* _Owner _Nullable* _Owner blocks;
+    union flow_alt_pool_node* _Owner* _Owner blocks;
     int blocks_size;
     int blocks_capacity;
     int live_count; /* nodes handed out and not yet returned */
@@ -35,54 +36,65 @@ static struct flow_alt_pool g_flow_alt_pool = { 0 };
 
 static struct flow_alternative* _Owner flow_alt_pool_alloc(struct flow_alt_pool* pool)
 {
-    if (pool->free_list == NULL)
+    struct flow_alternative* _Owner p_result = NULL;
+    try
     {
-        union flow_alt_pool_node* _Owner block =
-            calloc(FLOW_ALT_POOL_BLOCK_NODES, sizeof(union flow_alt_pool_node));
-        if (block == NULL)
-            return NULL;
-
-        if (pool->blocks_size == pool->blocks_capacity)
+        if (pool->free_list == NULL)
         {
-            int new_capacity = pool->blocks_capacity == 0 ? 8 : pool->blocks_capacity * 2;
-            union flow_alt_pool_node* _Owner _Nullable* _Owner new_blocks =
-                realloc(pool->blocks, new_capacity * sizeof(union flow_alt_pool_node*));
-            if (new_blocks == NULL)
+            union flow_alt_pool_node* _Owner block =
+                calloc(FLOW_ALT_POOL_BLOCK_NODES, sizeof(union flow_alt_pool_node));
+            if (block == NULL)
             {
-                free(block);
-                return NULL;
+                throw;
             }
-            pool->blocks = new_blocks;
-            pool->blocks_capacity = new_capacity;
-        }
-        pool->blocks[pool->blocks_size++] = block; //lint 33
 
-        /* Thread every node in this block onto the free list. */
-        for (int i = 0; i < FLOW_ALT_POOL_BLOCK_NODES - 1; i++)
-        {
-            block[i].next = &block[i + 1];
+            if (pool->blocks_size == pool->blocks_capacity)
+            {
+                int new_capacity = grow_int(pool->blocks_capacity, 8, sizeof(union flow_alt_pool_node*));
+                union flow_alt_pool_node* _Owner* _Owner new_blocks = NULL;
+                if (new_capacity != pool->blocks_capacity)
+                    new_blocks = realloc(pool->blocks, new_capacity * sizeof(union flow_alt_pool_node*));
+                if (new_blocks == NULL)
+                {
+                    free(block);
+                    throw;
+                }
+                pool->blocks = new_blocks;
+                pool->blocks_capacity = new_capacity;
+            }
+            pool->blocks[pool->blocks_size++] = block; //lint 33
+
+            /* Thread every node in this block onto the free list. */
+            for (int i = 0; i < FLOW_ALT_POOL_BLOCK_NODES - 1; i++)
+            {
+                block[i].next = &block[i + 1];
+            }
+            block[FLOW_ALT_POOL_BLOCK_NODES - 1].next = pool->free_list;
+            pool->free_list = block; //lint 26 (pool block, freed by flow_alt_pool_free_all)
         }
-        block[FLOW_ALT_POOL_BLOCK_NODES - 1].next = pool->free_list;
-        pool->free_list = block; //lint 26 (pool block, freed by flow_alt_pool_free_all)
+
+        union flow_alt_pool_node* node = pool->free_list;
+        pool->free_list = node->next;
+        /*
+            Recycled nodes carry stale bytes from their previous life (only the
+            leading `next` field was written while parked on the free list).
+            Callers rely on calloc-style zero defaults for fields they don't set
+            explicitly (e.g. value_kind/value), so zero the node every time it is
+            handed out, not just on first carve from a fresh block.
+        */
+        memset(&node->alt, 0, sizeof(node->alt));
+        pool->live_count++;
+        /*
+            Not actually heap-owned -- recycled from the pool above and returned
+            to it by flow_alt_pool_release, never freed individually. It enters the ownership
+            contract here, at the use site, with the lint below.
+        */
+        p_result = &node->alt; //lint 78
     }
-
-    union flow_alt_pool_node* node = pool->free_list;
-    pool->free_list = node->next;
-    /*
-        Recycled nodes carry stale bytes from their previous life (only the
-        leading `next` field was written while parked on the free list).
-        Callers rely on calloc-style zero defaults for fields they don't set
-        explicitly (e.g. value_kind/value), so zero the node every time it is
-        handed out, not just on first carve from a fresh block.
-    */
-    memset(&node->alt, 0, sizeof(node->alt));
-    pool->live_count++;
-    /*
-        Not actually heap-owned -- recycled from the pool above and returned
-        to it by flow_alt_pool_release, never freed individually. It enters the ownership
-        contract here, at the use site, with the lint below.
-    */
-    return &node->alt; //lint 78
+    catch
+    {
+    }
+    return p_result;
 }
 
 static void flow_alt_pool_free_all(_Clear struct flow_alt_pool* pool)
@@ -106,7 +118,7 @@ void flow_alternatives_pool_shutdown(void)
     flow_alt_pool_free_all(&g_flow_alt_pool);
 }
 
-static void flow_alt_pool_free(struct flow_alt_pool* pool, struct flow_alternative* _Owner _Nullable p)
+static void flow_alt_pool_free(struct flow_alt_pool* pool, struct flow_alternative* _Owner _Opt p)
 {
     if (p == NULL)
         return;
@@ -121,26 +133,13 @@ static bool flow_alternatives_grow(struct flow_alternatives* vs)
     if (vs->size < vs->capacity)
         return true;
 
-    /*
-        Doubling forever means a list that has grown large doubles again --
-        e.g. 100k -> 200k entries in one realloc. That is fine for the pointer
-        array itself (8 bytes/entry) but risky because it briefly holds both
-        the old and new blocks live at once. Past a threshold, grow by half
-        instead of doubling, so big lists creep up rather than jump.
-    */
-    enum { FLOW_ALT_GROW_DOUBLE_LIMIT = 1024 };
     try
     {
-        int new_capacity = 0;
-        if (vs->capacity == 0)
-            new_capacity = 4;
-        else if (vs->capacity < FLOW_ALT_GROW_DOUBLE_LIMIT)
-            new_capacity = vs->capacity * 2;
-        else
-            new_capacity = vs->capacity + vs->capacity / 2; /* +50% */
+        const int new_capacity = grow_int(vs->capacity, 4, sizeof(struct flow_alternative*));
+        if (new_capacity == vs->capacity) throw;
 
-        struct flow_alternative* _Owner _Nullable* _Owner p =
-            realloc(vs->data, (size_t)new_capacity * sizeof(struct flow_alternative*));
+        struct flow_alternative* _Owner* _Owner p =
+            realloc(vs->data, new_capacity * sizeof(struct flow_alternative*));
 
         if (p == NULL) throw;
 
@@ -154,14 +153,16 @@ static bool flow_alternatives_grow(struct flow_alternatives* vs)
     return false;
 }
 
-void flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alternative* p_alternative)
+int flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alternative* p_alternative)
 {
+    int error = 0;
     try
     {
         /*
             O(vs->size) dedup scan. To add many alternatives use
             flow_alternatives_push and one flow_alternatives_remove_duplicates.
         */
+        bool found = false;
         for (int i = 0; i < vs->size; i++)
         {
             if (flow_value_is_same(vs->data[i], p_alternative) &&
@@ -171,31 +172,38 @@ void flow_alternatives_add(struct flow_alternatives* vs, const struct flow_alter
                     vs->data[i]->p_narrowed_from == p_alternative->p_narrowed_from &&
                     vs->data[i]->contradicted == p_alternative->contradicted) //lint 33 33 33 33 33 33
             {
-                return;
+                found = true;
+                break;
             }
         }
 
-        if (!flow_alternatives_grow(vs))
+        if (!found)
         {
-            throw;
-        }
+            if (!flow_alternatives_grow(vs))
+            {
+                throw;
+            }
 
-        struct flow_alternative* _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
-        if (p_new == NULL)
-        {
-            throw;
+            struct flow_alternative* _Owner p_new = flow_alt_pool_alloc(&g_flow_alt_pool);
+            if (p_new == NULL)
+            {
+                throw;
+            }
+            *p_new = *p_alternative;
+            vs->data[vs->size] = p_new; /*MOVED*/
+            vs->size++; //lint 33 assert
         }
-        *p_new = *p_alternative;
-        vs->data[vs->size] = p_new; /*MOVED*/
-        vs->size++; //lint 33 assert
     }
     catch
     {
+        error = ENOMEM;
     }
+    return error;
 }
 
-void flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alternative* p_alternative)
+int flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alternative* p_alternative)
 {
+    int error = 0;
     try
     {
         if (!flow_alternatives_grow(vs))
@@ -214,16 +222,18 @@ void flow_alternatives_push(struct flow_alternatives* vs, const struct flow_alte
     }
     catch
     {
+        error = ENOMEM;
     }
+    return error;
 }
 
 struct flow_alt_sort_item
 {
-    const struct flow_alternative* _Nonnull p_alternative;
+    const struct flow_alternative* _Notnull p_alternative;
     int index;
 };
 
-static int flow_alt_compare_ptr(const void* _Nullable p_left, const void* _Nullable p_right)
+static int flow_alt_compare_ptr(const void* _Opt p_left, const void* _Opt p_right)
 {
     int result = 0;
     if ((uintptr_t)p_left < (uintptr_t)p_right)
@@ -294,7 +304,7 @@ static int flow_alt_sort_item_compare(const void* p_left_void, const void* p_rig
     return result;
 }
 
-static int flow_branch_depth(const struct flow_branch* _Nullable p)
+static int flow_branch_depth(const struct flow_branch* _Opt p)
 {
     int depth = 0;
     for (; p; p = p->p_parent_map)
@@ -303,7 +313,7 @@ static int flow_branch_depth(const struct flow_branch* _Nullable p)
 }
 
 /* The deepest map both a and b are under (NULL when they share none). */
-static const struct flow_branch* flow_branch_common_ancestor(const struct flow_branch* _Nullable a, const struct flow_branch* _Nullable b)
+static const struct flow_branch* flow_branch_common_ancestor(const struct flow_branch* _Opt a, const struct flow_branch* _Opt b)
 {
     int depth_a = flow_branch_depth(a);
     int depth_b = flow_branch_depth(b);
@@ -328,8 +338,9 @@ static bool flow_alternative_same_except_origin(const struct flow_alternative* a
         a->contradicted == b->contradicted;
 }
 
-void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
+int flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
 {
+    int error = 0;
     /*
         One value reached through many arms (an arm that did not write the object
         re-tags it with the arm) keeps one copy per origin. Past this many the
@@ -356,6 +367,7 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
         is_duplicate = calloc((size_t)vs->size, sizeof(bool));
         if (items == NULL || is_duplicate == NULL)
         {
+            error = ENOMEM;
             throw;
         }
 
@@ -425,10 +437,12 @@ void flow_alternatives_remove_duplicates(struct flow_alternatives* vs)
     }
     free(items);
     free(is_duplicate);
+    return error;
 }
 
-void flow_alternatives_append(struct flow_alternatives* dst, const struct flow_alternatives* src)
+int flow_alternatives_append(struct flow_alternatives* dst, const struct flow_alternatives* src)
 {
+    int error = 0;
     /*
         Small lists: the linear dedup scan in flow_alternatives_add is cheaper
         than sorting. Big ones: push everything and dedup once, O(n log n).
@@ -436,19 +450,23 @@ void flow_alternatives_append(struct flow_alternatives* dst, const struct flow_a
     enum { FLOW_ALT_APPEND_LINEAR_LIMIT = 256 };
     if ((long long)dst->size * src->size <= FLOW_ALT_APPEND_LINEAR_LIMIT)
     {
-        for (int i = 0; i < src->size; i++)
+        for (int i = 0; error == 0 && i < src->size; i++)
         {
-            flow_alternatives_add(dst, src->data[i]); //lint 33
+            error = flow_alternatives_add(dst, src->data[i]); //lint 33
         }
     }
     else
     {
-        for (int i = 0; i < src->size; i++)
+        for (int i = 0; error == 0 && i < src->size; i++)
         {
-            flow_alternatives_push(dst, src->data[i]); //lint 33
+            error = flow_alternatives_push(dst, src->data[i]); //lint 33
         }
-        flow_alternatives_remove_duplicates(dst);
+        if (error == 0)
+        {
+            error = flow_alternatives_remove_duplicates(dst);
+        }
     }
+    return error;
 }
 
 void flow_alternatives_clear(_Clear struct flow_alternatives* vs)

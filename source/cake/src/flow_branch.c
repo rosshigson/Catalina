@@ -5,7 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <limits.h>
 #include <stdio.h>
+#include <errno.h>
 
 #include "flow_branch.h"
 #include "object.h"
@@ -17,8 +19,7 @@
 
 enum
 { 
-   FLOW_BRANCH_INITIAL_BUCKETS = 8,
-   FLOW_ALLOCATED_OBJECT_ARENA_MAX_SIZE = 5000
+   FLOW_BRANCH_INITIAL_BUCKETS = 8
 };
 
 
@@ -82,73 +83,69 @@ static bool flow_alternatives_same_values(const struct flow_alternatives* a, con
     return true;
 }
 
-void object_set_add(struct object_set* l, const struct object* obj);
+int object_set_add(struct object_set* l, const struct object* obj);
 void object_set_destroy(_Dtor struct object_set* l);
-static bool object_set_table_insert(struct object_set* l, const struct object* obj)
+static size_t object_set_hash(const struct object* obj)
 {
-    if (l->table == NULL || l->size * 2 >= l->table_capacity)
-    {
-        int new_capacity = l->table_capacity ? l->table_capacity * 2 : 16;
-        const struct object* _Nullable* _Owner new_table = calloc((size_t)new_capacity, sizeof(struct object*));
-        if (new_table == NULL)
-            return false; /* fall back to inserting into items only; a rare rescan is safe */
+    return (size_t)(uintptr_t)obj >> 4;
+}
 
-        if (l->table != NULL)
+/* grows items and table so one more insertion cannot fail */
+static int object_set_reserve(struct object_set* l)
+{
+    if (l->size == l->capacity)
+    {
+        int new_capacity = grow_int(l->capacity, 8, sizeof(struct object*));
+        if (new_capacity == l->capacity)
+            return ENOMEM;
+        const struct object** _Owner p = realloc(l->items, new_capacity * sizeof(struct object*));
+        if (p == NULL)
+            return ENOMEM;
+        l->items = p; //lint 26  (realloc semantics)
+        l->capacity = new_capacity;
+    }
+
+    if (l->table == NULL || l->size + 1 > l->table_capacity / 2)
+    {
+        if (l->table_capacity > INT_MAX / 2)
+            return ENOMEM; /* power of two, at most 2^30 slots */
+        int new_capacity = l->table_capacity ? l->table_capacity * 2 : 16;
+        const struct object** _Owner new_table = calloc(new_capacity, sizeof(struct object*));
+        if (new_table == NULL)
+            return ENOMEM;
+
+        const size_t mask = new_capacity - 1;
+        for (int i = 0; i < l->size; i++)
         {
-            const size_t new_mask = (size_t)new_capacity - 1;
-            for (int i = 0; i < l->table_capacity; i++)
-            {
-                const struct object* existing = l->table[i];
-                if (existing == NULL)
-                    continue;
-                size_t h = ((size_t)(uintptr_t)existing >> 4) & new_mask;
-                while (new_table[h] != NULL)
-                    h = (h + 1) & new_mask;
-                new_table[h] = existing;
-            }
-            free(l->table);
+            size_t h = object_set_hash(l->items[i]) & mask; //lint 33
+            while (new_table[h] != NULL)
+                h = (h + 1) & mask;
+            new_table[h] = l->items[i]; //lint 33
         }
+        free(l->table);
         l->table = new_table;
         l->table_capacity = new_capacity;
     }
+    return 0;
+}
 
-    const size_t mask = (size_t)l->table_capacity - 1;
-    size_t h = ((size_t)(uintptr_t)obj >> 4) & mask;
+int object_set_add(struct object_set* l, const struct object* obj)
+{
+    int error = object_set_reserve(l);
+    if (error != 0)
+        return error;
+
+    const size_t mask = l->table_capacity - 1;
+    size_t h = object_set_hash(obj) & mask;
     while (l->table[h] != NULL)
     {
         if (l->table[h] == obj)
-            return true; /* already present */
+            return 0;
         h = (h + 1) & mask;
     }
     l->table[h] = obj;
-    return false;
-}
-
-void object_set_add(struct object_set* l, const struct object* obj)
-{
-    try
-    {
-        if (object_set_table_insert(l, obj))
-        {
-            return; /* already present */
-        }
-
-        if (l->size == l->capacity)
-        {
-            int new_capacity = l->capacity ? l->capacity * 2 : 8;
-            const struct object** _Owner p = realloc(l->items, new_capacity * sizeof(struct object*));
-            if (p == NULL)
-            {
-                throw;
-            }
-            l->items = p; //lint 26  (realloc semantics)
-            l->capacity = new_capacity;
-        }
-        l->items[l->size++] = obj; //lint 33
-    }
-    catch
-    {
-    }
+    l->items[l->size++] = obj; //lint 33
+    return 0;
 }
 
 void object_set_destroy(_Dtor struct object_set* l)
@@ -161,7 +158,7 @@ static void flow_branch_rehash(struct flow_branch* m, int new_num_of_buckets)
 {
     assert(new_num_of_buckets > 0);
 
-    struct flow_key_alternatives* _Owner _Nullable* _Owner new_buckets =
+    struct flow_key_alternatives* _Owner* _Owner new_buckets =
         calloc(new_num_of_buckets, sizeof(struct flow_key_alternatives*));
 
     if (new_buckets == NULL)
@@ -194,24 +191,15 @@ static void flow_branch_rehash(struct flow_branch* m, int new_num_of_buckets)
 
 static void flow_branch_maybe_grow(struct flow_branch* m)
 {
-    if (m->num_of_entries * 100 > m->num_of_buckets * FLOW_BRANCH_LOAD_FACTOR_PERCENT)
+    if ((long long)m->num_of_entries * 100 > (long long)m->num_of_buckets * FLOW_BRANCH_LOAD_FACTOR_PERCENT)
     {
-        /*
-            Doubling forever briefly holds the old and new bucket arrays live
-            together (rehash walks the old table while filling the new one
-            before freeing it). Past a threshold, grow by half instead of
-            doubling, same reasoning as flow_alternatives_grow.
-        */
-        enum { FLOW_BRANCH_GROW_DOUBLE_LIMIT = 4096 };
-        int new_num_of_buckets = m->num_of_buckets < FLOW_BRANCH_GROW_DOUBLE_LIMIT
-            ? m->num_of_buckets * 2
-            : m->num_of_buckets + m->num_of_buckets / 2;
-                    
-        flow_branch_rehash(m, new_num_of_buckets);
+        int new_num_of_buckets = grow_int(m->num_of_buckets, FLOW_BRANCH_INITIAL_BUCKETS, sizeof(struct flow_key_alternatives*));
+        if (new_num_of_buckets != m->num_of_buckets)
+            flow_branch_rehash(m, new_num_of_buckets);
     }
 }
 
-void flow_branch_remove(struct flow_branch* _Nullable m, const struct object* obj)
+void flow_branch_remove(struct flow_branch* _Opt m, const struct object* obj)
 {
     if (m == NULL)
         return; /* no map, nothing to remove */
@@ -222,7 +210,7 @@ void flow_branch_remove(struct flow_branch* _Nullable m, const struct object* ob
     }
 
     unsigned int idx = flow_hash_key(obj, m->num_of_buckets);
-    struct flow_key_alternatives* _Owner _Nullable* pp = &m->buckets[idx];
+    struct flow_key_alternatives* _Owner* pp = &m->buckets[idx];
     while (*pp)
     {
         struct flow_key_alternatives* _Owner e = *pp;
@@ -238,7 +226,7 @@ void flow_branch_remove(struct flow_branch* _Nullable m, const struct object* ob
     }
 }
 
-static void flow_branch_delete(struct flow_branch* _Owner _Nullable m);
+static void flow_branch_delete(struct flow_branch* _Owner _Opt m);
 
 void flow_branch_arena_clear(_Clear struct flow_branch_arena* a)
 {
@@ -258,7 +246,7 @@ void flow_branch_arena_clear(_Clear struct flow_branch_arena* a)
     a->capacity = 0;
 }
 
-struct flow_branch* flow_branch_arena_new(struct flow_branch_arena* a, struct flow_branch* _Nullable parent, enum flow_branch_kind kind)
+struct flow_branch* flow_branch_arena_new(struct flow_branch_arena* a, struct flow_branch* _Opt parent, enum flow_branch_kind kind)
 {
     try
     {
@@ -273,11 +261,9 @@ struct flow_branch* flow_branch_arena_new(struct flow_branch_arena* a, struct fl
 
         if (a->size == a->capacity)
         {
-            enum { FLOW_BRANCH_ARENA_GROW_DOUBLE_LIMIT = 4096 };
-            int new_capacity = a->capacity == 0 ? 4
-                : a->capacity < FLOW_BRANCH_ARENA_GROW_DOUBLE_LIMIT ? a->capacity * 2
-                : a->capacity + a->capacity / 2;
-            struct flow_branch* _Owner _Nullable* _Owner new_data = realloc(a->data, new_capacity * sizeof(struct flow_branch*));
+            int new_capacity = grow_int(a->capacity, 4, sizeof(struct flow_branch*));
+            if (new_capacity == a->capacity) throw;
+            struct flow_branch* _Owner* _Owner new_data = realloc(a->data, new_capacity * sizeof(struct flow_branch*));
             if (new_data == NULL) throw;
             a->data = new_data; //lint 26
             a->capacity = new_capacity;
@@ -348,8 +334,10 @@ struct object* flow_allocated_object_arena_new(struct flow_allocated_object_aren
 
         if (a->size == a->capacity)
         {
-            int new_capacity = a->capacity == 0 ? 4 : a->capacity * 2;
-            struct object* _Owner _Nullable* _Owner new_data = realloc(a->data, new_capacity * sizeof(struct object*));
+            int new_capacity = grow_int(a->capacity, 4, sizeof(struct object*));
+            struct object* _Owner* _Owner new_data = NULL;
+            if (new_capacity != a->capacity)
+                new_data = realloc(a->data, new_capacity * sizeof(struct object*));
             if (new_data == NULL)
             {
                 throw;
@@ -397,7 +385,7 @@ static struct flow_key_alternatives* flow_branch_find(const struct flow_branch* 
     return (struct flow_key_alternatives*)flow_branch_find_const(m, obj);
 }
 
-struct flow_key_alternatives* flow_branch_search_up(struct flow_branch* _Nullable m, const struct object* obj)
+struct flow_key_alternatives* flow_branch_search_up(struct flow_branch* _Opt m, const struct object* obj)
 {
     struct flow_branch* pm = m;
     while (pm)
@@ -412,7 +400,7 @@ struct flow_key_alternatives* flow_branch_search_up(struct flow_branch* _Nullabl
     return NULL;
 }
 
-struct flow_branch_entries flow_branch_entries_begin(const struct flow_branch* _Nullable first, const struct flow_branch* _Nullable stop)
+struct flow_branch_entries flow_branch_entries_begin(const struct flow_branch* _Opt first, const struct flow_branch* _Opt stop)
 {
     struct flow_branch_entries it = { .map = first, .stop = stop, .bucket = -1, .entry = NULL };
     return it;
@@ -444,7 +432,7 @@ const struct flow_key_alternatives* flow_branch_entries_next(struct flow_branch_
     return it->entry;
 }
 
-struct flow_key_alternatives* flow_branch_find_add(struct flow_branch* _Nullable m, const struct object* obj)
+struct flow_key_alternatives* flow_branch_find_add(struct flow_branch* _Opt m, const struct object* obj)
 {
     if (m == NULL)
         return NULL;
@@ -492,7 +480,63 @@ struct flow_key_alternatives* flow_branch_find_add(struct flow_branch* _Nullable
     }
 }
 
-/* a side of an entry pair: made at function entry or at a call (_Nullable, same object), it holds in the whole body and never closes in a join */
+struct flow_key_alternatives* flow_branch_own_entry(struct flow_branch* _Opt m, const struct object* obj)
+{
+    struct flow_key_alternatives* p_entry = NULL;
+    if (m != NULL)
+    {
+        p_entry = flow_branch_find(m, obj);
+        if (p_entry == NULL)
+        {
+            const struct flow_key_alternatives* p_source = flow_branch_search_up(m->p_parent_map, obj);
+            p_entry = flow_branch_find_add(m, obj);
+            if (p_entry != NULL && p_source != NULL)
+            {
+                /* push, not add: the source has no duplicates and index i must stay index i */
+                for (int i = 0; p_entry != NULL && i < p_source->alternatives.size; i++)
+                {
+                    if (flow_alternatives_push(&p_entry->alternatives, p_source->alternatives.data[i]) != 0) //lint 33
+                    {
+                        p_entry = NULL;
+                    }
+                }
+            }
+        }
+    }
+    return p_entry;
+}
+
+int flow_branch_copy_own_entry(struct flow_branch* m, const struct object* to, const struct object* from)
+{
+    const struct flow_key_alternatives* p_from_entry = flow_branch_find(m, from);
+    if (p_from_entry == NULL || flow_branch_find(m, to) != NULL)
+    {
+        return 0;
+    }
+
+    struct flow_key_alternatives* p_to_entry = flow_branch_find_add(m, to);
+    if (p_to_entry == NULL)
+    {
+        return ENOMEM;
+    }
+
+    /* push, not add: the source has no duplicates and index i must stay index i */
+    for (int i = 0; i < p_from_entry->alternatives.size; i++)
+    {
+        struct flow_alternative a = *p_from_entry->alternatives.data[i]; //lint 33
+        if (a.value_kind == FLOW_VALUE_KIND_REF && a.value.p == from)
+        {
+            a.value.p = to;
+        }
+        if (flow_alternatives_push(&p_to_entry->alternatives, &a) != 0)
+        {
+            return ENOMEM;
+        }
+    }
+    return 0;
+}
+
+/* a side of an entry pair: made at function entry or at a call (_Opt, same object), it holds in the whole body and never closes in a join */
 bool flow_branch_kind_is_entry_side(enum flow_branch_kind kind)
 {
     return kind == FLOW_BRANCH_OPT_NULL || kind == FLOW_BRANCH_OPT_NONNULL ||
@@ -500,7 +544,7 @@ bool flow_branch_kind_is_entry_side(enum flow_branch_kind kind)
 }
 
 /* p_map, or an ancestor, is a side of a same-object if (FLOW_BRANCH_SAME_OBJECT / NOT_SAME_OBJECT), or implies one */
-bool flow_branch_is_under_same_object(const struct flow_branch* _Nullable p_map)
+bool flow_branch_is_under_same_object(const struct flow_branch* _Opt p_map)
 {
     bool under_same_object = false;
     for (const struct flow_branch* p_branch = p_map; p_branch != NULL && !under_same_object; p_branch = p_branch->p_parent_map)
@@ -517,157 +561,204 @@ bool flow_branch_is_under_same_object(const struct flow_branch* _Nullable p_map)
     return under_same_object;
 }
 
-void flow_branch_set_object_moved(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token)
+int flow_branch_set_object_moved(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token)
 {
-    if (m == NULL)
-        return;
-
-    if (obj->members.head)
-    {
-        for (const struct object* member = obj->members.head; member; member = member->next)
-        {
-            flow_branch_set_object_moved(m, member, p_token);
-        }
-        return;
-    }
-
-    struct flow_key_alternatives* e = flow_branch_find_add(m, obj);
-    if (e == NULL) return;
-    bool copied_from_above = false;
-    if (e->alternatives.size == 0)
-    {
-        /*
-            The values are in a map above (set before the if, moved inside it):
-            the move happens to them on this path. Without them the pointer
-            would lose its target and read as "may be null".
-        */
-        const struct flow_key_alternatives* p_above = flow_branch_search_up(m->p_parent_map, obj);
-        if (p_above != NULL)
-        {
-            flow_alternatives_append(&e->alternatives, &p_above->alternatives);
-            copied_from_above = true;
-        }
-    }
-    if (e->alternatives.size == 0)
-    {
-        struct flow_alternative a =
-        {
-            .value_kind = FLOW_VALUE_KIND_SIGNED,
-            .value = {.i = ANY_VALUE},
-            .value_relation = FLOW_RELATION_ANY,
-            .imaginary = FLOW_IMAGINARY_MOVED,
-            .p_origin_map = m,
-            .p_origin_token = p_token
-        };
-        flow_alternatives_add(&e->alternatives, &a);
-    }
-    else
-    {
-        for (int i = 0; i < e->alternatives.size; i++)
-        {
-            /*
-                Update .line too, not just .imaginary: .line is what the
-                eventual "object 'p' is moved (see line N)" diagnostic
-                reports, and it must point at WHERE THE MOVE HAPPENED, not
-                wherever this alternative was last seeded (e.g. the
-                declaration/initializer line). Leaving the old .line behind
-                pointed a double-free/use-after-move report at the variable's
-                declaration instead of the first free()/move -- confirmed via
-                `p = malloc(1); free(p); free(p);` reporting "(see line
-                <declaration>)" instead of "(see line <first free>)".
-                User-reported.
-            */
-            e->alternatives.data[i]->imaginary = FLOW_IMAGINARY_MOVED; //lint 33
-            e->alternatives.data[i]->p_origin_token = p_token; //lint 33
-
-            /*
-                A variable's value copied from above is moved on this path (what it
-                points to ended here too); a same-object side is kept. Not for a
-                member: with a pointer carried by a loop the same member is reached
-                as several objects, and the move of one would be read on the others.
-            */
-            if (copied_from_above && obj->parent == NULL &&
-                !flow_branch_is_under_same_object(e->alternatives.data[i]->p_origin_map)) //lint 33
-            {
-                e->alternatives.data[i]->p_origin_map = m; //lint 33
-            }
-        }
-    }
-}
-
-void flow_branch_set_object_zero(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token)
-{
-    if (m == NULL)
-        return;
-
+    int error = 0;
     try
     {
-        if (obj->members.head)
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
         {
             for (const struct object* member = obj->members.head; member; member = member->next)
             {
-                flow_branch_set_object_zero(m, member, p_token);
+                if (flow_branch_set_object_moved(m, member, p_token) != 0)
+                {
+                    throw;
+                }
             }
-            return;
         }
-        struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
-        if (p_flow_key_alternatives == NULL) throw;
-
-        flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
-
-        struct flow_alternative a =
+        else
         {
-            .value_kind = FLOW_VALUE_KIND_SIGNED,
-            .value = {.i = 0},
-            .value_relation = FLOW_RELATION_EQUAL,
-            .imaginary = FLOW_IMAGINARY_NONE,
-            .p_origin_map = m,
-            .p_origin_token = p_token
-        };
-        flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a);
+            struct flow_key_alternatives* e = flow_branch_find_add(m, obj);
+            if (e == NULL)
+            {
+                throw;
+            }
+            bool copied_from_above = false;
+            if (e->alternatives.size == 0)
+            {
+                /*
+                    The values are in a map above (set before the if, moved inside it):
+                    the move happens to them on this path. Without them the pointer
+                    would lose its target and read as "may be null".
+                */
+                const struct flow_key_alternatives* p_above = flow_branch_search_up(m->p_parent_map, obj);
+                if (p_above != NULL)
+                {
+                    if (flow_alternatives_append(&e->alternatives, &p_above->alternatives) != 0)
+                    {
+                        throw;
+                    }
+                    copied_from_above = true;
+                }
+            }
+            if (e->alternatives.size == 0)
+            {
+                struct flow_alternative a =
+                {
+                    .value_kind = FLOW_VALUE_KIND_SIGNED,
+                    .value = {.i = ANY_VALUE},
+                    .value_relation = FLOW_RELATION_ANY,
+                    .imaginary = FLOW_IMAGINARY_MOVED,
+                    .p_origin_map = m,
+                    .p_origin_token = p_token
+                };
+                if (flow_alternatives_add(&e->alternatives, &a) != 0)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < e->alternatives.size; i++)
+                {
+                    /*
+                        Update .line too, not just .imaginary: .line is what the
+                        eventual "object 'p' is moved (see line N)" diagnostic
+                        reports, and it must point at WHERE THE MOVE HAPPENED, not
+                        wherever this alternative was last seeded (e.g. the
+                        declaration/initializer line). Leaving the old .line behind
+                        pointed a double-free/use-after-move report at the variable's
+                        declaration instead of the first free()/move -- confirmed via
+                        `p = malloc(1); free(p); free(p);` reporting "(see line
+                        <declaration>)" instead of "(see line <first free>)".
+                        User-reported.
+                    */
+                    e->alternatives.data[i]->imaginary = FLOW_IMAGINARY_MOVED; //lint 33
+                    e->alternatives.data[i]->p_origin_token = p_token; //lint 33
+
+                    /*
+                        A variable's value copied from above is moved on this path (what it
+                        points to ended here too); a same-object side is kept. Not for a
+                        member: with a pointer carried by a loop the same member is reached
+                        as several objects, and the move of one would be read on the others.
+                    */
+                    if (copied_from_above && obj->parent == NULL &&
+                        !flow_branch_is_under_same_object(e->alternatives.data[i]->p_origin_map)) //lint 33
+                    {
+                        e->alternatives.data[i]->p_origin_map = m; //lint 33
+                    }
+                }
+            }
+        }
     }
     catch
     {
+        error = ENOMEM;
     }
+    return error;
 }
 
-void flow_branch_set_object_uninitialized(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token)
+int flow_branch_set_object_zero(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token)
 {
-    if (m == NULL)
-        return;
-
+    int error = 0;
     try
     {
-        if (obj->members.head)
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
         {
             for (const struct object* member = obj->members.head; member; member = member->next)
             {
-                flow_branch_set_object_uninitialized(m, member, p_token);
+                if (flow_branch_set_object_zero(m, member, p_token) != 0)
+                {
+                    throw;
+                }
             }
-            return;
         }
-        struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
-        if (p_flow_key_alternatives == NULL) throw;
-
-        flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
-
-        struct flow_alternative a =
+        else
         {
-            .value_kind = FLOW_VALUE_KIND_SIGNED,
-            .value = {.i = UNINITIALIZED_VALUE},
-            .value_relation = FLOW_RELATION_UNINITIALIZED,
-            .imaginary = FLOW_IMAGINARY_NONE,
-            .p_origin_map = m,
-            .p_origin_token = p_token
-        };
-        flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a);
+            struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
+            if (p_flow_key_alternatives == NULL) throw;
+
+            flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
+
+            struct flow_alternative a =
+            {
+                .value_kind = FLOW_VALUE_KIND_SIGNED,
+                .value = {.i = 0},
+                .value_relation = FLOW_RELATION_EQUAL,
+                .imaginary = FLOW_IMAGINARY_NONE,
+                .p_origin_map = m,
+                .p_origin_token = p_token
+            };
+            if (flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a) != 0)
+            {
+                throw;
+            }
+        }
     }
     catch
     {
+        error = ENOMEM;
     }
+    return error;
 }
 
-static void flow_branch_set_object_any_core(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token, bool nullable_enabled, bool release_owned_pointees, bool reach_pointees);
+int flow_branch_set_object_uninitialized(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token)
+{
+    int error = 0;
+    try
+    {
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
+        {
+            for (const struct object* member = obj->members.head; member; member = member->next)
+            {
+                if (flow_branch_set_object_uninitialized(m, member, p_token) != 0)
+                {
+                    throw;
+                }
+            }
+        }
+        else
+        {
+            struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
+            if (p_flow_key_alternatives == NULL) throw;
+
+            flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
+
+            struct flow_alternative a =
+            {
+                .value_kind = FLOW_VALUE_KIND_SIGNED,
+                .value = {.i = UNINITIALIZED_VALUE},
+                .value_relation = FLOW_RELATION_UNINITIALIZED,
+                .imaginary = FLOW_IMAGINARY_NONE,
+                .p_origin_map = m,
+                .p_origin_token = p_token
+            };
+            if (flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a) != 0)
+            {
+                throw;
+            }
+        }
+    }
+    catch
+    {
+        error = ENOMEM;
+    }
+    return error;
+}
+
+static int flow_branch_set_object_any_core(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token, bool enable_cake_contracts, bool release_owned_pointees, bool reach_pointees);
 
 /*
     A call may modify what the pointer members of its argument point to, one
@@ -693,252 +784,319 @@ static void flow_branch_set_object_any_core(struct flow_branch* _Nullable m, con
 
     reach_pointees: any other pointee may have been modified (the deep model).
 */
-static void flow_branch_set_pointees_any(struct flow_branch* m, const struct object* obj, const struct token* _Nullable p_token, bool nullable_enabled, bool release_owned_pointees, bool reach_pointees)
+static int flow_branch_set_pointees_any(struct flow_branch* m, const struct object* obj, const struct token* _Opt p_token, bool enable_cake_contracts, bool release_owned_pointees, bool reach_pointees)
 {
-    if (!type_is_pointer(&obj->type))
-        return;
-
-    const bool release = release_owned_pointees && type_is_owner(&obj->type);
-    if (!release && !reach_pointees)
-        return;
-
-    struct flow_key_alternatives* e = flow_branch_search_up(m, obj);
-    if (e == NULL || e->alternatives.size == 0)
-        return;
-
-    const struct object** _Owner pointees = calloc(e->alternatives.size, sizeof pointees[0]);
-    if (pointees == NULL)
-        return;
-
-    int count = 0;
-    for (int i = 0; i < e->alternatives.size; i++)
+    int error = 0;
+    const struct object** _Owner pointees = NULL;
+    try
     {
-        struct flow_alternative* a = e->alternatives.data[i]; //lint 33
-        if (a &&
-                a->value_kind == FLOW_VALUE_KIND_PTR &&
-                a->value.p != NULL &&
-                a->value.p != obj)
+        const bool release = release_owned_pointees && type_is_owner(&obj->type);
+        struct flow_key_alternatives* e = (type_is_pointer(&obj->type) && (release || reach_pointees))
+            ? flow_branch_search_up(m, obj)
+            : NULL;
+
+        if (e != NULL && e->alternatives.size > 0)
         {
-            pointees[count++] = a->value.p;
+            pointees = calloc(e->alternatives.size, sizeof pointees[0]);
+            if (pointees == NULL)
+            {
+                throw;
+            }
+
+            int count = 0;
+            for (int i = 0; i < e->alternatives.size; i++)
+            {
+                struct flow_alternative* a = e->alternatives.data[i]; //lint 33
+                if (a &&
+                        a->value_kind == FLOW_VALUE_KIND_PTR &&
+                        a->value.p != NULL &&
+                        a->value.p != obj)
+                {
+                    pointees[count++] = a->value.p;
+                }
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                /* the worst case: whoever set it to "any" may have freed the old pointee */
+                const int pointee_error = release ?
+                    flow_branch_set_object_lifetime_ended(m, pointees[i], p_token) :
+                    flow_branch_set_object_any_core(m, pointees[i], p_token, enable_cake_contracts, false, false);
+                if (pointee_error != 0)
+                {
+                    throw;
+                }
+            }
         }
     }
-
-    for (int i = 0; i < count; i++)
+    catch
     {
-        /* the worst case: whoever set it to "any" may have freed the old pointee */
-        if (release)
-            flow_branch_set_object_lifetime_ended(m, pointees[i], p_token);
-        else
-            flow_branch_set_object_any_core(m, pointees[i], p_token, nullable_enabled, false, false);
+        error = ENOMEM;
     }
 
     free(pointees);
+    return error;
 }
 
 /* the pointee keeps its state; what its pointer members point to becomes ANY */
-void flow_branch_set_reachable_any_n(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token, bool nullable_enabled)
+int flow_branch_set_reachable_any_n(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token, bool enable_cake_contracts)
 {
-    if (m == NULL)
-        return;
-
-    if (obj->members.head)
+    int error = 0;
+    if (m != NULL)
     {
-        for (const struct object* member = obj->members.head; member; member = member->next)
+        if (obj->members.head)
         {
-            flow_branch_set_reachable_any_n(m, member, p_token, nullable_enabled);
+            for (const struct object* member = obj->members.head; error == 0 && member; member = member->next)
+            {
+                error = flow_branch_set_reachable_any_n(m, member, p_token, enable_cake_contracts);
+            }
         }
-        return;
+        else
+        {
+            /* through const the owned objects are not released, only possibly modified */
+            error = flow_branch_set_pointees_any(m, obj, p_token, enable_cake_contracts, false, true);
+        }
     }
-
-    /* through const the owned objects are not released, only possibly modified */
-    flow_branch_set_pointees_any(m, obj, p_token, nullable_enabled, false, true);
+    return error;
 }
 
 /*
     release_owned_pointees: what obj's owner pointer members point to may have been freed.
     reach_pointees: what obj's pointer members point to (one level deep) becomes ANY.
 */
-void flow_branch_set_object_any_n(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token, bool nullable_enabled, bool release_owned_pointees, bool reach_pointees)
+int flow_branch_set_object_any_n(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token, bool enable_cake_contracts, bool release_owned_pointees, bool reach_pointees)
 {
-    flow_branch_set_object_any_core(m, obj, p_token, nullable_enabled, release_owned_pointees, reach_pointees);
+    return flow_branch_set_object_any_core(m, obj, p_token, enable_cake_contracts, release_owned_pointees, reach_pointees);
 }
 
-static void flow_branch_set_object_any_core(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token, bool nullable_enabled, bool release_owned_pointees, bool reach_pointees)
+static int flow_branch_set_object_any_core(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token, bool enable_cake_contracts, bool release_owned_pointees, bool reach_pointees)
 {
-    if (m == NULL)
-        return;
-
+    int error = 0;
     try
     {
-        if (obj->members.head)
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
         {
             for (const struct object* member = obj->members.head; member; member = member->next)
             {
-                flow_branch_set_object_any_core(m, member, p_token, nullable_enabled, release_owned_pointees, reach_pointees);
-            }
-            return;
-        }
-
-        /* one level deep only: the pointees' own pointer members are not followed */
-        flow_branch_set_pointees_any(m, obj, p_token, nullable_enabled, release_owned_pointees, reach_pointees);
-
-        struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
-        if (p_flow_key_alternatives == NULL) throw;
-        flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
-
-        /*
-            A plain FLOW_VALUE_KIND_SIGNED/ANY alternative is read by
-            flow_alternative_can_be_zero as "could be zero" regardless of
-            the object's actual type -- fine for scalars, but wrong for a
-            non-optional pointer member: its own type already guarantees it
-            can never be null, "unknown value" or not. Without this,
-            invalidating a struct's members (e.g. after passing &x to a
-            plain mutable-pointer parameter, or through a _Out call) made
-            every non-_Nullable pointer member of that struct look
-            possibly-null afterward, even though nothing could have made it
-            null -- found via a user-reported false positive:
-
-             struct X { int* p_non_null; };
-             struct X x = make();
-             f(&x);                  // f(struct X*), plain mutable pointer
-             int y = *x.p_non_null;  // "possible null pointer dereference"
-
-            Seed a NOT_EQUAL-0 PTR alternative instead for that case, so the
-            member is still correctly treated as "unknown identity, but
-            definitely non-null" -- the same guarantee flow3 already gives a
-            non-_Nullable pointer PARAMETER on entry.
-        */
-        if (nullable_enabled &&
-                type_is_pointer(&obj->type) &&
-                !type_is_nullable(&obj->type, nullable_enabled))
-        {
-            struct flow_alternative a =
-            {
-                .value_kind = FLOW_VALUE_KIND_PTR,
-                .value = {.p = NULL},
-                .value_relation = FLOW_RELATION_NOT_EQUAL,
-                .imaginary = FLOW_IMAGINARY_NONE,
-                .p_origin_map = m,
-                .p_origin_token = p_token
-            };
-            flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a);
-            return;
-        }
-
-        struct flow_alternative a =
-        {
-            .value_kind = FLOW_VALUE_KIND_SIGNED,
-            .value = {.i = ANY_VALUE},
-            .value_relation = FLOW_RELATION_ANY,
-            .imaginary = FLOW_IMAGINARY_NONE,
-            .p_origin_map = m,
-            .p_origin_token = p_token
-        };
-        flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a);
-    }
-    catch
-    {
-    }
-}
-
-void flow_branch_set_object_lifetime_ended(struct flow_branch* _Nullable m, const struct object* obj, const struct token* _Nullable p_token)
-{
-    if (m == NULL)
-        return;
-
-    if (obj->members.head)
-    {
-        for (const struct object* member = obj->members.head; member; member = member->next)
-        {
-            flow_branch_set_object_lifetime_ended(m, member, p_token);
-        }
-        return;
-    }
-    struct flow_key_alternatives* e = flow_branch_find_add(m, obj);
-    if (e == NULL)
-    {
-        return;
-    }
-    if (e->alternatives.size == 0)
-    {
-
-        struct flow_alternative a =
-        {
-            .value_kind = FLOW_VALUE_KIND_SIGNED,
-            .value = {.i = UNINITIALIZED_VALUE},
-            .value_relation = FLOW_RELATION_UNINITIALIZED,
-            .imaginary = FLOW_IMAGINARY_NONE,
-            .p_origin_map = m,
-            .p_origin_token = p_token
-        };
-        flow_alternatives_add(&e->alternatives, &a);
-
-    }
-
-    for (int i = 0; i < e->alternatives.size; i++)
-    {
-        /*
-           Preserve MOVED: a moved owner reaching the end of its scope is
-           fine, and overwriting the flag would make a later exit pass
-           (e.g. the enclosing compound's defer list after a return already
-           checked the object) report a false "owner not moved".
-        */
-        if (e->alternatives.data[i]->imaginary != FLOW_IMAGINARY_MOVED) //lint 33
-        {
-            e->alternatives.data[i]->imaginary = FLOW_IMAGINARY_ENDED; //lint 33
-            /*
-                The "(see line N)" in the eventual diagnostic must point at
-                where the lifetime actually ended, not wherever this
-                alternative happened to be seeded (e.g. an earlier read of
-                the same member) -- otherwise it misdirects the reader to
-                an unrelated line.
-            */
-            e->alternatives.data[i]->p_origin_token = p_token; //lint 33
-            /* the lifetime ends on this path, not on the arm that wrote the value; a same-object side is kept */
-            if (!flow_branch_is_under_same_object(e->alternatives.data[i]->p_origin_map)) //lint 33
-            {
-                e->alternatives.data[i]->p_origin_map = m; //lint 33
-            }
-        }
-    }
-}
-
-void flow_branch_apply_dtor_or_clear_effect(struct flow_branch* _Nullable m, const struct object* obj, bool is_clear, const struct token* _Nullable p_token)
-{
-    if (m == NULL)
-        return;
-
-    if (obj->members.head)
-    {
-        for (const struct object* member = obj->members.head; member; member = member->next)
-        {
-            flow_branch_apply_dtor_or_clear_effect(m, member, is_clear, p_token);
-        }
-        return;
-    }
-
-    if (type_is_owner(&obj->type) && type_is_pointer(&obj->type))
-    {
-        struct flow_key_alternatives* e = flow_branch_search_up(m, obj);
-        if (e)
-        {
-            for (int i = 0; i < e->alternatives.size; i++)
-            {
-                struct flow_alternative* a = e->alternatives.data[i]; //lint 33
-                if (a &&
-                        a->value_kind == FLOW_VALUE_KIND_PTR &&
-                        a->value.p != NULL)
+                if (flow_branch_set_object_any_core(m, member, p_token, enable_cake_contracts, release_owned_pointees, reach_pointees) != 0)
                 {
-                    flow_branch_set_object_lifetime_ended(m, a->value.p, p_token);
+                    throw;
+                }
+            }
+        }
+        else
+        {
+            /* one level deep only: the pointees' own pointer members are not followed */
+            if (flow_branch_set_pointees_any(m, obj, p_token, enable_cake_contracts, release_owned_pointees, reach_pointees) != 0)
+            {
+                throw;
+            }
+
+            struct flow_key_alternatives* p_flow_key_alternatives = flow_branch_find_add(m, obj);
+            if (p_flow_key_alternatives == NULL) throw;
+            flow_alternatives_clear(&p_flow_key_alternatives->alternatives);
+
+            /*
+                A plain FLOW_VALUE_KIND_SIGNED/ANY alternative is read by
+                flow_alternative_can_be_zero as "could be zero" regardless of
+                the object's actual type -- fine for scalars, but wrong for a
+                non-optional pointer member: its own type already guarantees it
+                can never be null, "unknown value" or not. Without this,
+                invalidating a struct's members (e.g. after passing &x to a
+                plain mutable-pointer parameter, or through a _Out call) made
+                every non-_Opt pointer member of that struct look
+                possibly-null afterward, even though nothing could have made it
+                null -- found via a user-reported false positive:
+
+                 struct X { int* p_non_null; };
+                 struct X x = make();
+                 f(&x);                  // f(struct X*), plain mutable pointer
+                 int y = *x.p_non_null;  // "possible null pointer dereference"
+
+                Seed a NOT_EQUAL-0 PTR alternative instead for that case, so the
+                member is still correctly treated as "unknown identity, but
+                definitely non-null" -- the same guarantee flow3 already gives a
+                non-_Opt pointer PARAMETER on entry.
+            */
+            if (
+                    type_is_pointer(&obj->type) &&
+                    type_is_nonnull(&obj->type))
+            {
+                struct flow_alternative a =
+                {
+                    .value_kind = FLOW_VALUE_KIND_PTR,
+                    .value = {.p = NULL},
+                    .value_relation = FLOW_RELATION_NOT_EQUAL,
+                    .imaginary = FLOW_IMAGINARY_NONE,
+                    .p_origin_map = m,
+                    .p_origin_token = p_token
+                };
+                if (flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a) != 0)
+                {
+                    throw;
+                }
+            }
+            else
+            {
+                struct flow_alternative a =
+                {
+                    .value_kind = FLOW_VALUE_KIND_SIGNED,
+                    .value = {.i = ANY_VALUE},
+                    .value_relation = FLOW_RELATION_ANY,
+                    .imaginary = FLOW_IMAGINARY_NONE,
+                    .p_origin_map = m,
+                    .p_origin_token = p_token
+                };
+                if (flow_alternatives_add(&p_flow_key_alternatives->alternatives, &a) != 0)
+                {
+                    throw;
                 }
             }
         }
     }
+    catch
+    {
+        error = ENOMEM;
+    }
+    return error;
+}
 
-    if (is_clear)
-        flow_branch_set_object_zero(m, obj, p_token);
-    else
-        flow_branch_set_object_uninitialized(m, obj, p_token);
+int flow_branch_set_object_lifetime_ended(struct flow_branch* _Opt m, const struct object* obj, const struct token* _Opt p_token)
+{
+    int error = 0;
+    try
+    {
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
+        {
+            for (const struct object* member = obj->members.head; member; member = member->next)
+            {
+                if (flow_branch_set_object_lifetime_ended(m, member, p_token) != 0)
+                {
+                    throw;
+                }
+            }
+        }
+        else
+        {
+            struct flow_key_alternatives* e = flow_branch_find_add(m, obj);
+            if (e == NULL)
+            {
+                throw;
+            }
+            if (e->alternatives.size == 0)
+            {
+                struct flow_alternative a =
+                {
+                    .value_kind = FLOW_VALUE_KIND_SIGNED,
+                    .value = {.i = UNINITIALIZED_VALUE},
+                    .value_relation = FLOW_RELATION_UNINITIALIZED,
+                    .imaginary = FLOW_IMAGINARY_NONE,
+                    .p_origin_map = m,
+                    .p_origin_token = p_token
+                };
+                if (flow_alternatives_add(&e->alternatives, &a) != 0)
+                {
+                    throw;
+                }
+            }
+
+            for (int i = 0; i < e->alternatives.size; i++)
+            {
+                /*
+                   Preserve MOVED: a moved owner reaching the end of its scope is
+                   fine, and overwriting the flag would make a later exit pass
+                   (e.g. the enclosing compound's defer list after a return already
+                   checked the object) report a false "owner not moved".
+                */
+                if (e->alternatives.data[i]->imaginary != FLOW_IMAGINARY_MOVED) //lint 33
+                {
+                    e->alternatives.data[i]->imaginary = FLOW_IMAGINARY_ENDED; //lint 33
+                    /*
+                        The "(see line N)" in the eventual diagnostic must point at
+                        where the lifetime actually ended, not wherever this
+                        alternative happened to be seeded (e.g. an earlier read of
+                        the same member) -- otherwise it misdirects the reader to
+                        an unrelated line.
+                    */
+                    e->alternatives.data[i]->p_origin_token = p_token; //lint 33
+                    /* the lifetime ends on this path, not on the arm that wrote the value; a same-object side is kept */
+                    if (!flow_branch_is_under_same_object(e->alternatives.data[i]->p_origin_map)) //lint 33
+                    {
+                        e->alternatives.data[i]->p_origin_map = m; //lint 33
+                    }
+                }
+            }
+        }
+    }
+    catch
+    {
+        error = ENOMEM;
+    }
+    return error;
+}
+
+int flow_branch_apply_dtor_or_clear_effect(struct flow_branch* _Opt m, const struct object* obj, bool is_clear, const struct token* _Opt p_token)
+{
+    int error = 0;
+    try
+    {
+        if (m == NULL)
+        {
+            /* nothing to set */
+        }
+        else if (obj->members.head)
+        {
+            for (const struct object* member = obj->members.head; member; member = member->next)
+            {
+                if (flow_branch_apply_dtor_or_clear_effect(m, member, is_clear, p_token) != 0)
+                {
+                    throw;
+                }
+            }
+        }
+        else
+        {
+            if (type_is_owner(&obj->type) && type_is_pointer(&obj->type))
+            {
+                struct flow_key_alternatives* e = flow_branch_search_up(m, obj);
+                if (e)
+                {
+                    for (int i = 0; i < e->alternatives.size; i++)
+                    {
+                        struct flow_alternative* a = e->alternatives.data[i]; //lint 33
+                        if (a &&
+                                a->value_kind == FLOW_VALUE_KIND_PTR &&
+                                a->value.p != NULL &&
+                                flow_branch_set_object_lifetime_ended(m, a->value.p, p_token) != 0)
+                        {
+                            throw;
+                        }
+                    }
+                }
+            }
+
+            const int effect_error = is_clear ?
+                flow_branch_set_object_zero(m, obj, p_token) :
+                flow_branch_set_object_uninitialized(m, obj, p_token);
+            if (effect_error != 0)
+            {
+                throw;
+            }
+        }
+    }
+    catch
+    {
+        error = ENOMEM;
+    }
+    return error;
 }
 
 static void flow_branch_free_entries(struct flow_branch* m);
@@ -973,7 +1131,7 @@ static void flow_branch_clear(_Clear struct flow_branch* m)
     m->same_object_of_parameters = false;
 }
 
-static void flow_branch_delete(struct flow_branch* _Owner _Nullable m)
+static void flow_branch_delete(struct flow_branch* _Owner _Opt m)
 {
     if (m == NULL)
         return;
@@ -1005,12 +1163,10 @@ static void flow_branch_free_entries(struct flow_branch* m)
     m->num_of_entries = 0;
 }
 
-static void flow_branch_move_entries(struct flow_branch* restrict dest, struct flow_branch* restrict src)
+static int flow_branch_move_entries(struct flow_branch* restrict dest, struct flow_branch* restrict src)
 {
-    if (src->buckets == NULL)
-        return;
-
-    for (int i = 0; i < src->num_of_buckets; i++)
+    int error = 0;
+    for (int i = 0; src->buckets != NULL && i < src->num_of_buckets; i++)
     {
         struct flow_key_alternatives* _Owner e = src->buckets[i];
         while (e)
@@ -1027,29 +1183,62 @@ static void flow_branch_move_entries(struct flow_branch* restrict dest, struct f
             else
             {
                 flow_alternatives_clear(&e->alternatives);
+                error = ENOMEM;
             }
             free(e);
             e = next;
         }
         src->buckets[i] = NULL;
     }
+    return error;
 }
 
-static struct flow_key_alternatives* flow_branch_arm_find_entry(const struct flow_branch* arm, const struct flow_branch* parent, const struct object* obj)
+/* above the fork of parent and every arm: nothing there was written by an arm */
+static bool flow_branch_is_fork_ancestor(const struct flow_branch* cur, const struct flow_branch* parent, const struct flow_branch* const arms[], int num_arms)
 {
+    bool cur_is_fork_ancestor = true;
+    for (int k = -1; k < num_arms && cur_is_fork_ancestor; k++)
+    {
+        const struct flow_branch* p_other = k < 0 ? parent->p_parent_map : arms[k];
+        if (k >= 0 && (p_other == NULL || p_other->is_unreachable))
+        {
+            continue;
+        }
+        bool found = false;
+        for (const struct flow_branch* p_ancestor = p_other; p_ancestor; p_ancestor = p_ancestor->p_parent_map)
+        {
+            if (p_ancestor == cur)
+            {
+                found = true;
+                break;
+            }
+        }
+        cur_is_fork_ancestor = found;
+    }
+    return cur_is_fork_ancestor;
+}
+
+/* *p_inherited: the entry is above the fork, so the arm only inherited it (in `L && R` parent is a new sibling map and the walk passes the fork) */
+static struct flow_key_alternatives* flow_branch_arm_find_entry(const struct flow_branch* arm, const struct flow_branch* parent, const struct flow_branch* const arms[], int num_arms, const struct object* obj, bool* p_inherited)
+{
+    *p_inherited = false;
     for (const struct flow_branch* cur = arm; cur && cur != parent; cur = cur->p_parent_map)
     {
         struct flow_key_alternatives* p_entry = flow_branch_find(cur, obj);
         if (p_entry && p_entry->alternatives.size > 0)
         {
+            *p_inherited = flow_branch_is_fork_ancestor(cur, parent, arms, num_arms);
             return p_entry;
         }
     }
     return NULL;
 }
 
-void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch* const arms[], int num_arms)
+int flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch* const arms[], int num_arms)
 {
+    /* a failure is recorded and the merge goes on, so temp and the arms are still cleaned up */
+    int error = 0;
+
     /*
         Write into a temporary map parented to parent so pre-branch
         reads are clean and don't see our own partial writes.
@@ -1066,27 +1255,7 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
         }
         for (const struct flow_branch* cur = arms[i]; cur && cur != parent; cur = cur->p_parent_map)
         {
-            /* above the fork of parent and every arm nothing was written */
-            bool cur_is_fork_ancestor = true;
-            for (int k = -1; k < num_arms && cur_is_fork_ancestor; k++)
-            {
-                const struct flow_branch* p_other = k < 0 ? parent->p_parent_map : arms[k];
-                if (k >= 0 && (p_other == NULL || p_other->is_unreachable))
-                {
-                    continue;
-                }
-                bool found = false;
-                for (const struct flow_branch* p_ancestor = p_other; p_ancestor; p_ancestor = p_ancestor->p_parent_map)
-                {
-                    if (p_ancestor == cur)
-                    {
-                        found = true;
-                        break;
-                    }
-                }
-                cur_is_fork_ancestor = found;
-            }
-            if (cur_is_fork_ancestor)
+            if (flow_branch_is_fork_ancestor(cur, parent, arms, num_arms))
             {
                 break;
             }
@@ -1100,7 +1269,10 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
             {
                 for (const struct flow_key_alternatives* e = cur->buckets[j]; e; e = e->next)
                 {
-                    object_set_add(&objs, e->p_obj_key);
+                    if (object_set_add(&objs, e->p_obj_key) != 0)
+                    {
+                        error = ENOMEM;
+                    }
                 }
             }
         }
@@ -1113,6 +1285,7 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
         struct flow_key_alternatives* p_temp_entry = flow_branch_find_add(&temp, obj);
         if (p_temp_entry == NULL)
         {
+            error = ENOMEM;
             continue;
         }
         flow_alternatives_clear(&p_temp_entry->alternatives);
@@ -1142,7 +1315,8 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
                 {
                     continue;
                 }
-                const struct flow_key_alternatives* p_entry = flow_branch_arm_find_entry(arms[j], parent, obj);
+                bool inherited = false;
+                const struct flow_key_alternatives* p_entry = flow_branch_arm_find_entry(arms[j], parent, arms, num_arms, obj, &inherited);
                 if (p_entry == NULL)
                 {
                     p_entry = flow_branch_search_up(parent, obj);
@@ -1173,9 +1347,15 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
             {
                 struct flow_alternative tagged = *agreed->data[k]; //lint 33
                 /* keep the alternative's own pre-merge origin */
-                flow_alternatives_push(&p_temp_entry->alternatives, &tagged);
+                if (flow_alternatives_push(&p_temp_entry->alternatives, &tagged) != 0)
+                {
+                    error = ENOMEM;
+                }
             }
-            flow_alternatives_remove_duplicates(&p_temp_entry->alternatives);
+            if (flow_alternatives_remove_duplicates(&p_temp_entry->alternatives) != 0)
+            {
+                error = ENOMEM;
+            }
             continue;
         }
 
@@ -1186,55 +1366,71 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
                 continue;
             }
 
-            struct flow_key_alternatives* p_entry = flow_branch_arm_find_entry(arms[j], parent, obj);
+            bool inherited = false;
+            struct flow_key_alternatives* p_entry = flow_branch_arm_find_entry(arms[j], parent, arms, num_arms, obj, &inherited);
 
-            if (p_entry)
+            if (p_entry && !inherited)
             {
                 for (int k = 0; k < p_entry->alternatives.size; k++)
                 {
-                    flow_alternatives_push(&p_temp_entry->alternatives, p_entry->alternatives.data[k]); //lint 33
+                    if (flow_alternatives_push(&p_temp_entry->alternatives, p_entry->alternatives.data[k]) != 0) //lint 33
+                    {
+                        error = ENOMEM;
+                    }
                 }
             }
             else
             {
                 /*
-                    Arm is reachable but didn't write this variable:
-                    inherit the pre-branch value from parent, but re-tag each
+                    Arm is reachable but didn't write this variable (no entry, or one above the fork):
+                    inherit the pre-branch value, but re-tag each
                     alternative's origin as arms[j] (this arm's map) instead of
                     keeping the ancestor's origin. This lets later logic (e.g.
                     flow_branch_transfer_true_false_set) tell values that arrived
                     via this arm's path apart from an ancestor's original
                     value, without mutating the ancestor's own entry.
                 */
-                struct flow_key_alternatives* p_pre_entry = flow_branch_search_up(parent, obj);
+                struct flow_key_alternatives* p_pre_entry = p_entry != NULL ? p_entry : flow_branch_search_up(parent, obj);
                 if (p_pre_entry)
                 {
                     for (int k = 0; k < p_pre_entry->alternatives.size; k++)
                     {
                         const struct flow_alternative* a2 = p_pre_entry->alternatives.data[k]; //lint 33
                         struct flow_alternative tagged = *a2;
+
+                        bool origin_on_chain = a2->p_origin_map == NULL;
+                        for (const struct flow_branch* m = parent; m != NULL && !origin_on_chain; m = m->p_parent_map)
+                        {
+                            origin_on_chain = m == a2->p_origin_map;
+                        }
+                        const bool narrowed_from_free = tagged.p_narrowed_from == NULL ||
+                            (flow_branch_is_under_same_object(a2->p_origin_map) && !flow_branch_is_under_same_object(tagged.p_narrowed_from));
+
+                        /* a value found above the fork keeps its origin when the re-tag has no slot left for it: its path would be lost */
+                        if (p_entry != NULL && !origin_on_chain && !narrowed_from_free)
+                        {
+                            if (flow_alternatives_push(&p_temp_entry->alternatives, a2) != 0)
+                            {
+                                error = ENOMEM;
+                            }
+                            continue;
+                        }
+
                         tagged.p_origin_map = arms[j];
 
                         /*
                             A value from an arm merged before this fork (a catch, a same-object
                             side) keeps that arm as its narrowed-from map: it still exists only there.
                         */
-                        if ((tagged.p_narrowed_from == NULL ||
-                             (flow_branch_is_under_same_object(a2->p_origin_map) && !flow_branch_is_under_same_object(tagged.p_narrowed_from))) &&
-                            a2->p_origin_map != NULL)
+                        if (narrowed_from_free && !origin_on_chain)
                         {
-                            bool origin_on_chain = false;
-                            for (const struct flow_branch* m = parent; m != NULL && !origin_on_chain; m = m->p_parent_map)
-                            {
-                                origin_on_chain = m == a2->p_origin_map;
-                            }
-                            if (!origin_on_chain)
-                            {
-                                tagged.p_narrowed_from = a2->p_origin_map;
-                            }
+                            tagged.p_narrowed_from = a2->p_origin_map;
                         }
                         tagged.p_origin_token = a2->p_origin_token;
-                        flow_alternatives_push(&p_temp_entry->alternatives, &tagged);
+                        if (flow_alternatives_push(&p_temp_entry->alternatives, &tagged) != 0)
+                        {
+                            error = ENOMEM;
+                        }
                     }
                 }
                 else if (!type_is_pointer(&obj->type))
@@ -1248,17 +1444,26 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
                         .p_origin_map = arms[j],
                         .p_origin_token = NULL
                     };
-                    flow_alternatives_push(&p_temp_entry->alternatives, &unknown);
+                    if (flow_alternatives_push(&p_temp_entry->alternatives, &unknown) != 0)
+                    {
+                        error = ENOMEM;
+                    }
                 }
             }
         }
-        flow_alternatives_remove_duplicates(&p_temp_entry->alternatives);
+        if (flow_alternatives_remove_duplicates(&p_temp_entry->alternatives) != 0)
+        {
+            error = ENOMEM;
+        }
     }
 
     object_set_destroy(&objs);
 
     /* Move all merged results from temp into parent, then clean up temp. */
-    flow_branch_move_entries(parent, &temp);
+    if (flow_branch_move_entries(parent, &temp) != 0)
+    {
+        error = ENOMEM;
+    }
     flow_branch_clear(&temp);
 
     /*
@@ -1342,18 +1547,21 @@ void flow_branch_merge_arms(struct flow_branch* parent, const struct flow_branch
             flow_branch_free_entries(cur);
         }
     }
+    return error;
 }
 
-void flow_branch_merge_a_b(struct flow_branch* parent, const struct flow_branch* a, const struct flow_branch* b)
+int flow_branch_merge_a_b(struct flow_branch* parent, const struct flow_branch* a, const struct flow_branch* b)
 {
     const struct flow_branch* arms[2] = { a, b };
-    flow_branch_merge_arms(parent, arms, 2);
+    return flow_branch_merge_arms(parent, arms, 2);
 }
 
-void flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_branch* _Nullable p_src,
-                                          const struct flow_branch* _Nullable p_retag_origin,
-                                          bool full_state, bool join_reached_before)
+int flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_branch* _Opt p_src,
+                                         const struct flow_branch* _Opt p_retag_origin,
+                                         bool full_state, bool join_reached_before)
 {
+    /* a failure is recorded and the walk goes on, so objs is still destroyed */
+    int error = 0;
     struct object_set objs = { 0 };
 
     for (const struct flow_branch* cur = p_src; cur; cur = cur->p_parent_map)
@@ -1381,7 +1589,10 @@ void flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_br
         {
             for (const struct flow_key_alternatives* e = cur->buckets[i]; e; e = e->next)
             {
-                object_set_add(&objs, e->p_obj_key);
+                if (object_set_add(&objs, e->p_obj_key) != 0)
+                {
+                    error = ENOMEM;
+                }
             }
         }
     }
@@ -1391,7 +1602,10 @@ void flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_br
     {
         for (struct flow_key_alternatives* e = p_join->buckets[i]; e; e = e->next)
         {
-            object_set_add(&objs, e->p_obj_key);
+            if (object_set_add(&objs, e->p_obj_key) != 0)
+            {
+                error = ENOMEM;
+            }
         }
     }
 
@@ -1407,15 +1621,17 @@ void flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_br
         struct flow_key_alternatives* p_join_entry = flow_branch_find_add(p_join, obj);
         if (p_join_entry == NULL)
         {
+            error = ENOMEM;
             continue;
         }
         if (!full_state && join_reached_before && is_new_in_join && p_join->p_parent_map != NULL)
         {
             /* earlier jumps did not write it: they arrived with the value above p_join */
             const struct flow_key_alternatives* p_earlier_entry = flow_branch_search_up(p_join->p_parent_map, obj);
-            if (p_earlier_entry != NULL)
+            if (p_earlier_entry != NULL &&
+                flow_alternatives_append(&p_join_entry->alternatives, &p_earlier_entry->alternatives) != 0)
             {
-                flow_alternatives_append(&p_join_entry->alternatives, &p_earlier_entry->alternatives);
+                error = ENOMEM;
             }
         }
         if (p_retag_origin != NULL)
@@ -1460,20 +1676,24 @@ void flow_branch_accumulate_into_join(struct flow_branch* p_join, struct flow_br
                 {
                     tagged.p_origin_map = p_retag_origin;
                 }
-                flow_alternatives_add(&p_join_entry->alternatives, &tagged);
+                if (flow_alternatives_add(&p_join_entry->alternatives, &tagged) != 0)
+                {
+                    error = ENOMEM;
+                }
             }
         }
-        else
+        else if (flow_alternatives_append(&p_join_entry->alternatives, &p_src_entry->alternatives) != 0)
         {
-            flow_alternatives_append(&p_join_entry->alternatives, &p_src_entry->alternatives);
+            error = ENOMEM;
         }
     }
 
     object_set_destroy(&objs);
+    return error;
 }
 
 struct flow_branch* flow_branch_arena_new_branch(struct flow_branch_arena* a,
-                                                       struct flow_branch* _Nullable parent, bool is_true, const struct expression* _Nullable p_expr)
+                                                       struct flow_branch* _Opt parent, bool is_true, const struct expression* _Opt p_expr)
 {
     struct flow_branch* m = flow_branch_arena_new(a, parent, is_true ? FLOW_BRANCH_TRUE_BRANCH : FLOW_BRANCH_FALSE_BRANCH);
     if (m)
@@ -1491,7 +1711,7 @@ struct flow_branch* flow_branch_arena_new_branch(struct flow_branch_arena* a,
     alt's own p_narrowed_from (a condition narrowed twice, `c > 2 && c < 9`)
     still says where the value came from.
 */
-const struct flow_branch* flow_alternative_narrowed_provenance(const struct flow_alternative* alt, const struct flow_branch* _Nullable new_origin)
+const struct flow_branch* flow_alternative_narrowed_provenance(const struct flow_alternative* alt, const struct flow_branch* _Opt new_origin)
 {
     const struct flow_branch* provenance = alt->p_origin_map;
     bool origin_on_chain = false;
@@ -1510,16 +1730,30 @@ const struct flow_branch* flow_alternative_narrowed_provenance(const struct flow
 }
 
 /* a copy of label, a ready string printed as it is */
-void flow_branch_set_label(struct flow_branch* _Nullable m, const char* _Nullable label)
+int flow_branch_set_label(struct flow_branch* _Opt m, const char* _Opt label)
 {
-    if (m != NULL && label != NULL)
+    int error = 0;
+    try
     {
-        free(m->label);
-        m->label = strdup(label);
+        if (m != NULL && label != NULL)
+        {
+            char* _Owner p_copy = strdup(label);
+            if (p_copy == NULL)
+            {
+                throw;
+            }
+            free(m->label);
+            m->label = p_copy;
+        }
     }
+    catch
+    {
+        error = ENOMEM;
+    }
+    return error;
 }
 
-static const char* _Nonnull flow_branch_kind_name(enum flow_branch_kind kind)
+static const char* _Notnull flow_branch_kind_name(enum flow_branch_kind kind)
 {
     switch (kind)
     {
@@ -1556,7 +1790,7 @@ static const char* _Nonnull flow_branch_kind_name(enum flow_branch_kind kind)
 }
 
 /* #n: the map's index in the arena, stable for the function */
-static void flow_raw_dump_map_ref(const struct flow_branch_arena* arena, const struct flow_branch* _Nullable m)
+static void flow_raw_dump_map_ref(const struct flow_branch_arena* arena, const struct flow_branch* _Opt m)
 {
     if (m == NULL)
     {
@@ -1574,7 +1808,7 @@ static void flow_raw_dump_map_ref(const struct flow_branch_arena* arena, const s
     printf("#?(%p)", (const void*)m);
 }
 
-static bool flow_raw_dump_is_shown(const struct flow_debug_filter* _Nullable p_filter, const struct object* p)
+static bool flow_raw_dump_is_shown(const struct flow_debug_filter* _Opt p_filter, const struct object* p)
 {
     if (p_filter == NULL)
         return true;
@@ -1594,7 +1828,7 @@ static bool flow_raw_dump_is_shown(const struct flow_debug_filter* _Nullable p_f
     (the chain flow_branch_search_up reads). Maps are #n (arena index), objects
     their address and designator.
 */
-void flow_branch_raw_dump(const struct flow_branch* _Nullable map, const struct flow_branch_arena* arena, bool colors, const struct flow_debug_filter* _Nullable p_filter)
+void flow_branch_raw_dump(const struct flow_branch* _Opt map, const struct flow_branch_arena* arena, bool colors, const struct flow_debug_filter* _Opt p_filter)
 {
     static const char* const kinds[] = { "SIGNED", "UNSIGNED", "PTR", "REF" };
     static const char* const relations[] = { "UNINITIALIZED", "EQUAL", "NOT_EQUAL", "ANY", "GREATER", "GREATER_EQUAL", "LESS", "LESS_EQUAL" };

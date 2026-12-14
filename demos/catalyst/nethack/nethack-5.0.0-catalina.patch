@@ -1,0 +1,4696 @@
+diff --git a/include/catconf.h b/include/catconf.h
+new file mode 100644
+index 000000000..99bf0bc3e
+--- /dev/null
++++ b/include/catconf.h
+@@ -0,0 +1,184 @@
++/* NetHack 5.0  catconf.h  Catalina port */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: configuration for Catalina (lcc + Cake, -C99) on the
++ * Propeller 2 (P2-EC32MB), XMM LARGE mode, run from Catalyst, tty window
++ * port in fixed ANSI mode over a serial VT100 terminal.
++ *
++ * Included from global.h when CATALINA is defined (config1.h removes UNIX).
++ * Modelled on amiconf.h and pcconf.h, but self-contained: pcconf.h pulls in
++ * <fcntl.h>, which Catalina does not have.
++ *
++ * The functions declared at the end are implemented in sys/catalina
++ * (catio.c, catsys.c, cattty.c) and sys/share/random.c.
++ */
++
++#ifndef CATCONF_H
++#define CATCONF_H
++
++#define PORT_ID "Catalina"
++
++/* ---- platform model: a "micro" like the PC and Amiga ports ---- */
++#define MICRO             /* single user, no fork/exec, simple file names */
++#define NOCWD_ASSUMPTIONS /* allow HACKDIR, LEVELDIR, SAVEDIR... paths */
++#define PATHLEN 130       /* FatFs long file names */
++#define FILENAME 80       /* maximum file name length (conservative) */
++#define DLBFILE "nhdat"   /* main library (no version suffix) */
++#undef DLBFILE2
++#define FILENAME_CMP strcmpi /* FatFs names are case insensitive */
++/* config.h has already set the Unix default (/usr/games/lib/nethackdir)
++   because CHDIR was still defined there; the play folder is /nethack */
++#undef HACKDIR
++#define HACKDIR "/nethack"
++#define SAVE_EXTENSION ".svh"
++#define FCMASK 0660
++#define PC_LOCKING        /* getlock() in catsys.c: find an interrupted game */
++#define SELF_RECOVER      /* NetHack itself can recover games */
++
++#ifndef C
++#define C(c) (0x1f & (c))
++#endif
++#ifndef M
++#define M(c) ((char) (0x80 | (c)))
++#endif
++#define ABORT C('a')
++
++/* ---- features Catalina cannot support ---- */
++#define NOSHELL           /* no shell escape (no fork/exec) */
++#undef SHELL
++#undef SUSPEND            /* no job control */
++#undef CHDIR              /* no chdir() */
++#undef COMPRESS           /* no external compressor */
++#undef ZLIB_COMP          /* no zlib */
++#undef CRASHREPORT        /* no browser or helper to launch */
++#undef PANICTRACE
++#undef MAIL
++#undef LIVELOG            /* config.h turns this on for NHL_SANDBOX */
++#undef DUMPLOG
++
++/* Catalina/Cake workaround: A - remove when fixed.
++ * Cake always reports __STDC_VERSION__ 202311L, so NetHack picks its C23
++ * _Generic save-file macros, which have no entry for int * when int32_t
++ * is long (as on Catalina).  Use the pre-C23 macros instead. */
++#define NH_SF_NO_GENERIC
++
++/* Catalina/Cake workaround: B - remove when fixed.
++ * Cake treats its extensions 'try' and 'defer' as keywords even in plain
++ * C code; NetHack uses both as variable names (steed.c, zap.c). */
++#define try nh_try
++#define defer nh_defer
++
++/* Catalina/Cake workaround: I - remove when fixed.
++ * p2asm matches labels without regard to case (catbind does not pass -c),
++ * so Catalina marks each capital letter with an underscore: Amonnam becomes
++ * the label C_A_monnam.  That collides with a_monnam (C_a_monnam), and
++ * p2asm only prints "label C_A_monnam is already defined" and exits 0, so
++ * calls to one would silently go to the other.  It is the only such pair
++ * in the whole program, libraries included. */
++#define Amonnam nh_Amonnam
++
++/* ---- random numbers ----
++ * long long is 32 bits on Catalina, so ISAAC64 cannot work.  Use the
++ * Berkeley random() from sys/share/random.c (31-bit) instead of rand().
++ */
++#undef USE_ISAAC64
++#define RANDOM
++#define Rand() random()
++
++/* ---- terminal: tty window port, fixed ANSI escapes, no termcap ---- */
++#define ANSI_DEFAULT
++#undef TERMLIB
++#define NO_TERMCAP_HEADERS /* no <curses.h>/<term.h> (wintty.h) */
++#undef ENHANCED_SYMBOLS     /* UTF-8 symbols: the serial VT100 is ASCII/DEC */
++#define TIMED_DELAY
++#define msleep(k) catalina_msleep(k)
++
++/* ---- POSIX-style file calls ----
++ * Catalina has no <fcntl.h>, and its unistd.h is a stub.  The port's own
++ * minimal <fcntl.h> is in sys/catalina/include (add it to the -I path); it
++ * has the O_ flags and declares open() and creat().
++ * open/close/read/write/lseek/unlink/creat are provided by sys/catalina/
++ * catio.c on top of Catalina's _open family in <fs.h>.
++ */
++#include <time.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/types.h>
++#include <sys/stat.h>
++#include <fcntl.h>
++#include <inttypes.h>  /* already included by integer.h, which leaves out the
++                          PRI* macros (no __STDC_FORMAT_MACROS); see below */
++
++#ifndef S_IREAD               /* used by files.c when creating 'record' */
++#define S_IREAD  0400
++#endif
++#ifndef S_IWRITE
++#define S_IWRITE 0200
++#endif
++
++/* Catalina has no 64-bit integers, so <inttypes.h> leaves out PRId64;
++   NetHack's int64 is long long, which is 32 bits here, the same as long. */
++#ifndef PRId32           /* int and long are both 32 bits on Catalina */
++#define PRId32 "ld"
++#endif
++#ifndef PRIu32
++#define PRIu32 "lu"
++#endif
++#ifndef PRId64
++#define PRId64 "ld"
++#endif
++#ifndef PRIu64
++#define PRIu64 "lu"
++#endif
++
++/* FILENAME_CMP (strcmpi) expands to strncmpi from hacklib.c; dlb.c uses it
++   without including hacklib.h. */
++extern int strncmpi(const char *, const char *, int);
++
++/* ---- header name clash ----
++ * Catalina's include directory has its own prop.h (Propeller registers),
++ * which is found before NetHack's when src/objects.c does #include
++ * "prop.h".  Include NetHack's prop.h here (same directory as this file)
++ * and make Catalina's one empty. */
++#include "prop.h"
++#ifndef _PROPELLER__H
++#define _PROPELLER__H
++#endif
++
++extern int close(int);
++extern int read(int, void *, unsigned);
++extern int write(int, const void *, unsigned);
++extern long lseek(int, long, int);
++extern int unlink(const char *);
++extern int getpid(void);
++extern int isatty(int);
++extern int access(const char *, int);   /* only F_OK and R_OK are meaningful */
++#ifndef F_OK
++#define F_OK 0
++#define X_OK 1
++#define W_OK 2
++#define R_OK 4
++#endif
++extern long random(void);
++extern void srandom(unsigned int);
++extern void catalina_msleep(unsigned);
++extern int kbhit(void);
++
++/* SD cache (sys/catalina/catcache.c): with -C WRITE_BACK, write-back mode is
++   switched on at start-up; dirty sectors are written to the card on every
++   exit (and, with -DCATALINA_FLUSH_ON_CHANGE, when the game waits for a key
++   after a file changed) */
++extern void catalina_cache_start(void);
++extern void catalina_file_changed(void);
++extern void catalina_cache_flush(int always);
++/* key wait hooks (tgetch) and, with -DCATALINA_TIMING, start-up timing
++   written to timing.txt in the play folder */
++extern void catalina_key_wait(void);
++extern void catalina_key_got(int c);
++extern void catalina_mark(const char *what);
++/* -DCATALINA_DIAG (build.ps1 -Diag): progress on the bottom screen line */
++extern void catalina_diag(const char *what, int n);
++extern void catalina_heapcheck(const char *where);
++
++#endif /* CATCONF_H */
+diff --git a/include/config1.h b/include/config1.h
+index 190c47f97..66b8a097a 100644
+--- a/include/config1.h
++++ b/include/config1.h
+@@ -70,6 +70,14 @@
+ #define NEED_VARARGS
+ #endif
+ 
++/*
++ * Catalina port: Propeller 2 with Catalina (-DCATALINA on the command
++ * line).  Not Unix: no fork/exec.  See include/catconf.h.
++ */
++#ifdef CATALINA
++#undef UNIX
++#endif
++
+ /*
+  * Amiga setup.
+  */
+diff --git a/include/global.h b/include/global.h
+index d5e3981c8..fca086500 100644
+--- a/include/global.h
++++ b/include/global.h
+@@ -172,6 +172,10 @@ typedef uchar nhsym;
+ #include "windconf.h"
+ #endif
+ 
++#ifdef CATALINA /* Catalina port */
++#include "catconf.h"
++#endif
++
+ #include "warnings.h"
+ 
+ /* amiconf.h needs to be the last nested #include of config.h because
+diff --git a/include/savefile.h b/include/savefile.h
+index bfaea951d..2f7c04958 100644
+--- a/include/savefile.h
++++ b/include/savefile.h
+@@ -184,7 +184,8 @@ extern void sfi_int(NHFILE *, int *, const char *);
+ extern void sfi_unsigned(NHFILE *, unsigned *, const char *);
+ extern void sfi_long(NHFILE *, long *, const char *);
+ extern void sfi_ulong(NHFILE *, ulong *, const char *);
+-#if NH_C < 202300L
++/* Catalina/Cake workaround: A - remove when fixed (Cake always claims C23) */
++#if NH_C < 202300L || defined(NH_SF_NO_GENERIC)
+ #define Sfo_aligntyp(a,b,c) sfo_aligntyp(a, b, c)
+ #define Sfo_any(a,b,c) sfo_any(a, b, c)
+ #define Sfo_genericptr(a,b,c) sfo_genericptr(a, b, c)
+diff --git a/src/allmain.c b/src/allmain.c
+index 280beb39a..e921d4745 100644
+--- a/src/allmain.c
++++ b/src/allmain.c
+@@ -577,9 +577,15 @@ maybe_do_tutorial(void)
+         schedule_goto(&sp->dlevel, UTOTYPE_NONE,
+                       "Entering the tutorial.", (char *) 0);
+         deferred_goto();
++#ifdef CATALINA_DIAG
++        catalina_diag("deferred_goto done", 0);
++#endif
+         vision_recalc(0);
+         docrt();
+         iflags.nofollowers = FALSE;
++#ifdef CATALINA_DIAG
++        catalina_diag("tutorial entered", 0);
++#endif
+     }
+ }
+ 
+@@ -780,20 +786,38 @@ newgame(void)
+     for (i = LOW_PM; i < NUMMONS; i++)
+         svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
+ 
++#ifdef CATALINA
++    catalina_mark("new: start"); /* timing build only */
++#endif
+     init_objects(); /* must be before u_init() */
++#ifdef CATALINA
++    catalina_mark("new: init_objects"); /* timing build only */
++#endif
+ 
+     flags.pantheon = -1; /* role_init() will reset this */
+     role_init();         /* must be before init_dungeons(), u_init(),
+                           * and init_artifacts() */
++#ifdef CATALINA
++    catalina_mark("new: role_init"); /* timing build only */
++#endif
+ 
+     init_dungeons();  /* must be before u_init() to avoid rndmonst()
+                        * creating odd monsters for any tins and eggs
+                        * in hero's initial inventory */
++#ifdef CATALINA
++    catalina_mark("new: init_dungeons (dungeon.lua)"); /* timing build only */
++#endif
+     init_artifacts(); /* before u_init() in case $WIZKIT specifies
+                        * any artifacts */
+     u_init_misc();
+ 
++#ifdef CATALINA
++    catalina_mark("new: artifacts, u_init_misc"); /* timing build only */
++#endif
+     l_nhcore_init();  /* create a Lua state that lasts until end of game */
++#ifdef CATALINA
++    catalina_mark("new: Lua core state (nhcore.lua)"); /* timing build only */
++#endif
+     reset_glyphmap(gm_newgame);
+ #ifndef NO_SIGNAL
+     (void) signal(SIGINT, (SIG_RET_TYPE) done1);
+@@ -805,6 +829,9 @@ newgame(void)
+     /* quest_init();  --  Now part of role_init() */
+ 
+     mklev();
++#ifdef CATALINA
++    catalina_mark("new: mklev (first level)"); /* timing build only */
++#endif
+     u_on_upstairs();
+     vision_reset();          /* set up internals for level (after mklev) */
+     check_special_room(FALSE);
+@@ -814,14 +841,23 @@ newgame(void)
+     (void) makedog();
+ 
+     u_init_inventory_attrs();
++#ifdef CATALINA
++    catalina_mark("new: vision, pet, inventory"); /* timing build only */
++#endif
+     docrt();
+     flush_screen(1);
+     bot();
++#ifdef CATALINA
++    catalina_mark("new: first display"); /* timing build only */
++#endif
+     while (u.uroleplay.reroll && reroll_menu()) {
+         u_init_inventory_attrs();
+         bot();
+     }
+     u_init_skills_discoveries();
++#ifdef CATALINA
++    catalina_mark("new: skills, discoveries"); /* timing build only */
++#endif
+ 
+     if (wizard) {
+         read_wizkit();
+@@ -838,6 +874,9 @@ newgame(void)
+     save_currentstate();
+ #endif
+     program_state.something_worth_saving++; /* useful data now exists */
++#ifdef CATALINA
++    catalina_mark("new: legacy text, insurance save"); /* timing build only */
++#endif
+ 
+     /* Success! */
+     welcome(TRUE);
+diff --git a/src/do.c b/src/do.c
+index a7ad93903..d0ebda249 100644
+--- a/src/do.c
++++ b/src/do.c
+@@ -1507,7 +1507,14 @@ goto_level(
+             if (!wizard) /* wizard ^V can bypass Earth level */
+                 assign_level(newlevel, &earth_level); /* (redundant) */
+         } else if (In_tutorial(newlevel)) {
++#ifdef CATALINA_DIAG
++            catalina_heapcheck("tut");
++            catalina_diag("tutorial(TRUE)", 0);
++#endif
+             tutorial(TRUE); /* entering tutorial */
++#ifdef CATALINA_DIAG
++            catalina_diag("tutorial(TRUE) done", 0);
++#endif
+         } else if (In_tutorial(&u.uz)) {
+             tutorial(FALSE); /* leaving tutorial */
+             up = FALSE; /* re-enter level 1 as if starting new game */
+@@ -1647,6 +1654,9 @@ goto_level(
+     }
+     save_mode = nhfp->mode;
+     nhfp->mode = cant_go_back ? FREEING : (WRITING | FREEING);
++#ifdef CATALINA_DIAG
++    catalina_diag("save old level", 0);
++#endif
+     savelev(nhfp, ledger_no(&u.uz));
+     nhfp->mode = save_mode;
+     close_nhfile(nhfp);
+@@ -1696,7 +1706,13 @@ goto_level(
+             impossible("goto_level: returning to discarded level?");
+             svl.level_info[new_ledger].flags &= ~(VISITED);
+         }
++#ifdef CATALINA_DIAG
++        catalina_diag("mklev", 0);
++#endif
+         mklev();
++#ifdef CATALINA_DIAG
++        catalina_diag("mklev done", 0);
++#endif
+         new = TRUE; /* made the level */
+         familiar = bones_include_name(svp.plname);
+     } else {
+@@ -1835,9 +1851,15 @@ goto_level(
+ 
+     /* Reset the screen. */
+     vision_reset(); /* reset the blockages */
++#ifdef CATALINA_DIAG
++    catalina_diag("docrt", 0);
++#endif
+     reset_glyphmap(gm_levelchange);
+     notice_mon_off(); /* not noticing monsters yet! */
+     docrt(); /* does a full vision recalc */
++#ifdef CATALINA_DIAG
++    catalina_diag("docrt done", 0);
++#endif
+     flush_screen(-1);
+ 
+     /*
+@@ -1966,7 +1988,13 @@ goto_level(
+ 
+     assign_level(&u.uz0, &u.uz); /* reset u.uz0 */
+ #ifdef INSURANCE
++#ifdef CATALINA_DIAG
++    catalina_diag("insurance save", 0);
++#endif
+     save_currentstate();
++#ifdef CATALINA_DIAG
++    catalina_diag("insurance save done", 0);
++#endif
+ #endif
+     notice_mon_on();
+     notice_all_mons(TRUE);
+@@ -1993,7 +2021,13 @@ goto_level(
+         losehp(dmg, "falling down a mine shaft", KILLED_BY);
+     }
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("pickup", 0);
++#endif
+     (void) pickup(1);
++#ifdef CATALINA_DIAG
++    catalina_diag("goto_level done", 0);
++#endif
+     return;
+ }
+ 
+diff --git a/src/files.c b/src/files.c
+index 5cb092340..58a16dadb 100644
+--- a/src/files.c
++++ b/src/files.c
+@@ -1065,11 +1065,13 @@ set_savefile_name(boolean regularize_it)
+ #if defined(MICRO) && !defined(WIN32) && !defined(MSDOS)
+     if (strlen(gs.SAVEP) < (SAVESIZE - 1))
+         Strcpy(gs.SAVEF, gs.SAVEP);
+-    else
+ #ifdef AMIGA
+-        if (strlen(gs.SAVEP) + strlen(bbs_id) < (SAVESIZE - 1))
++    else if (strlen(gs.SAVEP) + strlen(bbs_id) < (SAVESIZE - 1))
+             strncat(gs.SAVEF, bbs_id, PATHLEN);
+ #endif
++    /* this block always runs; the 'else' that used to precede the #ifdef
++       made it the else-branch on MICRO ports other than AMIGA (Catalina),
++       so the player's name was never added: saves were named ".svh" */
+     {
+         int i = strlen(gs.SAVEP);
+ #ifdef AMIGA
+@@ -2643,8 +2645,14 @@ read_sym_file(int which_set)
+ 
+     config_error_init(TRUE, "symbols", FALSE);
+ 
++#ifdef CATALINA
++    catalina_mark("symbols: file opened"); /* timing build only */
++#endif
+     parse_conf_file(fp, proc_symset_line);
+     (void) fclose(fp);
++#ifdef CATALINA
++    catalina_mark("symbols: file parsed"); /* timing build only */
++#endif
+ 
+     if (!gc.chosen_symset_start && !gc.chosen_symset_end) {
+         /* name caller put in symset[which_set].name was not found;
+diff --git a/src/glyphs.c b/src/glyphs.c
+index 53235659d..2ca235fa6 100644
+--- a/src/glyphs.c
++++ b/src/glyphs.c
+@@ -854,6 +854,14 @@ parse_id(
+ 
+     is_G = (id && id[0] == 'G' && id[1] == '_');
+     is_S = (id && id[0] == 'S' && id[1] == '_');
++#ifdef CATALINA
++    /* Catalina perf: glyphid cache lazy.  initoptions_init() no longer
++       fills it up front (18 s on the P2); fill it on the first G_ lookup,
++       which is cheaper than the uncached search below for even one id.
++       fill_glyphid_cache() calls back in here with no id. */
++    if (is_G && !glyphid_cache && !filling_cache && !dump_ids)
++        fill_glyphid_cache();
++#endif
+ 
+     if ((is_G && !glyphid_cache) || filling_cache || dump_ids || is_S) {
+         while (loadsyms[i].range) {
+diff --git a/src/nhlobj.c b/src/nhlobj.c
+index f4fa7dcf1..64bd1c240 100644
+--- a/src/nhlobj.c
++++ b/src/nhlobj.c
+@@ -47,8 +47,15 @@ staticfn int
+ l_obj_gc(lua_State *L)
+ {
+     struct obj *obj, *otmp;
+-    struct _lua_obj *lo = l_obj_check(L, 1);
++    struct _lua_obj *lo;
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("obj gc in", 0);
++#endif
++    lo = l_obj_check(L, 1);
++#ifdef CATALINA_DIAG
++    catalina_diag("obj gc", lo && lo->obj ? (int) lo->obj->otyp : -1);
++#endif
+     if (lo && (obj = lo->obj) != 0) {
+         if (obj->lua_ref_cnt > 0)
+             obj->lua_ref_cnt--;
+@@ -66,6 +73,9 @@ l_obj_gc(lua_State *L)
+         }
+         lo->obj = NULL;
+     }
++#ifdef CATALINA_DIAG
++    catalina_diag("obj gc done", 0);
++#endif
+     return 0;
+ }
+ 
+diff --git a/src/nhlsel.c b/src/nhlsel.c
+index cbaf6f9b8..72a838d25 100644
+--- a/src/nhlsel.c
++++ b/src/nhlsel.c
+@@ -69,10 +69,20 @@ l_selection_check(lua_State *L, int index)
+ staticfn int
+ l_selection_gc(lua_State *L)
+ {
+-    struct selectionvar *sel = l_selection_check(L, 1);
++    struct selectionvar *sel;
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("selection gc in", 0);
++#endif
++    sel = l_selection_check(L, 1);
++#ifdef CATALINA_DIAG
++    catalina_diag("selection gc", 0);
++#endif
+     if (sel)
+         selection_free(sel, FALSE);
++#ifdef CATALINA_DIAG
++    catalina_diag("selection gc done", 0);
++#endif
+     return 0;
+ }
+ 
+diff --git a/src/nhlua.c b/src/nhlua.c
+index 314e51f07..ec31bf2a5 100644
+--- a/src/nhlua.c
++++ b/src/nhlua.c
+@@ -666,7 +666,13 @@ nhl_parse_config(lua_State *L)
+     int argc = lua_gettop(L);
+ 
+     if (argc == 1)
++#ifdef CATALINA_DIAG
++    {   catalina_diag("parse_config", 0);
++#endif
+         parse_conf_str(luaL_checkstring(L, 1), parse_config_line);
++#ifdef CATALINA_DIAG
++        catalina_diag("parse_config done", 0); }
++#endif
+     else
+         nhl_error(L, "Wrong args");
+ 
+@@ -1648,6 +1654,9 @@ nhl_get_cmd_key(lua_State *L)
+     if (argc == 1) {
+         const char *cmd = luaL_checkstring(L, 1);
+         char *key = cmd_from_ecname(cmd);
++#ifdef CATALINA_DIAG
++        catalina_diag(cmd, 0);
++#endif
+ 
+         lua_pushstring(L, key);
+         return 1;
+@@ -1727,6 +1736,10 @@ nhl_gamestate(lua_State *L)
+     boolean reststate = (argc > 0) ? lua_toboolean(L, -1) : FALSE;
+     int otyp;
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("gamestate", 0);
++#endif
++
+     debugpline4("gamestate: %d:%d (%c vs %c)", u.uz.dnum, u.uz.dlevel,
+                 reststate ? 'T' : 'F', gg.gmst_stored ? 't' : 'f');
+ 
+@@ -2134,6 +2147,9 @@ nhl_pcall(lua_State *L, int nargs, int nresults, const char *name)
+ #endif
+ 
+     rv = lua_pcall(L, nargs, nresults, 1);
++#ifdef CATALINA_DIAG
++    catalina_diag("pcall returned", rv);
++#endif
+ 
+     lua_remove(L, 1); /* remove handler */
+ 
+@@ -2211,6 +2227,26 @@ nhl_loadlua(lua_State *L, const char *fname)
+     buf[0] = '\0';
+     bufin = bufout = buf;
+ 
++#ifdef CATALINA
++    /* Catalina perf: lua bytecode.  The port's nhdat holds chunks
++       precompiled by a host luac (sys/catalina/hosttools.sh); they
++       contain NULs and CRs, so the line handling below would mangle
++       them.  Read such a file whole and hand Lua its real length;
++       source files still go the usual way. */
++#ifdef CATALINA_DIAG
++    catalina_diag("read lua file", (int) buflen);
++#endif
++    if (buflen > 0
++        && (long) dlb_fread(buf, 1, (int) buflen, fh) == buflen
++        && buf[0] == LUA_SIGNATURE[0]) {
++        (void) dlb_fclose(fh);
++        llret = luaL_loadbuffer(L, buf, (size_t) buflen, altfname);
++        goto catalina_loaded;
++    }
++    (void) dlb_fseek(fh, 0L, SEEK_SET);
++    buf[0] = '\0';
++#endif
++
+     ct = 0L;
+     while (buflen > 0 || ct) {
+         /*
+@@ -2268,12 +2304,18 @@ nhl_loadlua(lua_State *L, const char *fname)
+     (void) dlb_fclose(fh);
+ 
+     llret = luaL_loadbuffer(L, buf, strlen(buf), altfname);
++#ifdef CATALINA
++ catalina_loaded:
++#endif
+     if (llret != LUA_OK) {
+         impossible("luaL_loadbuffer: Error loading %s: %s", altfname,
+                    lua_tostring(L, -1));
+         ret = FALSE;
+         goto give_up;
+     } else {
++#ifdef CATALINA_DIAG
++        catalina_diag(fname, 0);
++#endif
+         if (nhl_pcall_handle(L, 0, LUA_MULTRET, fname, NHLpa_impossible)) {
+             ret = FALSE;
+             goto give_up;
+@@ -2381,7 +2423,15 @@ nhl_done(lua_State *L)
+                                nud->name, (long unsigned) nhl_getmeminuse(L));
+             }
+         }
++#ifdef CATALINA_DIAG
++        catalina_heapcheck("close");
++        catalina_diag("lua_close", 0);
++#endif
+         lua_close(L);
++#ifdef CATALINA_DIAG
++        catalina_diag("lua_close done", 0);
++        catalina_heapcheck("closed");
++#endif
+         if (nud)
+             nhl_alloc(NULL, nud, 0, 0); // free nud
+     }
+diff --git a/src/options.c b/src/options.c
+index 05f4979ef..298454262 100644
+--- a/src/options.c
++++ b/src/options.c
+@@ -7086,6 +7086,9 @@ initoptions(void)
+      */
+     if (go.opt_phase != builtin_opt)
+          initoptions_init();
++#ifdef CATALINA
++    catalina_mark("opt: initoptions_init done"); /* timing build only */
++#endif
+ #ifdef SYSCF
+ /* someday there may be other SYSCF alternatives besides text file */
+ #ifdef SYSCF_FILE
+@@ -7100,6 +7103,9 @@ initoptions(void)
+             nh_terminate(EXIT_FAILURE);
+     }
+     config_error_done();
++#ifdef CATALINA
++    catalina_mark("opt: sysconf read"); /* timing build only */
++#endif
+     /*
+      * TODO [maybe]: parse the sysopt entries which are space-separated
+      * lists of usernames into arrays with one name per element.
+@@ -7128,6 +7134,9 @@ initoptions_init(void)
+     /* initialize the function pointers for saving the game */
+     sf_init();
+     allopt_array_init();
++#ifdef CATALINA
++    catalina_mark("opt: sf_init, allopt arrays"); /* timing build only */
++#endif
+     /* if windowtype has been specified on the command line, set it up
+        early so windowtype-specific options use it as their base */
+     if (gc.cmdline_windowsys) {
+@@ -7151,15 +7160,30 @@ initoptions_init(void)
+     }
+ 
+     /* make any symbol parsing quicker */
++#ifndef CATALINA
++    /* Catalina perf: glyphid cache lazy.  Filling it takes 18 s on the P2,
++       and only G_ glyph entries (glyph: options, or a symset such as
++       DECgraphics that has them) use it; glyphs.c fills it on the first
++       such lookup instead */
+     if (!glyphid_cache_status())
+         fill_glyphid_cache();
++#endif
++#ifdef CATALINA
++    catalina_mark("opt: glyphid cache filled"); /* timing build only */
++#endif
+ 
+     /* set up the command parsing */
+     reset_commands(TRUE); /* init */
++#ifdef CATALINA
++    catalina_mark("opt: commands reset"); /* timing build only */
++#endif
+ 
+     /* initialize the random number generator(s) */
+     init_random(rn2);
+     init_random(rn2_on_display_rng);
++#ifdef CATALINA
++    catalina_mark("opt: random init"); /* timing build only */
++#endif
+ 
+     go.opt_phase = builtin_opt;
+     for (i = 0; allopt[i].name; i++) {
+@@ -7325,6 +7349,9 @@ initoptions_finish(void)
+ {   nhsym sym = 0;
+ 
+     rcfile();
++#ifdef CATALINA
++    catalina_mark("opt: NetHack.cnf read (incl. symset)"); /* timing build only */
++#endif
+ 
+     (void) fruitadd(svp.pl_fruit, (struct fruit *) 0);
+     /*
+@@ -7346,6 +7373,9 @@ initoptions_finish(void)
+         gs.showsyms[SYM_BOULDER + SYM_OFF_X] = sym;
+     reglyph_darkroom();
+     reset_glyphmap(gm_optionchange);
++#ifdef CATALINA
++    catalina_mark("opt: glyph map reset"); /* timing build only */
++#endif
+ #ifdef STATUS_HILITES
+     /*
+      * A multi-interface binary might only support status highlighting
+diff --git a/src/sfbase.c b/src/sfbase.c
+index 00c165c68..20265707d 100644
+--- a/src/sfbase.c
++++ b/src/sfbase.c
+@@ -48,7 +48,8 @@ char *bitfield_dump(uint8 *a);
+ 
+ void sf_log(NHFILE *, const char *, size_t, int, char *);
+ 
+-#if NH_C < 202300L
++/* Catalina/Cake workaround: A - remove when fixed (Cake always claims C23) */
++#if NH_C < 202300L || defined(NH_SF_NO_GENERIC)
+ #define Sfvalue_aligntyp(a) sfvalue_aligntyp(a)
+ #define Sfvalue_any(a) sfvalue_any(a)
+ #define Sfvalue_genericptr(a) sfvalue_genericptr(a)
+diff --git a/src/sp_lev.c b/src/sp_lev.c
+index ab86cd3a5..7bdefeb23 100644
+--- a/src/sp_lev.c
++++ b/src/sp_lev.c
+@@ -3731,6 +3731,9 @@ lspo_object(lua_State *L)
+             tmpobj.containment |= SP_OBJ_CONTAINER;
+     }
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("create_object", (int) tmpobj.id);
++#endif
+     do {
+         otmp = create_object(&tmpobj, gc.coder->croom);
+         quancnt--;
+@@ -3747,10 +3750,16 @@ lspo_object(lua_State *L)
+     if ((tmpobj.containment & SP_OBJ_CONTAINER) != 0)
+         spo_pop_container();
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("create_object done", 0);
++#endif
+     Free(tmpobj.name.str);
+ 
+     nhl_push_obj(L, otmp);
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("object done", 0);
++#endif
+     return 1;
+ }
+ 
+@@ -3924,14 +3933,26 @@ lspo_engraving(lua_State *L)
+     else
+         ecoord = SP_COORD_PACK(x, y);
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("engraving", (int) (ecoord));
++#endif
+     get_location_coord(&x, &y, DRY, gc.coder->croom, ecoord);
++#ifdef CATALINA_DIAG
++    catalina_diag("make_engr_at", x * 100 + y);
++#endif
+     make_engr_at(x, y, txt, NULL, 0L, etyp);
+     Free(txt);
++#ifdef CATALINA_DIAG
++    catalina_diag("engr_at", x * 100 + y);
++#endif
+     ep = engr_at(x, y);
+     if (ep) {
+         ep->guardobjects = guardobjs;
+         ep->nowipeout = !wipeout;
+     }
++#ifdef CATALINA_DIAG
++    catalina_diag("engraving done", 0);
++#endif
+     return 0;
+ }
+ 
+@@ -5623,9 +5644,18 @@ lspo_region(lua_State *L)
+         */
+         if (rlit)
+             selection_do_grow(sel, W_ANY);
++#ifdef CATALINA_DIAG
++        catalina_diag("region iterate", rlit);
++#endif
+         selection_iterate(sel, sel_set_lit, (genericptr_t) &rlit);
+ 
++#ifdef CATALINA_DIAG
++        catalina_diag("region free", 0);
++#endif
+         selection_free(sel, TRUE);
++#ifdef CATALINA_DIAG
++        catalina_diag("region done", 0);
++#endif
+ 
+         /* TODO: skip the rest of this function? */
+         return 0;
+@@ -6443,6 +6473,11 @@ l_register_des(lua_State *L)
+ void
+ create_des_coder(void)
+ {
++#ifdef CATALINA_DIAG
++    static int ndes = 0;
++
++    catalina_diag("des call", ++ndes);
++#endif
+     if (!gc.coder)
+         gc.coder = sp_level_coder_init();
+ }
+@@ -6461,6 +6496,9 @@ load_special(const char *name)
+     if (!load_lua(name, &sbi))
+         goto give_up;
+ 
++#ifdef CATALINA_DIAG
++    catalina_diag("lua done, fix-ups", 0);
++#endif
+     link_doors_rooms();
+     remove_boundary_syms();
+ 
+diff --git a/src/symbols.c b/src/symbols.c
+index 428c354d4..cc9e84f1e 100644
+--- a/src/symbols.c
++++ b/src/symbols.c
+@@ -1069,9 +1069,11 @@ do_symset(boolean rogueflag)
+     if (gs.symset[which_set].name) {
+         /* non-default symbols */
+         int ok;
++#ifndef CATALINA /* Catalina perf: glyphid cache lazy (see glyphs.c) */
+         if (!glyphid_cache_status()) {
+             fill_glyphid_cache();
+         }
++#endif
+         ok = read_sym_file(which_set);
+         if (glyphid_cache_status()) {
+             free_glyphid_cache();
+diff --git a/sys/catalina/NetHack.cnf b/sys/catalina/NetHack.cnf
+new file mode 100644
+index 000000000..e7acefead
+--- /dev/null
++++ b/sys/catalina/NetHack.cnf
+@@ -0,0 +1,16 @@
++# NetHack 5.0 NetHack.cnf - Catalina port (P2-EC32MB)
++# NetHack may be freely redistributed.  See license for details.
++#
++# Player options, read from the play folder (/nethack by default).
++# NETHACKOPTIONS in the Catalyst environment overrides this file.
++
++# Move with the number keys.  The VT100 arrow keys send escape sequences,
++# which the tty port does not decode on this platform.
++OPTIONS=number_pad:1
++
++# Plain ASCII map symbols, which suit any serial terminal.  DECgraphics
++# can be tried later on a real VT100.
++OPTIONS=symset:plain
++# The story shown at the start of a new game takes about 25 s to load
++# on the P2 (quest text through Lua); uncomment to skip it.
++#OPTIONS=!legacy
+diff --git a/sys/catalina/build.ps1 b/sys/catalina/build.ps1
+new file mode 100644
+index 000000000..718ae70de
+--- /dev/null
++++ b/sys/catalina/build.ps1
+@@ -0,0 +1,515 @@
++# Catalina port: build NetHack for the P2-EC32MB (XMM LARGE mode).
++#
++# Compiles the core sources, the tty window port, the shared random() and
++# regex code and the sys/catalina port layer with Catalina (Cake front end,
++# -C99), then binds them with Catalina's XMM Lua into one program.
++#
++# Every Catalina tool process (catalina, cake, lcc, cpp, rcc, catbind...) is
++# watched for wall time and peak memory; the build stops if one goes over the
++# limits (default 2 GB / 300 s per step).  Runs at below-normal priority.
++#
++# Run from the top of the NetHack tree, after sys/catalina/hosttools.sh
++# (host makedefs/dlb: nhdat and build-catalina/include/nhlua.h):
++#
++#   powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1 [-Clean] [-NoLink] [-LinkOnly] [-StageSD] [-Files src\x.c,...]
++#
++# The Catalina tools are the ones in LCCDIR\bin: Catalina 9.5 or later
++# (NetHack is built only with 9.5 and later, Ross, 13 Dec), found from
++# -LccDir, else LCCDIR, else the catalina.exe on PATH, else
++# C:\Program Files (x86)\Catalina_9.5.  The local library is in
++# build-catalina\local_edge and the output in build-catalina\build_edge;
++# -LocalDir and -OutDir choose any other.
++#
++# The program is linked with Catalina's Optimizer at -Optimize (default 1;
++# 0 for none).  -Optimize 4 and above need the Optimizer limits of the
++# 9.5 beta of 12 Dec (doc/catalina/optimizer-crash.md); earlier betas fail
++# on NetHack at any level.
++# Catalina exits 0 even when the Optimizer fails, so the link is failed here
++# if any Optimizer stage left an empty file.
++# -StageSD only assembles build-catalina\sd_edge: the SD card layout (nethack.bin,
++# and nethack\ with nhdat, symbols, sysconf, NetHack.cnf and empty score files).
++#
++# Output (excluded from git) in build-catalina\build_edge\:
++#   obj\X.obj      one per source; rebuilt when missing or older than the
++#                  source or any header in include\, sys\catalina\include\
++#                  or build-catalina\include\
++#   log\X.log      compiler output for X.c; log\link.log for the link
++#   nethack.bin    the program (copy to the Catalyst SD card)
++#   nethack_t.bin  with -Timing: the same, writing start-up and command
++#                  timings to timing.txt in the play folder (catcache.c)
++#   nethack_d.bin  with -Diag: the same, showing level-change progress on the
++#                  bottom screen line (catalina_diag() in catcache.c)
++#   nethack_nocr.bin  with -NoCrOnLf: linked without -C CR_ON_LF
++#   compile.tsv    file, status, seconds, peak MB, first error
++
++param(
++    [string[]]$Files,           # compile only these (no link unless -Link)
++    [switch]$Clean,             # recompile everything
++    [switch]$LinkOnly,          # skip compiling
++    [switch]$Link,              # with -Files: link afterwards as well
++    [switch]$NoLink,            # compile only
++    [switch]$StageSD,           # only assemble build-catalina\sd_edge (the SD card layout)
++    [switch]$Timing,            # link nethack_t.bin: catcache.c with -DCATALINA_TIMING
++    [switch]$Diag,              # link nethack_d.bin: progress on the bottom line (-DCATALINA_DIAG)
++    [switch]$NoCrOnLf,          # link nethack_nocr.bin without -C CR_ON_LF
++    [switch]$SD1,               # link nethack_sd1.bin with the original SD plugin, not SD2
++    [switch]$NoMhz300,          # link nethack_180.bin at the default clock, not -C MHZ_300
++    [ValidateSet('P2_EDGE', 'P2_EVAL')]
++    [string]$Platform = 'P2_EDGE', # P2_EVAL: sets LocalDir, OutDir and the sd folder (see below)
++    [string]$LccDir = '',           # default: LCCDIR, catalina.exe on PATH, or C:\Program Files (x86)\Catalina_9.5
++    [string]$LocalDir = 'build-catalina\local_edge', # the SD-cache library for this install
++    [int]$Optimize = 1,         # Catalina Optimizer level for the link (0: none)
++    [int]$LimitSec = 300,       # per compile, and for the link
++    [int]$LimitMB = 2048,       # per tool process while compiling
++    [int]$LinkLimitMB = 2048,   # per tool process while linking (max 4096)
++    [string[]]$LinkFlags = @(), # extra catalina options for the link
++    [string]$Suffix = '',        # link nethack<Suffix>.bin (e.g. -LinkFlags SD2 -Suffix _sd2)
++    [string[]]$SymSets = @('plain', 'DECgraphics'), # -StageSD: symbol sets kept in nethack\symbols
++    [string]$OutDir = 'build-catalina\build_edge'
++)
++
++$ErrorActionPreference = 'Stop'
++# The Catalina install: -LccDir, else LCCDIR, else the catalina.exe on PATH,
++# else the default install folder.
++if (-not $LccDir) {
++    $c = Get-Command catalina.exe -ErrorAction SilentlyContinue
++    if ($env:LCCDIR) { $LccDir = $env:LCCDIR }
++    elseif ($c) { $LccDir = Split-Path (Split-Path $c.Source) }
++    else { $LccDir = 'C:\Program Files (x86)\Catalina_9.5' }
++}
++# an MSYS-style LCCDIR (/c/...) from a bash shell
++if ($LccDir -match '^/([a-zA-Z])/(.*)$') { $LccDir = "$($Matches[1]):\$($Matches[2] -replace '/', '\')" }
++if (-not (Test-Path (Join-Path $LccDir 'bin\catalina.exe'))) {
++    throw "no Catalina at $LccDir (bin\catalina.exe): set LCCDIR or pass -LccDir"
++}
++# P2_EVAL (Ross, 13 Dec): the P2 Evaluation board with the 16 MB HyperRAM
++# add-on as XMM RAM.  The SD cache is in HyperRAM too (-Ram hyper for
++# locallib.ps1, -lhyper here), in its last 4 MB (Catalina's cache_sd.h), so
++# the heap is capped below it with -H; XMM addresses are HyperRAM addresses.
++# Its own library, objects and card folder: local_eval, build_eval and
++# sd_eval, where the programs are nethack_eval.bin and nethack_t_eval.bin.
++$eval = $Platform -eq 'P2_EVAL'
++$ram = if ($eval) { 'hyper' } else { 'psram' }
++$sdName = 'sd_edge'
++if ($eval) {
++    if (-not $PSBoundParameters.ContainsKey('LocalDir')) { $LocalDir = 'build-catalina\local_eval' }
++    if (-not $PSBoundParameters.ContainsKey('OutDir')) { $OutDir = 'build-catalina\build_eval' }
++    $sdName = 'sd_eval'
++}
++$top = (Get-Location).Path
++# Catalina's tools split their arguments at spaces, quoted or not, so a
++# tree under a folder such as C:\Program Files (x86) is used by its 8.3 name
++if ($top -match ' ') {
++    $top = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($top).ShortPath
++    if ($top -match ' ') { throw "the tree's path has spaces and no 8.3 short name: $top" }
++}
++$P = Join-Path $top $OutDir
++$objDir = Join-Path $P 'obj'
++$logDir = Join-Path $P 'log'
++New-Item -ItemType Directory -Force $objDir, $logDir | Out-Null
++if (-not (Test-Path (Join-Path $top 'build-catalina\include\nhlua.h'))) {
++    throw 'run sys/catalina/hosttools.sh first (needs build-catalina\include\nhlua.h)'
++}
++# ---- SD card staging: build-catalina\sd_edge as the card should look ----
++# Nothing is written to a card; copy the folder's contents to the card's root.
++if ($StageSD) {
++    $sd = Join-Path $top "build-catalina\$sdName"
++    $play = Join-Path $sd 'nethack'
++    # the newest program: obj\nethack.bin is left there when the output
++    # folder's nethack.bin could not be replaced (open in payload)
++    $binFile = @((Join-Path $P 'nethack.bin'), (Join-Path $objDir 'nethack.bin') |
++                 Where-Object { Test-Path $_ } | Sort-Object { (Get-Item $_).LastWriteTime } -Descending)[0]
++    if (-not $binFile) { $binFile = Join-Path $P 'nethack.bin' }
++    $dat = Join-Path $top 'build-catalina\dat'
++    foreach ($need in (Join-Path $dat 'nhdat'), (Join-Path $dat 'symbols')) {
++        if (-not (Test-Path $need)) { throw "missing ${need}: run sh sys/catalina/hosttools.sh first (in an MSYS2 shell)" }
++    }
++    if (-not (Test-Path $binFile)) {
++        $pf = if ($eval) { ' -Platform P2_EVAL' } else { '' }
++        throw "no program to stage ($binFile): build it first with`n    powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1$pf`nthen run -StageSD again"
++    }
++    if (Test-Path $sd) { Remove-Item -Recurse -Force $sd }
++    New-Item -ItemType Directory -Force $play | Out-Null
++    $tag = if ($eval) { '_eval' } else { '' }
++    Copy-Item $binFile (Join-Path $sd "nethack$tag.bin")
++    $variants = @(Get-ChildItem $P, $objDir -Filter 'nethack_*.bin' -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName } | Sort-Object -Unique)
++    foreach ($v in $variants) {
++        $vFile = @((Join-Path $P "$v.bin"), (Join-Path $objDir "$v.bin") |
++                   Where-Object { Test-Path $_ } | Sort-Object { (Get-Item $_).LastWriteTime } -Descending)[0]
++        if ($vFile) { Copy-Item $vFile (Join-Path $sd "$v$tag.bin") }
++    }
++    Copy-Item (Join-Path $dat 'nhdat') $play
++    # Only the symbol sets in -SymSets: NetHack runs every line of the
++    # symbols file through match_sym() (a linear search of the symbol
++    # names) whatever set it loads, which took 15.8 s for the full
++    # 1,102-line file on the P2 (Ross's timing run, 9 Dec).
++    $keep = New-Object System.Collections.Generic.List[string]
++    $inSet = $false; $want = $false; $seenSet = $false
++    foreach ($ln in [IO.File]::ReadAllLines((Join-Path $dat 'symbols'))) {
++        if ($ln -match '^\s*start:\s*(\S+)') {
++            $seenSet = $true; $inSet = $true
++            $want = @($SymSets | Where-Object { $_ -ieq $Matches[1] }).Count -gt 0
++        }
++        if (-not $seenSet -or ($inSet -and $want)) { $keep.Add($ln) }
++        if ($inSet -and $ln -match '^\s*finish') { $inSet = $false; if ($want) { $keep.Add('') } }
++    }
++    [IO.File]::WriteAllText((Join-Path $play 'symbols'), (($keep -join "`n") + "`n"), (New-Object Text.ASCIIEncoding))    # text files with LF line ends, as NetHack reads them on every platform
++    foreach ($t in 'sysconf', 'NetHack.cnf') {
++        $txt = [IO.File]::ReadAllText((Join-Path $top "sys\catalina\$t")).Replace("`r`n", "`n")
++        [IO.File]::WriteAllText((Join-Path $play $t), $txt, (New-Object Text.ASCIIEncoding))
++    }
++    foreach ($e in 'record', 'logfile', 'xlogfile') {
++        [IO.File]::WriteAllBytes((Join-Path $play $e), [byte[]]@())
++    }
++    # (relative names from -Name: $sd may be the 8.3 form, FullName is not)
++    Get-ChildItem -Recurse -File -Name $sd | ForEach-Object {
++        '{0,-24} {1,10:N0}' -f $_.Replace('\', '/'), (Get-Item -LiteralPath (Join-Path $sd $_)).Length
++    }
++    return
++}
++if ($LinkLimitMB -gt 4096) { throw 'LinkLimitMB is capped at 4096' }
++
++$env:LCCDIR = $LccDir
++$bin = Join-Path $LccDir 'bin'
++$env:PATH = "$bin;$env:PATH"
++Write-Output "Catalina tools: $bin"
++$catalina = Join-Path $bin 'catalina.exe'
++
++# Memory model and plugins: see doc/catalina/port-plan.md.
++$model = @('-p2', '-C', $Platform, '-C', 'LARGE', '-C', 'RTC')
++# -C WRITE_BACK here only defines __CATALINA_WRITE_BACK, which catcache.c
++# tests (as Catalina's p2asm does) before switching the SD cache to write-back
++$cflags = $model + @('-C', 'WRITE_BACK', '-C99', '-c',
++           '-DCATALINA', '-DCROSSCOMPILE', '-DCROSSCOMPILE_TARGET',
++           '-DTTY_GRAPHICS', '-DDLB',
++           '-I', (Join-Path $top 'build-catalina\include'),
++           '-I', (Join-Path $top 'include'),
++           '-I', (Join-Path $top 'sys\catalina\include'))
++# CR_ON_LF: the console sends CR LF for LF, as Catalyst does, so the terminal
++# can keep its default settings (Ross, 9 Dec)
++$lflags = $model + @('-C', 'CACHED_64K', '-C', 'WRITE_BACK', '-C', 'NO_MOUSE')
++if (-not $NoCrOnLf) { $lflags += @('-C', 'CR_ON_LF') }
++# SD2: Catalina's smartpin SD plugin (cogsd2.t), about 10% faster for
++# NetHack's file work in Ross's timing runs (9 Dec); -SD1 for the original
++if (-not $SD1) { $lflags += @('-C', 'SD2') }
++# CACHE_PINS: the XMM kernel and the cache cog signal each other through two
++# smart pins (34 and 35 on P2_EDGE, spare with the RTC add-on on pin 32)
++# instead of Hub RAM (Ross, 9 Dec).  Target-only: the local library is unchanged.
++$lflags += @('-C', 'CACHE_PINS')
++# MHZ_300: run the P2 at 300 MHz instead of the default (Ross, 9 Dec).  On
++# P2_EDGE it also selects PSRAM_DELAY 11 for the PSRAM driver (P2EDGE.inc);
++# all of it is in the target, so the local library is unchanged.
++if (-not $NoMhz300) { $lflags += @('-C', 'MHZ_300') }
++if ($Optimize -gt 0) { $lflags += "-O$Optimize" }
++# -C WRITE_BACK needs the SD cache, which needs a local, platform-specific
++# build of the Catalina library (Catalina's demos\sd_cache): -L points at it
++# and -lpsram adds the PSRAM access the cache uses.  sys\catalina\locallib.ps1
++# builds it into build-catalina\local_edge (run automatically when missing).
++$localLib = Join-Path $top $LocalDir
++$libs = @('-L', $localLib, '-lcix2', '-lmc', '-llua', "-l$ram")
++# P2_EVAL: the heap stops where the SD cache starts (HyperRAM 12 MB), so
++# that malloc fails rather than overwrite the cache
++if ($eval) { $lflags += @('-H', '0xC00000') }
++$lflags += @($LinkFlags | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
++
++$me = [System.Diagnostics.Process]::GetCurrentProcess()
++$me.PriorityClass = 'BelowNormal'    # children inherit below-normal
++
++# Match by name: these are the executables in Catalina's bin.
++# (not the interactive ones: the user may have those running)
++$toolNames = @(Get-ChildItem $bin -Filter *.exe | ForEach-Object { $_.BaseName } |
++    Where-Object { $_ -notin 'payload', 'comms', 'blackbox', 'telnet', 'catapult' })
++function Get-ToolProcs { Get-Process -Name $toolNames -ErrorAction SilentlyContinue }
++
++# Run catalina with $argv in $objDir under the watchdog.  Returns a hashtable
++# with exit code, seconds, peak MB (heaviest tool) and abort reason.
++function Invoke-Watched([string[]]$argv, [string]$log, [int]$capMB, [int]$capSec, [string]$wd = $objDir, [string]$exe = $catalina) {
++    $err = "$log.err"
++    $peak = 0; $heavy = ''
++    $t0 = Get-Date
++    $proc = Start-Process -FilePath $exe -ArgumentList $argv `
++        -WorkingDirectory $wd -NoNewWindow -PassThru `
++        -RedirectStandardOutput $log -RedirectStandardError $err
++    $null = $proc.Handle   # keep the handle so ExitCode is available later
++    try { $proc.PriorityClass = 'BelowNormal' } catch {}
++    $aborted = $null
++    while (-not $proc.HasExited) {
++        foreach ($t in Get-ToolProcs) {
++            try { $t.PriorityClass = 'BelowNormal' } catch {}
++            $mb = [math]::Round([math]::Max($t.WorkingSet64, $t.PrivateMemorySize64) / 1MB, 1)
++            try { $mb = [math]::Max($mb, [math]::Round($t.PeakWorkingSet64 / 1MB, 1)) } catch {}
++            if ($mb -gt $peak) { $peak = $mb; $heavy = $t.ProcessName }
++            if ($mb -gt $capMB) { $aborted = "$($t.ProcessName) used $mb MB" }
++        }
++        if (((Get-Date) - $t0).TotalSeconds -gt $capSec) { $aborted = "over $capSec s" }
++        if ($aborted) {
++            Get-ToolProcs | Stop-Process -Force -ErrorAction SilentlyContinue
++            Get-ToolProcs | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
++            break
++        }
++        Start-Sleep -Milliseconds 100
++    }
++    $proc.WaitForExit()
++    Get-Content $err -ErrorAction SilentlyContinue | Add-Content $log
++    Remove-Item -Force -ErrorAction SilentlyContinue $err
++    @{ code = $proc.ExitCode; secs = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1);
++       peak = $peak; heavy = $heavy; aborted = $aborted }
++}
++
++# ---- sources ----
++$all = @(Get-ChildItem (Join-Path $top 'src') -Filter *.c |
++         Where-Object Name -ne 'isaac64.c' |     # needs 64-bit integers
++         ForEach-Object { "src\$($_.Name)" })
++$all += @(Get-ChildItem (Join-Path $top 'win\tty') -Filter *.c | ForEach-Object { "win\tty\$($_.Name)" })
++$all += 'sys\share\random.c', 'sys\share\pmatchregex.c'
++$all += @(Get-ChildItem (Join-Path $top 'sys\catalina') -Filter *.c |
++          Where-Object Name -ne 'hostshim.c' |    # host tools only
++          ForEach-Object { "sys\catalina\$($_.Name)" })
++
++$doLink = (-not $Files -or $Link -or $LinkOnly) -and -not $NoLink
++if ($Files) { $Files = @($Files | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) }
++else { $Files = $all }
++
++# ---- compile ----
++if (-not $LinkOnly) {
++    $hdrTime = (@(Get-ChildItem (Join-Path $top 'include'), (Join-Path $top 'sys\catalina\include'),
++                    (Join-Path $top 'build-catalina\include') -Filter *.h) |
++                Measure-Object -Property LastWriteTime -Maximum).Maximum
++    $res = Join-Path $P 'compile.tsv'
++    "file`tstatus`tseconds`tpeak_MB`theaviest`tfirst_error" | Set-Content -Encoding ascii $res
++    "catalina $($cflags -join ' ') <file>" | Set-Content -Encoding ascii (Join-Path $P 'compile-command.txt')
++    $failed = 0; $built = 0
++    foreach ($f in $Files) {
++        $src = Join-Path $top $f
++        $b = [IO.Path]::GetFileNameWithoutExtension($f)
++        $obj = Join-Path $objDir "$b.obj"
++        if (-not $Clean -and (Test-Path $obj)) {
++            $ot = (Get-Item $obj).LastWriteTime
++            if ($ot -gt (Get-Item $src).LastWriteTime -and $ot -gt $hdrTime) { continue }
++        }
++        Remove-Item -Force -ErrorAction SilentlyContinue $obj
++        $log = Join-Path $logDir "$b.log"
++        $r = Invoke-Watched ($cflags + $src) $log $LimitMB $LimitSec
++        $built++
++        if ($r.aborted) {
++            $status = 'ABORT'; $first = $r.aborted
++        } elseif ($r.code -eq 0 -and (Test-Path $obj) -and (Get-Item $obj).Length -gt 0) {
++            $status = 'PASS'; $first = ''
++        } else {
++            $status = 'FAIL'
++            $first = (Select-String -Path $log -Pattern 'error|cannot|undefined|syntax|illegal|redeclar|unknown' |
++                      Where-Object { $_.Line -notmatch '^\s*\d+ errors \d+ warnings' } |
++                      Select-Object -First 1).Line
++        }
++        Add-Content -Encoding ascii $res "$f`t$status`t$($r.secs)`t$($r.peak)`t$($r.heavy)`t$first"
++        Write-Output "$f $status $($r.secs)s"
++        if ($status -ne 'PASS') { $failed++ }
++        if ($r.aborted) { throw "ABORT compiling ${f}: $($r.aborted)" }
++    }
++    Write-Output "compiled $built file(s), $failed failed"
++    if ($failed) { throw "$failed file(s) failed to compile; see $res" }
++}
++
++# ---- structure sizes ----
++# Cake works out sizeof itself, and can lay a structure out differently from
++# lcc, whose layout the code uses (workaround K; Cake's bitfields did).  For
++# each structure in include\*.h, compile sizeof (Cake's size) and p + 1
++# (lcc's), and compare the numbers in the assembler.  Structures declared in
++# a .c file are not checked.
++if (-not $LinkOnly) {
++    # structures of other ports and options, which the headers leave undefined
++    $notHere = @(
++        'Pixel', 'TileImage', 'TileSetImage', 'WEVENT', '_WindowClassRec',
++        '_WindowRec', 'ami_sysflags', 'amii_DisplayDesc', 'amii_WinDesc',
++        'amii_menu', 'amii_mi', 'chain_procs', 'isaac64_ctx', 'line_element',
++        'map_info_t', 'menu', 'menu_info_t', 'mesg_info_t', 'nhmd4_context',
++        'sf_fieldlevel_procs', 'sf_procs', 'sf_structlevel_procs',
++        'status_info_t', 'text_buffer', 'text_info_t', 'text_map_info_t',
++        'tile_glyph_info_t', 'tile_map_info_t', 'tty_perminvent_cell',
++        'x11_mi', 'xwindow')
++    $tags = @(Get-ChildItem (Join-Path $top 'include') -Filter *.h | ForEach-Object {
++        $txt = [regex]::Replace([IO.File]::ReadAllText($_.FullName), '(?s)/\*.*?\*/', '')
++        [regex]::Matches($txt, '\bstruct\s+(\w+)\s*\{') | ForEach-Object { $_.Groups[1].Value }
++    } | Sort-Object -Unique -CaseSensitive | Where-Object { $notHere -cnotcontains $_ })
++    $sDir = Join-Path $objDir 'sizes'
++    New-Item -ItemType Directory -Force $sDir | Out-Null
++    $sSrc = @('hack', 'artifact', 'dlb', 'func_tab', 'mfndpos', 'mail', 'sp_lev', 'wintty', 'tcap', 'dgn_file' | ForEach-Object { "#include `"$_.h`"" })
++    foreach ($t in $tags) {
++        $sSrc += "unsigned long cs_$t(void) { return sizeof(struct $t); }"
++        $sSrc += "char *ls_$t(struct $t *p) { return (char *) (p + 1); }"
++    }
++    [IO.File]::WriteAllLines((Join-Path $sDir 'sizes.c'), [string[]]$sSrc, (New-Object Text.ASCIIEncoding))
++    $sAsm = Join-Path $sDir 'sizes.s'
++    Remove-Item -Force -ErrorAction SilentlyContinue $sAsm
++    $r = Invoke-Watched (@($cflags | Where-Object { $_ -cne '-c' }) + @('-S', 'sizes.c')) (Join-Path $logDir 'sizes.log') $LimitMB $LimitSec $sDir
++    if ($r.aborted) { throw "ABORT checking structure sizes: $($r.aborted)" }
++    if ($r.code -ne 0 -or -not (Test-Path $sAsm)) {
++        throw "structure sizes: sizes.c failed to compile (add structures that are not defined to `$notHere); see $logDir\sizes.log"
++    }
++    $size = New-Object Collections.Hashtable ([StringComparer]::Ordinal); $cur = $null
++    foreach ($ln in [IO.File]::ReadAllLines($sAsm)) {
++        if ($ln -cmatch '<symbol:([cl]s_\w+)>') { $cur = $Matches[1]; continue }
++        if (-not $cur -or $size.ContainsKey($cur)) { continue }
++        $v = $null
++        if ($ln -match '^\s*long \$([0-9a-f]+)\s*$') {
++            $v = [Convert]::ToInt64($Matches[1], 16)
++            if ($v -ge 0x400000) { $v = $null }     # a register mask, not a size
++        } elseif ($ln -match '^\s*long (\d+)\s*$') { $v = [int64]$Matches[1] }
++        elseif ($ln -match '^\s*(mov r0|adds? r\d+), #(\d+)') { $v = [int64]$Matches[2] }
++        if ($null -ne $v) { $size[$cur] = $v }
++    }
++    $wrong = @($tags | Where-Object { $null -eq $size["cs_$_"] -or $size["cs_$_"] -ne $size["ls_$_"] } |
++               ForEach-Object { "struct ${_}: sizeof $($size["cs_$_"]), really $($size["ls_$_"])" })
++    $wrong | Write-Output
++    if ($wrong) { throw "$($wrong.Count) of $($tags.Count) structures have the wrong sizeof (doc/catalina/workarounds.md, K)" }
++    Write-Output "structure sizes: $($tags.Count) checked, all right"
++}
++
++# ---- link ----
++if ($doLink) {
++    if (-not (Test-Path (Join-Path $localLib "lib\p2\xmm\$ram\catalina.idx"))) {
++        Write-Output 'local library missing: building it (sys\catalina\locallib.ps1)'
++        & (Join-Path $top 'sys\catalina\locallib.ps1') -LccDir $LccDir -LocalDir $LocalDir -Ram $ram
++    }
++    $objs = @($all | ForEach-Object { "$([IO.Path]::GetFileNameWithoutExtension($_)).obj" })
++    $name = 'nethack'
++    if ($Timing) {
++        # the timing variant differs only in catcache.obj
++        $name = 'nethack_t'
++        $tDir = Join-Path $objDir 'timing'
++        New-Item -ItemType Directory -Force $tDir | Out-Null
++        Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $tDir 'catcache.obj')
++        $r = Invoke-Watched ($cflags + '-DCATALINA_TIMING' + (Join-Path $top 'sys\catalina\catcache.c')) `
++                (Join-Path $logDir 'catcache_t.log') $LimitMB $LimitSec $tDir
++        if ($r.aborted) { throw "ABORT compiling catcache.c (timing): $($r.aborted)" }
++        if ($r.code -ne 0 -or -not (Test-Path (Join-Path $tDir 'catcache.obj'))) {
++            throw "catcache.c (timing) failed; see $logDir\catcache_t.log"
++        }
++        $objs = @($objs | ForEach-Object { if ($_ -eq 'catcache.obj') { 'timing\catcache.obj' } else { $_ } })
++    }
++    if ($Diag) {
++        # the diagnostic variant differs only in the files with catalina_diag()
++        $name = 'nethack_d'
++        $dDir = Join-Path $objDir 'diag'
++        New-Item -ItemType Directory -Force $dDir | Out-Null
++        foreach ($f in 'src\allmain.c', 'src\do.c', 'src\nhlua.c', 'src\nhlobj.c', 'src\nhlsel.c', 'src\sp_lev.c', 'sys\catalina\catcache.c') {
++            $b = [IO.Path]::GetFileNameWithoutExtension($f)
++            $dObj = Join-Path $dDir "$b.obj"
++            Remove-Item -Force -ErrorAction SilentlyContinue $dObj
++            $r = Invoke-Watched ($cflags + '-DCATALINA_DIAG' + (Join-Path $top $f)) `
++                    (Join-Path $logDir "${b}_d.log") $LimitMB $LimitSec $dDir
++            if ($r.aborted) { throw "ABORT compiling $f (diag): $($r.aborted)" }
++            if ($r.code -ne 0 -or -not (Test-Path $dObj)) { throw "$f (diag) failed; see $logDir\${b}_d.log" }
++            $objs = @($objs | ForEach-Object { if ($_ -eq "$b.obj") { "diag\$b.obj" } else { $_ } })
++        }
++        # and Lua's garbage collector: Catalina's own source with marks in the
++        # finalizer code, compiled as the library is.  The binder will not let
++        # the program redefine a library symbol, so it goes in a copy of the
++        # local library, with a new index.
++        $luaSrc = Join-Path $LccDir 'source\lib\lua'
++        Copy-Item (Join-Path $luaSrc '*.h') $dDir
++        $g = [IO.File]::ReadAllText((Join-Path $luaSrc 'lgc.c')).Replace("`r`n", "`n")
++        foreach ($mark in @(
++            @("static GCObject **getgclist", "extern void catalina_diag (const char *, int);`nstatic GCObject **getgclist"),
++            @("  tm = luaT_gettmbyobj(L, &v, TM_GC);`n", "  catalina_diag(`"fin object`", (int)gcvalue(&v));`n  tm = luaT_gettmbyobj(L, &v, TM_GC);`n  catalina_diag(`"fin method`", (int)tm);`n"),
++            @("    L->ci->callstatus &= ~CIST_FIN;", "    catalina_diag(`"fin returned`", status);`n    L->ci->callstatus &= ~CIST_FIN;"),
++            @("  callallpendingfinalizers(L);`n  deletelist(L, g->allgc, obj2gco(g->mainthread));`n", "  { GCObject *o; int n = 0; for (o = g->tobefnz; o && n < 5000; o = o->next) n++; catalina_diag(`"fin count`", n); }`n  callallpendingfinalizers(L);`n  catalina_diag(`"fin all done`", 0);`n  deletelist(L, g->allgc, obj2gco(g->mainthread));`n  catalina_diag(`"lists freed`", 0);`n"))) {
++            if (-not $g.Contains($mark[0])) { throw "lgc.c: no '$($mark[0])'" }
++            $g = $g.Replace($mark[0], $mark[1])
++        }
++        [IO.File]::WriteAllText((Join-Path $dDir 'lgc.c'), $g, (New-Object Text.ASCIIEncoding))
++        $dLib = Join-Path $P 'diaglib'
++        if (Test-Path $dLib) { Remove-Item -Recurse -Force $dLib }
++        New-Item -ItemType Directory -Force (Join-Path $dLib 'lib\p2') | Out-Null
++        Copy-Item -Recurse (Join-Path $localLib 'lib\p2\xmm') (Join-Path $dLib 'lib\p2\xmm')
++        $dLua = Join-Path $dLib 'lib\p2\xmm\lua'
++        Remove-Item -Force (Join-Path $dLua 'lgc.s'), (Join-Path $dLua 'catalina.idx')
++        Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $dDir 'lgc.s')
++        $r = Invoke-Watched @('-S', '-p2', '-W-w', '-C', 'LARGE', 'lgc.c') (Join-Path $logDir 'lgc_d.log') $LimitMB $LimitSec $dDir
++        if ($r.aborted) { throw "ABORT compiling lgc.c (diag): $($r.aborted)" }
++        if ($r.code -ne 0 -or -not (Test-Path (Join-Path $dDir 'lgc.s'))) { throw "lgc.c (diag) failed; see $logDir\lgc_d.log" }
++        Copy-Item (Join-Path $dDir 'lgc.s') $dLua
++        $luaFiles = @(Get-ChildItem $dLua -Filter *.s | ForEach-Object { $_.Name })
++        $r = Invoke-Watched (@('-i', '-e') + $luaFiles) (Join-Path $logDir 'luaidx_d.log') $LimitMB $LimitSec $dLua (Join-Path $bin 'catbind.exe')
++        if ($r.aborted) { throw "ABORT indexing Lua (diag): $($r.aborted)" }
++        if ($r.code -ne 0 -or -not (Test-Path (Join-Path $dLua 'catalina.idx'))) { throw "catbind (diag) failed; see $logDir\luaidx_d.log" }
++        $libs = @($libs | ForEach-Object { if ($_ -eq $localLib) { $dLib } else { $_ } })
++    }
++    if ($NoCrOnLf) { $name += '_nocr' }
++    if ($SD1) { $name += '_sd1' }
++    if ($NoMhz300) { $name += '_180' }
++    $name += $Suffix
++    $missing = @($objs | Where-Object { -not (Test-Path (Join-Path $objDir $_)) })
++    if ($missing) { throw "missing objects: $($missing -join ' ')" }
++
++    # Catalina limitation: the binder (catalina.exe, source/catalina/bcc.c)
++    # holds at most 10,000 import and export records (MAX_SYMBOLS), counting
++    # every "' Catalina Import" line of every object plus every line of each
++    # library index.  NetHack's objects alone have about 14,800 imports and
++    # 3,500 exports, so they are joined here into one object, keeping a
++    # single import record per external name and dropping imports that the
++    # joined object exports itself.  Import/export records are assembler
++    # comments, and the binder concatenates its inputs segment by segment
++    # anyway, so the joined object assembles to the same program.
++    $joined = Join-Path $objDir 'nethack.obj'
++    $exports = New-Object 'System.Collections.Generic.HashSet[string]'
++    $imports = New-Object 'System.Collections.Generic.SortedSet[string]'
++    $w = New-Object IO.StreamWriter($joined, $false, [Text.Encoding]::ASCII)
++    foreach ($o in $objs) {
++        $rd = New-Object IO.StreamReader (Join-Path $objDir $o)
++        $w.WriteLine("' joined from $o")
++        while ($null -ne ($ln = $rd.ReadLine())) {
++            if ($ln.StartsWith("' Catalina Import ")) {
++                [void]$imports.Add(($ln.Substring(18) -split '[\s,:]')[0]); continue
++            }
++            if ($ln.StartsWith("' Catalina Export ")) {
++                [void]$exports.Add(($ln.Substring(18) -split '[\s,:]')[0])
++            }
++            $w.WriteLine($ln)
++        }
++        $rd.Close()
++    }
++    $nimp = 0
++    foreach ($s in $imports) {
++        if (-not $exports.Contains($s)) { $w.WriteLine("' Catalina Import $s"); $nimp++ }
++    }
++    $w.Close()
++    Write-Output "joined $($objs.Count) objects: $($exports.Count) exports, $nimp external imports"
++
++    $largv = $lflags + @('-o', $name, 'nethack.obj') + $libs
++    "catalina $($largv -join ' ')" | Set-Content -Encoding ascii (Join-Path $P 'link-command.txt')
++    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $objDir "$name.bin")
++    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $objDir 'Catnip_*')
++    $log = Join-Path $logDir 'link.log'
++    $r = Invoke-Watched $largv $log $LinkLimitMB $LimitSec
++    Write-Output "link: exit $($r.code), $($r.secs)s, peak $($r.peak) MB ($($r.heavy))"
++    if ($r.aborted) { throw "ABORT linking: $($r.aborted)" }
++    if ($Optimize -gt 0) {
++        # Catalina exits 0 when an Optimizer stage fails: a stage that crashed
++        # leaves its output file empty (they are all removed after a success)
++        $empty = @(Get-ChildItem $objDir -Filter 'Catnip_*' -File | Where-Object Length -eq 0 | ForEach-Object Name)
++        if ($empty) {
++            Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $objDir "$name.bin")
++            throw "the Optimizer failed (empty $($empty -join ', ')); see $log"
++        }
++        # a phase that stops itself ("Error: too many functions in source
++        # code" at -O4) leaves no empty file, and Catalina links what the
++        # earlier phases made
++        $optErr = @(Select-String -Path $log -Pattern '^Error:' | ForEach-Object { $_.Line })
++        if ($optErr) {
++            Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $objDir "$name.bin")
++            throw "the Optimizer failed ($($optErr[0])); see $log"
++        }
++    }
++    $out = Join-Path $objDir "$name.bin"
++    if ($r.code -ne 0 -or -not (Test-Path $out)) { throw "link failed; see $log" }
++    try {
++        Move-Item -Force $out (Join-Path $P "$name.bin") -ErrorAction Stop
++    } catch {
++        # e.g. payload still has the previous binary open
++        Write-Output "WARNING: cannot replace $P\$name.bin ($($_.Exception.Message.Trim())); the new one is $out"
++        Write-Output "${name}.bin: $((Get-Item $out).Length) bytes"
++        return
++    }
++    Write-Output "${name}.bin: $((Get-Item (Join-Path $P "$name.bin")).Length) bytes"
++}
+diff --git a/sys/catalina/build.sh b/sys/catalina/build.sh
+new file mode 100755
+index 000000000..21d55f111
+--- /dev/null
++++ b/sys/catalina/build.sh
+@@ -0,0 +1,588 @@
++#!/bin/bash
++# Catalina port: build NetHack for the P2-EC32MB (XMM LARGE mode).
++# The bash version of build.ps1, for Linux (and MSYS2 bash on Windows);
++# the same options, steps and output.
++#
++# Compiles the core sources, the tty window port, the shared random() and
++# regex code and the sys/catalina port layer with Catalina (Cake front end,
++# -C99), then binds them with Catalina's XMM Lua into one program.
++#
++# Every Catalina tool process is watched for wall time and memory
++# (catcommon.sh); the build stops if one goes over the limits (default
++# 2 GB / 300 s per step).  Runs at low priority (nice).
++#
++# Run from the top of the NetHack tree, after sys/catalina/hosttools.sh
++# (host makedefs/dlb: nhdat and build-catalina/include/nhlua.h):
++#
++#   bash sys/catalina/build.sh [--clean] [--no-link] [--link-only] [--stage-sd] [--files src/x.c,...]
++#
++# Options (the PowerShell names, such as -Platform or -LinkOnly, work too):
++#   --files f,...        compile only these (no link unless --link)
++#   --clean              recompile everything
++#   --link-only          skip compiling
++#   --link               with --files: link afterwards as well
++#   --no-link            compile only
++#   --stage-sd           only assemble build-catalina/sd_edge (the SD card layout)
++#   --timing             link nethack_t.bin: catcache.c with -DCATALINA_TIMING
++#   --diag               link nethack_d.bin: progress on the bottom line (-DCATALINA_DIAG)
++#   --verbose            on the first compile failure, show the command and its output
++#   --no-cr-on-lf        link nethack_nocr.bin without -C CR_ON_LF
++#   --sd1                link nethack_sd1.bin with the original SD plugin, not SD2
++#   --no-mhz300          link nethack_180.bin at the default clock, not -C MHZ_300
++#   --platform P         P2_EDGE (default) or P2_EVAL: P2_EVAL sets the
++#                        local library, output and card folders (see below)
++#   --lcc-dir D          the Catalina install (default: LCCDIR, else the
++#                        catalina on PATH, else /opt/catalina or ~/Catalina)
++#   --local-dir D        the SD-cache library (build-catalina/local_edge)
++#   --optimize N         Catalina Optimizer level for the link (default 1; 0: none)
++#   --limit-sec N        per compile, and for the link (300)
++#   --limit-mb N         per tool process while compiling (2048)
++#   --link-limit-mb N    per tool process while linking (2048, max 4096)
++#   --link-flags a,b     extra catalina options for the link (repeatable)
++#   --suffix S           link nethack<S>.bin (e.g. --link-flags SD2 --suffix _sd2)
++#   --sym-sets a,b       --stage-sd: symbol sets kept in nethack/symbols (plain,DECgraphics)
++#   --out-dir D          the output folder (build-catalina/build_edge)
++#
++# The Catalina tools are the ones in LCCDIR/bin: Catalina 9.5 or later.
++# The program is linked with Catalina's Optimizer at --optimize.  Catalina
++# exits 0 even when the Optimizer fails, so the link is failed here if any
++# Optimizer stage left an empty file or reported an error.
++#
++# Output (not in git) in build-catalina/build_edge/:
++#   obj/X.obj      one per source (X.o on Linux); rebuilt when missing or older than the
++#                  source or any header in include/, sys/catalina/include/
++#                  or build-catalina/include/
++#   log/X.log      compiler output for X.c; log/link.log for the link
++#   nethack.bin    the program (copy to the Catalyst SD card)
++#   nethack_t.bin  with --timing: the same, writing start-up and command
++#                  timings to timing.txt in the play folder (catcache.c)
++#   nethack_d.bin  with --diag: the same, showing level-change progress on the
++#                  bottom screen line (catalina_diag() in catcache.c)
++#   nethack_nocr.bin  with --no-cr-on-lf: linked without -C CR_ON_LF
++#   compile.tsv    file, status, seconds, peak MB, first error
++
++CC_ME=build.sh
++. "$(dirname "$0")/catcommon.sh"
++set -o pipefail
++
++files=(); clean=; linkonly=; link=; nolink=; stagesd=; timing=; diag=
++nocronlf=; sd1=; nomhz300=; platform=P2_EDGE; lccdir=; localdir=; optimize=1
++limitsec=300; limitmb=2048; linklimitmb=2048; linkflags=(); suffix=
++symsets=(plain DECgraphics); outdir=
++
++usage() { sed -n '2,/^# Output/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit "${1:-0}"; }
++
++while [ $# -gt 0 ]; do
++    opt=$1; shift; val=; hasval=
++    case "$opt" in -*=*) val=${opt#*=}; opt=${opt%%=*}; hasval=1 ;; esac
++    # --link-only, -LinkOnly, --link_only... all become "linkonly"
++    key=${opt#-}; key=${key#-}; key=${key//-/}; key=${key//_/}; key=${key,,}
++    case "$key" in
++    files|platform|lccdir|localdir|optimize|limitsec|limitmb|linklimitmb|linkflags|suffix|symsets|outdir)
++        if [ -z "$hasval" ]; then
++            [ $# -gt 0 ] || cc_die "$opt needs a value"
++            val=$1; shift
++        fi ;;
++    esac
++    case "$key" in
++    files)        IFS=', ' read -r -a f <<< "$val"; files+=("${f[@]}") ;;
++    clean)        clean=1 ;;
++    linkonly)     linkonly=1 ;;
++    link)         link=1 ;;
++    nolink)       nolink=1 ;;
++    stagesd)      stagesd=1 ;;
++    timing)       timing=1 ;;
++    diag)         diag=1 ;;
++    verbose|v)    verbose=1 ;;
++    nocronlf)     nocronlf=1 ;;
++    sd1)          sd1=1 ;;
++    nomhz300)     nomhz300=1 ;;
++    platform)     platform=${val^^} ;;
++    lccdir)       lccdir=$val ;;
++    localdir)     localdir=$val ;;
++    optimize)     optimize=$val ;;
++    limitsec)     limitsec=$val ;;
++    limitmb)      limitmb=$val ;;
++    linklimitmb)  linklimitmb=$val ;;
++    linkflags)    IFS=', ' read -r -a f <<< "$val"; linkflags+=("${f[@]}") ;;
++    suffix)       suffix=$val ;;
++    symsets)      IFS=', ' read -r -a symsets <<< "$val" ;;
++    outdir)       outdir=$val ;;
++    help|h)       usage 0 ;;
++    *)            echo "build.sh: unknown option $opt" >&2; usage 1 ;;
++    esac
++done
++case "$platform" in P2_EDGE|P2_EVAL) ;; *) cc_die "--platform must be P2_EDGE or P2_EVAL" ;; esac
++for n in "$optimize" "$limitsec" "$limitmb" "$linklimitmb"; do
++    case "$n" in ''|*[!0-9]*) cc_die "not a number: $n" ;; esac
++done
++
++# P2_EVAL: the P2 Evaluation board with the 16 MB HyperRAM add-on as XMM RAM.
++# The SD cache is in HyperRAM too (--ram hyper for locallib.sh, -lhyper
++# here), in its last 4 MB (Catalina's cache_sd.h), so the heap is capped
++# below it with -H; XMM addresses are HyperRAM addresses.  Its own library,
++# objects and card folder: local_eval, build_eval and sd_eval, where the
++# programs are nethack_eval.bin and nethack_t_eval.bin.
++eval_=; ram=psram; sdname=sd_edge
++if [ "$platform" = P2_EVAL ]; then
++    eval_=1; ram=hyper; sdname=sd_eval
++    [ -n "$localdir" ] || localdir=build-catalina/local_eval
++    [ -n "$outdir" ] || outdir=build-catalina/build_eval
++fi
++[ -n "$localdir" ] || localdir=build-catalina/local_edge
++[ -n "$outdir" ] || outdir=build-catalina/build_edge
++localdir=${localdir//\\//}; outdir=${outdir//\\//}
++
++cc_tree
++TOP=$CC_TOP
++P=$TOP/$outdir
++objDir=$P/obj
++logDir=$P/log
++mkdir -p "$objDir" "$logDir" || cc_die "cannot make $objDir"
++[ -f "$TOP/build-catalina/include/nhlua.h" ] ||
++    cc_die "run sys/catalina/hosttools.sh first (needs build-catalina/include/nhlua.h)"
++
++# newest of the files given (that exist)
++newest() {
++    local f best=
++    for f in "$@"; do
++        [ -e "$f" ] || continue
++        if [ -z "$best" ] || [ "$f" -nt "$best" ]; then best=$f; fi
++    done
++    printf '%s\n' "$best"
++}
++
++# file names in a folder, in the order Windows lists them (case folded), as
++# build.ps1 finds them; the order of the objects decides the program's layout
++list_dir() {   # dir pattern
++    (cd "$1" && for f in $2; do [ -e "$f" ] && printf '%s\n' "$f"; done) | LC_ALL=C sort -f
++}
++
++# ---- SD card staging: build-catalina/sd_edge as the card should look ----
++# Nothing is written to a card; copy the folder's contents to the card's root.
++if [ -n "$stagesd" ]; then
++    sd=$TOP/build-catalina/$sdname
++    play=$sd/nethack
++    # the newest program: obj/nethack.bin is left there when the output
++    # folder's nethack.bin could not be replaced
++    binFile=$(newest "$P/nethack.bin" "$objDir/nethack.bin")
++    [ -n "$binFile" ] || binFile=$P/nethack.bin
++    dat=$TOP/build-catalina/dat
++    for need_ in "$dat/nhdat" "$dat/symbols"; do
++        [ -e "$need_" ] || cc_die "missing $need_: run sh sys/catalina/hosttools.sh first"
++    done
++    if [ ! -e "$binFile" ]; then
++        pf=; [ -n "$eval_" ] && pf=' --platform P2_EVAL'
++        cc_die "no program to stage ($binFile): build it first with
++    bash sys/catalina/build.sh$pf
++then run --stage-sd again"
++    fi
++    rm -rf "$sd"
++    mkdir -p "$play"
++    tag=; [ -n "$eval_" ] && tag=_eval
++    cp "$binFile" "$sd/nethack$tag.bin"
++    for v in $( { list_dir "$P" 'nethack_*.bin'; list_dir "$objDir" 'nethack_*.bin'; } | LC_ALL=C sort -fu); do
++        v=${v%.bin}
++        vFile=$(newest "$P/$v.bin" "$objDir/$v.bin")
++        [ -n "$vFile" ] && cp "$vFile" "$sd/$v$tag.bin"
++    done
++    cp "$dat/nhdat" "$play/"
++    # Only the symbol sets in --sym-sets: NetHack runs every line of the
++    # symbols file through match_sym() (a linear search of the symbol
++    # names) whatever set it loads, which took 15.8 s for the full
++    # 1,102-line file on the P2 (Ross's timing run, 9 Dec).
++    tr -d '\r' < "$dat/symbols" | awk -v sets=" ${symsets[*],,} " '
++        BEGIN { n = 0 }
++        {
++            ln = $0
++            if (match(ln, /^[ \t]*[Ss][Tt][Aa][Rr][Tt]:[ \t]*[^ \t]+/)) {
++                s = substr(ln, RSTART, RLENGTH); sub(/^[ \t]*[^:]*:[ \t]*/, "", s)
++                seen = 1; inset = 1; want = index(sets, " " tolower(s) " ") > 0
++            }
++            if (!seen || (inset && want)) out[n++] = ln
++            if (inset && tolower(ln) ~ /^[ \t]*finish/) { inset = 0; if (want) out[n++] = "" }
++        }
++        END { for (i = 0; i < n; i++) printf "%s\n", out[i] }' > "$play/symbols"
++    # text files with LF line ends, as NetHack reads them on every platform
++    for t in sysconf NetHack.cnf; do tr -d '\r' < "$TOP/sys/catalina/$t" > "$play/$t"; done
++    for e in record logfile xlogfile; do : > "$play/$e"; done
++    { list_dir "$sd" '*' | while read -r f; do [ -f "$sd/$f" ] && echo "$f"; done
++      list_dir "$play" '*' | sed 's|^|nethack/|'; } |
++    while read -r f; do
++        printf '%-24s %10s\n' "$f" "$(wc -c < "$sd/$f" | awk '{ n = $1 + 0; s = ""
++            while (n >= 1000) { s = sprintf(",%03d", n % 1000) s; n = int(n / 1000) } print n s }')"
++    done
++    exit 0
++fi
++[ "$linklimitmb" -le 4096 ] || cc_die 'the link limit is capped at 4096 MB'
++
++cc_find_catalina "$lccdir"
++PATH=$CC_BIN:$PATH
++echo "Catalina tools: $CC_BIN"
++catalina=$CC_BIN/catalina$CC_EXE
++
++# Memory model and plugins
++model=(-p2 -C "$platform" -C LARGE -C RTC)
++# -C WRITE_BACK here only defines __CATALINA_WRITE_BACK, which catcache.c
++# tests (as Catalina's p2asm does) before switching the SD cache to write-back
++cflags=("${model[@]}" -C WRITE_BACK -C99 -c
++        -DCATALINA -DCROSSCOMPILE -DCROSSCOMPILE_TARGET -DTTY_GRAPHICS -DDLB
++        -I "$(cc_nat "$TOP/build-catalina/include")"
++        -I "$(cc_nat "$TOP/include")"
++        -I "$(cc_nat "$TOP/sys/catalina/include")")
++# CR_ON_LF: the console sends CR LF for LF, as Catalyst does, so the terminal
++# can keep its default settings (Ross, 9 Dec)
++lflags=("${model[@]}" -C CACHED_64K -C WRITE_BACK -C NO_MOUSE)
++[ -n "$nocronlf" ] || lflags+=(-C CR_ON_LF)
++# SD2: Catalina's smartpin SD plugin (cogsd2.t), about 10% faster for
++# NetHack's file work in Ross's timing runs (9 Dec); --sd1 for the original
++[ -n "$sd1" ] || lflags+=(-C SD2)
++# CACHE_PINS: the XMM kernel and the cache cog signal each other through two
++# smart pins instead of Hub RAM (Ross, 9 Dec).  Target-only.
++lflags+=(-C CACHE_PINS)
++# MHZ_300: run the P2 at 300 MHz instead of the default (Ross, 9 Dec).
++[ -n "$nomhz300" ] || lflags+=(-C MHZ_300)
++[ "$optimize" -gt 0 ] && lflags+=("-O$optimize")
++# -C WRITE_BACK needs the SD cache, which needs a local, platform-specific
++# build of the Catalina library (Catalina's demos/sd_cache): -L points at it
++# and -lpsram (-lhyper) adds the RAM access the cache uses.
++# sys/catalina/locallib.sh builds it (run automatically when missing).
++localLib=$TOP/$localdir
++libs=(-L "$(cc_nat "$localLib")" -lcix2 -lmc -llua "-l$ram")
++# P2_EVAL: the heap stops where the SD cache starts (HyperRAM 12 MB), so
++# that malloc fails rather than overwrite the cache
++[ -n "$eval_" ] && lflags+=(-H 0xC00000)
++lflags+=("${linkflags[@]}")
++
++# watched: run catalina (or another tool) with the arguments in workdir
++#   watched log capMB workdir args...      (exe: $catalina, or set WEXE)
++watched() {
++    local log=$1 cap=$2 wd=$3; shift 3
++    cc_run "$log" "$cap" "$limitsec" "$wd" "${WEXE:-$catalina}" "$@"
++}
++
++# ---- sources ----
++all=()
++for f in $(list_dir "$TOP/src" '*.c'); do
++    [ "$f" = isaac64.c ] || all+=("src/$f")      # isaac64.c needs 64-bit integers
++done
++for f in $(list_dir "$TOP/win/tty" '*.c'); do all+=("win/tty/$f"); done
++all+=(sys/share/random.c sys/share/pmatchregex.c)
++for f in $(list_dir "$TOP/sys/catalina" '*.c'); do
++    [ "$f" = hostshim.c ] || all+=("sys/catalina/$f")   # host tools only
++done
++
++dolink=
++if { [ ${#files[@]} -eq 0 ] || [ -n "$link" ] || [ -n "$linkonly" ]; } && [ -z "$nolink" ]; then dolink=1; fi
++if [ ${#files[@]} -gt 0 ]; then
++    for i in "${!files[@]}"; do files[$i]=${files[$i]//\\//}; done
++else
++    files=("${all[@]}")
++fi
++
++# ---- compile ----
++if [ -z "$linkonly" ]; then
++    hdrNewest=$(newest "$TOP"/include/*.h "$TOP"/sys/catalina/include/*.h "$TOP"/build-catalina/include/*.h)
++    res=$P/compile.tsv
++    printf 'file\tstatus\tseconds\tpeak_MB\theaviest\tfirst_error\n' > "$res"
++    echo "catalina ${cflags[*]} <file>" > "$P/compile-command.txt"
++    failed=0; built=0
++    for f in "${files[@]}"; do
++        src=$TOP/$f
++        b=$(basename "$f" .c)
++        obj=$objDir/$b$CC_OBJ
++        if [ -z "$clean" ] && [ -e "$obj" ] && [ "$obj" -nt "$src" ] && [ "$obj" -nt "$hdrNewest" ]; then
++            continue
++        fi
++        rm -f "$obj"
++        log=$logDir/$b.log
++        watched "$log" "$limitmb" "$objDir" "${cflags[@]}" "$(cc_nat "$src")"
++        built=$((built + 1))
++        if [ -n "$CW_ABORT" ]; then
++            status=ABORT; first=$CW_ABORT
++        elif [ "$CW_CODE" -eq 0 ] && [ -s "$obj" ]; then
++            status=PASS; first=
++        else
++            status=FAIL
++            first=$(tr -d '\r' < "$log" | grep -iE 'error|cannot|undefined|syntax|illegal|redeclar|unknown' |
++                    grep -vE '^[[:space:]]*[0-9]+ errors [0-9]+ warnings' | head -n 1)
++        fi
++        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$status" "$CW_SECS" "$CW_PEAK" "$CW_HEAVY" "$first" >> "$res"
++        echo "$f $status ${CW_SECS}s${first:+: $first}"
++        if [ "$status" != PASS ] && [ "$failed" -eq 0 ]; then
++            # the first failure: where to look, or (--verbose) all of it
++            if [ -n "$verbose" ]; then
++                echo "---- in $objDir:"
++                echo "${WEXE:-$catalina} ${cflags[*]} $(cc_nat "$src")"
++                echo "---- exit $CW_CODE; $obj $( [ -e "$obj" ] && echo "is there" || echo "was not made"); output ($log):"
++                cat "$log"; echo "----"
++            else
++                echo "   (output in $log; --verbose shows it and the command)"
++            fi
++        fi
++        [ "$status" = PASS ] || failed=$((failed + 1))
++        [ -z "$CW_ABORT" ] || cc_die "ABORT compiling $f: $CW_ABORT"
++    done
++    echo "compiled $built file(s), $failed failed"
++    [ "$failed" -eq 0 ] || cc_die "$failed file(s) failed to compile; see $res"
++fi
++
++# ---- structure sizes ----
++# Cake works out sizeof itself, and can lay a structure out differently from
++# lcc, whose layout the code uses (workaround K; Cake's bitfields did).  For
++# each structure in include/*.h, compile sizeof (Cake's size) and p + 1
++# (lcc's), and compare the numbers in the assembler.  Structures declared in
++# a .c file are not checked.
++if [ -z "$linkonly" ]; then
++    # structures of other ports and options, which the headers leave undefined
++    notHere=' Pixel TileImage TileSetImage WEVENT _WindowClassRec
++        _WindowRec ami_sysflags amii_DisplayDesc amii_WinDesc
++        amii_menu amii_mi chain_procs isaac64_ctx line_element
++        map_info_t menu menu_info_t mesg_info_t nhmd4_context
++        sf_fieldlevel_procs sf_procs sf_structlevel_procs
++        status_info_t text_buffer text_info_t text_map_info_t
++        tile_glyph_info_t tile_map_info_t tty_perminvent_cell
++        x11_mi xwindow '
++    notHere=$(echo $notHere)
++    mapfile -t tags < <(
++        for h in "$TOP"/include/*.h; do
++            tr -d '\r' < "$h" | awk '
++                { s = s $0 "\n" }
++                END {
++                    gsub(/\/\*([^*]|\*+[^*\/])*\*+\//, "", s)
++                    while (match(s, /struct[ \t\n]+[A-Za-z_0-9]+[ \t\n]*\{/)) {
++                        pre = RSTART > 1 ? substr(s, RSTART - 1, 1) : ""
++                        m = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
++                        if (pre ~ /[A-Za-z_0-9]/) continue
++                        sub(/^struct[ \t\n]+/, "", m); sub(/[ \t\n]*\{$/, "", m); print m
++                    }
++                }'
++        done | LC_ALL=C sort -u | awk -v nh=" $notHere " 'index(nh, " " $0 " ") == 0')
++    sDir=$objDir/sizes
++    mkdir -p "$sDir"
++    {
++        for h in hack artifact dlb func_tab mfndpos mail sp_lev wintty tcap dgn_file; do
++            echo "#include \"$h.h\""
++        done
++        for t in "${tags[@]}"; do
++            echo "unsigned long cs_$t(void) { return sizeof(struct $t); }"
++            echo "char *ls_$t(struct $t *p) { return (char *) (p + 1); }"
++        done
++    } > "$sDir/sizes.c"
++    rm -f "$sDir/sizes.s"
++    sflags=()
++    for a in "${cflags[@]}"; do [ "$a" = -c ] || sflags+=("$a"); done
++    watched "$logDir/sizes.log" "$limitmb" "$sDir" "${sflags[@]}" -S sizes.c
++    [ -z "$CW_ABORT" ] || cc_die "ABORT checking structure sizes: $CW_ABORT"
++    if [ "$CW_CODE" -ne 0 ] || [ ! -e "$sDir/sizes.s" ]; then
++        cc_die "structure sizes: sizes.c failed to compile (add structures that are not defined to notHere); see $logDir/sizes.log"
++    fi
++    wrong=$(tr -d '\r' < "$sDir/sizes.s" | awk -v tags="${tags[*]}" '
++        function hex(h,   i, v) { v = 0; h = tolower(h)
++            for (i = 1; i <= length(h); i++) v = v * 16 + index("0123456789abcdef", substr(h, i, 1)) - 1
++            return v }
++        match($0, /<symbol:[cl]s_[A-Za-z_0-9]+>/) { cur = substr($0, RSTART + 8, RLENGTH - 9); next }
++        cur == "" || (cur in size) { next }
++        {
++            l = tolower($0); v = ""
++            if (l ~ /^[ \t]*long \$[0-9a-f]+[ \t]*$/) {
++                h = l; sub(/^[ \t]*long \$/, "", h); sub(/[ \t]*$/, "", h)
++                v = hex(h); if (v >= 4194304) v = ""      # a register mask, not a size
++            } else if (l ~ /^[ \t]*long [0-9]+[ \t]*$/) {
++                v = $2 + 0
++            } else if (match(l, /^[ \t]*(mov r0|adds? r[0-9]+), #[0-9]+/)) {
++                v = substr(l, RSTART, RLENGTH); sub(/.*#/, "", v); v = v + 0
++            }
++            if (v != "") size[cur] = v
++        }
++        END {
++            n = split(tags, t, " ")
++            for (i = 1; i <= n; i++) {
++                c = "cs_" t[i]; s = "ls_" t[i]
++                if (!(c in size) || !(s in size) || size[c] != size[s])
++                    printf "struct %s: sizeof %s, really %s\n", t[i], size[c], size[s]
++            }
++        }')
++    if [ -n "$wrong" ]; then
++        echo "$wrong"
++        cc_die "$(echo "$wrong" | wc -l | tr -d ' ') of ${#tags[@]} structures have the wrong sizeof (doc/catalina/workarounds.md, K)"
++    fi
++    echo "structure sizes: ${#tags[@]} checked, all right"
++fi
++
++# ---- link ----
++if [ -n "$dolink" ]; then
++    # the local library: its four libraries, and cix2 with the SD-card file
++    # code (on Linux, Catalina 9.5's own Makefile leaves that out: see
++    # locallib.sh); built, or rebuilt, by locallib.sh when not all there
++    lib_problem() {
++        local l s_
++        for l in cix2 mc lua "$ram"; do
++            [ -e "$localLib/lib/p2/xmm/$l/catalina.idx" ] || { echo "has no $l"; return; }
++        done
++        for s_ in f_open _lseek; do
++            grep -q "^$s_ .* export" "$localLib/lib/p2/xmm/cix2/catalina.idx" ||
++                { echo "has no $s_ in cix2"; return; }
++        done
++    }
++    why=$(lib_problem)
++    if [ -n "$why" ]; then
++        echo "local library $localdir $why: building it (sys/catalina/locallib.sh)"
++        bash "$TOP/sys/catalina/locallib.sh" --lcc-dir "$CC_LCCDIR" --local-dir "$localdir" --ram "$ram" ||
++            cc_die "the local library failed"
++        why=$(lib_problem)
++        [ -z "$why" ] || cc_die "the local library $localdir still $why"
++    fi
++    objs=()
++    for f in "${all[@]}"; do objs+=("$(basename "$f" .c)$CC_OBJ"); done
++    name=nethack
++    # replace obj with sub/obj in objs
++    use_variant() { local i; for i in "${!objs[@]}"; do [ "${objs[$i]}" = "$1" ] && objs[$i]=$2/$1; done; }
++    if [ -n "$timing" ]; then
++        # the timing variant differs only in catcache.obj
++        name=nethack_t
++        tDir=$objDir/timing
++        mkdir -p "$tDir"
++        rm -f "$tDir/catcache$CC_OBJ"
++        watched "$logDir/catcache_t.log" "$limitmb" "$tDir" "${cflags[@]}" -DCATALINA_TIMING "$(cc_nat "$TOP/sys/catalina/catcache.c")"
++        [ -z "$CW_ABORT" ] || cc_die "ABORT compiling catcache.c (timing): $CW_ABORT"
++        [ "$CW_CODE" -eq 0 ] && [ -e "$tDir/catcache$CC_OBJ" ] || cc_die "catcache.c (timing) failed; see $logDir/catcache_t.log"
++        use_variant "catcache$CC_OBJ" timing
++    fi
++    if [ -n "$diag" ]; then
++        # the diagnostic variant differs only in the files with catalina_diag()
++        name=nethack_d
++        dDir=$objDir/diag
++        mkdir -p "$dDir"
++        for f in src/allmain.c src/do.c src/nhlua.c src/nhlobj.c src/nhlsel.c src/sp_lev.c sys/catalina/catcache.c; do
++            b=$(basename "$f" .c)
++            rm -f "$dDir/$b$CC_OBJ"
++            watched "$logDir/${b}_d.log" "$limitmb" "$dDir" "${cflags[@]}" -DCATALINA_DIAG "$(cc_nat "$TOP/$f")"
++            [ -z "$CW_ABORT" ] || cc_die "ABORT compiling $f (diag): $CW_ABORT"
++            [ "$CW_CODE" -eq 0 ] && [ -e "$dDir/$b$CC_OBJ" ] || cc_die "$f (diag) failed; see $logDir/${b}_d.log"
++            use_variant "$b$CC_OBJ" diag
++        done
++        # and Lua's garbage collector: Catalina's own source with marks in the
++        # finalizer code, compiled as the library is.  The binder will not let
++        # the program redefine a library symbol, so it goes in a copy of the
++        # local library, with a new index.
++        luaSrc=$CC_LCCDIR/source/lib/lua
++        cp "$luaSrc"/*.h "$dDir/"
++        tr -d '\r' < "$luaSrc/lgc.c" | awk \
++            -v f1='static GCObject **getgclist' \
++            -v t1='extern void catalina_diag (const char *, int);\nstatic GCObject **getgclist' \
++            -v f2='  tm = luaT_gettmbyobj(L, &v, TM_GC);\n' \
++            -v t2='  catalina_diag("fin object", (int)gcvalue(&v));\n  tm = luaT_gettmbyobj(L, &v, TM_GC);\n  catalina_diag("fin method", (int)tm);\n' \
++            -v f3='    L->ci->callstatus &= ~CIST_FIN;' \
++            -v t3='    catalina_diag("fin returned", status);\n    L->ci->callstatus &= ~CIST_FIN;' \
++            -v f4='  callallpendingfinalizers(L);\n  deletelist(L, g->allgc, obj2gco(g->mainthread));\n' \
++            -v t4='  { GCObject *o; int n = 0; for (o = g->tobefnz; o && n < 5000; o = o->next) n++; catalina_diag("fin count", n); }\n  callallpendingfinalizers(L);\n  catalina_diag("fin all done", 0);\n  deletelist(L, g->allgc, obj2gco(g->mainthread));\n  catalina_diag("lists freed", 0);\n' '
++            function rep(s, a, b,   r, i) {
++                if (index(s, a) == 0) { print "lgc.c: no \047" a "\047" > "/dev/stderr"; bad = 1; return s }
++                r = ""
++                while ((i = index(s, a)) > 0) { r = r substr(s, 1, i - 1) b; s = substr(s, i + length(a)) }
++                return r s
++            }
++            { s = s $0 "\n" }
++            END {
++                s = rep(s, f1, t1); s = rep(s, f2, t2); s = rep(s, f3, t3); s = rep(s, f4, t4)
++                if (bad) exit 1
++                printf "%s", s
++            }' > "$dDir/lgc.c" || cc_die "lgc.c: a mark did not fit Catalina's source"
++        dLib=$P/diaglib
++        rm -rf "$dLib"
++        mkdir -p "$dLib/lib/p2"
++        cp -R "$localLib/lib/p2/xmm" "$dLib/lib/p2/xmm"
++        dLua=$dLib/lib/p2/xmm/lua
++        rm -f "$dLua/lgc.s" "$dLua/catalina.idx" "$dDir/lgc.s"
++        watched "$logDir/lgc_d.log" "$limitmb" "$dDir" -S -p2 -W-w -C LARGE lgc.c
++        [ -z "$CW_ABORT" ] || cc_die "ABORT compiling lgc.c (diag): $CW_ABORT"
++        [ "$CW_CODE" -eq 0 ] && [ -e "$dDir/lgc.s" ] || cc_die "lgc.c (diag) failed; see $logDir/lgc_d.log"
++        cp "$dDir/lgc.s" "$dLua/"
++        mapfile -t luaFiles < <(list_dir "$dLua" '*.s')
++        WEXE=$CC_BIN/catbind$CC_EXE watched "$logDir/luaidx_d.log" "$limitmb" "$dLua" -i -e "${luaFiles[@]}"
++        [ -z "$CW_ABORT" ] || cc_die "ABORT indexing Lua (diag): $CW_ABORT"
++        [ "$CW_CODE" -eq 0 ] && [ -e "$dLua/catalina.idx" ] || cc_die "catbind (diag) failed; see $logDir/luaidx_d.log"
++        libs=(-L "$(cc_nat "$dLib")" -lcix2 -lmc -llua "-l$ram")
++    fi
++    [ -n "$nocronlf" ] && name+=_nocr
++    [ -n "$sd1" ] && name+=_sd1
++    [ -n "$nomhz300" ] && name+=_180
++    name+=$suffix
++    missing=()
++    for o in "${objs[@]}"; do [ -e "$objDir/$o" ] || missing+=("$o"); done
++    [ ${#missing[@]} -eq 0 ] || cc_die "missing objects: ${missing[*]}"
++
++    # Catalina limitation: the binder (catalina, source/catalina/bcc.c)
++    # holds at most 10,000 import and export records (MAX_SYMBOLS), counting
++    # every "' Catalina Import" line of every object plus every line of each
++    # library index.  NetHack's objects alone have about 14,800 imports and
++    # 3,500 exports, so they are joined here into one object, keeping a
++    # single import record per external name and dropping imports that the
++    # joined object exports itself.  Import/export records are assembler
++    # comments, and the binder concatenates its inputs segment by segment
++    # anyway, so the joined object assembles to the same program.
++    eol='\n'; [ -n "$CC_WIN" ] && eol='\r\n'    # as Catalina writes its objects
++    joined=$objDir/nethack$CC_OBJ
++    summary=$( (cd "$objDir" && awk -v eol="$eol" -v out="nethack.obj.tmp" '
++        FNR == 1 { printf "\047 joined from %s%s", FILENAME, eol > out }
++        { sub(/\r$/, "") }
++        substr($0, 1, 18) == "\047 Catalina Import " {
++            s = substr($0, 19); sub(/[ \t,:].*/, "", s); imp[s] = 1; next
++        }
++        substr($0, 1, 18) == "\047 Catalina Export " {
++            s = substr($0, 19); sub(/[ \t,:].*/, "", s); if (!(s in ex)) { ex[s] = 1; nexp++ }
++        }
++        { printf "%s%s", $0, eol > out }
++        END {
++            for (s in imp) if (!(s in ex)) print s > "nethack.imp.tmp"
++            close("nethack.imp.tmp")
++            print nexp + 0
++        }' "${objs[@]}") ) || cc_die "joining the objects failed"
++    nimp=0
++    if [ -e "$objDir/nethack.imp.tmp" ]; then
++        nimp=$(LC_ALL=C sort "$objDir/nethack.imp.tmp" | tee "$objDir/nethack.imp.sorted" | wc -l | tr -d ' ')
++        if [ -n "$CC_WIN" ]; then
++            sed "s/^/' Catalina Import /; s/\$/\r/" "$objDir/nethack.imp.sorted" >> "$objDir/nethack.obj.tmp"
++        else
++            sed "s/^/' Catalina Import /" "$objDir/nethack.imp.sorted" >> "$objDir/nethack.obj.tmp"
++        fi
++        rm -f "$objDir/nethack.imp.tmp" "$objDir/nethack.imp.sorted"
++    fi
++    mv -f "$objDir/nethack.obj.tmp" "$joined"
++    echo "joined ${#objs[@]} objects: $summary exports, $nimp external imports"
++
++    largv=("${lflags[@]}" -o "$name" "nethack$CC_OBJ" "${libs[@]}")
++    echo "catalina ${largv[*]}" > "$P/link-command.txt"
++    rm -f "$objDir/$name.bin" "$objDir"/Catnip_*
++    log=$logDir/link.log
++    watched "$log" "$linklimitmb" "$objDir" "${largv[@]}"
++    echo "link: exit $CW_CODE, ${CW_SECS}s, peak $CW_PEAK MB ($CW_HEAVY)"
++    [ -z "$CW_ABORT" ] || cc_die "ABORT linking: $CW_ABORT"
++    if [ "$optimize" -gt 0 ]; then
++        # Catalina exits 0 when an Optimizer stage fails: a stage that crashed
++        # leaves its output file empty (they are all removed after a success)
++        empty=$(cd "$objDir" && for f in Catnip_*; do [ -f "$f" ] && [ ! -s "$f" ] && printf '%s, ' "$f"; done)
++        if [ -n "$empty" ]; then
++            rm -f "$objDir/$name.bin"
++            cc_die "the Optimizer failed (empty ${empty%, }); see $log"
++        fi
++        # a phase that stops itself ("Error: too many functions in source
++        # code" at -O4) leaves no empty file, and Catalina links what the
++        # earlier phases made
++        optErr=$(tr -d '\r' < "$log" | grep -i '^error:' | head -n 1)
++        if [ -n "$optErr" ]; then
++            rm -f "$objDir/$name.bin"
++            cc_die "the Optimizer failed ($optErr); see $log"
++        fi
++    fi
++    out=$objDir/$name.bin
++    [ "$CW_CODE" -eq 0 ] && [ -e "$out" ] || cc_die "link failed; see $log"
++    if ! mv -f "$out" "$P/$name.bin" 2>/dev/null; then
++        # e.g. payload still has the previous binary open
++        echo "WARNING: cannot replace $P/$name.bin; the new one is $out"
++        echo "$name.bin: $(wc -c < "$out" | tr -d ' ') bytes"
++        exit 0
++    fi
++    echo "$name.bin: $(wc -c < "$P/$name.bin" | tr -d ' ') bytes"
++fi
+diff --git a/sys/catalina/cakescan.pl b/sys/catalina/cakescan.pl
+new file mode 100644
+index 000000000..1bb004c87
+--- /dev/null
++++ b/sys/catalina/cakescan.pl
+@@ -0,0 +1,22 @@
++# Catalina port: scan Cake output (catalina -C99 -Y) for struct assignments
++# that Cake rewrote into comma expressions of member stores (workaround F/G).
++# Usage: perl sys/catalina/cakescan.pl <cake-output>.c ...
++# Prints: file, source line, number of terms, target, line length.
++# Find comma expressions of member assignments that Cake produced from
++# struct assignments: "(x.a = 1, x.b[0] = 0, ...);"
++use strict;
++for my $f (@ARGV) {
++    open my $h, '<', $f or next;
++    my $src = 0; my $n = 0;
++    while (my $l = <$h>) {
++        $n++;
++        if ($l =~ /^#line (\d+)/) { $src = $1 - 1; next; }
++        $src++;
++        next unless $l =~ /^\s*\(([A-Za-z_][\w\.\[\]>\-]*?)(?:\.|\[|->)[^=]*= [^,]*, /;
++        my $base = $1;
++        my $terms = () = $l =~ / = /g;
++        next if $terms < 2;
++        (my $short = $f) =~ s{.*/}{};
++        printf "%s\t%d\t%d\t%s\t%d\n", $short, $src, $terms, $base, length($l);
++    }
++}
+diff --git a/sys/catalina/catcache.c b/sys/catalina/catcache.c
+new file mode 100644
+index 000000000..e92c4be05
+--- /dev/null
++++ b/sys/catalina/catcache.c
+@@ -0,0 +1,340 @@
++/* NetHack 5.0  catcache.c  Catalina port */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: SD card cache control and optional timing.
++ *
++ * SD cache.  With -C WRITE_BACK (and the local Catalina library built with
++ * SD caching, see sys/catalina/locallib.ps1), Catalina's cache starts in
++ * write-through mode; CacheWriteThrough(0) switches it to write-back, as
++ * Catalina's p2asm does.  Dirty sectors then stay in PSRAM until
++ * CacheFlush(), which is called on every way out: nethack_exit() (normal
++ * exit, save, quit, death, panic via nh_terminate()) and error().  A save
++ * and the score files are always followed by nethack_exit().
++ *
++ * Each CacheFlush() takes about 5.7 s on the P2-EC32MB, whatever is dirty
++ * (Ross's timing run, 9 Dec), so by Ross's choice the game does not flush
++ * while it is played; a power-off mid-game loses the unsaved session.
++ * Compile with -DCATALINA_FLUSH_ON_CHANGE to also flush whenever the game
++ * is about to wait for a key and a file has been written, created or
++ * deleted since the last flush (catio.c reports those), once flushes are
++ * cheap.
++ * record, logfile and xlogfile are written through stdio, which catio.c
++ * does not see; they are only written at the end of a game, just before
++ * nethack_exit(), which flushes everything.
++ *
++ * Timing (only when compiled with -DCATALINA_TIMING; build.ps1 -Timing
++ * makes nethack_t.bin that way).  catalina_mark() lines and every command
++ * that kept the game busy for 300 ms or more go to timing.txt in the play
++ * folder.  Times come from the P2's 64-bit system counter, which counts
++ * from the last reset, so the first line also shows how long Catalyst
++ * took to load the program.
++ */
++
++#include "hack.h"
++
++#if defined(__CATALINA_P2) && defined(__CATALINA_WRITE_BACK)
++#define CAT_WRITE_BACK
++extern void CacheFlush(void);
++extern int CacheWriteThrough(int new_mode);
++extern int CacheSectors(void);
++#endif
++
++static int cat_dirty = 0;
++extern void catio_flush_all(void); /* catio.c: write-behind buffers */
++
++#ifdef CATALINA_TIMING
++#include <prop2.h>
++#include <errno.h>
++
++#define CAT_MAXPEND 16
++#define CAT_SLOW_MS 300UL
++
++static unsigned long cat_last_ms;     /* at the previous mark */
++static unsigned long cat_key_ms;      /* when the last key arrived */
++static unsigned long cat_wait_ms;     /* total time spent waiting for keys */
++static unsigned long cat_wait_from;
++static int cat_last_key = -1;
++static char cat_pend[CAT_MAXPEND][120];
++static int cat_npend = 0;
++static int cat_nlines = 0, cat_nfail = 0, cat_errno = 0;
++
++/* heap high-water mark: the program break (_sbrk(0), the top of the heap
++   in XMM RAM), sampled at every mark and every key wait.  Catalina's
++   malloc never gives memory back to sbrk, so the last value is the peak;
++   the first one is near the start of the heap. */
++extern int _sbrk(int);
++static unsigned long cat_brk_first, cat_brk_peak;
++
++static void
++cat_heap_sample(void)
++{
++    unsigned long brk = (unsigned long) _sbrk(0);
++
++    if (!cat_brk_first)
++        cat_brk_first = brk;
++    if (brk > cat_brk_peak)
++        cat_brk_peak = brk;
++}
++
++/* milliseconds since the P2 was reset */
++static unsigned long
++cat_ms(void)
++{
++    counter64_t c = _cnthl();
++    float khz = (float) _clockfreq() / 1000.0f;
++
++    return (unsigned long) ((float) c.high * (4294967296.0f / khz)
++                            + (float) c.low / khz);
++}
++
++/* append a line to timing.txt once the play folder is known */
++static void
++cat_log(const char *line)
++{
++    FILE *fp;
++    int i;
++
++    if (!gf.fqn_prefix[0]) {
++        if (cat_npend < CAT_MAXPEND)
++            Strcpy(cat_pend[cat_npend++], line);
++        return;
++    }
++    if ((fp = fopen(fqname("timing.txt", 0, 0), "a")) != 0) {
++        for (i = 0; i < cat_npend; i++)
++            (void) fprintf(fp, "%s\n", cat_pend[i]);
++        cat_npend = 0;
++        (void) fprintf(fp, "%s\n", line);
++        cat_nlines++;
++        if (fclose(fp) != 0) {
++            cat_nfail++;
++            cat_errno = errno;
++        }
++    } else {
++        cat_nfail++;
++        cat_errno = errno;
++    }
++}
++
++/* on the way out, after the SD cache flush: say on the screen whether
++   timing.txt was written, and pause so that it can be read */
++static void
++cat_report(void)
++{
++    FILE *fp;
++    long len = -1L;
++    const char *nm;
++
++    if (!gf.fqn_prefix[0]) {
++        printf("\nTiming: the play folder was never set\n");
++    } else {
++        nm = fqname("timing.txt", 0, 0);
++        if ((fp = fopen(nm, "r")) != 0) {
++            if (fseek(fp, 0L, SEEK_END) == 0)
++                len = ftell(fp);
++            (void) fclose(fp);
++        }
++        printf("\nTiming: %d lines to %s, now %ld bytes; %d failed, errno %d\n",
++               cat_nlines, nm, len, cat_nfail, cat_errno);
++    }
++    (void) fflush(stdout);
++    _waitms(2000);
++}
++#endif /* CATALINA_TIMING */
++
++void
++catalina_cache_start(void)
++{
++#ifdef CAT_WRITE_BACK
++    (void) CacheWriteThrough(0); /* write-back */
++#endif
++}
++
++void
++catalina_file_changed(void)
++{
++    cat_dirty = 1;
++}
++
++void
++catalina_cache_flush(int always)
++{
++#ifdef CATALINA_TIMING
++    if (always) {
++        char buf[120];
++
++        cat_heap_sample();
++        Snprintf(buf, sizeof buf,
++                 "heap: top %#lx at most (first seen %#lx, %lu KB more)",
++                 cat_brk_peak, cat_brk_first,
++                 (cat_brk_peak - cat_brk_first) / 1024UL);
++        cat_log(buf);
++    }
++#endif
++    if (always)
++        catio_flush_all(); /* buffered file writes first */
++#ifdef CAT_WRITE_BACK
++    if (always || cat_dirty) {
++        cat_dirty = 0;
++        CacheFlush();
++    }
++#else
++    nhUse(always);
++    cat_dirty = 0;
++#endif
++#ifdef CATALINA_TIMING
++    if (always)
++        cat_report();
++#endif
++}
++
++/* name what has just finished, with the time since reset and since the
++   previous mark (and how much of the game's time so far was spent waiting
++   for keys) */
++void
++catalina_mark(const char *what)
++{
++#ifdef CATALINA_TIMING
++    char buf[120];
++    unsigned long now = cat_ms();
++
++    if (!cat_last_ms) { /* first mark: show that this is the timing build */
++        printf("\nNetHack timing build\n");
++        (void) fflush(stdout);
++    }
++    cat_heap_sample();
++    Snprintf(buf, sizeof buf, "%8lu ms  +%7lu  keys %7lu  lastkey -%6lu  %s",
++             now, now - cat_last_ms, cat_wait_ms,
++             cat_key_ms ? now - cat_key_ms : 0UL, what);
++    cat_last_ms = now;
++    cat_log(buf);
++#else
++    nhUse(what);
++#endif
++}
++
++#ifdef CATALINA_DIAG
++#include <prop2.h>
++/* build.ps1 -Diag: show a step counter, the time since the P2 was reset and
++   what is about to happen on the bottom screen line, leaving the cursor and
++   NetHack's idea of it alone.  If the game stops, the line says where. */
++void
++catalina_diag(const char *what, int n)
++{
++    static int step = 0;
++    counter64_t c = _cnthl();
++    float hz = (float) _clockfreq();
++
++    /* also the number in hex and the Hub stack pointer, near enough */
++    printf("\0337\033[24;1H#%d %ds %.24s %d %x sp %x\033[K\0338", ++step,
++           (int) ((float) c.high * (4294967296.0f / hz) + (float) c.low / hz),
++           what, n, (unsigned) n, (unsigned) &c);
++    (void) fflush(stdout);
++}
++
++extern int _sbrk(int);
++
++/* -Diag: walk Catalina's malloc chunks (source/lib/stdlib/malloc/malloc.c):
++   block[-2] is the chunk's size and block[-1] the previous block, with the
++   low two bits used as flags.  The result stays on the line above the
++   bottom one: the number of blocks, or the block where the links break. */
++void
++catalina_heapcheck(const char *where)
++{
++    unsigned long *m = (unsigned long *) malloc(4000), *b, *nx;
++    unsigned long end = (unsigned long) _sbrk(0), prev;
++    long cnt = 0;
++    const char *res = "ok";
++
++    catalina_diag("heap check", 0);
++    b = m;
++    while (b) {
++        prev = b[-1] & ~3UL;
++        if (++cnt > 1000000L || prev >= (unsigned long) b) {
++            res = "BAD prev";
++            break;
++        }
++        if (prev == 0)
++            break;
++        b = (unsigned long *) prev;
++    }
++    cnt = 0;
++    while (b && *res == 'o') {
++        nx = (unsigned long *) ((char *) b + b[-2]);
++        cnt++;
++        if (nx <= b || (unsigned long) nx - 8 > end) {
++            res = "BAD size";
++            break;
++        }
++        if ((unsigned long) nx - 8 >= end)
++            break;
++        if ((nx[-1] & ~3UL) != (unsigned long) b) {
++            res = "BAD link";
++            break;
++        }
++        b = nx;
++    }
++    free(m);
++    printf("\0337\033[23;1Hheap %s %s %ld at %lx end %lx\033[K\0338", where, res,
++           cnt, (unsigned long) b, end);
++    (void) fflush(stdout);
++}
++#endif
++
++/* tgetch() is about to wait for a key: the command before is over */
++void
++catalina_key_wait(void)
++{
++#ifdef CATALINA_TIMING
++    unsigned long busy = cat_ms() - cat_key_ms;
++    char buf[120];
++
++    cat_heap_sample();
++    if (cat_last_key >= 0 && busy >= CAT_SLOW_MS) {
++        Snprintf(buf, sizeof buf, "%8lu ms busy after key '%s'",
++                 busy, visctrl((char) cat_last_key));
++        cat_log(buf);
++    }
++#endif
++#ifdef CATALINA_FLUSH_ON_CHANGE
++    {
++#ifdef CATALINA_TIMING
++        unsigned long t;
++        int nsect = 0;
++
++#ifdef CAT_WRITE_BACK
++        nsect = CacheSectors();
++#endif
++        t = cat_ms();
++        catalina_cache_flush(0);
++        t = cat_ms() - t;
++        if (t >= 50UL) {
++            Snprintf(buf, sizeof buf,
++                     "%8lu ms SD cache flush (%d sectors cached)", t, nsect);
++            cat_log(buf);
++#ifdef CAT_WRITE_BACK
++            CacheFlush(); /* timing.txt itself (stdio) */
++#endif
++        }
++#else
++        catalina_cache_flush(0);
++#endif
++    }
++#endif /* CATALINA_FLUSH_ON_CHANGE */
++#ifdef CATALINA_TIMING
++    cat_wait_from = cat_ms();
++#endif
++}
++void
++catalina_key_got(int c)
++{
++#ifdef CATALINA_TIMING
++    cat_key_ms = cat_ms();
++    cat_wait_ms += cat_key_ms - cat_wait_from;
++    cat_last_key = c;
++#else
++    nhUse(c);
++#endif
++}
++
++/*catcache.c*/
+diff --git a/sys/catalina/catcommon.sh b/sys/catalina/catcommon.sh
+new file mode 100644
+index 000000000..04c81cecc
+--- /dev/null
++++ b/sys/catalina/catcommon.sh
+@@ -0,0 +1,180 @@
++# Catalina port: shared by build.sh, locallib.sh and probe.sh (sourced, not run).
++#
++# - finds Catalina (cc_find_catalina)
++# - works out the tree's path for Catalina's tools (cc_tree, cc_nat)
++# - runs a Catalina tool, or make, under a watchdog (cc_run)
++#
++# Works on Linux (native Catalina) and in MSYS2/Git bash on Windows
++# (Catalina's .exe tools).  Needs bash 4 or later.
++
++cc_die() { echo "${CC_ME:-catalina}: $*" >&2; exit 1; }
++
++case "$(uname -s)" in
++    MINGW*|MSYS*|CYGWIN*) CC_WIN=1; CC_EXE=.exe; CC_OBJ=.obj ;;
++    *) CC_WIN=; CC_EXE=; CC_OBJ=.o ;;   # Catalina for Linux: x.o, not x.obj
++esac
++
++# cc_find_catalina [dir]: the Catalina install from dir, else LCCDIR, else
++# the folder above the catalina on PATH, else a usual install folder.  Sets
++# CC_LCCDIR (a POSIX path) and CC_BIN, and exports LCCDIR as the tools want
++# it (a Windows path on Windows).
++cc_find_catalina() {
++    local d=$1 c
++    [ -n "$d" ] || d=$LCCDIR
++    if [ -z "$d" ] && c=$(command -v catalina 2>/dev/null); then
++        d=$(dirname "$(dirname "$c")")
++    fi
++    if [ -z "$d" ]; then
++        for c in /opt/catalina "$HOME/Catalina" "/c/Program Files (x86)/Catalina_9.5"; do
++            if [ -x "$c/bin/catalina$CC_EXE" ]; then d=$c; break; fi
++        done
++    fi
++    [ -n "$d" ] || cc_die "no Catalina found: set LCCDIR to the Catalina 9.5 folder (or put its bin folder on PATH)"
++    [ -n "$CC_WIN" ] && d=$(cygpath -u "$d")
++    [ -x "$d/bin/catalina$CC_EXE" ] || cc_die "no Catalina at $d (bin/catalina$CC_EXE): set LCCDIR or pass --lcc-dir"
++    CC_LCCDIR=$d
++    CC_BIN=$d/bin
++    if [ -n "$CC_WIN" ]; then
++        LCCDIR=$(cygpath -w "$d")
++        # Catalina's cpp writes to TMP: give it a Windows path, which every
++        # MSYS runtime passes on unchanged (Git bash's /tmp reached MSYS2's
++        # make as \tmp)
++        TMP=$(cygpath -w "${TMP:-${TMPDIR:-/tmp}}"); TEMP=$TMP
++        export TMP TEMP
++    else
++        LCCDIR=$d
++    fi
++    export LCCDIR
++}
++
++# cc_tree: CC_TOP, the top of the NetHack tree (the current folder) as the
++# build uses it.  Catalina's tools split their arguments at spaces, quoted or
++# not, so a path with spaces is replaced: on Windows by its 8.3 short name,
++# on Linux by a symbolic link in TMPDIR (removed on exit).
++cc_tree() {
++    local top
++    top=$(pwd)
++    CC_TOP=$top
++    case "$top" in
++    *' '*)
++        if [ -n "$CC_WIN" ]; then
++            CC_TOP=$(cygpath -u "$(cygpath -d "$top")")
++            case "$CC_TOP" in *' '*) cc_die "the tree's path has spaces and no 8.3 short name: $top" ;; esac
++        else
++            CC_LINKDIR=$(mktemp -d "${TMPDIR:-/tmp}/nhcat.XXXXXX") || cc_die "cannot make a folder in ${TMPDIR:-/tmp}"
++            case "$CC_LINKDIR" in *' '*) cc_die "the tree's path has spaces, and so has TMPDIR: $top" ;; esac
++            ln -s "$top" "$CC_LINKDIR/tree" || cc_die "cannot link $CC_LINKDIR/tree to $top"
++            trap 'rm -rf "$CC_LINKDIR"' EXIT
++            CC_TOP=$CC_LINKDIR/tree
++        fi
++        ;;
++    esac
++}
++
++# cc_nat path: the path as Catalina's tools want it (Windows form on Windows)
++cc_nat() {
++    if [ -n "$CC_WIN" ]; then cygpath -w "$1"; else printf '%s\n' "$1"; fi
++}
++
++cc_now() {   # milliseconds
++    if [ -n "$EPOCHREALTIME" ]; then
++        local t=${EPOCHREALTIME/[.,]/}
++        echo $((10#$t / 1000))
++    else
++        echo $(($(date +%s%N) / 1000000))
++    fi
++}
++
++# On Windows the watchdog finds the tools by name, as build.ps1 does: the
++# executables in Catalina's bin, apart from the interactive ones the user may
++# have running, plus any names in CC_EXTRA_TOOLS (make, sh for locallib.sh).
++cc_tool_names() {
++    local f n
++    CC_TOOLS=' '
++    for f in "$CC_BIN"/*.exe; do
++        n=$(basename "$f" .exe)
++        case "$n" in payload|comms|blackbox|telnet|catapult) continue ;; esac
++        CC_TOOLS+="${n,,}.exe "
++    done
++    for n in $CC_EXTRA_TOOLS; do CC_TOOLS+="${n,,}.exe "; done
++    CC_SYS32=$(cygpath -u "${SYSTEMROOT:-${SystemRoot:-C:\\Windows}}")/System32
++    [ -x "$CC_SYS32/tasklist.exe" ] || cc_die "cannot watch the tools: no tasklist.exe in $CC_SYS32"
++}
++
++# cc_sample: "pid KB name" for each watched process
++cc_sample() {
++    if [ -n "$CC_WIN" ]; then
++        # tasklist: "name","pid","session","#","12,345 K"
++        "$CC_SYS32/tasklist.exe" //FO CSV //NH 2>/dev/null | tr -d '\r' |
++            awk -F'","' -v tools="$CC_TOOLS" '{
++                n = tolower(substr($1, 2)); if (index(tools, " " n " ") == 0) next
++                kb = $5; gsub(/[^0-9]/, "", kb); sub(/\.exe$/, "", n); print $2, kb + 0, n }'
++    else
++        # the session cc_run started
++        ps -o pid=,rss=,comm= -s "$CC_SID" 2>/dev/null
++    fi
++}
++
++cc_kill_all() {
++    local pid kb n
++    if [ -n "$CC_WIN" ]; then
++        cc_sample | while read -r pid kb n; do "$CC_SYS32/taskkill.exe" //F //PID "$pid" >/dev/null 2>&1; done
++    else
++        kill -TERM -- "-$CC_SID" 2>/dev/null
++        sleep 1
++        kill -KILL -- "-$CC_SID" 2>/dev/null
++    fi
++}
++
++# cc_run log capMB capSec workdir command [args...]
++#   Runs the command in workdir, output (stdout and stderr) to log, at low
++#   priority, and stops it (with everything it started) if a watched process
++#   goes over capMB of memory or the whole run over capSec seconds.
++#   Sets CW_CODE, CW_SECS, CW_PEAK (MB), CW_HEAVY (the heaviest process),
++#   CW_ABORT (the reason, or empty), and per process name CW_FIRST, CW_LAST
++#   (ms) and CW_PKMB (MB).
++#   Memory is the resident size, sampled every 0.2 s.
++cc_run() {
++    local log=$1 capmb=$2 capsec=$3 wd=$4
++    shift 4
++    local t0 now pid kb n peakkb=0 capkb=$((capmb * 1024))
++    [ -n "$CC_TOOLS" ] || { [ -z "$CC_WIN" ] || cc_tool_names; }
++    CW_ABORT=; CW_PEAK=0; CW_HEAVY=
++    unset CW_FIRST CW_LAST CW_PKMB
++    declare -gA CW_FIRST CW_LAST CW_PKMB
++    t0=$(cc_now)
++    if [ -n "$CC_WIN" ]; then
++        (cd "$wd" && exec "$@") >"$log" 2>&1 &
++    else
++        # its own session, so that the watchdog sees (and stops) only what
++        # this command started
++        (cd "$wd" && exec setsid nice -n 10 "$@") >"$log" 2>&1 &
++    fi
++    CC_SID=$!
++    while kill -0 "$CC_SID" 2>/dev/null; do
++        now=$(cc_now)
++        while read -r pid kb n; do
++            [ -n "$pid" ] && [ -n "$kb" ] || continue
++            [ -n "${CW_FIRST[$n]}" ] || CW_FIRST[$n]=$now
++            CW_LAST[$n]=$now
++            [ "$kb" -gt "${CW_PKMB[$n]:-0}" ] && CW_PKMB[$n]=$kb
++            if [ "$kb" -gt "$peakkb" ]; then peakkb=$kb; CW_HEAVY=$n; fi
++            [ "$kb" -gt "$capkb" ] && CW_ABORT="$n used $(cc_mb "$kb") MB"
++        done < <(cc_sample)
++        if [ $(( (now - t0) / 1000 )) -ge "$capsec" ]; then CW_ABORT="over $capsec s"; fi
++        if [ -n "$CW_ABORT" ]; then
++            cc_kill_all
++            break
++        fi
++        sleep 0.2
++    done
++    wait "$CC_SID"
++    CW_CODE=$?
++    local ms=$(( $(cc_now) - t0 ))
++    CW_SECS=$((ms / 1000)).$(( (ms % 1000) / 100 ))
++    CW_PEAK=$(cc_mb "$peakkb")
++    for n in "${!CW_PKMB[@]}"; do CW_PKMB[$n]=$(cc_mb "${CW_PKMB[$n]}"); done
++}
++
++# cc_mb KB: megabytes with one decimal
++cc_mb() { echo "$(($1 / 1024)).$(( ($1 % 1024) * 10 / 1024 ))"; }
+diff --git a/sys/catalina/catio.c b/sys/catalina/catio.c
+new file mode 100644
+index 000000000..9eb12c6d0
+--- /dev/null
++++ b/sys/catalina/catio.c
+@@ -0,0 +1,348 @@
++/* NetHack 5.0  catio.c  Catalina port */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: POSIX-style low-level file calls on top of Catalina's
++ * FatFs file system calls (<fs.h>: _open, _create, _close, _read, _write,
++ * _lseek, _unlink).  Catalina has no open(), read() and so on, and NetHack
++ * uses them for level, save, bones and lock files.
++ *
++ * Catalina's _open(path, 0|1|2) takes only an access mode, and opening for
++ * writing creates the file if it does not exist (FatFs FA_OPEN_ALWAYS);
++ * _create() deletes the file first and then opens it.  open() below adds
++ * the O_CREAT, O_EXCL, O_TRUNC and O_APPEND rules on top, and sets errno
++ * (ENOENT or EEXIST) on failure, which NetHack checks in a few places.
++ *
++ * Descriptors 0, 1 and 2 are the console (Catalina's _read and _write
++ * handle them), so read(0, ...) and write(1, ...) work as usual.
++ *
++ * Buffering (CATALINA_BUFIO, on by default): NetHack's save, restore and
++ * level files are written and read one field at a time, and every
++ * _read()/_write() goes through FatFs.  Each open descriptor (3 and up)
++ * gets, on first use, a CATIO_BUFSZ read buffer and a write-behind
++ * buffer from the heap.  Pending writes go to the card (well, to FatFs and
++ * the SD cache) before a read or lseek on the same descriptor, on close,
++ * and through catio_flush_all() on every exit (catcache.c).  Data read
++ * ahead is dropped before a write or lseek, after moving FatFs's position
++ * back to where the caller is, so lseek(fd, 0, SEEK_CUR) stays right.
++ *
++ * This file deliberately does not include hack.h: it only needs the
++ * declarations in fcntl.h and errno.h, and the prototypes in catconf.h.
++ */
++
++#include <errno.h>
++#include <fs.h>
++#include <fcntl.h>      /* the port's own, in sys/catalina/include */
++
++#ifndef ENOENT
++#define ENOENT 2
++#endif
++#ifndef EEXIST
++#define EEXIST 17
++#endif
++#ifndef EBADF
++#define EBADF 9
++#endif
++
++int open(const char *, int, ...);
++int creat(const char *, int);
++int close(int);
++int read(int, void *, unsigned);
++int write(int, const void *, unsigned);
++long lseek(int, long, int);
++int unlink(const char *);
++int access(const char *, int);
++void catio_flush_all(void);
++extern void catalina_file_changed(void); /* catcache.c: SD cache flush due */
++
++#ifndef CATALINA_NO_BUFIO
++#define CATALINA_BUFIO
++#endif
++
++#ifdef CATALINA_BUFIO
++#include <stdlib.h>
++#include <string.h>
++
++#define CATIO_BUFSZ 4096
++#define CATIO_MAXFD 32
++
++struct catio_buf {
++    char *rbuf;          /* read-ahead: rbuf[rpos..rlen) not yet returned */
++    int rpos, rlen;
++    char *wbuf;          /* write-behind: wbuf[0..wlen) not yet written */
++    int wlen;
++};
++static struct catio_buf cbufs[CATIO_MAXFD];
++
++static struct catio_buf *
++cb_of(int fd)
++{
++    return (fd >= 3 && fd < CATIO_MAXFD) ? &cbufs[fd] : (struct catio_buf *) 0;
++}
++
++/* write out pending data; 0 if all went, -1 otherwise */
++static int
++cb_flush_write(int fd, struct catio_buf *cb)
++{
++    int n = cb->wlen, done = 0, r;
++
++    cb->wlen = 0;
++    while (done < n) {
++        r = _write(fd, cb->wbuf + done, n - done);
++        if (r <= 0)
++            return -1;
++        done += r;
++    }
++    return 0;
++}
++
++/* forget data read ahead, putting FatFs's position back to the caller's */
++static void
++cb_drop_read(int fd, struct catio_buf *cb)
++{
++    int ahead = cb->rlen - cb->rpos;
++
++    if (ahead > 0)
++        (void) _lseek(fd, (off_t) -ahead, 1);
++    cb->rpos = cb->rlen = 0;
++}
++
++static void
++cb_release(struct catio_buf *cb)
++{
++    if (cb->rbuf)
++        free(cb->rbuf);
++    if (cb->wbuf)
++        free(cb->wbuf);
++    cb->rbuf = cb->wbuf = (char *) 0;
++    cb->rpos = cb->rlen = cb->wlen = 0;
++}
++#endif /* CATALINA_BUFIO */
++
++/* write out every descriptor's pending data (before the SD cache flush) */
++void
++catio_flush_all(void)
++{
++#ifdef CATALINA_BUFIO
++    int fd;
++
++    for (fd = 3; fd < CATIO_MAXFD; fd++)
++        if (cbufs[fd].wlen)
++            (void) cb_flush_write(fd, &cbufs[fd]);
++#endif
++}
++/* does path name an existing file?  (opens it read-only and closes it) */
++static int
++cat_exists(const char *path)
++{
++    int fd = _open(path, O_RDONLY);
++
++    if (fd < 0)
++        return 0;
++    (void) _close(fd);
++    return 1;
++}
++
++/* the third argument (permissions) is accepted and ignored: FatFs has no
++   Unix permissions */
++int
++open(const char *path, int flags, ...)
++{
++    int acc = flags & O_ACCMODE;
++    int fd;
++
++    if (acc == O_ACCMODE)
++        acc = O_RDWR;
++    if (flags & O_CREAT) {
++        if (cat_exists(path)) {
++            if (flags & O_EXCL) {
++                errno = EEXIST;
++                return -1;
++            }
++            fd = (flags & O_TRUNC) ? _create(path, acc) : _open(path, acc);
++        } else {
++            fd = _create(path, acc);
++        }
++    } else {
++        /* _open() for writing would create a missing file */
++        if (acc != O_RDONLY && !cat_exists(path)) {
++            errno = ENOENT;
++            return -1;
++        }
++        fd = (flags & O_TRUNC) ? _create(path, acc) : _open(path, acc);
++    }
++    if (fd < 0) {
++        errno = ENOENT;
++        return -1;
++    }
++#ifdef CATALINA_BUFIO
++    if (cb_of(fd))
++        cb_release(cb_of(fd)); /* a previous user of this fd number */
++#endif
++    if (acc != O_RDONLY)
++        catalina_file_changed();
++    if (flags & O_APPEND)
++        (void) _lseek(fd, 0L, 2);
++    return fd;
++}
++
++/* creat() opens for writing only in POSIX; read and write are allowed here,
++   which does no harm */
++int
++creat(const char *path, int mode)
++{
++    int fd;
++
++    (void) mode;
++    fd = _create(path, O_RDWR);
++    if (fd < 0) {
++        errno = ENOENT;
++        return -1;
++    }
++#ifdef CATALINA_BUFIO
++    if (cb_of(fd))
++        cb_release(cb_of(fd));
++#endif
++    catalina_file_changed();
++    return fd;
++}
++
++int
++close(int fd)
++{
++    int bad = 0;
++#ifdef CATALINA_BUFIO
++    struct catio_buf *cb = cb_of(fd);
++#endif
++
++    if (fd < 3)
++        return 0;   /* the console stays open */
++#ifdef CATALINA_BUFIO
++    if (cb) {
++        if (cb->wlen && cb_flush_write(fd, cb) < 0)
++            bad = 1;
++        cb_release(cb);
++    }
++#endif
++    if (_close(fd) < 0)
++        bad = 1;
++    return bad ? -1 : 0;
++}
++
++int
++read(int fd, void *buf, unsigned n)
++{
++#ifdef CATALINA_BUFIO
++    struct catio_buf *cb = cb_of(fd);
++    char *out = (char *) buf;
++    int got = 0, r;
++
++    if (!cb)
++        return _read(fd, out, (int) n);
++    if (cb->wlen && cb_flush_write(fd, cb) < 0)
++        return -1;
++    while ((unsigned) got < n) {
++        if (cb->rpos < cb->rlen) {
++            int k = cb->rlen - cb->rpos;
++
++            if ((unsigned) k > n - got)
++                k = (int) (n - got);
++            memcpy(out + got, cb->rbuf + cb->rpos, (size_t) k);
++            cb->rpos += k;
++            got += k;
++            continue;
++        }
++        if (n - got >= CATIO_BUFSZ) {
++            /* big request: straight into the caller's buffer */
++            r = _read(fd, out + got, (int) (n - got));
++            if (r < 0)
++                return got ? got : -1;
++            got += r;
++            break;
++        }
++        if (!cb->rbuf && !(cb->rbuf = (char *) malloc(CATIO_BUFSZ)))
++            return got + _read(fd, out + got, (int) (n - got));
++        r = _read(fd, cb->rbuf, CATIO_BUFSZ);
++        if (r <= 0) {
++            cb->rpos = cb->rlen = 0;
++            if (r < 0 && !got)
++                return -1;
++            break; /* end of file */
++        }
++        cb->rpos = 0;
++        cb->rlen = r;
++    }
++    return got;
++#else
++    return _read(fd, (char *) buf, (int) n);
++#endif
++}
++
++int
++write(int fd, const void *buf, unsigned n)
++{
++#ifdef CATALINA_BUFIO
++    struct catio_buf *cb = cb_of(fd);
++
++    catalina_file_changed();
++    if (!cb)
++        return _write(fd, (const char *) buf, (int) n);
++    if (cb->rlen)
++        cb_drop_read(fd, cb);
++    if (!cb->wbuf && !(cb->wbuf = (char *) malloc(CATIO_BUFSZ)))
++        return _write(fd, (const char *) buf, (int) n);
++    if (cb->wlen + n > CATIO_BUFSZ) {
++        if (cb->wlen && cb_flush_write(fd, cb) < 0)
++            return -1;
++        if (n >= CATIO_BUFSZ)
++            return _write(fd, (const char *) buf, (int) n);
++    }
++    memcpy(cb->wbuf + cb->wlen, buf, (size_t) n);
++    cb->wlen += (int) n;
++    return (int) n;
++#else
++    catalina_file_changed();
++    return _write(fd, (const char *) buf, (int) n);
++#endif
++}
++
++long
++lseek(int fd, long off, int whence)
++{
++#ifdef CATALINA_BUFIO
++    struct catio_buf *cb = cb_of(fd);
++
++    if (cb) {
++        if (cb->wlen && cb_flush_write(fd, cb) < 0)
++            return -1L;
++        if (cb->rlen)
++            cb_drop_read(fd, cb); /* FatFs is back at the caller's place */
++    }
++#endif
++    return (long) _lseek(fd, (off_t) off, whence);
++}
++
++/* FatFs has no permissions to check: a file that exists is accessible
++   (a read-only attribute is not looked at) */
++int
++access(const char *path, int mode)
++{
++    (void) mode;
++    if (cat_exists(path))
++        return 0;
++    errno = ENOENT;
++    return -1;
++}
++
++int
++unlink(const char *path)
++{
++    catalina_file_changed();
++    if (_unlink(path) != 0) {
++        errno = ENOENT;
++        return -1;
++    }
++    return 0;
++}
++
++/*catio.c*/
+diff --git a/sys/catalina/catmain.c b/sys/catalina/catmain.c
+new file mode 100644
+index 000000000..a82c1f007
+--- /dev/null
++++ b/sys/catalina/catmain.c
+@@ -0,0 +1,476 @@
++/* NetHack 5.0  catmain.c  Catalina port */
++/* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
++/*-Copyright (c) Derek S. Ray, 2015. */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: main program, based on sys/share/pcmain.c.
++ *
++ * Started from Catalyst on the P2's SD card.  The play folder (HACKDIR)
++ * holds nhdat, sysconf, NetHack.cnf, record and the level, save and bones
++ * files.  It comes from NETHACKDIR or HACKDIR in the Catalyst environment,
++ * the -d option, or the built-in default HACKDIR (catconf.h).  There is no
++ * current directory to rely on, so every file name is made absolute with
++ * the NOCWD_ASSUMPTIONS prefixes.
++ */
++
++#include "hack.h"
++#include "dlb.h"
++
++static void process_options(int argc, char **argv);
++static void nhusage(void);
++static void set_hackdir(const char *dir);
++static boolean catmain(int argc, char **argv);
++
++int main(int, char **);
++
++int
++main(int argc, char *argv[])
++{
++    boolean resuming;
++
++    catalina_cache_start(); /* SD cache: write-back with -C WRITE_BACK */
++    catalina_mark("main");
++    early_init(argc, argv);
++    resuming = catmain(argc, argv);
++    moveloop(resuming);
++    nethack_exit(EXIT_SUCCESS);
++    /*NOTREACHED*/
++    return 0;
++}
++
++/* FatFs (Catalina's -lcix2 file system): change the current directory.
++   Catalina builds FatFs with FF_FS_RPATH 1, so relative paths and
++   f_chdir() work, but the card is only mounted by the first _open(). */
++extern int f_chdir(const char *);
++
++/*
++ * Use dir as the play folder for every kind of file: set every
++ * NOCWD_ASSUMPTIONS prefix to it, and also make it the current directory,
++ * because a few files are opened without a prefix (assure_syscf_file()
++ * checks plain "sysconf" on every platform but Windows; the wizkit and
++ * the DEBUG logs are relative too).
++ */
++static void
++set_hackdir(const char *dir)
++{
++    int prefcnt;
++    char cdir[PATHLEN];
++
++    (void) strncpy(gh.hackdir, dir, PATHLEN - 2);
++    gh.hackdir[PATHLEN - 2] = '\0';
++    gf.fqn_prefix[0] = (char *) alloc(strlen(gh.hackdir) + 2);
++    Strcpy(gf.fqn_prefix[0], gh.hackdir);
++    append_slash(gf.fqn_prefix[0]);
++    for (prefcnt = 1; prefcnt < PREFIX_COUNT; prefcnt++)
++        gf.fqn_prefix[prefcnt] = gf.fqn_prefix[0];
++
++    /* f_chdir() wants no trailing separator (except for the root) */
++    Strcpy(cdir, gh.hackdir);
++    prefcnt = (int) strlen(cdir);
++    while (prefcnt > 1 && (cdir[prefcnt - 1] == '/' || cdir[prefcnt - 1] == '\\'))
++        cdir[--prefcnt] = '\0';
++    (void) access(cdir, F_OK); /* mounts the card if nothing has yet */
++    if (f_chdir(cdir) != 0)
++        raw_printf("Warning: cannot change directory to %s.", cdir);
++}
++
++static boolean
++catmain(int argc, char *argv[])
++{
++    NHFILE *nhfp;
++    char *dir;
++    char failbuf[BUFSZ];
++    boolean resuming = FALSE; /* assume new game */
++
++    gh.hname = "NetHack"; /* used for syntax messages */
++
++    choose_windows(DEFAULT_WINDOW_SYS);
++
++    dir = nh_getenv("NETHACKDIR");
++    if (dir == (char *) 0)
++        dir = nh_getenv("HACKDIR");
++    if (dir == (char *) 0)
++        dir = (char *) HACKDIR;
++    /* -d dir on the command line overrides it; look for it before
++       initoptions() so that sysconf and NetHack.cnf come from there */
++    if (argc > 1) {
++        int i;
++
++        for (i = 1; i < argc; i++) {
++            if (!strncmp(argv[i], "-d", 2) && argv[i][2] != 'e') {
++                char *d = argv[i] + 2;
++
++                if (*d == '=' || *d == ':')
++                    d++;
++                if (!*d && i + 1 < argc)
++                    d = argv[i + 1];
++                if (*d)
++                    dir = d;
++                break;
++            }
++        }
++    }
++    set_hackdir(dir);
++    catalina_mark("play folder set");
++
++    initoptions();
++    catalina_mark("sysconf and options read");
++
++    if (!validate_prefix_locations(failbuf)) {
++        raw_printf("Some invalid directory locations were specified:\n\t%s\n",
++                   failbuf);
++        nethack_exit(EXIT_FAILURE);
++    }
++
++    if (argc > 1) {
++        if (argcheck(argc, argv, ARG_VERSION) == 2)
++            nethack_exit(EXIT_SUCCESS);
++
++        if (argcheck(argc, argv, ARG_DEBUG) == 1) {
++            argc--;
++            argv++;
++        }
++
++        if (argc > 1 && !strncmp(argv[1], "-d", 2) && argv[1][2] != 'e') {
++            /* already used above; skip it and its argument */
++            argc--;
++            argv++;
++            dir = argv[0] + 2;
++            if (*dir == '=' || *dir == ':')
++                dir++;
++            if (!*dir && argc > 1) {
++                argc--;
++                argv++;
++            }
++        }
++        if (argc > 1) {
++            /*
++             * Now we know the directory containing 'record' and
++             * may do a prscore().
++             */
++            if (!strncmp(argv[1], "-s", 2)) {
++                initoptions();
++                prscore(argc, argv);
++                nethack_exit(EXIT_SUCCESS);
++            }
++            /* Don't initialize the window system just to print usage */
++            if (!strncmp(argv[1], "-?", 2) || !strncmp(argv[1], "/?", 2)) {
++                nhusage();
++                nethack_exit(EXIT_SUCCESS);
++            }
++        }
++    }
++
++    /*
++     * It seems you really want to play.
++     */
++    if (!dlb_init()) {
++        pline(
++            "%s\n%s\n%s\n%s\n\nNetHack was unable to open the required file "
++            "\"%s\".%s",
++            copyright_banner_line(1), copyright_banner_line(2),
++            copyright_banner_line(3), copyright_banner_line(4), DLBFILE,
++            "");
++        error("dlb_init failure.");
++    }
++    catalina_mark("nhdat opened (dlb_init)");
++
++    u.uhp = 1; /* prevent RIP on early quits */
++    u.ux = 0;  /* prevent flush_screen() */
++
++    init_nhwindows(&argc, argv);
++    process_options(argc, argv);
++    catalina_mark("window system up");
++
++    /* strip role,race,&c suffix; calls askname() if plname[] is empty
++       or holds a generic user name like "player" or "games" */
++    plnamesuffix();
++    set_playmode(); /* sets plname to "wizard" for wizard mode */
++    /* as on the PC ports: until renaming during role selection is
++       reconciled with getlock(), don't offer it */
++    iflags.renameallowed = FALSE;
++
++    /* look for an interrupted game under this name (see catsys.c) */
++    Strcpy(gl.lock, svp.plname);
++    regularize(gl.lock);
++    getlock();
++    catalina_mark("getlock");
++
++    /* Set up level 0 file to keep the game state.
++     */
++    nhfp = create_levelfile(0, (char *) 0);
++    if (!nhfp) {
++        raw_print("Cannot create lock file");
++    } else {
++        svh.hackpid = 1;
++        Sfo_int(nhfp, &svh.hackpid, "svh.hackpid");
++        close_nhfile(nhfp);
++    }
++
++    /*
++     *  Initialize the vision system.  This must be before mklev() on a
++     *  new game or before a level restore on a saved game.
++     */
++    vision_init();
++
++    init_sound_disp_gamewindows();
++    catalina_mark("vision and game windows");
++    /*
++     * First, try to find and restore a save file for specified character.
++     * We'll return here if new game player_selection() renames the hero.
++     */
++ attempt_restore:
++    if ((nhfp = restore_saved_game()) != 0) {
++#ifdef NEWS
++        if (iflags.news) {
++            display_file(NEWS, FALSE);
++            iflags.news = FALSE;
++        }
++#endif
++        pline("Restoring save file...");
++        mark_synch(); /* flush output */
++
++        catalina_mark("save file opened");
++        if (dorecover(nhfp)) {
++            catalina_mark("restore done");
++            resuming = TRUE; /* not starting new game */
++            if (discover)
++                You("are in non-scoring discovery mode.");
++            if (discover || wizard) {
++                if (y_n("Do you want to keep the save file?") == 'n')
++                    (void) delete_savefile();
++            }
++        }
++    }
++
++    if (!resuming) {
++        /* new game:  start by choosing role, race, etc;
++           player might change the hero's name while doing that,
++           in which case we try to restore under the new name
++           and skip selection this time if that didn't succeed */
++        if (!iflags.renameinprogress) {
++            catalina_mark("role selection starts");
++            player_selection();
++            catalina_mark("role selection done");
++            if (iflags.renameinprogress)
++                goto attempt_restore;
++        }
++        newgame();
++        catalina_mark("new game ready (Lua, first level)");
++        if (discover)
++            You("are in non-scoring discovery mode.");
++    }
++    return resuming;
++}
++
++static void
++process_options(int argc, char *argv[])
++{
++    int i;
++
++    /*
++     * Process options.
++     */
++    while (argc > 1 && argv[1][0] == '-') {
++        argv++;
++        argc--;
++        switch (argv[0][1]) {
++        case 'a':
++            if (argv[0][2]) {
++                if ((i = str2align(&argv[0][2])) >= 0)
++                    flags.initalign = i;
++            } else if (argc > 1) {
++                argc--;
++                argv++;
++                if ((i = str2align(argv[0])) >= 0)
++                    flags.initalign = i;
++            }
++            break;
++        case 'D':
++            wizard = TRUE, discover = FALSE;
++            break;
++        case 'X':
++            discover = TRUE, wizard = FALSE;
++            break;
++#ifdef NEWS
++        case 'n':
++            iflags.news = FALSE;
++            break;
++#endif
++        case 'u':
++            if (argv[0][2])
++                (void) strncpy(svp.plname, argv[0] + 2,
++                               sizeof(svp.plname) - 1);
++            else if (argc > 1) {
++                argc--;
++                argv++;
++                (void) strncpy(svp.plname, argv[0], sizeof(svp.plname) - 1);
++            } else
++                raw_print("Player name expected after -u");
++            break;
++        case 'd':
++            if (!strncmpi(argv[0] + 1, "DEC", 3)) {
++                load_symset("DECGraphics", PRIMARYSET);
++                switch_symbols(TRUE);
++            } else if (!argv[0][2] && argc > 1) {
++                /* -d dir: handled in catmain(); skip the directory */
++                argc--;
++                argv++;
++            }
++            break;
++        case 'g':
++            if (argv[0][2]) {
++                if ((i = str2gend(&argv[0][2])) >= 0)
++                    flags.initgend = i;
++            } else if (argc > 1) {
++                argc--;
++                argv++;
++                if ((i = str2gend(argv[0])) >= 0)
++                    flags.initgend = i;
++            }
++            break;
++        case 'p': /* profession (role) */
++            if (argv[0][2]) {
++                if ((i = str2role(&argv[0][2])) >= 0)
++                    flags.initrole = i;
++            } else if (argc > 1) {
++                argc--;
++                argv++;
++                if ((i = str2role(argv[0])) >= 0)
++                    flags.initrole = i;
++            }
++            break;
++        case 'r': /* race */
++            if (argv[0][2]) {
++                if ((i = str2race(&argv[0][2])) >= 0)
++                    flags.initrace = i;
++            } else if (argc > 1) {
++                argc--;
++                argv++;
++                if ((i = str2race(argv[0])) >= 0)
++                    flags.initrace = i;
++            }
++            break;
++        case '@':
++            flags.randomall = 1;
++            break;
++        default:
++            if ((i = str2role(&argv[0][1])) >= 0) {
++                flags.initrole = i;
++                break;
++            } else
++                raw_printf("\nUnknown switch: %s", argv[0]);
++            FALLTHROUGH;
++            /*FALLTHRU*/
++        case '?':
++            nhusage();
++            nethack_exit(EXIT_SUCCESS);
++        }
++    }
++}
++
++static void
++nhusage(void)
++{
++    char buf1[BUFSZ], buf2[BUFSZ], *bufptr;
++
++    buf1[0] = '\0';
++    bufptr = buf1;
++
++#define ADD_USAGE(s)                              \
++    if ((strlen(buf1) + strlen(s)) < (BUFSZ - 1)) \
++        Strcat(bufptr, s);
++
++    (void) Sprintf(buf2, "\nUsage:\n%s [-d dir] -s [-r race] [-p profession] "
++                         "[maxrank] [name]...\n       or",
++                   gh.hname);
++    ADD_USAGE(buf2);
++
++    (void) Sprintf(
++        buf2, "\n%s [-d dir] [-u name] [-r race] [-p profession] [-[DX]]",
++        gh.hname);
++    ADD_USAGE(buf2);
++#ifdef NEWS
++    ADD_USAGE(" [-n]");
++#endif
++    ADD_USAGE(" [-dec]");
++    if (!iflags.window_inited)
++        raw_printf("%s\n", buf1);
++    else
++        (void) printf("%s\n", buf1);
++#undef ADD_USAGE
++}
++
++/* validate wizard mode if player has requested access to it */
++boolean
++authorize_wizard_mode(void)
++{
++    /* WIZARDS in sysconf: "*" lets anyone in (the P2 has one user);
++       otherwise the player name must be in the list, as on Unix the
++       login name must.  The name is not "wizard" yet: set_playmode()
++       sets it after this check. */
++    if (sysopt.wizards && sysopt.wizards[0]) {
++        const char *p = sysopt.wizards;
++        size_t n = strlen(svp.plname);
++
++        while (*p) {
++            while (*p == ' ' || *p == ',')
++                p++;
++            if (*p == '*' && (!p[1] || p[1] == ' ' || p[1] == ','))
++                return TRUE;
++            if (n && !strncmp(p, svp.plname, n)
++                && (!p[n] || p[n] == ' ' || p[n] == ','))
++                return TRUE;
++            while (*p && *p != ' ' && *p != ',')
++                p++;
++        }
++    }
++    if (!strcmp(svp.plname, WIZARD_NAME))
++        return TRUE;
++    iflags.wiz_error_flag = TRUE; /* not allowed into wizard mode */
++    return FALSE;
++}
++
++/* similar to above, validate explore mode access */
++boolean
++authorize_explore_mode(void)
++{
++    return TRUE; /* no restrictions on explore mode */
++}
++
++/* no UUID source on the P2; the save file header just gets an empty one */
++void
++get_nhuuid(void)
++{
++    if (svn.nhuuid[0])
++        return;
++    (void) memset(svn.nhuuid, 0, sizeof svn.nhuuid);
++}
++
++void
++free_nhuuid(void)
++{
++    (void) memset(svn.nhuuid, 0, sizeof svn.nhuuid);
++}
++
++/*
++ * Seed for the random number generators: the P2's hardware random number
++ * generator (_rnd, GETRND), mixed with the RTC time and the free-running
++ * system counter (_cnt).  Declared here rather than through Catalina's
++ * prop2.h (see the prop.h note in catconf.h).
++ */
++extern unsigned long _rnd(void);
++extern unsigned long _cnt(void);
++
++unsigned long
++sys_random_seed(void)
++{
++    unsigned long seed = (unsigned long) getnow();
++
++    seed ^= _rnd();
++    seed ^= _cnt() * 2654435761UL;
++    return seed;
++}
++
++/*catmain.c*/
+diff --git a/sys/catalina/catsys.c b/sys/catalina/catsys.c
+new file mode 100644
+index 000000000..4e076e99b
+--- /dev/null
++++ b/sys/catalina/catsys.c
+@@ -0,0 +1,190 @@
++/* NetHack 5.0  catsys.c  Catalina port */
++/* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
++/*-Copyright (c) Michael Allison, 2006, 2012. */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: system functions, based on sys/share/pcsys.c and
++ * sys/share/pcunix.c, without the shell escape (NOSHELL), drive letters,
++ * chdir or file links.
++ *
++ * File locking: the game runs alone on the P2, so lock_file() in files.c
++ * does nothing on this port (it only locks on UNIX, VMS, AMIGA, WIN32 and
++ * MSDOS).  getlock() only looks for the level-0 file of an interrupted
++ * game under the same name and offers to recover it (SELF_RECOVER).
++ */
++
++#define NEED_VARARGS
++#include "hack.h"
++#include "wintty.h"
++
++#include <errno.h>
++
++#ifndef ENOENT
++#define ENOENT 2
++#endif
++
++/* Catalina's own names for these (Catalina C library) */
++extern int _getpid(void);
++extern int _isatty(int);
++
++static void catexit(void);
++
++void
++flushout(void)
++{
++    (void) fflush(stdout);
++}
++
++/*
++ * Add a '/' to any name not ending in '/', '\' or ':' (FatFs accepts both
++ * separators).  There must be room for it.
++ */
++void
++append_slash(char *name)
++{
++    char *ptr;
++
++    if (!*name)
++        return;
++    ptr = name + (strlen(name) - 1);
++    if (*ptr != '\\' && *ptr != '/' && *ptr != ':') {
++        *++ptr = '/';
++        *++ptr = '\0';
++    }
++}
++
++void
++getreturn(const char *str)
++{
++    msmsg("Hit <Enter> %s.", str);
++    while (pgetchar() != '\n')
++        ;
++}
++
++void msmsg
++VA_DECL(const char *, fmt)
++{
++    VA_START(fmt);
++    VA_INIT(fmt, const char *);
++    Vprintf(fmt, VA_ARGS);
++    flushout();
++    VA_END();
++}
++
++void
++nethack_exit(int code)
++{
++    catexit();
++    exit(code);
++}
++
++static void
++catexit(void)
++{
++    flushout();
++    wait_synch();
++    term_curs_set(1);
++    flushout();
++    catalina_mark("exit");
++    /* write-back SD cache: everything to the card before Catalyst */
++    catalina_cache_flush(1);
++}
++
++int
++getpid(void)
++{
++    return _getpid();
++}
++
++int
++isatty(int fd)
++{
++    return _isatty(fd);
++}
++
++/*
++ * Normalize a file name: no '.', '/', spaces and other characters that
++ * FatFs or the 8.3 short names might not like.
++ */
++void
++regularize(char *s)
++{
++    char *lp;
++
++    for (lp = s; *lp; lp++)
++        if (*lp <= ' ' || *lp == '"' || (*lp >= '*' && *lp <= ',')
++            || *lp == '.' || *lp == '/' || (*lp >= ':' && *lp <= '?')
++            || *lp == '|' || *lp >= 127 || (*lp >= '[' && *lp <= ']'))
++            *lp = '_';
++}
++
++/*
++ * Look for an interrupted game under the same name (its level-0 file),
++ * offer to recover it, then create the level-0 file for this game.
++ * gl.lock has already been set from the player name and regularized.
++ */
++void
++getlock(void)
++{
++    int fd, c, ci, ct;
++    const char *fq_lock;
++
++    set_levelfile_name(gl.lock, 0);
++    fq_lock = fqname(gl.lock, LEVELPREFIX, 1);
++    if ((fd = open(fq_lock, O_RDONLY)) == -1) {
++        if (errno == ENOENT)
++            goto gotlock; /* no such file */
++        error("Cannot open %s", fq_lock);
++    }
++    (void) nhclose(fd);
++
++    if (iflags.window_inited) {
++        c = y_n("There are files from a game in progress under your name. "
++                "Recover?");
++    } else {
++        c = 'n';
++        ct = 0;
++        msmsg("There are files from a game in progress under your name. "
++              "Recover? [yn] ");
++        while ((ci = nhgetch()) != '\n') {
++            if (ct > 0) {
++                msmsg("\b \b");
++                ct = 0;
++                c = 'n';
++            }
++            if (ci == 'y' || ci == 'n' || ci == 'Y' || ci == 'N') {
++                ct = 1;
++                c = ci;
++                msmsg("%c", c);
++            }
++        }
++    }
++    if (c == 'y' || c == 'Y') {
++        if (recover_savefile()) {
++            if (WINDOWPORT(tty))
++                term_clear_screen(); /* display gets fouled up otherwise */
++            goto gotlock;
++        } else {
++            error("Couldn't recover old game.");
++        }
++    } else {
++        error("%s", "Cannot start a new game.");
++    }
++
++ gotlock:
++    fd = creat(fq_lock, FCMASK);
++    if (fd == -1) {
++        error("cannot creat file (%s.)", fq_lock);
++    } else {
++        if (write(fd, (char *) &svh.hackpid, sizeof svh.hackpid)
++            != sizeof svh.hackpid) {
++            error("cannot write lock (%s)", fq_lock);
++        }
++        if (nhclose(fd) == -1) {
++            error("cannot close lock (%s)", fq_lock);
++        }
++    }
++}
++
++/*catsys.c*/
+diff --git a/sys/catalina/cattty.c b/sys/catalina/cattty.c
+new file mode 100644
+index 000000000..eb84abdd8
+--- /dev/null
++++ b/sys/catalina/cattty.c
+@@ -0,0 +1,127 @@
++/* NetHack 5.0  cattty.c  Catalina port */
++/* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
++/*-Copyright (c) Michael Allison, 2005. */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: terminal handling, based on sys/share/pctty.c.
++ *
++ * The console is a serial VT100 (or a terminal emulator such as PuTTY or
++ * payload -I vt100) driven through Catalina's HMI: keys come from k_wait()
++ * and k_ready(), output goes through stdio (t_char).  The tty window port
++ * runs in its fixed ANSI mode (ANSI_DEFAULT, no TERMLIB), so there is no
++ * terminal state to save or restore: gettty() and settty() only do what
++ * the window port expects of them.
++ */
++
++#define NEED_VARARGS
++#include "hack.h"
++#include "wintty.h"
++
++/* Catalina HMI and wait calls (hmi.h, prop2.h); declared here so that
++   Catalina's prop.h stays out of the way of NetHack's (see catconf.h) */
++extern int k_wait(void);
++extern int k_ready(void);
++extern void _waitms(unsigned long);
++
++char erase_char, kill_char;
++
++/*
++ * Get initial state of terminal.
++ * Called by startup() in termcap.c and after returning from ! or ^Z
++ */
++void
++gettty(void)
++{
++    erase_char = '\b';
++    kill_char = 21; /* ^U */
++    iflags.cbreak = TRUE;
++}
++
++/* reset terminal to original state */
++void
++settty(const char *s)
++{
++    term_end_screen();
++    if (s)
++        raw_print(s);
++}
++
++/* called by init_nhwindows() and resume_nhwindows() */
++void
++setftty(void)
++{
++    term_start_screen();
++}
++
++/*
++ * Screen size: a VT100 is 80x24.  LINES and COLUMNS in the Catalyst
++ * environment override it (for a larger terminal window).
++ */
++void
++get_scr_size(void)
++{
++    char *s;
++    int n;
++
++    CO = 80;
++    LI = 24;
++    if ((s = nh_getenv("COLUMNS")) != 0 && (n = atoi(s)) >= 80 && n <= 255)
++        CO = n;
++    if ((s = nh_getenv("LINES")) != 0 && (n = atoi(s)) >= 24 && n <= 255)
++        LI = n;
++}
++
++/*
++ * Read one key, waiting for it.  Enter on a serial terminal sends CR;
++ * NetHack expects '\n' in places such as getreturn(), so map it.
++ */
++int
++tgetch(void)
++{
++    int c;
++
++    (void) fflush(stdout);
++    catalina_key_wait(); /* timing; SD flush with CATALINA_FLUSH_ON_CHANGE */
++    c = k_wait() & 0xff;
++    catalina_key_got(c);
++    if (c == '\r')
++        c = '\n';
++    return c;
++}
++
++/* is a key waiting?  (lets the player interrupt an occupation) */
++int
++kbhit(void)
++{
++    return k_ready() != 0;
++}
++
++/* TIMED_DELAY: msleep() is mapped to this in catconf.h */
++void
++catalina_msleep(unsigned mseconds)
++{
++    (void) fflush(stdout);
++    _waitms((unsigned long) mseconds);
++}
++
++/* fatal error */
++/*VARARGS1*/
++void error
++VA_DECL(const char *, s)
++{
++    VA_START(s);
++    VA_INIT(s, const char *);
++    /* error() may get called before tty is initialized */
++    if (iflags.window_inited)
++        term_end_screen();
++    putchar('\n');
++    Vprintf(s, VA_ARGS);
++    putchar('\n');
++    VA_END();
++    (void) fflush(stdout);
++    catalina_cache_flush(1);
++    exit(EXIT_FAILURE);
++}
++
++/*cattty.c*/
+diff --git a/sys/catalina/hostshim.c b/sys/catalina/hostshim.c
+new file mode 100644
+index 000000000..a7505035b
+--- /dev/null
++++ b/sys/catalina/hostshim.c
+@@ -0,0 +1,31 @@
++/* NetHack 5.0  hostshim.c  Catalina port: host-side (MinGW) helper */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port.  windconf.h makes makedefs use tmpfile_s() under MinGW.
++ * With MinGW's msvcrt, tmpfile_s() creates its file in the root of the
++ * current drive, which a normal user cannot write to, so makedefs -s fails
++ * with "Can't open '../dat/grep-epi.tmp'".  hosttools.sh compiles makedefs
++ * with -Dtmpfile_s=nh_tmpfile_s and links this file, which makes the
++ * temporary file in ../dat instead ("D" = delete when closed).
++ */
++
++#include <stdio.h>
++#include <errno.h>
++#include <process.h>
++
++int
++nh_tmpfile_s(FILE **fpp)
++{
++    static int count = 0;
++    char name[64];
++
++    (void) snprintf(name, sizeof name, "../dat/mdtmp%d.%d",
++                    (int) _getpid(), count++);
++    *fpp = fopen(name, "w+bD");
++    return *fpp ? 0 : (errno ? errno : EINVAL);
++}
++
++/* stdio.h declares tmpfile_s (renamed above) as a DLL import, so the call
++   goes through this pointer. */
++int (*__imp_nh_tmpfile_s)(FILE **) = nh_tmpfile_s;
+diff --git a/sys/catalina/hosttools.sh b/sys/catalina/hosttools.sh
+new file mode 100755
+index 000000000..327595e06
+--- /dev/null
++++ b/sys/catalina/hosttools.sh
+@@ -0,0 +1,154 @@
++#!/bin/sh
++# Catalina port: build the HOST tools (makedefs, dlb) with gcc (MSYS2's
++# MinGW-w64 gcc on Windows, the system gcc on Linux) and generate the data
++# files and nhdat, following "Cross-compiling" B2.
++#
++# Run from the top of the NetHack tree:   sh sys/catalina/hosttools.sh
++# All output goes under build-catalina/ (excluded from git):
++#   build-catalina/include/ generated nhlua.h (shared with the target build)
++#   build-catalina/host/    host executables (makedefs, dlb, luac/) and
++#                           their objects (obj/)
++#   build-catalina/dat/     copy of dat/ plus generated files and nhdat
++#
++# makedefs reads and writes ../dat and ../include (relative paths), so it
++# is run from build-catalina/host, a sibling of dat/ and include/.
++
++set -e
++
++case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1; X=.exe ;; *) WIN=; X= ;; esac
++
++# gcc: on Windows MINGW if set, else MSYS2's MinGW-w64 gcc at G:\msys64 or
++# C:\msys64; else (and on Linux) the gcc on PATH.
++if [ -z "$MINGW" ] && [ -n "$WIN" ]; then
++    for d in /g/msys64/mingw64/bin /c/msys64/mingw64/bin; do
++        if [ -x "$d/gcc.exe" ]; then MINGW=$d; break; fi
++    done
++fi
++if [ -n "$MINGW" ]; then PATH="$MINGW:$PATH"; export PATH; fi
++if ! command -v gcc >/dev/null 2>&1; then
++    echo "hosttools.sh: no gcc: install gcc (on Windows, set MINGW to MinGW-w64's bin folder)" >&2
++    exit 1
++fi
++# A gcc for Windows (MinGW) needs hostshim.c (see there); a Unix one does not.
++case "$(gcc -dumpmachine)" in *mingw*) SHIM=1 ;; *) SHIM= ;; esac
++
++# The Catalina install: LCCDIR if set, else the folder above the catalina on
++# PATH, else the usual install folder.
++if [ -z "$LCCDIR" ] && c=$(command -v catalina 2>/dev/null); then
++    LCCDIR=$(dirname "$(dirname "$c")")
++fi
++if [ -z "$LCCDIR" ]; then
++    for d in "/c/Program Files (x86)/Catalina_9.5" /opt/catalina "$HOME/Catalina"; do
++        if [ -d "$d/source" ]; then LCCDIR=$d; break; fi
++    done
++fi
++if command -v cygpath >/dev/null 2>&1; then LCCDIR=$(cygpath -u "$LCCDIR"); fi
++
++# Host-side Lua headers: the unmodified Lua 5.4.8 source shipped with
++# Catalina (only the declarations are needed; the host tools do not run Lua).
++LUAINC=${LUAINC:-"$LCCDIR/source/catalina/lua-5.4.8/src"}
++if [ ! -f "$LUAINC/lua.h" ]; then
++    echo "hosttools.sh: no lua.h in $LUAINC" >&2
++    echo "  set LCCDIR to the Catalina 9.5 folder (or LUAINC to a Lua 5.4.8 src folder)" >&2
++    exit 1
++fi
++
++TOP=$(pwd)
++B=$TOP/build-catalina
++H=$B/host
++
++# objects in obj/: on Linux the executables have no .exe, so host/makedefs
++# and host/dlb are the programs (folders of those names from an earlier
++# version of this script are removed)
++for t in makedefs dlb; do if [ -d "$H/$t" ]; then rm -rf "$H/$t"; fi; done
++mkdir -p "$H/obj/makedefs" "$H/obj/dlb" "$B/include"
++rm -rf "$B/dat"
++cp -r "$TOP/dat" "$B/dat"
++
++# nhlua.h is generated by every NetHack build; this one finds the Lua
++# headers through the include path, so it serves host and target alike.
++cat > "$B/include/nhlua.h" <<'EOH'
++/* nhlua.h - generated by sys/catalina/hosttools.sh */
++#include "lua.h"
++ATTRNORETURN LUA_API int (lua_error) (lua_State *L) NORETURN;
++#include "lualib.h"
++#include "lauxlib.h"
++/*nhlua.h*/
++EOH
++
++hostcc() {
++    gcc -O1 -DCROSSCOMPILE -I"$B/include" -I"$TOP/include" -I"$LUAINC" "$@"
++}
++
++echo "== makedefs"
++for f in src/alloc.c src/date.c util/makedefs.c src/monst.c src/objects.c \
++         util/panic.c src/hacklib.c; do
++    hostcc -DENUM_PM ${SHIM:+-Dtmpfile_s=nh_tmpfile_s} -c "$TOP/$f" -o "$H/obj/makedefs/$(basename "$f" .c).o"
++done
++rm -f "$H/obj/makedefs/hostshim.o"
++if [ -n "$SHIM" ]; then gcc -O1 -c "$TOP/sys/catalina/hostshim.c" -o "$H/obj/makedefs/hostshim.o"; fi
++gcc -o "$H/makedefs$X" "$H"/obj/makedefs/*.o
++
++echo "== dlb"
++for f in src/alloc.c src/dlb.c util/dlb_main.c util/panic.c src/hacklib.c; do
++    hostcc -DDLB -c "$TOP/$f" -o "$H/obj/dlb/$(basename "$f" .c).o"
++done
++gcc -o "$H/dlb$X" "$H"/obj/dlb/*.o
++
++echo "== generate data files"
++cd "$H"
++"$H/makedefs$X" -d
++"$H/makedefs$X" -r
++"$H/makedefs$X" -h
++"$H/makedefs$X" -s
++if [ -f "$TOP/sys/catalina/porthelp" ]; then
++    cp "$TOP/sys/catalina/porthelp" "$B/dat/porthelp"
++else
++    echo "Catalina port: no port-specific help yet." > "$B/dat/porthelp"
++fi
++
++# Catalina perf: lua bytecode.  Compile the .lua files that go into nhdat
++# with a host luac using Catalina's luaconf.h (LUA_32BITS: 32-bit int
++# integers and float numbers, as Catalina's -llua is built), from the stock
++# Lua 5.4.8 core shipped with Catalina (identical to source/lib/lua for the
++# parser, dump and undump code).  Both sides are little-endian; Lua 5.4
++# writes sizes as varints, so the host's 64-bit size_t does not matter.
++# -s strips debug information (line numbers in Lua error messages become
++# "?").  LUASOURCE=1 keeps the plain source instead.
++LUASRC=${LUASRC:-"$LUAINC"}
++CATLUACONF=${CATLUACONF:-"$LCCDIR/include/luaconf.h"}
++if [ -z "$LUASOURCE" ]; then
++    echo "== luac (host, Catalina number format)"
++    rm -rf "$H/luac"; mkdir -p "$H/luac"
++    for f in lapi lcode lctype ldebug ldo ldump lfunc lgc llex lmem lobject \
++             lopcodes lparser lstate lstring ltable ltm lundump lvm lzio \
++             lauxlib luac; do
++        cp "$LUASRC/$f.c" "$H/luac/"
++    done
++    cp "$LUASRC"/*.h "$H/luac/"
++    cp "$CATLUACONF" "$H/luac/luaconf.h"
++    (cd "$H/luac" && gcc -O2 -o luac$X *.c -lm)
++    echo "== compile Lua to bytecode"
++    cd "$B/dat"
++    for f in *.lua; do
++        "$H/luac/luac$X" -s -o "$f.luac" "$f"
++        mv -f "$f.luac" "$f"
++    done
++fi
++
++echo "== nhdat"
++cd "$B/dat"
++L=dlb.lst
++: > $L
++for f in data oracles porthelp rumors help hh cmdhelp \
++         keyhelp history opthelp optmenu wizhelp license engrave epitaph \
++         bogusmon tribute; do
++    if [ -f "$f" ]; then echo "$f" >> $L; else echo "  (skipped missing $f)"; fi
++done
++ls -1 *.lua >> $L
++"$H/dlb$X" cIf $L nhdat
++# The host dlb is built with windconf.h, which appends the version (nhdat500);
++# the Catalina game looks for plain "nhdat".
++for f in nhdat[0-9]*; do if [ -f "$f" ]; then mv -f "$f" nhdat; fi; done
++ls -l nhdat
++echo "files in nhdat: $(wc -l < $L)"
+diff --git a/sys/catalina/include/fcntl.h b/sys/catalina/include/fcntl.h
+new file mode 100644
+index 000000000..d506a7c12
+--- /dev/null
++++ b/sys/catalina/include/fcntl.h
+@@ -0,0 +1,28 @@
++/* NetHack 5.0  fcntl.h  Catalina port */
++/* NetHack may be freely redistributed.  See license for details. */
++
++/*
++ * Catalina port: Catalina has no <fcntl.h>.  This minimal one gives
++ * NetHack the open() flags it uses; open() itself is provided by the
++ * Catalina port layer on top of Catalina's _open family (<fs.h>).
++ * Found through -I sys/catalina/include.
++ */
++
++#ifndef CATALINA_FCNTL_H
++#define CATALINA_FCNTL_H
++
++#define O_RDONLY 0
++#define O_WRONLY 1
++#define O_RDWR   2
++#define O_ACCMODE 3
++#define O_APPEND 0x0008
++#define O_CREAT  0x0100
++#define O_TRUNC  0x0200
++#define O_EXCL   0x0400
++#define O_BINARY 0
++#define O_TEXT   0
++
++extern int open(const char *, int, ...);
++extern int creat(const char *, int);
++
++#endif /* CATALINA_FCNTL_H */
+diff --git a/sys/catalina/locallib.ps1 b/sys/catalina/locallib.ps1
+new file mode 100644
+index 000000000..1ee4c0c93
+--- /dev/null
++++ b/sys/catalina/locallib.ps1
+@@ -0,0 +1,129 @@
++# Catalina port: build the local Catalina C library with SD caching.
++#
++# -C WRITE_BACK (and the SD cache in general) needs a version of the
++# Catalina library built for the platform, with the SD cache layer enabled
++# (PSRAM on the P2-EC32MB; -Ram hyper for the HyperRAM add-on, as on the
++# P2_EVAL, which puts the cache in the last 4 MB of its 16 MB).  This follows Catalina's demos\sd_cache example
++# (local\build_all.bat, then source\lib\build_psram.bat), but builds only
++# the LARGE (XMM) variant, the only one NetHack uses; the demo builds all
++# four memory models.
++#
++# Output (outside git), laid out like the demo's 'local' folder:
++#   build-catalina\local_edge (local_eval for the P2_EVAL): include, lib\p2\xmm\..., source\lib, target\p2
++# build.ps1 links with -L <that folder> -lpsram, and runs this script
++# itself when the local library is missing.
++#
++#   powershell -ExecutionPolicy Bypass -File sys\catalina\locallib.ps1
++#
++# Every process is watched: the build stops if a Catalina tool uses more
++# than -LimitMB, or the whole build takes longer than -LimitSec.
++
++param(
++    [string]$LccDir = '',           # default: LCCDIR, catalina.exe on PATH, or C:\Program Files (x86)\Catalina_9.5
++    [string]$LocalDir = 'build-catalina\local_edge', # build-catalina\local_eval for the P2_EVAL
++    [string]$MakeExe = '',          # default: make.exe on PATH, or MSYS2's at G:\msys64 or C:\msys64
++    [ValidateSet('psram', 'hyper')]
++    [string]$Ram = 'psram',     # where the SD cache lives (build_psram / build_hyper)
++    [int]$LimitMB = 2048,
++    [int]$LimitSec = 3600
++)
++
++$ErrorActionPreference = 'Stop'
++# The Catalina install: -LccDir, else LCCDIR, else the catalina.exe on PATH,
++# else the default install folder.
++if (-not $LccDir) {
++    $c = Get-Command catalina.exe -ErrorAction SilentlyContinue
++    if ($env:LCCDIR) { $LccDir = $env:LCCDIR }
++    elseif ($c) { $LccDir = Split-Path (Split-Path $c.Source) }
++    else { $LccDir = 'C:\Program Files (x86)\Catalina_9.5' }
++}
++# an MSYS-style LCCDIR (/c/...) from a bash shell
++if ($LccDir -match '^/([a-zA-Z])/(.*)$') { $LccDir = "$($Matches[1]):\$($Matches[2] -replace '/', '\')" }
++if (-not (Test-Path (Join-Path $LccDir 'bin\catalina.exe'))) {
++    throw "no Catalina at $LccDir (bin\catalina.exe): set LCCDIR or pass -LccDir"
++}
++$top = (Get-Location).Path
++$local = Join-Path $top $LocalDir
++# GNU make (MSYS2): -MakeExe, else make.exe on PATH, else MSYS2 at G: or C:
++if (-not $MakeExe) {
++    $m = Get-Command make.exe -ErrorAction SilentlyContinue
++    $MakeExe = if ($m) { $m.Source } else {
++        @('G:\msys64\usr\bin\make.exe', 'C:\msys64\usr\bin\make.exe' | Where-Object { Test-Path $_ })[0] }
++}
++if (-not $MakeExe -or -not (Test-Path $MakeExe)) { throw "no GNU make: install MSYS2 make or pass -MakeExe" }
++# MinGW gcc for the host helper tabgen: the one beside MSYS2's make, if there
++$mingw = Join-Path (Split-Path (Split-Path (Split-Path $MakeExe))) 'mingw64\bin'
++
++# the same tools as build.ps1
++$bin = Join-Path $LccDir 'bin'
++
++# ---- fresh tree, as the demo's local\build_all does ----
++if (Test-Path $local) { Remove-Item -Recurse -Force $local }
++foreach ($d in 'include', 'lib\p2\cmm', 'lib\p2\lmm', 'lib\p2\nmm', 'lib\p2\xmm',
++               'source', 'target') {
++    New-Item -ItemType Directory -Force (Join-Path $local $d) | Out-Null
++}
++Copy-Item -Recurse (Join-Path $LccDir 'source\lib') (Join-Path $local 'source\lib')
++Copy-Item -Recurse (Join-Path $LccDir 'target\p2') (Join-Path $local 'target\p2')
++
++# short paths, with \ doubled, as build_psram.bat passes them to make
++function Get-ShortPath([string]$p) {
++    $fso = New-Object -ComObject Scripting.FileSystemObject
++    $fso.GetFolder($p).ShortPath
++}
++$lccShort = (Get-ShortPath $LccDir).Replace('\', '\\')
++$outShort = (Get-ShortPath $local).Replace('\', '\\')
++
++$env:LCCDIR = $LccDir
++$env:CATALINA_DEFINE = $Ram.ToUpper()   # build_psram.bat / build_hyper.bat: where the SD cache is
++# "." first, as build_psram.bat does (ctype\genfiles, tabgen); MinGW gcc for
++# the host helper tabgen
++$env:PATH = ".;$bin;$(Split-Path $MakeExe);$mingw;$env:PATH"
++
++$me = [System.Diagnostics.Process]::GetCurrentProcess()
++$me.PriorityClass = 'BelowNormal'
++# (not the interactive ones: the user may have those running)
++$toolNames = @(Get-ChildItem $bin -Filter *.exe | ForEach-Object { $_.BaseName } |
++    Where-Object { $_ -notin 'payload', 'comms', 'blackbox', 'telnet', 'catapult' }) + 'make', 'sh'
++$src = Join-Path $local 'source\lib'
++$log = Join-Path $local 'result.txt'
++Remove-Item -Force -ErrorAction SilentlyContinue $log
++
++function Invoke-Make([string[]]$margs) {
++    $t0 = Get-Date
++    $proc = Start-Process -FilePath $MakeExe -ArgumentList $margs -WorkingDirectory $src `
++        -NoNewWindow -PassThru -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
++    $null = $proc.Handle
++    $peak = 0; $aborted = $null
++    while (-not $proc.HasExited) {
++        foreach ($t in Get-Process -Name $toolNames -ErrorAction SilentlyContinue) {
++            try { $t.PriorityClass = 'BelowNormal' } catch {}
++            $mb = [math]::Round([math]::Max($t.WorkingSet64, $t.PrivateMemorySize64) / 1MB, 1)
++            if ($mb -gt $peak) { $peak = $mb }
++            if ($mb -gt $LimitMB) { $aborted = "$($t.ProcessName) used $mb MB" }
++        }
++        if (((Get-Date) - $t0).TotalSeconds -gt $LimitSec) { $aborted = "over $LimitSec s" }
++        if ($aborted) {
++            Get-Process -Name $toolNames -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
++            break
++        }
++        Start-Sleep -Milliseconds 200
++    }
++    $proc.WaitForExit()
++    Get-Content "$log.out", "$log.err" -ErrorAction SilentlyContinue | Add-Content $log
++    Remove-Item -Force -ErrorAction SilentlyContinue "$log.out", "$log.err"
++    $secs = [math]::Round(((Get-Date) - $t0).TotalSeconds)
++    Write-Output "make $($margs -join ' '): exit $($proc.ExitCode), $secs s, peak $peak MB"
++    if ($aborted) { throw "ABORT building the local library: $aborted (see $log)" }
++    return $proc.ExitCode
++}
++
++Invoke-Make @('clean', '-f', 'makefile.mgw', "LCCDIR=$lccShort") | Write-Output
++$r = Invoke-Make @('-B', 'all', '-f', 'makefile.mgw', 'LARGE=TRUE', 'PROPELLER_2=TRUE',
++                   "LCCDIR=$lccShort", "OUTPUT=$outShort")
++$r | Write-Output
++
++$need = 'cix2', 'mc', 'lua', $Ram
++$missing = @($need | Where-Object { -not (Test-Path (Join-Path $local "lib\p2\xmm\$_\catalina.idx")) })
++if ($missing) { throw "local library incomplete (missing: $($missing -join ', ')); see $log" }
++Write-Output "local library: $local\lib\p2\xmm ($((Get-ChildItem (Join-Path $local 'lib\p2\xmm') -Directory).Count) libraries)"
+diff --git a/sys/catalina/locallib.sh b/sys/catalina/locallib.sh
+new file mode 100755
+index 000000000..a5d178ff8
+--- /dev/null
++++ b/sys/catalina/locallib.sh
+@@ -0,0 +1,152 @@
++#!/bin/bash
++# Catalina port: build the local Catalina C library with SD caching.
++# The bash version of locallib.ps1, for Linux (and MSYS2 bash on Windows).
++#
++# -C WRITE_BACK (and the SD cache in general) needs a version of the
++# Catalina library built for the platform, with the SD cache layer enabled
++# (PSRAM on the P2-EC32MB; --ram hyper for the HyperRAM add-on, as on the
++# P2_EVAL, which puts the cache in the last 4 MB of its 16 MB).  This follows
++# Catalina's demos/sd_cache example (local/build_all, then
++# source/lib/build_psram), but builds only the LARGE (XMM) variant, the only
++# one NetHack uses; the demo builds all four memory models.
++#
++# Output (not in git), laid out like the demo's 'local' folder:
++#   build-catalina/local_edge (local_eval for the P2_EVAL): include,
++#   lib/p2/xmm/..., source/lib, target/p2, result.txt (make's output)
++# build.sh links with -L <that folder> -lpsram (-lhyper), and runs this
++# script itself when the local library is missing.
++#
++#   bash sys/catalina/locallib.sh [--ram psram|hyper] [--local-dir D]
++#
++# Options (the PowerShell names, such as -Ram or -LocalDir, work too):
++#   --lcc-dir D      the Catalina install (default: LCCDIR, else the catalina
++#                    on PATH, else /opt/catalina or ~/Catalina)
++#   --local-dir D    where to build it (build-catalina/local_edge)
++#   --make M         GNU make (default: make on PATH)
++#   --ram R          psram (default) or hyper: where the SD cache lives
++#   --limit-mb N     per process (2048)
++#   --limit-sec N    for each make run (3600)
++#
++# Every process make starts is watched (catcommon.sh): the build stops if one
++# uses more than --limit-mb, or a make run takes longer than --limit-sec.
++
++CC_ME=locallib.sh
++. "$(dirname "$0")/catcommon.sh"
++
++lccdir=; localdir=build-catalina/local_edge; makeexe=; ram=psram
++limitmb=2048; limitsec=3600
++
++while [ $# -gt 0 ]; do
++    opt=$1; shift; val=; hasval=
++    case "$opt" in -*=*) val=${opt#*=}; opt=${opt%%=*}; hasval=1 ;; esac
++    key=${opt#-}; key=${key#-}; key=${key//-/}; key=${key//_/}; key=${key,,}
++    case "$key" in
++    lccdir|localdir|make|makeexe|ram|limitmb|limitsec)
++        if [ -z "$hasval" ]; then
++            [ $# -gt 0 ] || cc_die "$opt needs a value"
++            val=$1; shift
++        fi ;;
++    esac
++    case "$key" in
++    lccdir)        lccdir=$val ;;
++    localdir)      localdir=${val//\\//} ;;
++    make|makeexe)  makeexe=$val ;;
++    ram)           ram=${val,,} ;;
++    limitmb)       limitmb=$val ;;
++    limitsec)      limitsec=$val ;;
++    help|h)        sed -n '2,/^# Every process/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
++    *)             cc_die "unknown option $opt (see --help)" ;;
++    esac
++done
++case "$ram" in psram|hyper) ;; *) cc_die "--ram must be psram or hyper" ;; esac
++
++cc_find_catalina "$lccdir"
++cc_tree
++local_=$CC_TOP/$localdir
++
++# GNU make: --make, else the make on PATH (on Windows, MSYS2's at G: or C:)
++if [ -z "$makeexe" ]; then
++    makeexe=$(command -v make 2>/dev/null)
++    if [ -z "$makeexe" ] && [ -n "$CC_WIN" ]; then
++        for m in /g/msys64/usr/bin/make.exe /c/msys64/usr/bin/make.exe; do
++            [ -x "$m" ] && { makeexe=$m; break; }
++        done
++    fi
++fi
++[ -n "$makeexe" ] && [ -x "$makeexe" ] || cc_die "no GNU make: install make or pass --make"
++
++# ---- fresh tree, as the demo's local/build_all does ----
++rm -rf "$local_"
++for d in include lib/p2/cmm lib/p2/lmm lib/p2/nmm lib/p2/xmm source target; do
++    mkdir -p "$local_/$d"
++done
++cp -R "$CC_LCCDIR/source/lib" "$local_/source/lib"
++cp -R "$CC_LCCDIR/target/p2" "$local_/target/p2"
++
++export CATALINA_DEFINE=${ram^^}   # build_psram / build_hyper: where the SD cache is
++mingw=
++if [ -n "$CC_WIN" ]; then
++    # MinGW gcc for the host helper tabgen: the one beside MSYS2's make, if there
++    mingw=$(dirname "$(dirname "$(dirname "$makeexe")")")/mingw64/bin
++    [ -d "$mingw" ] || mingw=
++fi
++# "." first, as build_psram does (ctype/genfiles, tabgen)
++PATH=.:$CC_BIN:$(dirname "$makeexe"):${mingw:+$mingw:}$PATH
++export PATH
++CC_EXTRA_TOOLS='make sh'
++src=$local_/source/lib
++log=$local_/result.txt
++rm -f "$log"
++
++# make args...: run make in source/lib under the watchdog
++run_make() {
++    cc_run "$log.part" "$limitmb" "$limitsec" "$src" "$makeexe" "$@"
++    cat "$log.part" >> "$log"; rm -f "$log.part"
++    echo "make $*: exit $CW_CODE, ${CW_SECS%.*} s, peak $CW_PEAK MB"
++    [ -z "$CW_ABORT" ] || cc_die "ABORT building the local library: $CW_ABORT (see $log)"
++    [ "$CW_CODE" -eq 0 ] || cc_die "make failed building the local library (exit $CW_CODE); see $log"
++}
++
++if [ -n "$CC_WIN" ]; then
++    # makefile.mgw, with short paths and \ doubled, as build_psram.bat passes them
++    lccShort=$(cygpath -d "$CC_LCCDIR" | sed 's/\\/\\\\/g')
++    outShort=$(cygpath -d "$local_" | sed 's/\\/\\\\/g')
++    run_make clean -f makefile.mgw "LCCDIR=$lccShort"
++    run_make -B all -f makefile.mgw LARGE=TRUE PROPELLER_2=TRUE "LCCDIR=$lccShort" "OUTPUT=$outShort"
++else
++    # Catalina 9.5's Linux Makefile builds libcix2 with -C99 on p2 and
++    # without it on io2, the other way round from makefile.mgw; ff.c (FatFs)
++    # needs C99 ("#error Wrong FF_MIN_GPT setting"), and cix2 then has no
++    # f_open, _lseek and the rest.  Put the flags where makefile.mgw has them.
++    # and io2/_lseek.c has #include <sys\types.h>, which is no file name
++    # on Linux, so _lseek was left out of cix2 too: / in every #include
++    grep -rlE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"][^>"]*\\' "$src" |
++    while IFS= read -r f; do
++        sed -i -E '/^[[:space:]]*#[[:space:]]*include/ s|\\|/|g' "$f"
++        echo "corrected #include in ${f#"$src"/}"
++    done
++    mk=$src/Makefile
++    a='-B -C p2 CCFLAGS="$(CCFLAGS) -C99 -D__CATALINA_SIMPLE_IO=0 -D__CATALINA_SDCARD_IO=1 -DNOFLOAT"'
++    b='-B -C io2 CCFLAGS="$(CCFLAGS) -D__CATALINA_SIMPLE_IO=0 -D__CATALINA_SDCARD_IO=1 -DNOFLOAT"'
++    if grep -qF -- "$a" "$mk" && grep -qF -- "$b" "$mk"; then
++        awk -v a="$a" -v b="$b" '
++            index($0, a) { sub(/ -C99 -D__CATALINA_SIMPLE_IO/, " -D__CATALINA_SIMPLE_IO") }
++            index($0, b) { sub(/\) -D__CATALINA_SIMPLE_IO/, ") -C99 -W-Wp-wd82 -W-Wp-wd44 -D__CATALINA_SIMPLE_IO") }
++            { print }' "$mk" > "$mk.tmp" && mv -f "$mk.tmp" "$mk"
++        echo "corrected libcix2's -C99 in the copy of Catalina's Makefile"
++    fi
++    run_make clean
++    run_make -B all LARGE=TRUE PROPELLER_2=TRUE "LCCDIR=$CC_LCCDIR" "OUTPUT=$local_"
++fi
++
++missing=
++for l in cix2 mc lua "$ram"; do
++    [ -e "$local_/lib/p2/xmm/$l/catalina.idx" ] || missing+=" $l"
++done
++[ -z "$missing" ] || cc_die "local library incomplete (missing:$missing); see $log"
++for s_ in f_open _lseek; do
++    grep -q "^$s_ .* export" "$local_/lib/p2/xmm/cix2/catalina.idx" ||
++        cc_die "local library: cix2 has no $s_ (the SD-card file code did not compile); see $log"
++done
++n=$(find "$local_/lib/p2/xmm" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
++echo "local library: $local_/lib/p2/xmm ($n libraries)"
+diff --git a/sys/catalina/probe.ps1 b/sys/catalina/probe.ps1
+new file mode 100644
+index 000000000..1972ba204
+--- /dev/null
++++ b/sys/catalina/probe.ps1
+@@ -0,0 +1,180 @@
++# Catalina port: compile probe (phase 2 of doc/catalina/port-plan.md).
++#
++# Compiles (no link) the core sources, the tty window port and the shared
++# sources the port expects to use, with Catalina's Cake front end (-C99).
++# Gentle: one file at a time, below-normal priority, a pause between files,
++# all compiler output to log files.  Every Catalina tool process (cake,
++# lcc, cpp, rcc, catoptimize...) is watched for wall time and peak memory,
++# and the run stops if one goes over the limits.
++#
++# Run from the top of the NetHack tree, after sys/catalina/hosttools.sh
++# (which generates build-catalina/include/nhlua.h):
++#
++#   powershell -ExecutionPolicy Bypass -File sys\catalina\probe.ps1 [-Files src\decl.c,...]
++#
++# Output (excluded from git), in build-catalina\probe\:
++#   obj\            objects from files that compiled
++#   log\X.log       compiler output for X.c (stdout + stderr)
++#   results.tsv     file, status, seconds, per-stage seconds and peak MB,
++#                   first error line
++#   command.txt     the compiler command line
++
++param(
++    [string[]]$Files,
++    [string]$LccDir = '',           # default: LCCDIR, catalina.exe on PATH, or C:\Program Files (x86)\Catalina_9.5
++    [int]$PauseSec = 2,
++    [int]$LimitSec = 300,       # stop if one file takes longer than this
++    [int]$LimitMB = 2048,       # stop if one tool process uses more than this
++    [switch]$Append,            # keep earlier results.tsv lines
++    [switch]$StopOnAbort,       # stop the run at the first ABORT
++    [string[]]$ExtraFlags = @(),# extra catalina options (e.g. -Y, -u, -v)
++    [switch]$Plain,             # no -C99 and no NetHack -D/-I flags: for
++                                # small test files such as rcc reproducers
++    [string]$ResultsName = 'results.tsv',
++    [string]$OutDir = 'build-catalina\probe'
++)
++
++$ErrorActionPreference = 'Stop'
++# The Catalina install: -LccDir, else LCCDIR, else the catalina.exe on PATH,
++# else the default install folder.
++if (-not $LccDir) {
++    $c = Get-Command catalina.exe -ErrorAction SilentlyContinue
++    if ($env:LCCDIR) { $LccDir = $env:LCCDIR }
++    elseif ($c) { $LccDir = Split-Path (Split-Path $c.Source) }
++    else { $LccDir = 'C:\Program Files (x86)\Catalina_9.5' }
++}
++# an MSYS-style LCCDIR (/c/...) from a bash shell
++if ($LccDir -match '^/([a-zA-Z])/(.*)$') { $LccDir = "$($Matches[1]):\$($Matches[2] -replace '/', '\')" }
++if (-not (Test-Path (Join-Path $LccDir 'bin\catalina.exe'))) {
++    throw "no Catalina at $LccDir (bin\catalina.exe): set LCCDIR or pass -LccDir"
++}
++$top = (Get-Location).Path
++# Catalina's tools split their arguments at spaces, quoted or not, so a
++# tree under a folder such as C:\Program Files (x86) is used by its 8.3 name
++if ($top -match ' ') {
++    $top = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($top).ShortPath
++    if ($top -match ' ') { throw "the tree's path has spaces and no 8.3 short name: $top" }
++}
++$P = Join-Path $top $OutDir
++New-Item -ItemType Directory -Force (Join-Path $P 'obj'), (Join-Path $P 'log') | Out-Null
++if (-not (Test-Path (Join-Path $top 'build-catalina\include\nhlua.h'))) {
++    throw 'run sys/catalina/hosttools.sh first (needs build-catalina\include\nhlua.h)'
++}
++
++$env:LCCDIR = $LccDir
++$bin = Join-Path $LccDir 'bin'
++$env:PATH = "$bin;$env:PATH"
++$catalina = Join-Path $bin 'catalina.exe'
++
++$flags = @('-p2', '-C99', '-c', '-C', 'P2_EDGE', '-C', 'LARGE', '-C', 'RTC',
++           '-DCATALINA', '-DCROSSCOMPILE', '-DCROSSCOMPILE_TARGET',
++           '-DTTY_GRAPHICS', '-DDLB',
++           '-I', (Join-Path $top 'build-catalina\include'),
++           '-I', (Join-Path $top 'include'),
++           '-I', (Join-Path $top 'sys\catalina\include'))
++if ($Plain) { $flags = @('-p2', '-c', '-C', 'P2_EDGE', '-C', 'LARGE') }
++$flags += @($ExtraFlags | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
++"catalina $($flags -join ' ') <file>" | Set-Content -Encoding ascii (Join-Path $P 'command.txt')
++
++# powershell -File passes 'a.c,b.c' as one string
++if ($Files) { $Files = @($Files | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) }
++if (-not $Files) {
++    # all core sources except ISAAC64 (needs 64-bit integers), plus tty and
++    # the shared random() and pattern-matching regex the port will use.
++    $Files = @(Get-ChildItem (Join-Path $top 'src') -Filter *.c |
++               Where-Object Name -ne 'isaac64.c' | ForEach-Object { "src\$($_.Name)" })
++    $Files += @(Get-ChildItem (Join-Path $top 'win\tty') -Filter *.c | ForEach-Object { "win\tty\$($_.Name)" })
++    $Files += 'sys\share\random.c', 'sys\share\pmatchregex.c'
++}
++$res = Join-Path $P $ResultsName
++if (-not $Append -or -not (Test-Path $res)) {
++    "file`tstatus`tseconds`tcake_s`tcake_MB`tlcc_s`tlcc_MB`theaviest`tfirst_error" |
++        Set-Content -Encoding ascii $res
++}
++
++$me = [System.Diagnostics.Process]::GetCurrentProcess()
++$me.PriorityClass = 'BelowNormal'    # children inherit below-normal
++
++# Match by name: reading .Path is slow and can fail, which hid rcc from the
++# first version of this watch.  These are the executables in Catalina's bin.
++# (not the interactive ones: the user may have those running)
++$toolNames = @(Get-ChildItem $bin -Filter *.exe | ForEach-Object { $_.BaseName } |
++    Where-Object { $_ -notin 'payload', 'comms', 'blackbox', 'telnet', 'catapult' })
++function Get-ToolProcs {
++    Get-Process -Name $toolNames -ErrorAction SilentlyContinue
++}
++
++$objDir = Join-Path $P 'obj'
++$runStart = Get-Date
++foreach ($f in $Files) {
++    $b = [IO.Path]::GetFileNameWithoutExtension($f)
++    $log = Join-Path $P "log\$b.log"
++    $err = Join-Path $P "log\$b.err"
++    $obj = Join-Path $objDir "$b.obj"
++    Remove-Item -Force -ErrorAction SilentlyContinue $obj
++
++    $seen = @{}     # pid -> @{ name; first; last; peakMB }
++    $t0 = Get-Date
++    $proc = Start-Process -FilePath $catalina -ArgumentList ($flags + $(if ([IO.Path]::IsPathRooted($f) -or $f.StartsWith('.\')) { $f } else { Join-Path $top $f })) `
++        -WorkingDirectory $objDir -NoNewWindow -PassThru `
++        -RedirectStandardOutput $log -RedirectStandardError $err
++    $null = $proc.Handle   # keep the handle so ExitCode is available later
++    try { $proc.PriorityClass = 'BelowNormal' } catch {}
++    $aborted = $null
++    while (-not $proc.HasExited) {
++        $now = Get-Date
++        foreach ($t in Get-ToolProcs) {
++            if (-not $seen.ContainsKey($t.Id)) {
++                try { $t.PriorityClass = 'BelowNormal' } catch {}
++                $seen[$t.Id] = @{ name = $t.ProcessName; first = $now; last = $now; peakMB = 0 }
++            }
++            $s = $seen[$t.Id]
++            $s.last = $now
++            $mb = [math]::Round([math]::Max($t.WorkingSet64, $t.PrivateMemorySize64) / 1MB, 1)
++            try { $mb = [math]::Max($mb, [math]::Round($t.PeakWorkingSet64 / 1MB, 1)) } catch {}
++            if ($mb -gt $s.peakMB) { $s.peakMB = $mb }
++            if ($mb -gt $LimitMB) { $aborted = "$($t.ProcessName) used $mb MB" }
++        }
++        if ((($now - $t0).TotalSeconds) -gt $LimitSec) { $aborted = "over $LimitSec s" }
++        if ($aborted) {
++            Get-ToolProcs | Stop-Process -Force -ErrorAction SilentlyContinue
++            Get-ToolProcs | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
++            break
++        }
++        Start-Sleep -Milliseconds 100
++    }
++    $proc.WaitForExit()
++    $secs = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
++    Get-Content $err -ErrorAction SilentlyContinue | Add-Content $log
++    Remove-Item -Force -ErrorAction SilentlyContinue $err
++
++    # stages: Cake (C99 to C89) versus everything after it (lcc and friends)
++    $cake = @($seen.Values | Where-Object { $_.name -eq 'cake' })
++    $rest = @($seen.Values | Where-Object { $_.name -notin 'cake', 'catalina' })
++    $span = { param($a) if ($a.Count) { [math]::Round((($a | ForEach-Object { $_.last } | Measure-Object -Maximum).Maximum - ($a | ForEach-Object { $_.first } | Measure-Object -Minimum).Minimum).TotalSeconds, 1) } else { 0 } }
++    $peak = { param($a) if ($a.Count) { ($a | ForEach-Object { $_.peakMB } | Measure-Object -Maximum).Maximum } else { 0 } }
++    $heavy = $seen.Values | Sort-Object { $_.peakMB } -Descending | Select-Object -First 1
++    $heavyTxt = if ($heavy) { "$($heavy.name) $($heavy.peakMB)" } else { '' }
++
++    if ($aborted) {
++        $status = 'ABORT'; $first = $aborted
++    } elseif ($proc.ExitCode -eq 0 -and (Test-Path $obj) -and (Get-Item $obj).Length -gt 0) {
++        $status = 'PASS'; $first = ''
++    } else {
++        $status = 'FAIL'
++        $first = (Select-String -Path $log -Pattern 'error|cannot|undefined|syntax|illegal|redeclar|unknown' |
++                  Where-Object { $_.Line -notmatch '^\s*\d+ errors \d+ warnings' } |
++                  Select-Object -First 1).Line
++        if ($first) { $first = ($first -replace "`t", ' ').Substring(0, [math]::Min(200, $first.Length)) }
++    }
++    $line = "$f`t$status`t$secs`t$(& $span $cake)`t$(& $peak $cake)`t$(& $span $rest)`t$(& $peak $rest)`t$heavyTxt`t$first"
++    Add-Content -Encoding ascii $res $line
++    Write-Output "$f $status ${secs}s"
++    if ($aborted) {
++        Write-Output "ABORT: $f $aborted"
++        if ($StopOnAbort) { break }
++    }
++    Start-Sleep -Seconds $PauseSec
++}
++$total = [math]::Round(((Get-Date) - $runStart).TotalSeconds)
++"total seconds: $total (including pauses)" | Tee-Object -FilePath (Join-Path $P 'total.txt')
+diff --git a/sys/catalina/probe.sh b/sys/catalina/probe.sh
+new file mode 100755
+index 000000000..e3a030d94
+--- /dev/null
++++ b/sys/catalina/probe.sh
+@@ -0,0 +1,150 @@
++#!/bin/bash
++# Catalina port: compile probe (the first compile test of the port; history).
++# The bash version of probe.ps1, for Linux (and MSYS2 bash on Windows).
++#
++# Compiles (no link) the core sources, the tty window port and the shared
++# sources the port expects to use, with Catalina's Cake front end (-C99).
++# Gentle: one file at a time, low priority, a pause between files, all
++# compiler output to log files.  Every Catalina tool process is watched for
++# wall time and memory (catcommon.sh), and a file stops if one goes over the
++# limits.
++#
++# Run from the top of the NetHack tree, after sys/catalina/hosttools.sh
++# (which generates build-catalina/include/nhlua.h):
++#
++#   bash sys/catalina/probe.sh [--files src/decl.c,...]
++#
++# Options (the PowerShell names, such as -Files or -StopOnAbort, work too):
++#   --files f,...        these files (default: all of src, win/tty and the
++#                        shared random and regex code)
++#   --lcc-dir D          the Catalina install (as build.sh)
++#   --pause-sec N        pause between files (2)
++#   --limit-sec N        stop a file that takes longer than this (300)
++#   --limit-mb N         stop a file when one tool uses more than this (2048)
++#   --append             keep earlier results.tsv lines
++#   --stop-on-abort      stop the run at the first ABORT
++#   --extra-flags a,b    extra catalina options (e.g. -Y, -u, -v)
++#   --plain              no -C99 and no NetHack -D/-I flags: for small test
++#                        files such as rcc reproducers
++#   --results-name N     results file name (results.tsv)
++#   --out-dir D          output folder (build-catalina/probe)
++#
++# Output (not in git), in build-catalina/probe/:
++#   obj/            objects from files that compiled
++#   log/X.log       compiler output for X.c (stdout + stderr)
++#   results.tsv     file, status, seconds, per-stage seconds and peak MB,
++#                   first error line
++#   command.txt     the compiler command line
++
++CC_ME=probe.sh
++. "$(dirname "$0")/catcommon.sh"
++
++files=(); lccdir=; pausesec=2; limitsec=300; limitmb=2048; append=; stoponabort=
++extraflags=(); plain=; resultsname=results.tsv; outdir=build-catalina/probe
++
++while [ $# -gt 0 ]; do
++    opt=$1; shift; val=; hasval=
++    case "$opt" in -*=*) val=${opt#*=}; opt=${opt%%=*}; hasval=1 ;; esac
++    key=${opt#-}; key=${key#-}; key=${key//-/}; key=${key//_/}; key=${key,,}
++    case "$key" in
++    files|lccdir|pausesec|limitsec|limitmb|extraflags|resultsname|outdir)
++        if [ -z "$hasval" ]; then
++            [ $# -gt 0 ] || cc_die "$opt needs a value"
++            val=$1; shift
++        fi ;;
++    esac
++    case "$key" in
++    files)        IFS=', ' read -r -a f <<< "$val"; files+=("${f[@]}") ;;
++    lccdir)       lccdir=$val ;;
++    pausesec)     pausesec=$val ;;
++    limitsec)     limitsec=$val ;;
++    limitmb)      limitmb=$val ;;
++    append)       append=1 ;;
++    stoponabort)  stoponabort=1 ;;
++    extraflags)   IFS=', ' read -r -a f <<< "$val"; extraflags+=("${f[@]}") ;;
++    plain)        plain=1 ;;
++    resultsname)  resultsname=$val ;;
++    outdir)       outdir=${val//\\//} ;;
++    help|h)       sed -n '2,/^# Output/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
++    *)            cc_die "unknown option $opt (see --help)" ;;
++    esac
++done
++
++cc_tree
++TOP=$CC_TOP
++P=$TOP/$outdir
++mkdir -p "$P/obj" "$P/log"
++[ -f "$TOP/build-catalina/include/nhlua.h" ] ||
++    cc_die "run sys/catalina/hosttools.sh first (needs build-catalina/include/nhlua.h)"
++
++cc_find_catalina "$lccdir"
++PATH=$CC_BIN:$PATH
++catalina=$CC_BIN/catalina$CC_EXE
++
++flags=(-p2 -C99 -c -C P2_EDGE -C LARGE -C RTC
++       -DCATALINA -DCROSSCOMPILE -DCROSSCOMPILE_TARGET -DTTY_GRAPHICS -DDLB
++       -I "$(cc_nat "$TOP/build-catalina/include")"
++       -I "$(cc_nat "$TOP/include")"
++       -I "$(cc_nat "$TOP/sys/catalina/include")")
++[ -n "$plain" ] && flags=(-p2 -c -C P2_EDGE -C LARGE)
++flags+=("${extraflags[@]}")
++echo "catalina ${flags[*]} <file>" > "$P/command.txt"
++
++list_dir() { (cd "$1" && for f in $2; do [ -e "$f" ] && printf '%s\n' "$f"; done) | LC_ALL=C sort -f; }
++if [ ${#files[@]} -eq 0 ]; then
++    # all core sources except ISAAC64 (needs 64-bit integers), plus tty and
++    # the shared random() and pattern-matching regex the port uses
++    for f in $(list_dir "$TOP/src" '*.c'); do [ "$f" = isaac64.c ] || files+=("src/$f"); done
++    for f in $(list_dir "$TOP/win/tty" '*.c'); do files+=("win/tty/$f"); done
++    files+=(sys/share/random.c sys/share/pmatchregex.c)
++fi
++res=$P/$resultsname
++if [ -z "$append" ] || [ ! -e "$res" ]; then
++    printf 'file\tstatus\tseconds\tcake_s\tcake_MB\tlcc_s\tlcc_MB\theaviest\tfirst_error\n' > "$res"
++fi
++
++runStart=$(cc_now)
++for f in "${files[@]}"; do
++    f=${f//\\//}
++    b=$(basename "$f" .c)
++    log=$P/log/$b.log
++    obj=$P/obj/$b$CC_OBJ
++    rm -f "$obj"
++    case "$f" in /*|./*) src=$f ;; *) src=$TOP/$f ;; esac
++    cc_run "$log" "$limitmb" "$limitsec" "$P/obj" "$catalina" "${flags[@]}" "$(cc_nat "$src")"
++
++    # stages: Cake (C99 to C89) versus everything after it (lcc and friends)
++    stats=$(for n in "${!CW_FIRST[@]}"; do
++                echo "$n ${CW_FIRST[$n]} ${CW_LAST[$n]} ${CW_PKMB[$n]}"
++            done | awk '
++        function upd(k, a, b, p) {
++            if (!(k in lo) || a < lo[k]) lo[k] = a
++            if (!(k in hi) || b > hi[k]) hi[k] = b
++            if (p + 0 > pk[k] + 0) pk[k] = p
++        }
++        { if ($1 == "cake") upd("cake", $2, $3, $4); else if ($1 != "catalina") upd("rest", $2, $3, $4)
++          if ($4 + 0 > heavy + 0) { heavy = $4; hname = $1 } }
++        END {
++            printf "%.1f\t%s\t%.1f\t%s\t%s\n",
++                ("cake" in lo) ? (hi["cake"] - lo["cake"]) / 1000 : 0, ("cake" in pk) ? pk["cake"] : 0,
++                ("rest" in lo) ? (hi["rest"] - lo["rest"]) / 1000 : 0, ("rest" in pk) ? pk["rest"] : 0,
++                hname != "" ? hname " " heavy : ""
++        }')
++    if [ -n "$CW_ABORT" ]; then
++        status=ABORT; first=$CW_ABORT
++    elif [ "$CW_CODE" -eq 0 ] && [ -s "$obj" ]; then
++        status=PASS; first=
++    else
++        status=FAIL
++        first=$(tr -d '\r' < "$log" | grep -iE 'error|cannot|undefined|syntax|illegal|redeclar|unknown' |
++                grep -vE '^[[:space:]]*[0-9]+ errors [0-9]+ warnings' | head -n 1 | tr '\t' ' ' | cut -c1-200)
++    fi
++    printf '%s\t%s\t%s\t%s\t%s\n' "$f" "$status" "$CW_SECS" "$stats" "$first" >> "$res"
++    echo "$f $status ${CW_SECS}s"
++    if [ -n "$CW_ABORT" ]; then
++        echo "ABORT: $f $CW_ABORT"
++        [ -n "$stoponabort" ] && break
++    fi
++    sleep "$pausesec"
++done
++echo "total seconds: $(( ($(cc_now) - runStart) / 1000 )) (including pauses)" | tee "$P/total.txt"
+diff --git a/sys/catalina/sysconf b/sys/catalina/sysconf
+new file mode 100644
+index 000000000..19462cfe1
+--- /dev/null
++++ b/sys/catalina/sysconf
+@@ -0,0 +1,26 @@
++# NetHack 5.0 sysconf - Catalina port (P2-EC32MB, started from Catalyst)
++# NetHack may be freely redistributed.  See license for details.
++#
++# System configuration, read at startup from the play folder (HACKDIR,
++# /nethack by default).  NetHack is always built with SYSCF, so this
++# file must exist.  Same syntax as NetHack.cnf.
++#
++# Leave out the directory settings (HACKDIR, LEVELDIR, SAVEDIR...): the
++# game keeps every file in the play folder.  There is no shell, no dump
++# log and no live log on this port, so those settings are left out too.
++
++# Who may use wizard (debug) mode with -D.  The P2 has a single user,
++# so anyone may.
++WIZARDS=*
++
++# One game at a time: the P2 runs one program.
++MAXPLAYERS=1
++
++# Leave the "command line usage" entry out of the help menu; it
++# describes Unix command lines.
++HIDEUSAGE=1
++
++# Score file ('record') limits: the defaults, written out.
++PERSMAX=10
++ENTRYMAX=100
++POINTSMIN=1
+diff --git a/sys/share/random.c b/sys/share/random.c
+index bb045e01a..f5f4145a1 100644
+--- a/sys/share/random.c
++++ b/sys/share/random.c
+@@ -200,10 +200,16 @@ static long *end_ptr = &randtbl[DEG_3 + 1];
+  * values produced by this routine.
+  */
+ 
++/* Catalina/Cake workaround: E - remove when fixed (Cake rejects K&R definitions) */
++#ifdef CATALINA
++void
++srandom(unsigned x)
++#else
+ void
+ srandom(x)
+ 
+ unsigned x;
++#endif
+ {
+     register int i;
+ 
+@@ -237,12 +243,18 @@ unsigned x;
+  * Returns a pointer to the old state.
+  */
+ 
++/* Catalina/Cake workaround: E - remove when fixed (Cake rejects K&R definitions) */
++#ifdef CATALINA
++char *
++initstate(unsigned seed, char *arg_state, int n)
++#else
+ char *
+ initstate(seed, arg_state, n)
+ 
+ unsigned seed;   /* seed for RNG */
+ char *arg_state; /* pointer to state array */
+ int n;           /* # bytes of state info */
++#endif
+ {
+     register char *ostate = (char *) (&state[-1]);
+ 
+@@ -305,10 +317,16 @@ int n;           /* # bytes of state info */
+  * Returns a pointer to the old state information.
+  */
+ 
++/* Catalina/Cake workaround: E - remove when fixed (Cake rejects K&R definitions) */
++#ifdef CATALINA
++char *
++setstate(char *arg_state)
++#else
+ char *
+ setstate(arg_state)
+ 
+ char *arg_state;
++#endif
+ {
+     register long *new_state = (long *) arg_state;
+     register int type = new_state[0] % MAX_TYPES;
+@@ -359,8 +377,14 @@ char *arg_state;
+  * Returns a 31-bit random number.
+  */
+ 
++/* Catalina/Cake workaround: E - remove when fixed (Cake rejects K&R definitions) */
++#ifdef CATALINA
++long
++random(void)
++#else
+ long
+ random()
++#endif
+ {
+     long i;
+ 

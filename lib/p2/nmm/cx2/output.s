@@ -239,7 +239,7 @@ C_jsll_udecstr_8
 DAT ' initialized data segment
 
  alignl ' align long
-C_s1ak1_6b0fa257___chexdigit_L000032 ' <symbol:__chexdigit>
+C_si6c1_6b1cad4c___cake_jsll_hexstr_hexdigit_L000032 ' <symbol:__cake_jsll_hexstr_hexdigit>
  byte 48
  byte 49
  byte 50
@@ -302,7 +302,7 @@ C_jsll_hexstr_38
  adds r15, #1 ' ADDP4 coni
  mov r20, r17
  and r20, #15 ' BANDU4 coni
- mov r18, ##@C_s1ak1_6b0fa257___chexdigit_L000032 ' reg <- addrg
+ mov r18, ##@C_si6c1_6b1cad4c___cake_jsll_hexstr_hexdigit_L000032 ' reg <- addrg
  adds r20, r18 ' ADDI/P (1)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg
@@ -321,7 +321,7 @@ C_jsll_hexstr_42
  adds r15, #1 ' ADDP4 coni
  mov r20, r17
  and r20, #15 ' BANDU4 coni
- mov r18, ##@C_s1ak1_6b0fa257___chexdigit_L000032 ' reg <- addrg
+ mov r18, ##@C_si6c1_6b1cad4c___cake_jsll_hexstr_hexdigit_L000032 ' reg <- addrg
  adds r20, r18 ' ADDI/P (1)
  rdbyte r20, r20 ' reg <- INDIRU1 reg
  wrbyte r20, r22 ' ASGNU1 reg reg

@@ -106,5 +106,5 @@ print("Test 5 PASSED");
 
 
 
-print("\nALL TESTS PASSED\n");
+print("\nALL TESTS COMPLETED\n");
 

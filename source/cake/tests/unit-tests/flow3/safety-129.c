@@ -4,8 +4,8 @@ struct X {
     int* pi;
 };
 
-int* _Nonnull f();
-int main(struct X* _Nullable pX)
+int* _Notnull f();
+int main(struct X* _Opt pX)
 {
     if (pX)
     {

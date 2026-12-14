@@ -11,12 +11,11 @@ DAT ' code segment
  alignl ' align long
 C_disk_status ' <symbol:disk_status>
  calld PA,#NEWF
- sub SP, #4
  calld PA,#PSHM
- long $e00000 ' save registers
+ long $e80000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- wrbyte r23, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r19, r23 ' CVI, CVU or LOAD
+ mov r22, r19 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  if_nz jmp #\C_disk_status_5 ' NEI4
@@ -34,7 +33,6 @@ C_disk_status_6
  and r0, cviu_m1 ' zero extend
 ' C_disk_status_1 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
- add SP, #4 ' framesize
  calld PA,#RETF
 
 
@@ -43,12 +41,11 @@ C_disk_status_6
  alignl ' align long
 C_disk_initialize ' <symbol:disk_initialize>
  calld PA,#NEWF
- sub SP, #4
  calld PA,#PSHM
- long $e00000 ' save registers
+ long $e80000 ' save registers
  mov r23, r2 ' reg var <- reg arg
- wrbyte r23, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r19, r23 ' CVI, CVU or LOAD
+ mov r22, r19 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  if_nz jmp #\C_disk_initialize_11 ' NEI4
@@ -66,7 +63,6 @@ C_disk_initialize_12
  and r0, cviu_m1 ' zero extend
 ' C_disk_initialize_7 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
- add SP, #4 ' framesize
  calld PA,#RETF
 
 
@@ -75,28 +71,28 @@ C_disk_initialize_12
  alignl ' align long
 C_disk_read ' <symbol:disk_read>
  calld PA,#NEWF
- sub SP, #12
+ sub SP, #8
  calld PA,#PSHM
- long $ea8000 ' save registers
+ long $eaa000 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- wrbyte r23, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r13, r23 ' CVI, CVU or LOAD
+ mov r22, r13 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  if_nz jmp #\C_disk_read_17 ' NEI4
 ' C_disk_read_16 ' (symbol refcount = 0)
  mov r2, r17 ' CVI, CVU or LOAD
- mov r0, ##-16
+ mov r0, ##-12
  adds r0, FP
  ' reg <- addrl
  mov r1, r19 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r3, FP
- sub r3, #-(-16) ' reg ARG ADDRLi
+ sub r3, #-(-12) ' reg ARG ADDRLi
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -111,7 +107,7 @@ C_disk_read_18
  mov r0, r15 ' CVI, CVU or LOAD
 ' C_disk_read_13 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
- add SP, #12 ' framesize
+ add SP, #8 ' framesize
  calld PA,#RETF
 
 
@@ -120,28 +116,28 @@ C_disk_read_18
  alignl ' align long
 C_disk_write ' <symbol:disk_write>
  calld PA,#NEWF
- sub SP, #12
+ sub SP, #8
  calld PA,#PSHM
- long $ea8000 ' save registers
+ long $eaa000 ' save registers
  mov r23, r5 ' reg var <- reg arg
  mov r21, r4 ' reg var <- reg arg
  mov r19, r3 ' reg var <- reg arg
  mov r17, r2 ' reg var <- reg arg
- wrbyte r23, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r13, r23 ' CVI, CVU or LOAD
+ mov r22, r13 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  if_nz jmp #\C_disk_write_23 ' NEI4
 ' C_disk_write_22 ' (symbol refcount = 0)
  mov r2, r17 ' CVI, CVU or LOAD
- mov r0, ##-16
+ mov r0, ##-12
  adds r0, FP
  ' reg <- addrl
  mov r1, r19 ' CVI, CVU or LOAD
  calld PA,#CPYB
  long 8 ' ASGNB
  mov r3, FP
- sub r3, #-(-16) ' reg ARG ADDRLi
+ sub r3, #-(-12) ' reg ARG ADDRLi
  mov r4, r21 ' CVI, CVU or LOAD
  mov BC, #12 ' arg size, rpsize = 12, spsize = 12
  sub SP, #8 ' stack space for reg ARGs
@@ -156,7 +152,7 @@ C_disk_write_24
  mov r0, r15 ' CVI, CVU or LOAD
 ' C_disk_write_19 ' (symbol refcount = 0)
  calld PA,#POPM ' restore registers
- add SP, #12 ' framesize
+ add SP, #8 ' framesize
  calld PA,#RETF
 
 
@@ -165,14 +161,13 @@ C_disk_write_24
  alignl ' align long
 C_disk_ioctl ' <symbol:disk_ioctl>
  calld PA,#NEWF
- sub SP, #4
  calld PA,#PSHM
- long $ea0000 ' save registers
+ long $ea8000 ' save registers
  mov r23, r4 ' reg var <- reg arg
  mov r21, r3 ' reg var <- reg arg
  mov r19, r2 ' reg var <- reg arg
- wrbyte r23, PTRB[-8]   ' ASGNU1 addrl1 reg
- rdbyte r22, PTRB[-8]   ' reg <- INDIRU1 addrl1
+ mov r15, r23 ' CVI, CVU or LOAD
+ mov r22, r15 ' CVUI
  and r22, cviu_m1 ' zero extend
  cmps r22,  #0 wz
  if_nz jmp #\C_disk_ioctl_29 ' NEI4
@@ -194,7 +189,6 @@ C_disk_ioctl_29
  mov r0, r17 ' CVI, CVU or LOAD
 C_disk_ioctl_25
  calld PA,#POPM ' restore registers
- add SP, #4 ' framesize
  calld PA,#RETF
 
 

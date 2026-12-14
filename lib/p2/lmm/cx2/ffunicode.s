@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_slck_6b0f9cce_uc437_L000001 ' <symbol:uc437>
+C_sgm4_6b1caa90_uc437_L000001 ' <symbol:uc437>
  word $c7
  word $fc
  word $e9
@@ -153,7 +153,7 @@ C_ff_uni2oem ' <symbol:ff_uni2oem>
  long $e00000 ' save registers
  mov r23, #0 ' reg <- coni
  jmp #LODL
- long @C_slck_6b0f9cce_uc437_L000001
+ long @C_sgm4_6b1caa90_uc437_L000001
  mov r21, RI ' reg <- addrg
  cmp r3,  #128 wcz 
  jmp #BRAE
@@ -223,7 +223,7 @@ C_ff_oem2uni ' <symbol:ff_oem2uni>
  long -8
  wrword r22, RI ' ASGNU2 addrl reg
  jmp #LODL
- long @C_slck_6b0f9cce_uc437_L000001
+ long @C_sgm4_6b1caa90_uc437_L000001
  mov BC, FP
  sub BC, #-(-12)
  wrlong RI, BC ' ASGNP4 addrli addrg
@@ -279,7 +279,7 @@ C_ff_oem2uni_14
 DAT ' initialized data segment
 
  alignl ' align long
-C_slck1_6b0f9cce___ccvt1_L000019 ' <symbol:__ccvt1>
+C_sgm41_6b1caa90___cake_ff_wtoupper_cvt1_L000019 ' <symbol:__cake_ff_wtoupper_cvt1>
  word $61
  word $31a
  word $e0
@@ -528,10 +528,10 @@ C_slck1_6b0f9cce___ccvt1_L000019 ' <symbol:__ccvt1>
  word $144
  word $561
  word $426
- word $0
+ byte 0[2]
 
  alignl ' align long
-C_slck2_6b0f9cce___ccvt2_L000020 ' <symbol:__ccvt2>
+C_sgm42_6b1caa90___cake_ff_wtoupper_cvt2_L000020 ' <symbol:__cake_ff_wtoupper_cvt2>
  word $1d7d
  word $1
  word $2c63
@@ -625,7 +625,7 @@ C_slck2_6b0f9cce___ccvt2_L000020 ' <symbol:__ccvt2>
  word $826
  word $ff41
  word $31a
- word $0
+ byte 0[2]
 
 ' Catalina Export ff_wtoupper
 
@@ -653,13 +653,13 @@ C_ff_wtoupper ' <symbol:ff_wtoupper>
  jmp #BRAE
  long @C_ff_wtoupper_25 ' GEI4
  jmp #LODL
- long @C_slck1_6b0f9cce___ccvt1_L000019
+ long @C_sgm41_6b1caa90___cake_ff_wtoupper_cvt1_L000019
  mov r13, RI ' reg <- addrg
  jmp #JMPA
  long @C_ff_wtoupper_26 ' JUMPV addrg
 C_ff_wtoupper_25
  jmp #LODL
- long @C_slck2_6b0f9cce___ccvt2_L000020
+ long @C_sgm42_6b1caa90___cake_ff_wtoupper_cvt2_L000020
  mov r13, RI ' reg <- addrg
 C_ff_wtoupper_26
  mov r17, r13 ' CVI, CVU or LOAD

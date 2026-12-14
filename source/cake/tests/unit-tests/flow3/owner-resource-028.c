@@ -1,8 +1,8 @@
 #pragma safety enable
 
 
-_Clear void* _Nonnull _Owner calloc(unsigned long n , unsigned long size);
-void free(void* _Owner _Nullable ptr);
+_Clear void* _Notnull _Owner calloc(unsigned long n , unsigned long size);
+void free(void* _Owner _Opt ptr);
 
 struct Y {
   char * _Owner p0;

@@ -4,7 +4,7 @@
  * This section contains user configurable options.
  *
  */
-#define CATALYST_VER "Catalyst 9.4"   // Banner string
+#define CATALYST_VER "Catalyst 9.5"   // Banner string
 #define AUTOFILE     "AUTOEXEC.TXT"   // auto-execution file if AUTOFILE
 #define ONCEFILE     "EXECONCE.TXT"   // auto-execution file if ONCEFILE
 #define MOREFILE     "____MORE.___"   // auto-execution more file if ONCEFILE
@@ -166,7 +166,7 @@
 
 #endif
 
-#define MAX_LOAD_SIZE   4194304
+#define MAX_LOAD_SIZE   8388608
 #define MAX_CLUS_SIZE   32768
 #define MAX_FLIST_SIZE  (MAX_LOAD_SIZE/MAX_CLUS_SIZE)
 #define FLIST_LOG2      9

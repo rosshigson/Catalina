@@ -1,13 +1,13 @@
 #pragma safety enable
 
-void free(void *_Owner _Nullable p);
+void free(void *_Owner _Opt p);
 char * _Owner strdup(const char* s);
 
 struct X {
   char *_Owner text;
 };
 
-struct X * _Nonnull _Owner make();
+struct X * _Notnull _Owner make();
 
 void f(int condition)
 {

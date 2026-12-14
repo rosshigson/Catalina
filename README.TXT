@@ -203,87 +203,52 @@ documents folder.
 New Functionality
 -----------------
 
-1. Added a general purpose format utility to FatCat.
+1.  Catalyst can now load binary programs of up to 8Mb in size. In previous
+    versions of Catalina the maximum size was 4Mb. The cost is that the 
+    cluster list that Catalyst has to load into memory is larger, which means 
+    programs have slightly less Hub RAM available during load and startup. 
+    This is not usually a problem as the affected RAM is usually only used at
+    run-time as stack and/or heap. However, if it does cause problems, modify 
+    MAX_LOAD_SIZE in target\p2\constants.inc and demos/catalyst/catalyst.h 
+    from 8388608 back to 4194304 and rebuild Catalyst.
 
-2. Added an MBR/Boot Record/Directory dump program to FatFs.
+2. NetHack has been added as a Catalyst demo - see CATALYST.TXT in the folder
+   demos\catalyst\nethack for more details. NetHack requires a P2 Edge with
+   PSRAM (e.g. the P2-EC32MB) or a P2 Evaluation board with the Hyper Flash/
+   Hyper RAM add-on board fitted.
 
-3. The demo versions of both FatFs and FatCat can now be built using either 
-   the version of FatFs in the same directory, or the version in the standard
-   C libraries that use FatFs in place of DosFs (i.e. using -lcx2 or -lcix2).
+3. Cake has been updated to version 1.2.8, which fixes a few issues found
+   when compiling NetHack.
 
-4. Enable file time stamping in FatCat. This is only useful when an RTC add-on
-   board is installed. It can be disabled if required by setting FF_FS_NORTC 
-   to 1 in ffconf.h. It is always disabled in the version of FatFs in all the
-   standard Catalina C libraries (i.e. stdio).
-
-5. Add the Catalyst time utility to FatCat (to allow time to be set/changed
-   for correct file time stamping). Only useful if FF_FS_NORTC is set to 0
-   (e.g. when building FatCat using the version of FatFs in demos/fatcat).
-
-6. Use LUT execution to allow the C/PASM RTC drivers (i.e. rtc_driver.c and 
-   i2c_driver.c) to be used in programs built in any mode, not just NATIVE 
-   mode.
-
-7. Add a #error to lut_exec.h to issue an error if a program is compiled to 
-   use LUT execution mode in XMM mode (SMALL or LARGE) without also adding 
-   NO_LUT (which is required to prevent the XMM cache using the LUT).
-
-8. Cake has been updated to version 1.0.2 (no functional differences for
-   Catalina).
-
-9. Catalina's NATIVE code generator has been revised to generate smaller 
-   and faster code. The speed improvements are modest, but code sizes are 
-   typically reduced by 10% to 15%.
-
-10. Catalina's dynamically loaded kernels can now have "fast" versions, 
-    which implement some of the more significant performance enhancements.
-    Currently, only the NATIVE threaded and non-threaded kernels have fast 
-    versions. See the section on Performance Affecting Options in the 
-    Catalina Reference Manual for the Propeller 2 for full details.
-
-11. The NO_INTERRUPTS and FAST_SAVE_RESTORE options have been added to the 
-    benchmark programs which do not use interrupts. The coremark benchmark 
-    already recommended doing so, but did not fully implement doing so, and 
-    the other benchmarks did not use them at all. Doing so improves the 
-    whetstone and dhrystone results by about 20%, and the ackerman and fibo 
-    results by about 50%.
-
-12. The coremark benchmark (see demos/coremark) has been updated to not 
-    require a CLOCK plugin. This allows for up to 7 cogs to be used to run 
-    the benchmark. Also, the benchmark has been updated to use the fast
-    versions of the dynamically loaded kernel if FAST_SAVE_RESTORE is enabled
-    and the threaded kernel is in use, or if both FAST_SAVE_RESTORE and
-    NO_INTERRUPTS are enabled and the non-threaded kernel is in use.
-
-13. If the pre-defined Catalina symbols for selecting a clock frequency 
-    (e.g. MHZ_300, MHZ_297, MHZ_260, MHZ_220, MHZ_200) are defined then the 
-    HYPER and PSRAM delays specified in the P2_EDGE, P2_EVAL and P2_CUSTOM
-    platform configuration files will be set appropriately. If other means 
-    are used to set the clock frequency (such as using -f on the command line, 
-    or by defining values for the _CLOCK_XDIV, _CLOCK_MULT and _CLOCK_DIVP) 
-    symbols then the HYPER and PSRAM delays will have to be adjusted manually
-    in the platform configuration files.
+4. Lua version 5.5.1 (the latest) is now included as a Catalyst demo, and
+   Lua 5.5.0 has been removed. The default version used by both Catalina
+   and Catalyst is still Lua 5.4.8, because the changes in 5.5.x so far are
+   not significant to Catalina, and 5.4.8 has a slightly smaller footprint.
 
 Other Changes
 -------------
 
-1. Bug fixes to both the SD and SD2 plugins, to correctly interpret the CSD
-   register for cards that use CSD version 1.0. Affected the Propeller 2 only.
+1. Catalyst now resets the Propeller 2 Smart Pins to mode 0 before it starts 
+   a binary image it has just loaded. Previously, it may have left them in 
+   a state that prevented the loaded program using them as non-smart pins. 
+   Affected the P2 only.
 
-2. Bug fixes to the SD plugin detection logic (to automatically select one
-   of SD or SD2 when -lcx2 or -lcix2 is specified). Affected the Propeller 2
+2. Fixed an issue with using FatFs in LARGE mode. To avoid the need to
+   allocate buffers of unknown size, in LARGE mode all SD card reads and
+   write are done sector by sector. To improve performance in LARGE mode, 
+   using the SD card cache is recommended. This requires building a local 
+   version of the Catalina library. See the example in demos/sd_cache for 
+   more details and an example of how to do this. Affected the Propeller 2 
    only.
 
-3. Tidy up frequency change logic in the SD2 plugin. Affected the Propeller 2
-   only.
+3. Various internal size limits in the Catnip Optimizer have been increased 
+   (or removed) to allow the Optimizer to be used on NetHack.
 
-4. Fixed a bug in the RTC plugin that could lead to time apparently going 
-   backwards. Affected the Propeller 2 only.
+4. Fixed an issue with setjmp() and longjmp() not working in SMALL and LARGE 
+   mode. Affected the Propeller 2 only.
 
-5. Add testing of both FatFs and DosFs, and both the SD and SD2 plugins, to 
-   the validation scripts. Affected the Propeller 2 only.
+5. One of the FatFs source files (_lseek.c) was using '\' in an include path
+   instead of '/' so it would only compile on Windows and not Linux. Affected
+   the Propeller 2 and Linux only.
 
-6. Some build scripts in the Catalina library were not adding NO_FIFO when
-   building the dynamically loadable COMPACT kernel. This meant interrupts 
-   would not work on dynamically loaded COMPACT mode programs. Affected the 
-   Propeller 2 only.
+

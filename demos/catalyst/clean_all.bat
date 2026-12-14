@@ -48,7 +48,7 @@ cd lua-5.4.8
 call clean_all
 cd ..
 
-cd lua-5.5.0
+cd lua-5.5.1
 call clean_all
 cd ..
 

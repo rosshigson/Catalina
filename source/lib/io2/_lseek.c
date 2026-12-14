@@ -1,7 +1,7 @@
 #include <ff.h>
 #include <stdio.h>
 #include <hmi.h>
-#include <sys\types.h>
+#include <sys/types.h>
 #include <int64.h>
 
 #if STATIC_FILE_BUFFERS

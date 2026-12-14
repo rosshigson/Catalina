@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl ' align long
-C_sc64_6b0fa1ae_cmmtd_array_L000001 ' <symbol:cmmtd_array>
+C_s6fs_6b1cace4_cmmtd_array_L000001 ' <symbol:cmmtd_array>
  long $fd900154
  long $0
  long $0
@@ -960,7 +960,7 @@ C__threaded_cogstart_C_M_M__cog ' <symbol:_threaded_cogstart_CMM_cog>
  wrlong r22, PTRB[-8/4] ' ASGNU4 addrl4 reg
  mov r2, r17 ' CVI, CVU or LOAD
  mov r22, #2 ' reg <- coni
- mov r20, ##@C_sc64_6b0fa1ae_cmmtd_array_L000001 ' reg <- addrg
+ mov r20, ##@C_s6fs_6b1cace4_cmmtd_array_L000001 ' reg <- addrg
  mov r3, r20 ' RSHI
  sar r3, r22 ' RSHI (3)
  mov r20, ##-36

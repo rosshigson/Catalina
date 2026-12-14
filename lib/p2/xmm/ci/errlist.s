@@ -14,41 +14,41 @@ DAT ' initialized data segment
 
  alignl ' align long
 C__sys_errlist ' <symbol:_sys_errlist>
- long @C_sjts_6b0f9dfb_1_L000002
- long @C_sjts1_6b0f9dfb_3_L000004
- long @C_sjts2_6b0f9dfb_5_L000006
- long @C_sjts3_6b0f9dfb_7_L000008
- long @C_sjts4_6b0f9dfb_9_L000010
- long @C_sjts5_6b0f9dfb_11_L000012
- long @C_sjts6_6b0f9dfb_13_L000014
- long @C_sjts7_6b0f9dfb_15_L000016
- long @C_sjts8_6b0f9dfb_17_L000018
- long @C_sjts9_6b0f9dfb_19_L000020
- long @C_sjtsa_6b0f9dfb_21_L000022
- long @C_sjtsb_6b0f9dfb_23_L000024
- long @C_sjtsc_6b0f9dfb_25_L000026
- long @C_sjtsd_6b0f9dfb_27_L000028
- long @C_sjtse_6b0f9dfb_29_L000030
- long @C_sjtsf_6b0f9dfb_31_L000032
- long @C_sjtsg_6b0f9dfb_33_L000034
- long @C_sjtsh_6b0f9dfb_35_L000036
- long @C_sjtsi_6b0f9dfb_37_L000038
- long @C_sjtsj_6b0f9dfb_39_L000040
- long @C_sjtsk_6b0f9dfb_41_L000042
- long @C_sjtsl_6b0f9dfb_43_L000044
- long @C_sjtsm_6b0f9dfb_45_L000046
- long @C_sjtsn_6b0f9dfb_47_L000048
- long @C_sjtso_6b0f9dfb_49_L000050
- long @C_sjtsp_6b0f9dfb_51_L000052
- long @C_sjtsq_6b0f9dfb_53_L000054
- long @C_sjtsr_6b0f9dfb_55_L000056
- long @C_sjtss_6b0f9dfb_57_L000058
- long @C_sjtst_6b0f9dfb_59_L000060
- long @C_sjtsu_6b0f9dfb_61_L000062
- long @C_sjtsv_6b0f9dfb_63_L000064
- long @C_sjts10_6b0f9dfb_65_L000066
- long @C_sjts11_6b0f9dfb_67_L000068
- long @C_sjts12_6b0f9dfb_69_L000070
+ long @C_s8u0_6b1cab22_1_L000002
+ long @C_s8u01_6b1cab22_3_L000004
+ long @C_s8u02_6b1cab22_5_L000006
+ long @C_s8u03_6b1cab22_7_L000008
+ long @C_s8u04_6b1cab22_9_L000010
+ long @C_s8u05_6b1cab22_11_L000012
+ long @C_s8u06_6b1cab22_13_L000014
+ long @C_s8u07_6b1cab22_15_L000016
+ long @C_s8u08_6b1cab22_17_L000018
+ long @C_s8u09_6b1cab22_19_L000020
+ long @C_s8u0a_6b1cab22_21_L000022
+ long @C_s8u0b_6b1cab22_23_L000024
+ long @C_s8u0c_6b1cab22_25_L000026
+ long @C_s8u0d_6b1cab22_27_L000028
+ long @C_s8u0e_6b1cab22_29_L000030
+ long @C_s8u0f_6b1cab22_31_L000032
+ long @C_s8u0g_6b1cab22_33_L000034
+ long @C_s8u0h_6b1cab22_35_L000036
+ long @C_s8u0i_6b1cab22_37_L000038
+ long @C_s8u0j_6b1cab22_39_L000040
+ long @C_s8u0k_6b1cab22_41_L000042
+ long @C_s8u0l_6b1cab22_43_L000044
+ long @C_s8u0m_6b1cab22_45_L000046
+ long @C_s8u0n_6b1cab22_47_L000048
+ long @C_s8u0o_6b1cab22_49_L000050
+ long @C_s8u0p_6b1cab22_51_L000052
+ long @C_s8u0q_6b1cab22_53_L000054
+ long @C_s8u0r_6b1cab22_55_L000056
+ long @C_s8u0s_6b1cab22_57_L000058
+ long @C_s8u0t_6b1cab22_59_L000060
+ long @C_s8u0u_6b1cab22_61_L000062
+ long @C_s8u0v_6b1cab22_63_L000064
+ long @C_s8u010_6b1cab22_65_L000066
+ long @C_s8u011_6b1cab22_67_L000068
+ long @C_s8u012_6b1cab22_69_L000070
 
 ' Catalina Export _sys_nerr
 
@@ -61,7 +61,7 @@ C__sys_nerr ' <symbol:_sys_nerr>
 DAT ' const data segment
 
  alignl ' align long
-C_sjts12_6b0f9dfb_69_L000070 ' <symbol:69>
+C_s8u012_6b1cab22_69_L000070 ' <symbol:69>
  byte 82
  byte 101
  byte 115
@@ -81,7 +81,7 @@ C_sjts12_6b0f9dfb_69_L000070 ' <symbol:69>
  byte 0
 
  alignl ' align long
-C_sjts11_6b0f9dfb_67_L000068 ' <symbol:67>
+C_s8u011_6b1cab22_67_L000068 ' <symbol:67>
  byte 77
  byte 97
  byte 116
@@ -98,7 +98,7 @@ C_sjts11_6b0f9dfb_67_L000068 ' <symbol:67>
  byte 0
 
  alignl ' align long
-C_sjts10_6b0f9dfb_65_L000066 ' <symbol:65>
+C_s8u010_6b1cab22_65_L000066 ' <symbol:65>
  byte 66
  byte 114
  byte 111
@@ -113,7 +113,7 @@ C_sjts10_6b0f9dfb_65_L000066 ' <symbol:65>
  byte 0
 
  alignl ' align long
-C_sjtsv_6b0f9dfb_63_L000064 ' <symbol:63>
+C_s8u0v_6b1cab22_63_L000064 ' <symbol:63>
  byte 84
  byte 111
  byte 111
@@ -131,7 +131,7 @@ C_sjtsv_6b0f9dfb_63_L000064 ' <symbol:63>
  byte 0
 
  alignl ' align long
-C_sjtsu_6b0f9dfb_61_L000062 ' <symbol:61>
+C_s8u0u_6b1cab22_61_L000062 ' <symbol:61>
  byte 82
  byte 101
  byte 97
@@ -156,7 +156,7 @@ C_sjtsu_6b0f9dfb_61_L000062 ' <symbol:61>
  byte 0
 
  alignl ' align long
-C_sjtst_6b0f9dfb_59_L000060 ' <symbol:59>
+C_s8u0t_6b1cab22_59_L000060 ' <symbol:59>
  byte 73
  byte 108
  byte 108
@@ -172,7 +172,7 @@ C_sjtst_6b0f9dfb_59_L000060 ' <symbol:59>
  byte 0
 
  alignl ' align long
-C_sjtss_6b0f9dfb_57_L000058 ' <symbol:57>
+C_s8u0s_6b1cab22_57_L000058 ' <symbol:57>
  byte 78
  byte 111
  byte 32
@@ -199,7 +199,7 @@ C_sjtss_6b0f9dfb_57_L000058 ' <symbol:57>
  byte 0
 
  alignl ' align long
-C_sjtsr_6b0f9dfb_55_L000056 ' <symbol:55>
+C_s8u0r_6b1cab22_55_L000056 ' <symbol:55>
  byte 70
  byte 105
  byte 108
@@ -217,7 +217,7 @@ C_sjtsr_6b0f9dfb_55_L000056 ' <symbol:55>
  byte 0
 
  alignl ' align long
-C_sjtsq_6b0f9dfb_53_L000054 ' <symbol:53>
+C_s8u0q_6b1cab22_53_L000054 ' <symbol:53>
  byte 84
  byte 101
  byte 120
@@ -235,7 +235,7 @@ C_sjtsq_6b0f9dfb_53_L000054 ' <symbol:53>
  byte 0
 
  alignl ' align long
-C_sjtsp_6b0f9dfb_51_L000052 ' <symbol:51>
+C_s8u0p_6b1cab22_51_L000052 ' <symbol:51>
  byte 78
  byte 111
  byte 116
@@ -255,7 +255,7 @@ C_sjtsp_6b0f9dfb_51_L000052 ' <symbol:51>
  byte 0
 
  alignl ' align long
-C_sjtso_6b0f9dfb_49_L000050 ' <symbol:49>
+C_s8u0o_6b1cab22_49_L000050 ' <symbol:49>
  byte 84
  byte 111
  byte 111
@@ -278,7 +278,7 @@ C_sjtso_6b0f9dfb_49_L000050 ' <symbol:49>
  byte 0
 
  alignl ' align long
-C_sjtsn_6b0f9dfb_47_L000048 ' <symbol:47>
+C_s8u0n_6b1cab22_47_L000048 ' <symbol:47>
  byte 70
  byte 105
  byte 108
@@ -301,7 +301,7 @@ C_sjtsn_6b0f9dfb_47_L000048 ' <symbol:47>
  byte 0
 
  alignl ' align long
-C_sjtsm_6b0f9dfb_45_L000046 ' <symbol:45>
+C_s8u0m_6b1cab22_45_L000046 ' <symbol:45>
  byte 73
  byte 110
  byte 118
@@ -321,7 +321,7 @@ C_sjtsm_6b0f9dfb_45_L000046 ' <symbol:45>
  byte 0
 
  alignl ' align long
-C_sjtsl_6b0f9dfb_43_L000044 ' <symbol:43>
+C_s8u0l_6b1cab22_43_L000044 ' <symbol:43>
  byte 73
  byte 115
  byte 32
@@ -339,7 +339,7 @@ C_sjtsl_6b0f9dfb_43_L000044 ' <symbol:43>
  byte 0
 
  alignl ' align long
-C_sjtsk_6b0f9dfb_41_L000042 ' <symbol:41>
+C_s8u0k_6b1cab22_41_L000042 ' <symbol:41>
  byte 78
  byte 111
  byte 116
@@ -358,7 +358,7 @@ C_sjtsk_6b0f9dfb_41_L000042 ' <symbol:41>
  byte 0
 
  alignl ' align long
-C_sjtsj_6b0f9dfb_39_L000040 ' <symbol:39>
+C_s8u0j_6b1cab22_39_L000040 ' <symbol:39>
  byte 78
  byte 111
  byte 32
@@ -376,7 +376,7 @@ C_sjtsj_6b0f9dfb_39_L000040 ' <symbol:39>
  byte 0
 
  alignl ' align long
-C_sjtsi_6b0f9dfb_37_L000038 ' <symbol:37>
+C_s8u0i_6b1cab22_37_L000038 ' <symbol:37>
  byte 67
  byte 114
  byte 111
@@ -397,7 +397,7 @@ C_sjtsi_6b0f9dfb_37_L000038 ' <symbol:37>
  byte 0
 
  alignl ' align long
-C_sjtsh_6b0f9dfb_35_L000036 ' <symbol:35>
+C_s8u0h_6b1cab22_35_L000036 ' <symbol:35>
  byte 70
  byte 105
  byte 108
@@ -412,7 +412,7 @@ C_sjtsh_6b0f9dfb_35_L000036 ' <symbol:35>
  byte 0
 
  alignl ' align long
-C_sjtsg_6b0f9dfb_33_L000034 ' <symbol:33>
+C_s8u0g_6b1cab22_33_L000034 ' <symbol:33>
  byte 77
  byte 111
  byte 117
@@ -433,7 +433,7 @@ C_sjtsg_6b0f9dfb_33_L000034 ' <symbol:33>
  byte 0
 
  alignl ' align long
-C_sjtsf_6b0f9dfb_31_L000032 ' <symbol:31>
+C_s8u0f_6b1cab22_31_L000032 ' <symbol:31>
  byte 66
  byte 108
  byte 111
@@ -458,7 +458,7 @@ C_sjtsf_6b0f9dfb_31_L000032 ' <symbol:31>
  byte 0
 
  alignl ' align long
-C_sjtse_6b0f9dfb_29_L000030 ' <symbol:29>
+C_s8u0e_6b1cab22_29_L000030 ' <symbol:29>
  byte 66
  byte 97
  byte 100
@@ -473,7 +473,7 @@ C_sjtse_6b0f9dfb_29_L000030 ' <symbol:29>
  byte 0
 
  alignl ' align long
-C_sjtsd_6b0f9dfb_27_L000028 ' <symbol:27>
+C_s8u0d_6b1cab22_27_L000028 ' <symbol:27>
  byte 80
  byte 101
  byte 114
@@ -494,7 +494,7 @@ C_sjtsd_6b0f9dfb_27_L000028 ' <symbol:27>
  byte 0
 
  alignl ' align long
-C_sjtsc_6b0f9dfb_25_L000026 ' <symbol:25>
+C_s8u0c_6b1cab22_25_L000026 ' <symbol:25>
  byte 78
  byte 111
  byte 116
@@ -513,7 +513,7 @@ C_sjtsc_6b0f9dfb_25_L000026 ' <symbol:25>
  byte 0
 
  alignl ' align long
-C_sjtsb_6b0f9dfb_23_L000024 ' <symbol:23>
+C_s8u0b_6b1cab22_23_L000024 ' <symbol:23>
  byte 78
  byte 111
  byte 32
@@ -534,7 +534,7 @@ C_sjtsb_6b0f9dfb_23_L000024 ' <symbol:23>
  byte 0
 
  alignl ' align long
-C_sjtsa_6b0f9dfb_21_L000022 ' <symbol:21>
+C_s8u0a_6b1cab22_21_L000022 ' <symbol:21>
  byte 78
  byte 111
  byte 32
@@ -549,7 +549,7 @@ C_sjtsa_6b0f9dfb_21_L000022 ' <symbol:21>
  byte 0
 
  alignl ' align long
-C_sjts9_6b0f9dfb_19_L000020 ' <symbol:19>
+C_s8u09_6b1cab22_19_L000020 ' <symbol:19>
  byte 66
  byte 97
  byte 100
@@ -568,7 +568,7 @@ C_sjts9_6b0f9dfb_19_L000020 ' <symbol:19>
  byte 0
 
  alignl ' align long
-C_sjts8_6b0f9dfb_17_L000018 ' <symbol:17>
+C_s8u08_6b1cab22_17_L000018 ' <symbol:17>
  byte 69
  byte 120
  byte 101
@@ -589,7 +589,7 @@ C_sjts8_6b0f9dfb_17_L000018 ' <symbol:17>
  byte 0
 
  alignl ' align long
-C_sjts7_6b0f9dfb_15_L000016 ' <symbol:15>
+C_s8u07_6b1cab22_15_L000016 ' <symbol:15>
  byte 65
  byte 114
  byte 103
@@ -610,7 +610,7 @@ C_sjts7_6b0f9dfb_15_L000016 ' <symbol:15>
  byte 0
 
  alignl ' align long
-C_sjts6_6b0f9dfb_13_L000014 ' <symbol:13>
+C_s8u06_6b1cab22_13_L000014 ' <symbol:13>
  byte 78
  byte 111
  byte 32
@@ -639,7 +639,7 @@ C_sjts6_6b0f9dfb_13_L000014 ' <symbol:13>
  byte 0
 
  alignl ' align long
-C_sjts5_6b0f9dfb_11_L000012 ' <symbol:11>
+C_s8u05_6b1cab22_11_L000012 ' <symbol:11>
  byte 73
  byte 47
  byte 79
@@ -652,7 +652,7 @@ C_sjts5_6b0f9dfb_11_L000012 ' <symbol:11>
  byte 0
 
  alignl ' align long
-C_sjts4_6b0f9dfb_9_L000010 ' <symbol:9>
+C_s8u04_6b1cab22_9_L000010 ' <symbol:9>
  byte 73
  byte 110
  byte 116
@@ -679,7 +679,7 @@ C_sjts4_6b0f9dfb_9_L000010 ' <symbol:9>
  byte 0
 
  alignl ' align long
-C_sjts3_6b0f9dfb_7_L000008 ' <symbol:7>
+C_s8u03_6b1cab22_7_L000008 ' <symbol:7>
  byte 78
  byte 111
  byte 32
@@ -698,7 +698,7 @@ C_sjts3_6b0f9dfb_7_L000008 ' <symbol:7>
  byte 0
 
  alignl ' align long
-C_sjts2_6b0f9dfb_5_L000006 ' <symbol:5>
+C_s8u02_6b1cab22_5_L000006 ' <symbol:5>
  byte 78
  byte 111
  byte 32
@@ -727,7 +727,7 @@ C_sjts2_6b0f9dfb_5_L000006 ' <symbol:5>
  byte 0
 
  alignl ' align long
-C_sjts1_6b0f9dfb_3_L000004 ' <symbol:3>
+C_s8u01_6b1cab22_3_L000004 ' <symbol:3>
  byte 78
  byte 111
  byte 116
@@ -740,7 +740,7 @@ C_sjts1_6b0f9dfb_3_L000004 ' <symbol:3>
  byte 0
 
  alignl ' align long
-C_sjts_6b0f9dfb_1_L000002 ' <symbol:1>
+C_s8u0_6b1cab22_1_L000002 ' <symbol:1>
  byte 69
  byte 114
  byte 114

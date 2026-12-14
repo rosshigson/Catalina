@@ -69,14 +69,15 @@ struct object
     struct object* parent;
     struct object* p_ref;
     struct expression* p_init_expression;
-    struct object_list members;
+    struct object_list members; /* arrays store only the elements that were set, sorted by my_index_on_array; a missing element has the array's state */
+    size_t my_index_on_array; /* index of this element in its array */
     struct object* _Owner next;
 };
 
 void object_swap(struct object* a, struct object* b);
 void object_print_value_debug(const struct object* a);
 void object_destroy(_Dtor struct object* p);
-void object_delete(_Dtor struct object* _Nullable _Owner p);
+void object_delete(_Dtor struct object* _Opt _Owner p);
 bool object_has_constant_value(const struct object* a);
 bool object_has_known_value(const struct object* a);
 
@@ -163,6 +164,16 @@ void object_default_initialization(struct object* p_object, bool is_constant);
 
 const struct object* object_get_member_const(const struct object* p_object, size_t index);
 struct object* object_get_member(const struct object* p_object, size_t index);
+/* the element if it was set, NULL if it has the array's state */
+struct object* object_array_get(const struct object* p_array, size_t index);
+/* the element, created with the array's state if it was not set */
+struct object* object_array_get_or_add(struct object* p_array, size_t index, int* errnoarg, const struct platform* target);
+/* the index of the element that stands for all the elements not made yet (flow analysis); it is always the last */
+#define OBJECT_ARRAY_REST_INDEX SIZE_MAX
+/* removes and deletes the element, if it was set */
+void object_array_delete_element(struct object* p_array, size_t index);
+/* the rest becomes the element index (the same object), NULL when the array has no rest */
+struct object* object_array_rest_to_element(struct object* p_array, size_t index);
 const struct object* object_get_array_of_element(const struct object* p_object, size_t* p_index);
 
 int make_object_with_member_designator(const struct type* p_type, struct object* obj, const char* member_designator, enum make_state make_state, const struct platform* target);
@@ -177,13 +188,13 @@ void object_set_any(struct object* p_object);
 bool object_is_one(const struct object* p_object);
 bool object_is_zero(const struct object* p_object);
 
-const struct object* _Nonnull object_get_referenced(const struct object* p_object);
+const struct object* _Notnull object_get_referenced(const struct object* p_object);
 
 NODISCARD
 int object_set(
     struct parser_ctx* ctx,
     struct object* to,
-    struct expression* _Nullable init_expression,
+    struct expression* _Opt init_expression,
     const struct object* from,
     bool is_constant,
     bool requires_constant_initialization);
@@ -195,7 +206,7 @@ enum object_type type_to_object_type(const struct type* type, const struct platf
 void object_print_to_debug(const struct object* object, const struct platform* target);
 
 struct object* object_extend_array_to_index(const struct type* p_type, struct object* a, size_t n, bool is_constant, const struct platform* target);
-struct object* _Nonnull object_get_non_const_referenced(struct object* p_object);
+struct object* _Notnull object_get_non_const_referenced(struct object* p_object);
 
 
 void object_print_value(const struct platform* target, struct osstream* ss, const struct object* a);

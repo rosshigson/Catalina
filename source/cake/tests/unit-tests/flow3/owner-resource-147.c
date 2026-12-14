@@ -1,8 +1,8 @@
 #pragma safety enable
 
 
-_Uninitialized void* _Nonnull _Owner malloc(unsigned size);
-void free(void* _Owner _Nullable ptr);
+_Uninitialized void* _Notnull _Owner malloc(unsigned size);
+void free(void* _Owner _Opt ptr);
     
 
 void f(int i)

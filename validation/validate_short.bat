@@ -410,8 +410,6 @@ call compile_and_run_sram_p1  %1 test_dosfs -C SD -O1 -lci -C LARGE
 
 call compile_and_run_sram_p1  %1 test_dosfs -C SD -O2 -lci -C SMALL
 call compile_and_run_sram_p1  %1 test_dosfs -C SD -O2 -lci -C LARGE
-call compile_and_run_flash_p1 %1 test_dosfs -C SD -O2 -lci -C SMALL
-call compile_and_run_flash_p1 %1 test_dosfs -C SD -O2 -lci -C LARGE
 
 call compile_and_run_flash_p1 %1 test_dosfs -C SD -O3 -lci -C SMALL
 call compile_and_run_flash_p1 %1 test_dosfs -C SD -O3 -lci -C LARGE
@@ -998,7 +996,6 @@ call compile_and_run_p2 %1 test_dosfs -C SD -O4 -lcix -C COMPACT
 
 call compile_and_run_p2 %1 test_dosfs -C SD -O5 -lcix -C TINY
 call compile_and_run_p2 %1 test_dosfs -C SD -O5 -lcix -C NATIVE
-
 
 
 call compile_and_run_p2 %1 test_dosfs -C SD2 -ltiny -lc -lm -C NATIVE

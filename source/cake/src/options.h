@@ -179,8 +179,8 @@ enum diagnostic_id {
     W_FLOW_ARGUMENT_SMALLER_THAN_ARRAY_PARAMETER = 103, /* pointer argument reaches fewer elements than the array parameter size */
     W_FLOW_VALUE_NOT_TRACKED = 104, /* a value of the flow analysis does not fit in 64 bits: it is treated as unknown */
     W_UNRECHEBABLE_CATCH = 105,
-    W_UNUSED_WARNING_106 = 106,
-    W_UNUSED_WARNING_107 = 107,
+    W_FLOW_FUNCTION_NEVER_RETURNS = 106, /* every path of the function ends in a noreturn call, but it is not noreturn */
+    W_ENUMERATOR_TRUNCATED = 107, /* MSVC-like enum type: enumerator value does not fit in int */
     W_UNUSED_WARNING_108 = 108,
     W_UNUSED_WARNING_109 = 109,
     W_UNUSED_WARNING_110 = 110,
@@ -196,7 +196,7 @@ enum diagnostic_id {
     W_CONST_REACHABLE_MODIFIED = 120,
     W_UNUSED_WARNING_121 = 121,
     W_REDUNDANT_NULLABILITY = 122,
-    W_UNUSED_WARNING_123 = 123,
+    W_SHORT_STRUCT_CAST = 123,
     W_UNUSED_WARNING_124 = 124,
     W_UNUSED_WARNING_125 = 125,
     W_VA_START_REQUIRES_C23 = 126,
@@ -364,6 +364,15 @@ enum diagnostic_id {
     C_ERROR_CONSTEXPR_POINTER_NOT_NULL = 2380,
     C_ERROR_CODEGEN_UNSUPPORTED = 2390,
     C_ERROR_ANNOTATION_IN_CAST = 2400,
+    C_ERROR_OPT_NOT_ON_PARAMETER = 2410,
+    C_ERROR_RESERVED_PREFIX = 2420,
+    C_ERROR_SHORT_STRUCT_CONVERSION = 2430,
+    C_ERROR_SHORT_STRUCT_MEMBER = 2440,
+    C_ERROR_SHORT_STRUCT_INCOMPLETE_MEMBER = 2450,
+    C_ERROR_SHORT_STRUCT_NO_COMMON_MEMBER = 2460,
+    C_ERROR_ABSTRACT_STRUCT_OBJECT = 2470,
+    C_ERROR_SHORT_STRUCT_NOT_DEFINITION = 2480,
+    C_ERROR_FLEXIBLE_ARRAY_MEMBER_COPY = 2490,
 };
 
 
@@ -496,6 +505,7 @@ struct options
 
     /* output */
     bool line_directives;       /* emmit #line directorives */
+    bool no_register_temporaries; /* -no-register: temporaries are not declared register */
     bool runtime_asserts;       /* -runtime-asserts: generate runtime code for _Assert */
 
 
@@ -504,7 +514,7 @@ struct options
     bool test_mode;             /* -testmode : reports success with 0 errors/warnings */
     bool clear_error_at_end;    /* used by tests*/
 
-    bool safety_enabled;        /* -safety: Cake contracts (_Owner, _Nullable, _Out..., non-null default) are checked */
+    bool enable_cake_contracts; /* -safety: Cake contracts (_Owner, _Opt, _Out..., non-null default) are checked */
     bool preprocess_only;       /* -E: preprocess only */
 
     bool preprocess_def_macro;  /* -preprocess-def-macro : preprocess #def */
@@ -518,6 +528,7 @@ struct options
 
     bool const_literal;         /* -const-literal: makes literal strings const */
     bool no_bitfields;          /* -no-bitfields: generated code has no bitfields */
+    bool flexible_array_member; /* -flexible-array-member: generated code keeps a[] (the target compiler accepts it) */
 
     /*
       -fdiagnostics-format=msvc
@@ -671,7 +682,7 @@ void print_help();
 void options_set_error(struct options* options, enum diagnostic_id w, bool value);
 void options_set_warning(struct options* options, enum diagnostic_id w, bool value);
 bool diagnostic_can_happen(const struct options* options, enum diagnostic_id w);
-bool options_default_nonnull(const struct options* options);
+
 void options_set_note(struct options* options, enum diagnostic_id w, bool value);
 void options_set_all_warnings(struct options* options);
 void options_set_clear_all_warnings(struct options* options);

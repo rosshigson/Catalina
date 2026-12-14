@@ -115,7 +115,7 @@ SD_Last        = 5              ' last valid command if CLOCK not defined
 'code: 2
 'type: long request
 'data: parameter block address (bufaddr, blknum) or (bufaddr|$1000000, blknum, blkcnt}
-'rslt: (none)
+'rslt: 0 on success, data response token on failure (with bit 8 set to ensure not zero!)
 '
 'name: SD_Write - Write a sector
 'code: 3 

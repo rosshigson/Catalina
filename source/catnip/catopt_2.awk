@@ -12,6 +12,16 @@
 # AND (be a leaf function - i.e. no 'CALA' or 'CALI')
 # AND ((be called once only) OR (be less than or equal to SIX longs))
 #
+function check_address(g) {
+   # if the current line uses the address of a known function, other than in 
+   # a call, then that function cannot be inlined (pretend it uses BC)
+   if (($1 == "long") && (left($2, 1) == "@")) {
+      g = ltrim($2, "@");
+      if (known_function(g)) {
+         uses_BC(g);
+      }
+   }
+}
 BEGIN {
    initialize_phase_2();
 }
@@ -106,6 +116,7 @@ BEGIN {
          else if ((left($0,10) == " jmp #LODL") || (left($0,15) == " calld PA,#LODL")) {
             add_line_to_function(f, $0);
             getline;
+            check_address();
             add_line_to_function(f, $0);
             getline;
             if (left($0,11) == " sub SP, RI") {
@@ -167,7 +178,13 @@ BEGIN {
             }
          }
       }
+      # if leaf is 0 then this line may be the second line of a call
+      call = (leaf == 0);
       while (done == 0) {
+         if (call == 0) {
+            check_address();
+         }
+         call = ((($1 == "jmp") && ($2 == "#CALA")) || (($1 == "calld") && ($2 == "PA,#CALA")));
          if (left($0,1) == "{") {
             /* skip code that is commented out */
             getline;

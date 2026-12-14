@@ -81,7 +81,8 @@ enum ide_event
     EV_EXT_BROWSE,
     EV_HELP_CLOSE, EV_HELP_BACK,
     EV_FOLDER_DELETE_OK,
-    EV_TICK,                              /* the timer: 50 ms while compiling, else 2 s */
+    EV_EDITOR_CHANGED,                    /* the user edited a document's text */
+    EV_TICK,                            /* the timer: 50 ms while compiling, else 2 s */
     EV_FILE_RELOAD, EV_PROJECT_RELOAD,    /* "Yes" in the changed-outside prompts */
     EV_OUTPUT_DBLCLICK,
     EV_DOC_CLOSE,                         /* a document's close icon */
@@ -615,6 +616,7 @@ struct build_chain
     int rebuild;
     int compile;              /* Compile (Ctrl+F7): Cake on the active file only */
     int debug;                /* F5: the debugger last */
+    int auto_compile;         /* the Playground was edited: Cake on it 1 s after the last edit */
 };
 
 #define MAX_EXT_TOOLS 32
@@ -1272,6 +1274,7 @@ static void open_file(struct ide* ide, const char* name)
     free(text);
     gui_set_context_menu(d->editor, ide->editor_menu);
     gui_editor_set_click_id(d->editor, EV_EDITOR_CTRLCLICK);
+    gui_set_change_id(d->editor, EV_EDITOR_CHANGED);
     gui_append(d->window, d->editor);
     gui_window_open(ide->app, d->window);
     gui_window_maximize(ide->app, d->window);
@@ -3772,6 +3775,7 @@ struct auto_config_found
     struct include_dirs tcc_dirs;
     int gcc, clang;
     struct include_dirs cc_dirs;     /* gcc's or clang's headers */
+    char cc89[1024];                 /* cc89 next to the IDE's exe, "" when there is none */
 };
 
 static void set3(char (*f)[512], const char* a, const char* b, const char* c)
@@ -3789,6 +3793,7 @@ struct auto_config_target
 {
     const char* name;
     const char* cake_target;
+    int cc89;                        /* compiled by cc89 instead of the target's compiler */
 };
 
 static const struct auto_config_target auto_config_targets[] = {
@@ -3801,7 +3806,40 @@ static const struct auto_config_target auto_config_targets[] = {
     { "GCC Linux ARM64", "aarch64-linux-gnu-gcc" },
     { "GCC Linux ARM32", "arm-linux-gnueabihf-gcc" },
     { "Clang macOS ARM64", "aarch64-apple-darwin-clang" },
+    { "CC89 Windows x64", "x86_64-pc-windows-msvc", 1 },
+    { "CC89 Linux x64", "x86_64-linux-gnu-gcc", 1 },
+    { "CC89 macOS ARM64", "aarch64-apple-darwin-clang", 1 },
 };
+
+/* cc89 compiles Cake's output for the host only: the target slug of this machine */
+static int auto_config_cc89(const struct auto_config_found* f, const char* slug, int debug, struct target_settings* s)
+{
+#if defined(_WIN32)
+    const char* host = "x86_64-pc-windows-msvc";
+    const struct include_dirs* dirs = &f->msvc_dirs;
+#elif defined(__APPLE__)
+    const char* host = "aarch64-apple-darwin-clang";
+    const struct include_dirs* dirs = &f->cc_dirs;
+#else
+    const char* host = "x86_64-linux-gnu-gcc";
+    const struct include_dirs* dirs = &f->cc_dirs;
+#endif
+    if (!f->cc89[0] || strcmp(slug, host) != 0)
+    {
+        return 0;
+    }
+#ifdef _WIN32
+    const char* libs = " -l user32.dll -l gdi32.dll";
+#else
+    const char* libs = "";
+#endif
+    char args[256] = { 0 };
+    snprintf(args, sizeof args, "%s$(CakeOutput) -o \"$(TargetDir)/$(TargetName)_cc89$(TargetExt)\"%s", debug ? "-g " : "", libs);
+    set3(s->post_build, f->cc89, args, "$(TargetDir)");
+    s->include_dirs = *dirs;
+    set3(s->debug, "$(TargetDir)/$(TargetName)_cc89$(TargetExt)", "", "$(ProjectDir)");
+    return 1;
+}
 
 /*
     The compiler of Cake target `slug` as the Post-Build Event, its headers
@@ -3897,7 +3935,7 @@ static int auto_config_one(const struct auto_config_found* f, const char* slug, 
     }
     else
         return 0;
-    set3(s->debug, "$(TargetPath)", "", "$(TargetDir)");
+    set3(s->debug, "$(TargetPath)", "", "$(ProjectDir)");
     return 1;
 }
 
@@ -3927,6 +3965,19 @@ static void copts_auto_config(struct ide* ide)
     if (f.clang)
         ide_detect_cc_include_dirs("clang", includes_add_detected, &f.cc_dirs, problems, sizeof problems);
 #endif
+    {
+        char dir[1024] = { 0 };
+        ide_exe_dir(dir, sizeof dir);
+#ifdef _WIN32
+        join_path(f.cc89, sizeof f.cc89, dir, "cc89.exe");
+#else
+        join_path(f.cc89, sizeof f.cc89, dir, "cc89");
+#endif
+        if (!ide_file_exists(f.cc89))
+        {
+            f.cc89[0] = '\0';
+        }
+    }
     struct ide_text configured = { 0 };
     for (int t = 0; t < COUNT(auto_config_targets); t++)
     {
@@ -3936,8 +3987,12 @@ static void copts_auto_config(struct ide* ide)
             config_default(&found);
             snprintf(found.name, sizeof found.name, "%s %s", auto_config_targets[t].name, k == 0 ? "Debug" : "Release");
             snprintf(found.cake_target, sizeof found.cake_target, "%s", auto_config_targets[t].cake_target);
-            if (!auto_config_one(&f, found.cake_target, k == 0, &found))
+            int ok = auto_config_targets[t].cc89 ? auto_config_cc89(&f, found.cake_target, k == 0, &found)
+                                                 : auto_config_one(&f, found.cake_target, k == 0, &found);
+            if (!ok)
+            {
                 continue;
+            }
             int i = config_find(&c->edit, found.name);
             if (i >= 0)
             {
@@ -4684,6 +4739,7 @@ static void run_finish(struct ide* ide)
     char msg[120] = { 0 };
     snprintf(msg, sizeof msg, "%s %s", ide->run.title, ide->run.failed ? "failed" : "finished");
     status(ide, msg);
+    output(ide, msg);   /* a tool that prints nothing, as cc89, still shows its end */
     if (ide->run.kind == RUN_TOOL)
     {
         if (ide->run.text.data)
@@ -5423,7 +5479,7 @@ static const struct help_topic help_topics[HELP_COUNT] = {
         "## `-Wall`\n\nenable all warnings" },
     [HELP_FLAG_ANNOTATIONS] = { "flag-safety",
         "## `-safety`\n\nCake contracts are checked: `_Owner`, `_View`, `_Dtor`, `_Out`, "
-        "`_Clear`, `_Nullable`... and pointers without `_Nullable` are non-null\n\n"
+        "`_Clear`, `_Opt`... and pointers without `_Opt` are non-null\n\n"
         "Without it the annotations are ignored, like empty macros. "
         "Same as `#pragma safety enable`." },
     [HELP_FLAG_IGNORE_LINT] = { "flag-ignore-lint",
@@ -5472,7 +5528,7 @@ static const struct help_topic help_topics[HELP_COUNT] = {
         "| Option | Effect |\n"
         "|---|---|\n"
         "| `-flow` | run flow analysis (`#pragma flow enable`) |\n"
-        "| `-safety` | Cake contracts (`_Owner`, `_Nullable`, `_Out`..., non-null default) "
+        "| `-safety` | Cake contracts (`_Owner`, `_Opt`, `_Out`..., non-null default) "
         "are checked (`#pragma safety enable`) |\n"
         "| `-no-discard` | make `[[nodiscard]]` the default for every function "
         "|\n"
@@ -6310,7 +6366,7 @@ static void build_help_texts(struct ide* ide)
              "`-Wall`: enable all warnings",
              HELP_FLAG_WALL);
     set_help(ide, gui_child_at(c->flags, 4),
-             "`-safety`: Cake contracts (`_Owner`, `_Nullable`, `_Out`...) are checked",
+             "`-safety`: Cake contracts (`_Owner`, `_Opt`, `_Out`...) are checked",
              HELP_FLAG_ANNOTATIONS);
     set_help(ide, gui_child_at(c->flags, 5),
              "`-ignore-lint`: `//lint` comments are ignored (treated as plain comments)",
@@ -7574,6 +7630,25 @@ static void post_build(struct ide* ide)
 }
 
 /*
+    An edit in the active document: in the Playground, Cake runs on it 1 s
+    after the last edit - each edit sets the tick back to 1 s. While
+    something runs the tick is already fast; Cake runs when it ends.
+*/
+static void playground_edited(struct ide* ide)
+{
+    struct doc* d = active_doc(ide);
+    if (!d || !is_playground(ide, d))
+    {
+        return;
+    }
+    ide->chain.auto_compile = 1;
+    if (ide->session.state == DBG_IDLE && !ide->run.proc && !ide_compile_running(ide->job))
+    {
+        gui_set_timer(ide->app, 1000, EV_TICK);
+    }
+}
+
+/*
     --- Find Definition / Declaration / Usages: the old IDE's - a compile
     with -find-definition (or -find-declaration, -find-usages) line col,
     streamed into Find Results; when the compiler finds nothing, a text
@@ -7975,6 +8050,29 @@ static void find_finish(struct ide* ide)
     }
     *o = '\0';
     findresults_set(ide, shown);
+    if (kind == FIND_DEFINITION)
+    {
+        /* F12 also jumps to the first file:line of the result */
+        int row = 1;
+        for (const char* ls = shown; *ls; row++)
+        {
+            const char* le = strchr(ls, '\n');
+            size_t n = le ? (size_t)(le - ls) : strlen(ls);
+            char line[1024] = { 0 };
+            snprintf(line, sizeof line, "%.*s", (int)n, ls);
+            strip_ansi(line);
+            int src_line = 0;
+            if (position_separator(line, &src_line) && src_line > 0)
+            {
+                gui_editor_goto_line(ide->fr.editor, row);
+                output_goto_source(ide, ide->fr.editor);
+                break;
+            }
+            if (!le)
+                break;
+            ls = le + 1;
+        }
+    }
     free(shown);
 }
 
@@ -11669,6 +11767,17 @@ static void on_event(void* ctx, int id)
             compile_poll(ide);
         else
             file_watch_check(ide);
+        if (ide->chain.auto_compile && !ide_compile_running(ide->job) && ide->chain.stage == STAGE_NONE)
+        {
+            /* Cake only - no Pre-Build or Post-Build Event */
+            ide->chain.auto_compile = 0;
+            struct doc* d = active_doc(ide);
+            if (d && is_playground(ide, d))
+            {
+                ide->chain.compile = 1;
+                compile_active(ide);
+            }
+        }
         /* fast while something runs, else back to watching the files */
         gui_set_timer(ide->app, ide->session.state != DBG_IDLE || ide->run.proc || ide_compile_running(ide->job) ? 50 : 2000,
                       EV_TICK);
@@ -11988,8 +12097,21 @@ static void on_event(void* ctx, int id)
             close_doc(ide, d);
         break;
     }
-    case EV_UNDO: if (ed) gui_editor_undo(ed); break;
-    case EV_REDO: if (ed) gui_editor_redo(ed); break;
+    case EV_UNDO:
+        if (ed)
+        {
+            gui_editor_undo(ed);
+            playground_edited(ide);
+        }
+        break;
+    case EV_REDO:
+        if (ed)
+        {
+            gui_editor_redo(ed);
+            playground_edited(ide);
+        }
+        break;
+    case EV_EDITOR_CHANGED: playground_edited(ide); break;
     case EV_CUT: if (ed) gui_editor_cut(ide->app, ed); break;
     case EV_COPY: if (ed) gui_editor_copy(ide->app, ed); break;
     case EV_PASTE: if (ed) gui_editor_paste(ide->app, ed); break;

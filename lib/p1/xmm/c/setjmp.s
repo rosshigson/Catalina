@@ -351,16 +351,6 @@ C_siglongjmp
 
 
 
-
-
-
-
-
-
-
-
-
-
  jmp #RLNG
  mov r0, BC        ' recover the flag
 
@@ -566,16 +556,6 @@ C_siglongjmp_2
 
 C_longjmp
  mov RI, r3        ' r3 is the address of our jmp_buf
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -11,7 +11,7 @@ DAT ' code segment
 DAT ' initialized data segment
 
  alignl_label
-C_sqv4_6b0f9fa3_numsect_L000001 ' <symbol:numsect>
+C_sku0_6b1cabf2_numsect_L000001 ' <symbol:numsect>
  long 0
 
 ' Catalina Code
