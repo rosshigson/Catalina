@@ -2,11 +2,11 @@ NetHack 5.0.0 for Catalina (Propeller 2, P2-EC32MB) - patch
 ==============================================================
 
 Base:  tag NetHack-5.0.0_Release (commit 16ff59115)
-Head:  branch catalina-port, commit 5dc97cc73 (13 Dec 2026)
+Head:  branch catalina-port, commit 42b2ed3a3 (15 Dec 2026)
 
 nethack-5.0.0-catalina.patch
     All the code changes, as one unified diff (git diff --binary, LF line
-    ends): 34 files, 15 changed and 19 new, 4,109 lines added and 6
+    ends): 35 files, 15 changed and 20 new, 4,338 lines added and 6
     removed.
 
 Applying it
@@ -28,18 +28,21 @@ Needs:
     versions of Catalina are not supported.
   - MSYS2 with MinGW-w64 gcc and make, for the host tools (makedefs, dlb)
     and for the SD-cache library.  Found on PATH or at G:\msys64 or
-    C:\msys64; see below.
+    C:\msys64; see below.  No MSYS2 shell is needed: the scripts run the
+    tools themselves.
   - Windows PowerShell.
 
 From the top of the tree:
 
-    sh sys/catalina/hosttools.sh                 (MSYS2 shell: host tools, nhdat)
+    powershell -ExecutionPolicy Bypass -File sys\catalina\hosttools.ps1
     powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1
     powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1 -Timing
     powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1 -StageSD
 
-in that order: hosttools.sh in an MSYS2 shell, the build.ps1 lines in a
-Command or PowerShell window.  The first build.ps1 also builds the
+in that order, in a Command or PowerShell window.  hosttools.ps1 builds
+the host tools (makedefs, dlb, luac) and nhdat; sh
+sys/catalina/hosttools.sh in an MSYS2 shell makes the same files.  The
+first build.ps1 also builds the
 SD-cache library, and takes 10-15 minutes; -StageSD only copies what the
 builds made into the card layout.
 
@@ -100,9 +103,10 @@ These are defaults and can be overridden; nothing personal is compiled in.
     locallib.sh, probe.sh): the Catalina install (-LccDir, --lcc-dir or
     LCCDIR, as above).  locallib uses the make on PATH, else (Windows)
     MSYS2's at G:\msys64 or C:\msys64 (-MakeExe, --make).
-  - sys/catalina/hosttools.sh: on Windows MinGW-w64 gcc from MINGW, else
-    MSYS2's at /g/msys64 or /c/msys64, else the gcc on PATH (on Linux, the
-    gcc on PATH); Catalina from LCCDIR or the catalina on PATH;
+  - sys/catalina/hosttools.ps1 and hosttools.sh: on Windows MinGW-w64 gcc
+    from -Mingw or MINGW, else the MinGW gcc on PATH, else MSYS2's at
+    G:\msys64 or C:\msys64 (on Linux, the gcc on PATH); Catalina from
+    -LccDir or LCCDIR, else the catalina on PATH, else the default folder;
     LUAINC/LUASRC/CATLUACONF can point elsewhere (environment variables).
   - Some comments and error messages in build.ps1 and probe.ps1 name notes
     in doc/catalina, which are not in this patch.
@@ -144,8 +148,11 @@ sys/catalina/catcache.c    SD write-back cache control, timing log
 sys/catalina/include/fcntl.h  Minimal fcntl.h for Catalina.
 sys/catalina/hostshim.c    Host-side helper for building the host tools
                            with MinGW gcc.
-sys/catalina/hosttools.sh  Builds makedefs and dlb with gcc (MinGW on
-                           Windows), then the data files and nhdat.
+sys/catalina/hosttools.ps1 Builds makedefs, dlb and luac with MinGW gcc,
+                           then the data files and nhdat (Lua as bytecode;
+                           -LuaSource for plain source).
+sys/catalina/hosttools.sh  The same in sh, with gcc (MinGW on Windows, the
+                           system gcc on Linux).
 sys/catalina/build.ps1     Compiles and links NetHack with Catalina under a
                            memory/time watchdog; variants: -Timing, -Diag,
                            -Optimize n, -Platform; -StageSD.
@@ -160,3 +167,4 @@ sys/catalina/catcommon.sh  Shared by the .sh scripts: finds Catalina, and
 sys/catalina/cakescan.pl   Finds struct copies an old Cake rewrote (history).
 sys/catalina/sysconf       sysconf for the play folder (WIZARDS=* etc.).
 sys/catalina/NetHack.cnf   Default options for the play folder.
+

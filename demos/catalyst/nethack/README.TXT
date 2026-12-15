@@ -134,15 +134,9 @@ Open a Catalina Command line window. In that window:
    git clone https://github.com/NetHack/NetHack.git --branch NetHack-5.0.0_Released
    cd NetHack
    git apply ..\nethack-5.0.0-catalina.patch
+   powershell -ExecutionPolicy Bypass -File sys\catalina\hosttools.ps1
 
-Leave that window open, and open an MSYS2 MINGW64 window. In that window:
-
-   cd "/C/Program Files (x86)/Catalina_9.5/demos/catalyst/nethack/NetHack"
-   sh sys/catalina/hosttools.sh
-
-We only ever need to do that once, so close the MSYS2 window.
-
-Back in the Catalina Command line window. For a P2_EDGE:
+Then, for a P2_EDGE:
 
    powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1 -Platform P2_EDGE
    powershell -ExecutionPolicy Bypass -File sys\catalina\build.ps1 -StageSd -Platform P2_EDGE
