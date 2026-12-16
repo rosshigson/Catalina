@@ -1,12 +1,12 @@
-NetHack 5.0.0 for Catalina (Propeller 2, P2-EC32MB) - patch
-==============================================================
+NetHack 5.0.0 for Catalina (Propeller 2) - patch
+================================================
 
 Base:  tag NetHack-5.0.0_Release (commit 16ff59115)
-Head:  branch catalina-port, commit 42b2ed3a3 (15 Dec 2026)
+Head:  branch catalina-port, commit 126c740b8 (16 Dec 2026)
 
 nethack-5.0.0-catalina.patch
     All the code changes, as one unified diff (git diff --binary, LF line
-    ends): 35 files, 15 changed and 20 new, 4,338 lines added and 6
+    ends): 36 files, 16 changed and 20 new, 5,072 lines added and 8
     removed.
 
 Applying it
@@ -44,11 +44,34 @@ the host tools (makedefs, dlb, luac) and nhdat; sh
 sys/catalina/hosttools.sh in an MSYS2 shell makes the same files.  The
 first build.ps1 also builds the
 SD-cache library, and takes 10-15 minutes; -StageSD only copies what the
-builds made into the card layout.
+builds made into the card layout: the serial programs (nethack.bin,
+nethack_t.bin); -StageSD -Vga copies only the VGA programs instead, and
+-StageSD -All every program built.  -Clean only removes the compiled
+files (the platform's build-catalina\build_edge or build_eval; -Clean
+-All both), keeping the SD-cache library, the host tools' output and
+the staged card folders.
 
 For the P2 Evaluation board with the 16 MB HyperRAM add-on, add
 -Platform P2_EVAL to each build.ps1 command; the card layout is then in
 build-catalina\sd_eval (nethack_eval.bin, nethack_t_eval.bin).
+
+VGA console: add -Vga to build.ps1 (or --vga to build.sh) for
+nethack_vga.bin (nethack_t_vga.bin with -Timing), which uses a VGA monitor
+and a USB keyboard instead of the serial terminal, through Catalina's VGA
+HMI (-C VGA): 80x30 text at 640x480, 16 colours, a code page 437 font.
+It needs the P2 A/V accessory board on pins 8-15 (VGA) and a USB host
+accessory board on pins 0-7, with the keyboard in port A (the port
+nearest the board).  The VGA HMI takes two more cogs than the serial
+one, so the clock moves from the RTC add-on's cog into the SD cog (-C
+CLOCK): the date and time are counted from start-up, not read from the
+RTC.  The standard programs are unchanged; -StageSD -Vga stages the
+VGA ones (-StageSD -All both kinds).  For debugging the VGA console, build.ps1 -Vga -Timing -VgaLog links
+nethack_t_vga_log.bin, which also writes the last 64 KB sent to the
+screen to vgalog.bin in the nethack folder at exit.
+
+If NetHack stops with an error (a file missing from the nethack folder,
+for instance), it now waits for a key before returning to Catalyst, so
+that the message can be read on the VGA screen.
 
 The output goes to build-catalina\ (the program to build-catalina\build_edge,
 the SD card layout to build-catalina\sd_edge; build_eval and sd_eval for
@@ -79,9 +102,9 @@ From the top of the tree:
 
 (in that order, as on Windows).
 build.sh takes the same options as build.ps1, as long options
-(--platform P2_EVAL, --timing, --diag, --optimize 0, --clean,
---link-only, --no-link, --files src/x.c,..., --link-flags A,B,
---suffix _x, --stage-sd...); bash sys/catalina/build.sh --help lists
+(--platform P2_EVAL, --timing, --vga, --vga-log, --diag, --optimize 0,
+--clean, --all, --link-only, --no-link, --files src/x.c,...,
+--link-flags A,B, --suffix _x, --stage-sd...); bash sys/catalina/build.sh --help lists
 them.  The PowerShell spellings (-Platform P2_EVAL, -LinkOnly) work too.
 The output goes to the same folders as on Windows (build-catalina/
 build_edge, sd_edge, local_edge; _eval for the P2_EVAL).
@@ -123,8 +146,12 @@ src/files.c          Fix: on MICRO ports other than AMIGA, a stray 'else' meant
                      the player's name was never added to the save file name.
                      Also timing marks.
 src/glyphs.c         Performance: the glyph-id cache is filled lazily (18 s at
-                     start-up on the P2 otherwise).
-src/options.c        The same lazy cache, plus timing marks.
+                     start-up on the P2 otherwise), and first with only the
+                     map-feature glyphs the symbols file names (about 10 s
+                     when choosing a symset otherwise).
+src/options.c        The same lazy cache (none before the symset menu); a
+                     NetHack.cnf symset's G_ colours are applied; plus
+                     timing marks.
 src/symbols.c        The same lazy cache.
 src/allmain.c        Timing marks and diagnostics (timing/diagnostic builds only).
 src/do.c             Diagnostics (CATALINA_DIAG build only).
@@ -133,6 +160,8 @@ src/nhlobj.c         Diagnostics (CATALINA_DIAG build only).
 src/nhlsel.c         Diagnostics (CATALINA_DIAG build only).
 src/sp_lev.c         Diagnostics (CATALINA_DIAG build only).
 sys/share/random.c   Prototype-form definitions (Cake rejects K&R ones).
+win/tty/wintty.c     Basic custom colours (DECgraphics' blue Sokoban walls)
+                     are shown although there is no termcap colour count.
 
 New files (the port)
 --------------------
@@ -140,9 +169,11 @@ include/catconf.h          Port configuration and the remaining Cake
                            workarounds ('try' and 'defer' are keywords to Cake;
                            Amonnam and a_monnam collide in p2asm).
 sys/catalina/catmain.c     main(), command-line options, wizard-mode check.
-sys/catalina/catsys.c      System hooks: files, locking, environment, exit.
+sys/catalina/catsys.c      System hooks: files, locking, environment, exit
+                           (a failure exit waits for a key).
 sys/catalina/catio.c       Low-level I/O helpers.
-sys/catalina/cattty.c      Serial VT100 console for the tty window port.
+sys/catalina/cattty.c      Serial VT100 console for the tty window port;
+                           with CATALINA_VGA (-Vga), the VGA HMI instead.
 sys/catalina/catcache.c    SD write-back cache control, timing log
                            (timing.txt) and diagnostics.
 sys/catalina/include/fcntl.h  Minimal fcntl.h for Catalina.
@@ -155,7 +186,8 @@ sys/catalina/hosttools.sh  The same in sh, with gcc (MinGW on Windows, the
                            system gcc on Linux).
 sys/catalina/build.ps1     Compiles and links NetHack with Catalina under a
                            memory/time watchdog; variants: -Timing, -Diag,
-                           -Optimize n, -Platform; -StageSD.
+                           -Vga, -VgaLog, -Optimize n, -Platform; -StageSD
+                           [-Vga | -All]; -Clean [-All].
 sys/catalina/locallib.ps1  Builds Catalina's library with SD caching (PSRAM,
                            or HyperRAM for the P2_EVAL).
 sys/catalina/probe.ps1     The first compile probe (history).
