@@ -1,0 +1,36 @@
+# Shared rules for the Catalina IDE host. The host embeds the same Lua
+# 5.4.8 that payload and blackbox use, compiled here without any of the
+# Propeller-specific libraries.
+
+LUADIR=../catalina/lua-5.4.8/src
+BINDIR?=../../bin
+OBJDIR?=obj
+
+LUA_SRC= lapi lcode lctype ldebug ldo ldump lfunc lgc llex lmem lobject \
+         lopcodes lparser lstate lstring ltable ltm lundump lvm lzio \
+         lauxlib lbaselib lcorolib ldblib liolib lmathlib loadlib loslib \
+         lstrlib ltablib lutf8lib linit
+
+LUA_OBJ= $(patsubst %,$(OBJDIR)/%$O,$(LUA_SRC))
+
+all:	catalina_ide_host$E
+
+$(OBJDIR):
+	mkdir -p $(OBJDIR)
+
+$(OBJDIR)/%$O: $(LUADIR)/%.c | $(OBJDIR)
+	$(CC) $(CFLAGS) -w -c -o $@ $<
+
+catalina_ide_host$E: ide_host.c $(LUA_OBJ)
+	$(CC) $(CFLAGS) -I$(LUADIR) -o $@ ide_host.c $(LUA_OBJ) $(LIBS)
+
+clean:
+	$(RM) -r obj obj_win
+	$(RM) catalina_ide_host catalina_ide_host.exe catalina_ide catalina_ide.exe
+
+.PHONY: all clean install
+
+# install the program into Catalina's bin folder. The Lua scripts and
+# the browser front end are already in $(LCCDIR)/catalina_ide
+install: catalina_ide_host$E
+	cp catalina_ide_host$E $(BINDIR)/catalina_ide_host$E

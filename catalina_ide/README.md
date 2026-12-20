@@ -1,0 +1,117 @@
+# Catalina IDE (browser-based)
+
+A browser-based IDE for Catalina, modelled on Catalina's version of Geany.
+It runs a small server on your own computer, and you use it from Firefox
+or Chrome. The server uses your local copy of Catalina to compile programs,
+and `payload` to download them to a Propeller connected by USB.
+
+**Status:** step 1 of 4 (the server). The page in `www/index.html` is a
+temporary test page. The Geany-style front end comes in step 2.
+
+## Running it
+
+    catalina_ide [options] [project | file | directory]
+
+| Option    | Meaning                                                     |
+|-----------|-------------------------------------------------------------|
+| `-p port` | port to listen on (default 8077, or the next free one)      |
+| `-n`      | do not open a browser                                       |
+| `-L dir`  | folder holding the Lua scripts (the launch script sets it)  |
+| `-h`      | show help                                                   |
+
+As with `catalina_geany`, `catalina_ide hello_world` opens
+`hello_world.geany` if it exists. The server prints its address (for
+example `http://127.0.0.1:8077/`) and opens it in your browser. Stop the
+server with Ctrl+C.
+
+The server only listens on 127.0.0.1, and only answers pages that it
+served itself: every API call needs a random token that is generated each
+time the server starts, and the `Host` and `Origin` headers must name the
+server. This stops other web sites from using it to run commands.
+
+## Projects
+
+The IDE reads and writes Geany's `.geany` project files, so a project can
+be used from either Geany or the IDE. These project fields are used, with
+the same meaning as in Catalina's Geany:
+
+| Field      | Placeholder | Meaning                                      |
+|------------|-------------|----------------------------------------------|
+| `name`     | `%n`        | project name                                 |
+| `options`  | `%o`        | Catalina options (one or more lines)         |
+| `baudrate` | `%b`        | baud rate for payload (115200 if empty)      |
+| `loader`   | `%x`        | extra payload options                        |
+| `base_path`| `%p`        | project folder                               |
+
+Other groups and keys in the file are kept unchanged when the IDE saves it.
+
+## Build commands
+
+The Build menu works like Geany's. Commands are in three groups: `FT`
+(for the current C file), `NF` (independent of file type, e.g. make) and
+`EX` (execute: payload, BlackBox, terminals). Each has a label (`_LB`),
+command (`_CM`) and working directory (`_WD`), using the same keys as the
+`[build-menu]` group in Geany's `filetypes.c` and in `.geany` files. The
+defaults are the ones in Catalina's Geany (see `lua/build.lua`). They can
+be changed per user (in the preferences file) and per project (in the
+`[build-menu]` group of the `.geany` file, e.g. `EX_00_CM=...`).
+
+Placeholders: `%f` file name, `%e` file name without extension, `%d`
+file's directory, `%l` line number, `%o`, `%b`, `%n`, `%x` and `%p` as
+above.
+
+The IDE adds one key: `_TM=true` runs a command in its own terminal
+window instead of the IDE's message pane. This is needed for interactive
+programs such as `payloadi`, `blackbox` and the Catalina command line.
+The terminal used is set by the `terminal` preference, where `%c` is the
+script to run:
+
+- Windows default: `start "Catalina" cmd.exe /c "%c"`
+- Linux default: `x-terminal-emulator -e "/bin/sh %c"`
+
+Payload's `-I` option, which runs an external terminal emulator (such
+as `vt100`, which starts Comms on Windows and minicom on Linux), works
+from the message pane on Windows. On Linux, minicom needs a terminal, so
+a command that uses `-Ivt100` should have `_TM=true`.
+
+## Preferences
+
+Preferences are kept in `prefs.json` in `%APPDATA%\catalina_ide` (Windows)
+or `~/.config/catalina_ide` (Linux).
+
+## How it is built
+
+- `source/catalina_ide/ide_host.c` is a small C program that embeds the
+  Lua 5.4.8 that payload already uses, and adds sockets, process control
+  and directory listing, which standard Lua lacks. It builds with gcc on
+  Linux and MinGW on Windows (`build_all` / `build_all.bat` in that
+  folder), and installs as `bin/catalina_ide_host`.
+- `catalina_ide/lua/` holds the server, in Lua: `main.lua` (start up),
+  `http.lua` (HTTP server), `api.lua` (the API), `jobs.lua` (running
+  commands), `build.lua` (build menu), `project.lua` (`.geany` files) and
+  `util.lua` (JSON, INI files, paths).
+- `catalina_ide/www/` holds the browser front end.
+
+## API
+
+All calls are under `/api/`, use JSON, and need the `X-IDE-Token` header
+(or a `token` query parameter, for `EventSource`).
+
+| Call | Purpose |
+|------|---------|
+| `GET /api/info` | version, platform, LCCDIR, start folder, file to open |
+| `GET/PUT /api/prefs` | read or change preferences |
+| `GET /api/dir?path=` | list a folder |
+| `GET /api/file?path=` | read a file (returns `content` and `mtime`) |
+| `PUT /api/file` | save `{path, content, mtime?, force?}`; 409 if changed on disk |
+| `POST /api/mkdir` | create a folder `{path}` |
+| `GET /api/project?path=` | open a `.geany` project |
+| `POST /api/project` | create a project `{path, name, options, ...}` |
+| `PUT /api/project` | save project settings `{file, options, build_menu, files, ...}` |
+| `GET /api/build/menu?project=` | the build menu, merged with the project's |
+| `POST /api/build/run` | run a menu item `{id: "FT_01", project, file, line, extra}` |
+| `POST /api/run` | run any command `{command, dir, terminal, project, file}` |
+| `GET /api/jobs` | recent jobs |
+| `GET /api/jobs/<id>/events` | follow a job's output (Server-Sent Events: `start`, `output`, `exit`) |
+| `POST /api/jobs/<id>/kill` | stop a job |
+| `POST /api/shutdown` | stop the server |

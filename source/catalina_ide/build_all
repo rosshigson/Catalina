@@ -1,0 +1,8 @@
+#!/bin/bash
+##!/bin/bash -login
+#
+# build and install the Catalina IDE host program (Linux)
+#
+make clean
+make all
+make install
