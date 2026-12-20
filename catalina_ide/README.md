@@ -5,8 +5,26 @@ It runs a small server on your own computer, and you use it from Firefox
 or Chrome. The server uses your local copy of Catalina to compile programs,
 and `payload` to download them to a Propeller connected by USB.
 
-**Status:** step 1 of 4 (the server). The page in `www/index.html` is a
-temporary test page. The Geany-style front end comes in step 2.
+**Status:** steps 1 and 2 of 4 (the server and the Geany-style front end).
+
+## Using the front end
+
+The window is laid out like Geany: menus and a toolbar at the top, a
+sidebar (Project files, a file browser and Symbols), tabbed documents
+with line numbers and syntax highlighting (C, PASM, Lua), the message
+window (Compiler output and Messages) and a status bar.
+
+- **Project → Properties** sets the Catalina options, baud rate and
+  loader (as on Geany's Catalina tab), and the build commands.
+- **Project → Add Current File / Add Files…** adds files to the project.
+  The list is kept in a `[project-files]` group of the `.geany` file,
+  which Geany ignores. The files open in tabs are saved in `[files]`,
+  as Geany does.
+- **Build** has the commands from the project (F8 compile, F9 build,
+  Shift+F9 make, F5 download and execute). Compiler messages that name
+  a file and line can be clicked to go there, and are marked in the
+  editor's gutter. F4 and Shift+F4 step through them.
+- **File → Quit** stops the server.
 
 ## Running it
 
@@ -90,7 +108,11 @@ or `~/.config/catalina_ide` (Linux).
   `http.lua` (HTTP server), `api.lua` (the API), `jobs.lua` (running
   commands), `build.lua` (build menu), `project.lua` (`.geany` files) and
   `util.lua` (JSON, INI files, paths).
-- `catalina_ide/www/` holds the browser front end.
+- `catalina_ide/www/` holds the browser front end: `index.html`,
+  `app.js` and `app.css`, and `codemirror.js`, a bundle of the CodeMirror
+  6 editor with C, PASM and Lua support. The bundle is built from
+  `source/catalina_ide/editor` (`npm install && npm run build`) and is
+  committed, so building Catalina does not need Node.js.
 
 ## API
 

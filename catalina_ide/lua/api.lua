@@ -232,6 +232,14 @@ route("PUT", "/api/project", function(req)
       if type(val) == "string" then proj.build_menu[k] = val end
     end
   end
+  if type(v.members) == "table" then
+    proj.members = {}
+    for _, m in ipairs(v.members) do
+      if type(m) == "string" then proj.members[#proj.members + 1] = abs(m) end
+    end
+  else
+    proj.members = nil
+  end
   if type(v.files) == "table" then
     proj.files = {}
     for _, f in ipairs(v.files) do

@@ -1,0 +1,21 @@
+{
+  "name": "catalina-ide-editor",
+  "private": true,
+  "description": "Builds catalina_ide/www/codemirror.js, the IDE's code editor",
+  "scripts": {
+    "build": "esbuild editor.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../../../catalina_ide/www/codemirror.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/legacy-modes": "^6.5.0",
+    "@codemirror/lint": "^6.8.0",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -4,155 +4,68 @@
 <meta charset="utf-8">
 <meta name="ide-token" content="{{IDE_TOKEN}}">
 <title>Catalina IDE</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 0; display: flex;
-         flex-direction: column; height: 100vh; }
-  header { padding: 6px 10px; background: #e8e8e8; border-bottom: 1px solid #bbb; }
-  header button { margin-right: 4px; }
-  main { flex: 1; display: flex; min-height: 0; }
-  #files { width: 260px; overflow: auto; border-right: 1px solid #bbb; padding: 4px; }
-  #files div { cursor: pointer; white-space: nowrap; }
-  #files div:hover { background: #dde; }
-  #editor { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  #path { padding: 4px; font-size: 13px; color: #444; }
-  textarea { flex: 1; font-family: monospace; font-size: 13px; border: 0;
-             border-top: 1px solid #ccc; padding: 6px; resize: none; }
-  #output { height: 30vh; overflow: auto; margin: 0; padding: 6px;
-            background: #fafafa; border-top: 1px solid #bbb; font-size: 12px; }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<!--
-  This is a temporary page for testing the IDE server (step 1). The full
-  Geany-style front end replaces it in step 2.
--->
-<header>
-  <button id="save">Save</button>
-  <span id="menu"></span>
-  <span id="project"></span>
-</header>
-<main>
-  <div id="files"></div>
-  <div id="editor">
-    <div id="path">No file open</div>
-    <textarea id="text" spellcheck="false"></textarea>
+<div id="menubar" role="menubar"></div>
+<div id="toolbar" role="toolbar"></div>
+<div id="main">
+  <aside id="sidebar">
+    <div class="tabbar" id="side-tabs">
+      <button data-pane="project" class="active">Project</button>
+      <button data-pane="files">Files</button>
+      <button data-pane="symbols">Symbols</button>
+    </div>
+    <div class="pane active" id="pane-project">
+      <div class="pane-head" id="project-head">No project open</div>
+      <div class="pane-actions" id="project-actions">
+        <button id="proj-add-current" title="Add the current file to the project">+ Current</button>
+        <button id="proj-add-files" title="Add files to the project">+ Files…</button>
+        <button id="proj-remove" title="Remove the selected file from the project">Remove</button>
+      </div>
+      <ul class="list" id="project-list"></ul>
+    </div>
+    <div class="pane" id="pane-files">
+      <div class="pane-head path" id="files-head"></div>
+      <ul class="list" id="files-list"></ul>
+    </div>
+    <div class="pane" id="pane-symbols">
+      <ul class="list" id="symbols-list"></ul>
+    </div>
+  </aside>
+  <div class="splitter v" id="side-splitter"></div>
+  <section id="editor-area">
+    <div class="tabbar doc-tabs" id="doc-tabs"></div>
+    <div id="editor-host"></div>
+    <div id="welcome">
+      <h1>Catalina IDE</h1>
+      <p>Open a project with <b>Project → Open</b>, or a file with <b>File → Open</b>.</p>
+      <div id="welcome-recent"></div>
+    </div>
+  </section>
+</div>
+<div class="splitter h" id="bottom-splitter"></div>
+<div id="bottom">
+  <div class="tabbar" id="bottom-tabs">
+    <button data-pane="compiler" class="active">Compiler</button>
+    <button data-pane="messages">Messages</button>
+    <span class="spacer"></span>
+    <button id="stop-job" class="small" disabled title="Stop the running command">■ Stop</button>
+    <button id="clear-output" class="small" title="Clear">Clear</button>
   </div>
-</main>
-<pre id="output"></pre>
-<script>
-"use strict";
-const token = document.querySelector('meta[name="ide-token"]').content;
-const state = { file: null, mtime: null, project: null, dir: null };
-const $ = (id) => document.getElementById(id);
-
-async function api(method, path, body) {
-  const opts = { method, headers: { "X-IDE-Token": token } };
-  if (body !== undefined) {
-    opts.headers["Content-Type"] = "application/json";
-    opts.body = JSON.stringify(body);
-  }
-  const r = await fetch(path, opts);
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error || r.statusText);
-  return data;
-}
-
-function out(text) {
-  const o = $("output");
-  o.textContent += text;
-  o.scrollTop = o.scrollHeight;
-}
-
-async function showDir(path) {
-  const d = await api("GET", "/api/dir?path=" + encodeURIComponent(path || ""));
-  state.dir = d.path;
-  const box = $("files");
-  box.textContent = "";
-  const add = (label, fn) => {
-    const el = document.createElement("div");
-    el.textContent = label;
-    el.addEventListener("click", fn);
-    box.appendChild(el);
-  };
-  add("📁 ..", () => showDir(d.parent));
-  for (const e of d.entries) {
-    const full = d.path.replace(/\/$/, "") + "/" + e.name;
-    if (e.dir) add("📁 " + e.name, () => showDir(full));
-    else if (e.name.endsWith(".geany")) add("⚙ " + e.name, () => openProject(full));
-    else add("📄 " + e.name, () => openFile(full));
-  }
-}
-
-async function openFile(path) {
-  const f = await api("GET", "/api/file?path=" + encodeURIComponent(path));
-  state.file = f.path;
-  state.mtime = f.mtime;
-  $("path").textContent = f.path;
-  $("text").value = f.content;
-}
-
-async function saveFile() {
-  if (!state.file) return;
-  const r = await api("PUT", "/api/file",
-    { path: state.file, content: $("text").value, mtime: state.mtime });
-  state.mtime = r.mtime;
-  out("Saved " + r.path + "\n");
-}
-
-async function openProject(path) {
-  const p = await api("GET", "/api/project?path=" + encodeURIComponent(path));
-  state.project = p.file;
-  $("project").textContent = "Project: " + p.name + " (options: " +
-    p.options.replace(/\n/g, " ") + ")";
-  await loadMenu();
-  if (p.files.length > 0) await openFile(p.files[0].path);
-  await showDir(p.base_dir);
-}
-
-async function loadMenu() {
-  const q = state.project ? "?project=" + encodeURIComponent(state.project) : "";
-  const m = await api("GET", "/api/build/menu" + q);
-  const box = $("menu");
-  box.textContent = "";
-  for (const item of m.items) {
-    const b = document.createElement("button");
-    b.textContent = item.label.replace(/_/g, "");
-    b.title = item.command;
-    b.addEventListener("click", () => run(item.id));
-    box.appendChild(b);
-  }
-}
-
-async function run(id) {
-  if (state.file) await saveFile();
-  $("output").textContent = "";
-  try {
-    const job = await api("POST", "/api/build/run",
-      { id, project: state.project, file: state.file });
-    out("$ " + job.command + "\n");
-    const es = new EventSource("/api/jobs/" + job.id + "/events?token=" + token);
-    es.addEventListener("output", (e) => out(JSON.parse(e.data).text));
-    es.addEventListener("exit", (e) => {
-      const d = JSON.parse(e.data);
-      out("\n[exit code " + d.code + ", " + d.elapsed_ms + " ms]\n");
-      es.close();
-    });
-    es.onerror = () => es.close();
-  } catch (err) {
-    out("Error: " + err.message + "\n");
-  }
-}
-
-$("save").addEventListener("click", () => saveFile().catch((e) => out(e.message + "\n")));
-
-(async () => {
-  const info = await api("GET", "/api/info");
-  out("Catalina IDE " + info.version + " on " + info.platform +
-      (info.lccdir ? " (LCCDIR=" + info.lccdir + ")" : "") + "\n");
-  if (info.open && info.open.endsWith(".geany")) await openProject(info.open);
-  else if (info.open) { await openFile(info.open); await showDir(info.start_dir); }
-  else { await loadMenu(); await showDir(info.start_dir); }
-})().catch((e) => out("Error: " + e.message + "\n"));
-</script>
+  <div class="pane active output" id="pane-compiler"></div>
+  <div class="pane output" id="pane-messages"></div>
+</div>
+<div id="statusbar">
+  <span id="st-pos"></span>
+  <span id="st-lang"></span>
+  <span id="st-mode"></span>
+  <span class="spacer"></span>
+  <span id="st-job"></span>
+  <span id="st-project"></span>
+</div>
+<div id="menu-backdrop"></div>
+<script src="codemirror.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

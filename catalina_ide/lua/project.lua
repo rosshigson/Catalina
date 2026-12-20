@@ -61,6 +61,21 @@ function project.load(path)
   if bm then
     for k, v in pairs(bm.values) do p.build_menu[k] = util.ini_unescape(v) end
   end
+  -- files that belong to the project (the IDE's own group; Geany
+  -- ignores it). Paths are relative to the project base.
+  p.members = util.json.array()
+  local members = ini.groups["project-files"]
+  if members then
+    local list = {}
+    for k, v in pairs(members.values) do
+      local n = k:match("^FILE_(%d+)$")
+      if n and v ~= "" then
+        list[#list + 1] = { n = tonumber(n), path = util.absolute(util.ini_unescape(v), p.base_dir) }
+      end
+    end
+    table.sort(list, function(a, b) return a.n < b.n end)
+    for _, e in ipairs(list) do p.members[#p.members + 1] = e.path end
+  end
   local files = ini.groups["files"]
   if files then
     local entries = {}
@@ -112,6 +127,22 @@ function project.save(p)
       util.ini_set(ini, "build-menu", k, util.ini_escape(p.build_menu[k]))
     end
   end
+  if p.members then
+    local g = ini.groups["project-files"]
+    if g then
+      local old = {}
+      for _, k in ipairs(g.order) do
+        if type(k) == "string" then old[#old + 1] = k end
+      end
+      for _, k in ipairs(old) do util.ini_set(ini, "project-files", k, nil) end
+    end
+    local prefix = p.base_dir:sub(-1) == "/" and p.base_dir or (p.base_dir .. "/")
+    for i, path in ipairs(p.members) do
+      path = util.normpath(path)
+      if path:sub(1, #prefix) == prefix then path = path:sub(#prefix + 1) end
+      util.ini_set(ini, "project-files", "FILE_" .. (i - 1), util.ini_escape(path))
+    end
+  end
   if p.files then
     local g = ini.groups["files"]
     if g then
@@ -144,6 +175,7 @@ function project.new(path, name)
     base_dir = util.dirname(path),
     build_menu = {},
     files = util.json.array(),
+    members = util.json.array(),
   }
   return p
 end
@@ -162,6 +194,7 @@ function project.describe(p)
     base_dir = p.base_dir,
     build_menu = p.build_menu,
     files = p.files,
+    members = p.members or util.json.array(),
     current_page = p.current_page or 0,
   }
 end
