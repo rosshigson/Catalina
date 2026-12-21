@@ -341,6 +341,17 @@ function renderTabs() {
   if (!has) renderWelcome();
 }
 
+// empty the recent projects or recent files list
+async function clearRecent(key) {
+  try {
+    S.prefs = await api("PUT", "/api/prefs", { [key]: [] });
+  } catch (e) {
+    errorMessage("Cannot save preferences: " + e.message);
+    return;
+  }
+  if (!S.docs.length) renderWelcome();
+}
+
 function renderWelcome() {
   const box = $("welcome-recent");
   box.textContent = "";
@@ -350,6 +361,7 @@ function renderWelcome() {
     for (const p of recent.slice(0, 8)) {
       box.appendChild(el("a", { text: nativePath(p), onclick: () => openProject(p) }));
     }
+    box.appendChild(el("a", { class: "clear", text: "Clear this list", onclick: () => clearRecent("recent_projects") }));
   }
 }
 
@@ -1146,6 +1158,10 @@ function menuDefs() {
   const recentFiles = ((S.prefs && S.prefs.recent_files) || []).slice(0, 12).map((p) => ({
     label: nativePath(p), action: () => openFile(p),
   }));
+  recentProjects.push("-", { label: "Clear Recent Projects", enabled: recentProjects.length > 0,
+                             action: () => clearRecent("recent_projects") });
+  recentFiles.push("-", { label: "Clear Recent Files", enabled: recentFiles.length > 0,
+                          action: () => clearRecent("recent_files") });
   const buildItems = [];
   let lastGroup = null;
   for (const it of S.menu) {

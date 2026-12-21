@@ -194,6 +194,7 @@ textarea { font-family: var(--mono); resize: vertical; }
 #welcome.hidden { display: none; }
 #welcome h1 { font-weight: 500; color: var(--text); }
 #welcome-recent a { display: block; color: var(--accent); cursor: pointer; margin: 3px 0; }
+#welcome-recent a.clear { color: var(--muted); font-size: 12px; margin-top: 10px; }
 
 /* bottom panel */
 #bottom { height: 200px; display: flex; flex-direction: column; background: var(--base); min-height: 60px; }
