@@ -1,4 +1,14 @@
-codemirror.js bundles CodeMirror 6 (https://codemirror.net) and its language packages, built from source/catalina_ide/editor. They are released under the MIT licence:
+codemirror.js is built from source/catalina_ide/editor and bundles these
+packages, all released under the MIT licence:
+
+  @codemirror/commands, @codemirror/lang-cpp, @codemirror/language,
+  @codemirror/legacy-modes, @codemirror/lint, @codemirror/search,
+  @codemirror/state, @codemirror/streamparser, @codemirror/view,
+  @lezer/common, @lezer/cpp, @lezer/highlight, @lezer/lr,
+  @marijn/find-cluster-break, crelt, style-mod, w3c-keyname
+
+All are by Marijn Haverbeke and others (https://codemirror.net). The
+licence for each is the same as CodeMirror's:
 
 MIT License
 

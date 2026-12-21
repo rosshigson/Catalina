@@ -125,6 +125,17 @@ or `~/.config/catalina_ide` (Linux).
   `source/catalina_ide/editor` (`npm install && npm run build`) and is
   committed, so building Catalina does not need Node.js.
 
+## Licences
+
+The IDE is part of Catalina and is distributed on the same terms. It
+contains no code from Geany: it follows Geany's layout and reads and
+writes Geany's `.geany` project file format. It includes:
+
+- Lua 5.4.8 (MIT licence, Copyright (C) 1994-2025 Lua.org, PUC-Rio),
+  compiled into `catalina_ide_host` from `source/catalina/lua-5.4.8`.
+- CodeMirror 6 and its dependencies (MIT licence), bundled in
+  `www/codemirror.js`; see `www/LICENSE-codemirror.txt`.
+
 ## API
 
 All calls are under `/api/`, use JSON, and need the `X-IDE-Token` header
