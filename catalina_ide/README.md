@@ -26,6 +26,13 @@ window (Compiler output and Messages) and a status bar.
   Shift+F9 make, F5 download and execute). Compiler messages that name
   a file and line can be clicked to go there, and are marked in the
   editor's gutter. F4 and Shift+F4 step through them.
+- **View** has the colour scheme (light or dark), the editor font, the
+  toolbar style (icons with text, or icons only), and switches for line
+  numbers, the fold margin, white space, the current line highlight and
+  the long line marker. **Document** has line wrapping, auto-closing of
+  brackets, the indent type and width, the tab width and the long line
+  column. **Edit → Preferences** has all of these in one place, plus the
+  terminal command. They are saved in the preferences file.
 - **File → Quit** stops the server.
 
 ## Running it

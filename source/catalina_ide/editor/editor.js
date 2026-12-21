@@ -9,7 +9,7 @@ import { EditorState, Compartment } from "@codemirror/state";
 import {
   EditorView, keymap, lineNumbers, highlightActiveLine,
   highlightActiveLineGutter, highlightSpecialChars, drawSelection,
-  rectangularSelection, crosshairCursor, dropCursor,
+  rectangularSelection, crosshairCursor, dropCursor, highlightWhitespace,
 } from "@codemirror/view";
 import {
   defaultKeymap, history, historyKeymap, indentWithTab, undo, redo,
@@ -24,6 +24,8 @@ import {
   gotoLine,
 } from "@codemirror/search";
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { oneDark } from "@codemirror/theme-one-dark";
 import { cpp } from "@codemirror/lang-cpp";
 import { lua } from "@codemirror/legacy-modes/mode/lua";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
@@ -53,43 +55,147 @@ function languageFor(filename) {
   return extensions[m[1]] || extensions[m[1].toLowerCase()] || "text";
 }
 
-const theme = EditorView.theme({
-  "&": { height: "100%", fontSize: "13px" },
-  ".cm-scroller": { fontFamily: "Consolas, 'DejaVu Sans Mono', Menlo, monospace" },
-  ".cm-gutters": { backgroundColor: "#f4f4f4", borderRight: "1px solid #ddd" },
+// Editor settings. Each group is in its own compartment, so settings can
+// be changed in open documents without losing their undo history.
+const defaultSettings = {
+  theme: "light",          // "light" or "dark"
+  fontFamily: "",          // "" = the default monospace font list
+  fontSize: 13,
+  lineNumbers: true,
+  foldMargin: true,
+  wrap: false,
+  whitespace: false,
+  activeLine: true,
+  tabSize: 8,
+  indentWidth: 4,
+  useTabs: false,
+  longLine: 72,            // column of the long line marker, 0 for none
+  closeBrackets: false,
+};
+
+const DEFAULT_FONTS = "Consolas, 'DejaVu Sans Mono', Menlo, 'Liberation Mono', monospace";
+
+const comps = {
+  theme: new Compartment(), font: new Compartment(), gutters: new Compartment(),
+  wrap: new Compartment(), whitespace: new Compartment(), activeLine: new Compartment(),
+  indent: new Compartment(), longLine: new Compartment(), brackets: new Compartment(),
+};
+
+const lightTheme = EditorView.theme({
+  ".cm-gutters": { backgroundColor: "#f4f4f4", borderRight: "1px solid #ddd", color: "#888" },
+  ".cm-activeLine": { backgroundColor: "#f2f6fc" },
+  ".cm-activeLineGutter": { backgroundColor: "#e6ecf5" },
+  "&": { "--cm-ruler-color": "#e2e2e2" },
+}, { dark: false });
+
+const darkExtras = EditorView.theme({
+  "&": { "--cm-ruler-color": "#3b4048" },
+}, { dark: true });
+
+const baseTheme = EditorView.baseTheme({
+  "&": { height: "100%" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-content.cm-ruler": {
+    backgroundImage: "linear-gradient(90deg, transparent calc(6px + var(--cm-ruler-col)), " +
+      "var(--cm-ruler-color) calc(6px + var(--cm-ruler-col)), " +
+      "var(--cm-ruler-color) calc(7px + var(--cm-ruler-col)), transparent calc(7px + var(--cm-ruler-col)))",
+  },
 });
 
-function createState(doc, lang, opts = {}) {
+function themeExt(s) {
+  return s.theme === "dark"
+    ? [oneDark, darkExtras]
+    : [lightTheme, syntaxHighlighting(defaultHighlightStyle, { fallback: true })];
+}
+
+function fontExt(s) {
+  return EditorView.theme({
+    "&": { fontSize: (s.fontSize || 13) + "px" },
+    ".cm-scroller": { fontFamily: s.fontFamily ? s.fontFamily + ", monospace" : DEFAULT_FONTS },
+  });
+}
+
+function guttersExt(s) {
+  return [
+    s.lineNumbers ? [lineNumbers(), highlightActiveLineGutter()] : [],
+    s.foldMargin ? foldGutter() : [],
+    lintGutter(),
+  ];
+}
+
+function indentExt(s) {
+  return [
+    EditorState.tabSize.of(s.tabSize || 8),
+    indentUnit.of(s.useTabs ? "\t" : " ".repeat(s.indentWidth || 4)),
+  ];
+}
+
+function longLineExt(s) {
+  if (!s.longLine) return [];
+  return EditorView.contentAttributes.of({
+    class: "cm-ruler", style: "--cm-ruler-col: " + s.longLine + "ch",
+  });
+}
+
+const settingParts = {
+  theme: themeExt,
+  font: fontExt,
+  gutters: guttersExt,
+  wrap: (s) => (s.wrap ? EditorView.lineWrapping : []),
+  whitespace: (s) => (s.whitespace ? highlightWhitespace() : []),
+  activeLine: (s) => (s.activeLine ? highlightActiveLine() : []),
+  indent: indentExt,
+  longLine: longLineExt,
+  brackets: (s) => (s.closeBrackets ? [closeBrackets(), keymap.of(closeBracketsKeymap)] : []),
+};
+
+function fullSettings(s) {
+  return Object.assign({}, defaultSettings, s || {});
+}
+
+function settingsExtensions(s) {
+  s = fullSettings(s);
+  return Object.keys(settingParts).map((k) => comps[k].of(settingParts[k](s)));
+}
+
+function settingsEffects(s) {
+  s = fullSettings(s);
+  return Object.keys(settingParts).map((k) => comps[k].reconfigure(settingParts[k](s)));
+}
+
+// apply settings to a state that is not in the view
+function applySettings(state, s) {
+  return state.update({ effects: settingsEffects(s) }).state;
+}
+
+// apply settings to the document in the view
+function reconfigure(view, s) {
+  view.dispatch({ effects: settingsEffects(s) });
+}
+
+function createState(doc, lang, settings) {
   const language = languages[lang] || languages.text;
   return EditorState.create({
     doc,
     extensions: [
-      lineNumbers(),
-      highlightActiveLineGutter(),
       highlightSpecialChars(),
       history(),
-      foldGutter(),
-      lintGutter(),
       drawSelection(),
       dropCursor(),
       EditorState.allowMultipleSelections.of(true),
       indentOnInput(),
-      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
       bracketMatching(),
       rectangularSelection(),
       crosshairCursor(),
-      highlightActiveLine(),
       highlightSelectionMatches(),
       search({ top: true }),
-      EditorState.tabSize.of(opts.tabSize || 8),
-      indentUnit.of(" ".repeat(opts.indentWidth || 4)),
       keymap.of([
         ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap,
         indentWithTab,
       ]),
-      theme,
+      baseTheme,
+      settingsExtensions(settings),
       language.make(),
-      opts.extensions || [],
     ],
   });
 }
@@ -197,6 +303,9 @@ window.CatalinaEditor = {
   languageFor,
   createState,
   createView,
+  defaultSettings,
+  applySettings,
+  reconfigure,
   cursorInfo,
   gotoLine: gotoLineNumber,
   promptGotoLine: gotoLine,

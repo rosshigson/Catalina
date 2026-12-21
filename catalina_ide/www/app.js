@@ -77,6 +77,8 @@ const S = {
   lastMarkers: new Map(), // path -> [{line, severity, message}]
   filesDir: null,
   selectedMember: null,
+  settings: null,       // editor settings (see CatalinaEditor.defaultSettings)
+  ui: { toolbar: "both" }, // "both" (icons and labels) or "icons"
 };
 
 let view = null;        // the single CodeMirror view
@@ -221,12 +223,64 @@ function findMarkers(path) {
 // documents
 // ---------------------------------------------------------------------
 
-function editorOpts() {
-  return { tabSize: 8, indentWidth: 4 };
+function newDocState(text, lang) {
+  return CE.createState(text, lang, S.settings);
 }
 
-function newDocState(text, lang) {
-  return CE.createState(text, lang, editorOpts());
+// ---------------------------------------------------------------------
+// settings: theme, font, editor options
+// ---------------------------------------------------------------------
+
+function applyTheme() {
+  document.documentElement.dataset.theme = S.settings.theme === "dark" ? "dark" : "light";
+  $("toolbar").classList.toggle("icons-only", S.ui.toolbar === "icons");
+}
+
+// change one or more settings, apply them everywhere and save them
+function setSettings(changes) {
+  Object.assign(S.settings, changes);
+  applyTheme();
+  if (view) {
+    CE.reconfigure(view, S.settings);
+    if (S.active) S.active.state = view.state;
+  }
+  for (const doc of S.docs) {
+    if (doc !== S.active) doc.state = CE.applySettings(doc.state, S.settings);
+  }
+  savePrefsSoon();
+}
+
+function setUi(changes) {
+  Object.assign(S.ui, changes);
+  applyTheme();
+  savePrefsSoon();
+}
+
+let prefsTimer = null;
+function savePrefsSoon() {
+  clearTimeout(prefsTimer);
+  prefsTimer = setTimeout(() => {
+    api("PUT", "/api/prefs", { editor: S.settings, ui: S.ui }).catch((e) =>
+      errorMessage("Cannot save preferences: " + e.message));
+  }, 500);
+}
+
+const FONT_CHOICES = [
+  "Consolas", "Cascadia Mono", "Cascadia Code", "Courier New", "Lucida Console",
+  "DejaVu Sans Mono", "Liberation Mono", "Ubuntu Mono", "Noto Sans Mono",
+  "Fira Code", "Fira Mono", "JetBrains Mono", "Source Code Pro", "Hack",
+  "Inconsolata", "Menlo", "Monaco", "SF Mono",
+];
+
+// which of the fonts above are installed (by comparing text widths)
+function installedFonts() {
+  const ctx = document.createElement("canvas").getContext("2d");
+  const text = "mmmmmmmmmmlllllliiiiiWW@#0O";
+  const width = (font) => { ctx.font = "32px " + font; return ctx.measureText(text).width; };
+  const bases = ["monospace", "serif", "sans-serif"];
+  const baseWidths = bases.map(width);
+  return FONT_CHOICES.filter((f) =>
+    bases.some((b, i) => width(`"${f}", ${b}`) !== baseWidths[i]));
 }
 
 function findDoc(path) {
@@ -1008,6 +1062,7 @@ function renderMenuItems(items) {
     if (!it) continue;
     const disabled = it.enabled === false;
     const item = el("div", { class: "menu-item" + (disabled ? " disabled" : "") + (it.items ? " sub" : "") },
+      it.checked ? el("span", { class: "check", text: it.radio ? "•" : "✓" }) : null,
       el("span", { text: it.label }), it.key ? el("span", { class: "key", text: it.key }) : null);
     if (it.items) {
       item.appendChild(renderMenuItems(it.items.length ? it.items : [{ label: "(none)", enabled: false }]));
@@ -1024,6 +1079,7 @@ function renderMenuItems(items) {
 }
 
 function menuDefs() {
+  const cfg = S.settings;
   const hasDoc = !!S.active;
   const hasProj = !!S.project;
   const recentProjects = ((S.prefs && S.prefs.recent_projects) || []).map((p) => ({
@@ -1069,6 +1125,8 @@ function menuDefs() {
       { label: "Select All", key: "Ctrl+A", enabled: hasDoc, action: () => {
         view.dispatch({ selection: { anchor: 0, head: view.state.doc.length } }); view.focus();
       } },
+      "-",
+      { label: "Preferences…", key: "Ctrl+Alt+P", action: () => preferences() },
     ] },
     { label: "Search", items: [
       { label: "Find / Replace…", key: "Ctrl+F", enabled: hasDoc, action: () => { CE.openSearch(view); } },
@@ -1078,12 +1136,49 @@ function menuDefs() {
       { label: "Previous Error", key: "Shift+F4", action: () => jumpError(-1) },
     ] },
     { label: "View", items: [
+      { label: "Color Scheme", items: [
+        { label: "Light", radio: true, checked: cfg.theme !== "dark", action: () => setSettings({ theme: "light" }) },
+        { label: "Dark", radio: true, checked: cfg.theme === "dark", action: () => setSettings({ theme: "dark" }) },
+      ] },
+      { label: "Editor Font…", action: () => preferences("font") },
+      { label: "Toolbar", items: [
+        { label: "Icons and Text", radio: true, checked: S.ui.toolbar !== "icons", action: () => setUi({ toolbar: "both" }) },
+        { label: "Icons Only", radio: true, checked: S.ui.toolbar === "icons", action: () => setUi({ toolbar: "icons" }) },
+      ] },
+      "-",
+      { label: "Show Line Numbers", checked: cfg.lineNumbers, action: () => setSettings({ lineNumbers: !cfg.lineNumbers }) },
+      { label: "Show Fold Margin", checked: cfg.foldMargin, action: () => setSettings({ foldMargin: !cfg.foldMargin }) },
+      { label: "Show White Space", checked: cfg.whitespace, action: () => setSettings({ whitespace: !cfg.whitespace }) },
+      { label: "Highlight Current Line", checked: cfg.activeLine, action: () => setSettings({ activeLine: !cfg.activeLine }) },
+      { label: "Show Long Line Marker", checked: !!cfg.longLine,
+        action: () => setSettings({ longLine: cfg.longLine ? 0 : (S.lastLongLine || 72) }) },
+      "-",
       { label: "Show/Hide Sidebar", key: "F6", action: toggleSidebar },
       { label: "Show/Hide Message Window", key: "F7", action: () => toggleBottom() },
       "-",
       { label: "Zoom In", key: "Ctrl++", action: () => zoom(1) },
       { label: "Zoom Out", key: "Ctrl+-", action: () => zoom(-1) },
       { label: "Normal Size", key: "Ctrl+0", action: () => zoom(0) },
+    ] },
+    { label: "Document", items: [
+      { label: "Line Wrapping", checked: cfg.wrap, action: () => setSettings({ wrap: !cfg.wrap }) },
+      { label: "Auto-close Brackets and Quotes", checked: cfg.closeBrackets,
+        action: () => setSettings({ closeBrackets: !cfg.closeBrackets }) },
+      "-",
+      { label: "Indent Type", items: [
+        { label: "Spaces", radio: true, checked: !cfg.useTabs, action: () => setSettings({ useTabs: false }) },
+        { label: "Tabs", radio: true, checked: cfg.useTabs, action: () => setSettings({ useTabs: true }) },
+      ] },
+      { label: "Indent Width", items: [2, 3, 4, 8].map((n) => ({
+        label: String(n), radio: true, checked: cfg.indentWidth === n, action: () => setSettings({ indentWidth: n }),
+      })) },
+      { label: "Tab Width", items: [2, 4, 8].map((n) => ({
+        label: String(n), radio: true, checked: cfg.tabSize === n, action: () => setSettings({ tabSize: n }),
+      })) },
+      { label: "Long Line Marker Column…", action: async () => {
+        const v = await promptDialog("Long Line Marker", "Column (0 for none):", String(cfg.longLine || 0));
+        if (v !== null && +v >= 0) { if (+v) S.lastLongLine = +v; setSettings({ longLine: Math.floor(+v) }); }
+      } },
     ] },
     { label: "Project", items: [
       { label: "New…", action: newProject },
@@ -1141,34 +1236,61 @@ function rebuildMenu(menu, label) {
 
 const toolbarButtons = {};
 
+// toolbar icons (24 x 24, drawn with strokes; "fill" parts are solid)
+const ICONS = {
+  new: '<path d="M6 2.5h8.5l4.5 4.5v14.5H6z"/><path d="M14.5 2.5V7H19"/><path d="M12.5 11v6M9.5 14h6"/>',
+  open: '<path d="M3 6.5h6l2 2h9.5v11H3z"/><path d="M3 10.5h17.5"/>',
+  save: '<path d="M4 3.5h12.5l3.5 3.5v13.5H4z"/><path d="M8 3.5v5h7.5v-5"/><path d="M7.5 20.5v-6.5h9v6.5"/>',
+  saveall: '<path d="M7 6.5h10.5l3 3v11.5H7z"/><path d="M10 6.5v4h6v-4"/><path d="M4 17.5V3.5h11"/>',
+  close: '<path d="M6 2.5h8.5l4.5 4.5v14.5H6z"/><path d="M10 12l5 5M15 12l-5 5"/>',
+  compile: '<path d="M8.5 5.5L3 12l5.5 6.5"/><path d="M15.5 5.5L21 12l-5.5 6.5"/><path d="M13.5 4l-3 16"/>',
+  build: '<path d="M13.5 3.5l7 7-3 3-7-7z"/><path d="M11.5 8.5L3.5 16.5l4 4 8-8"/>',
+  make: '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/>',
+  download: '<path class="fill run" d="M7 4.5l13 7.5-13 7.5z"/>',
+  interact: '<path d="M2.5 4.5h19v15h-19z"/><path d="M6.5 9.5l3.5 2.5-3.5 2.5"/><path d="M12.5 15h5"/>',
+  stop: '<path class="fill stop" d="M6 6h12v12H6z"/>',
+  props: '<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+};
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  // the markup is our own constant, not user data
+  svg.innerHTML = ICONS[name] || "";
+  return svg;
+}
+
 function buildToolbar() {
   const bar = $("toolbar");
   bar.textContent = "";
-  const add = (key, icon, label, title, action) => {
-    const b = el("button", { title, onclick: () => Promise.resolve(action()).catch((e) => errorMessage(e.message)) },
-      el("span", { class: "icon", text: icon }), label ? " " + label : null);
+  const add = (key, iconName, label, title, action) => {
+    const b = el("button", {
+      title, "aria-label": label,
+      onclick: () => Promise.resolve(action()).catch((e) => errorMessage(e.message)),
+    }, icon(iconName), el("span", { class: "label", text: label }));
     toolbarButtons[key] = b;
     bar.appendChild(b);
   };
   const sep = () => bar.appendChild(el("span", { class: "sep" }));
-  add("new", "📄", "", "New file (Ctrl+N)", newFile);
-  add("open", "📂", "", "Open a file (Ctrl+O)", openFileDialog);
-  add("save", "💾", "", "Save the current file (Ctrl+S)", () => saveDoc(S.active));
-  add("saveall", "🗂", "", "Save all files (Ctrl+Shift+S)", saveAll);
-  add("close", "✖", "", "Close the current file (Ctrl+W)", () => closeDoc(S.active));
+  add("new", "new", "New", "New file (Ctrl+N)", newFile);
+  add("open", "open", "Open", "Open a file (Ctrl+O)", openFileDialog);
+  add("save", "save", "Save", "Save the current file (Ctrl+S)", () => saveDoc(S.active));
+  add("saveall", "saveall", "Save All", "Save all files (Ctrl+Shift+S)", saveAll);
+  add("close", "close", "Close", "Close the current file (Ctrl+W)", () => closeDoc(S.active));
   sep();
-  const tb = [["FT_00", "⚙", "Compile"], ["FT_01", "🔨", "Build"], ["NF_00", "▤", "Make"],
-              ["EX_00", "▶", "Download"], ["EX_01", "⌨", "Interact"]];
-  for (const [id, icon, short] of tb) {
+  const tb = [["FT_00", "compile", "Compile"], ["FT_01", "build", "Build"], ["NF_00", "make", "Make"],
+              ["EX_00", "download", "Download"], ["EX_01", "interact", "Interact"]];
+  for (const [id, iconName, short] of tb) {
     const it = menuItem(id);
     if (!it || !it.command) continue;
     const label = it.label.replace(/_/g, "");
-    add(id, icon, short, label + (BUILD_KEYS[id] ? " (" + BUILD_KEYS[id] + ")" : "") + "\n" + it.command,
+    add(id, iconName, short, label + (BUILD_KEYS[id] ? " (" + BUILD_KEYS[id] + ")" : "") + "\n" + it.command,
         () => runBuild(id));
   }
-  add("stop", "■", "", "Stop the running command", stopJob);
+  add("stop", "stop", "Stop", "Stop the running command", stopJob);
   sep();
-  add("props", "🛠", "", "Project properties", projectProperties);
+  add("props", "props", "Properties", "Project properties", projectProperties);
   updateToolbar();
 }
 
@@ -1211,15 +1333,10 @@ function jumpError(dir) {
   items[i].click();
 }
 
-let fontSize = 13;
 function zoom(d) {
-  fontSize = d === 0 ? 13 : Math.max(8, Math.min(32, fontSize + d));
-  document.documentElement.style.setProperty("--editor-font", fontSize + "px");
-  const host = $("editor-host");
-  host.style.fontSize = fontSize + "px";
-  const cm = host.querySelector(".cm-editor");
-  if (cm) cm.style.fontSize = fontSize + "px";
-  view.requestMeasure();
+  const size = d === 0 ? CE.defaultSettings.fontSize
+    : Math.max(6, Math.min(40, (S.settings.fontSize || 13) + d));
+  setSettings({ fontSize: size });
 }
 
 function toggleSidebar() {
@@ -1249,6 +1366,90 @@ async function quit() {
   await api("POST", "/api/shutdown").catch(() => null);
   document.body.textContent = "";
   document.body.appendChild(el("p", { style: "padding:40px", text: "The Catalina IDE has stopped. You can close this tab." }));
+}
+
+// Edit -> Preferences (View -> Editor Font opens it at the font)
+async function preferences(focus) {
+  const c = Object.assign({}, S.settings);
+  const fonts = installedFonts();
+  const fontSel = el("select", null,
+    el("option", { value: "", text: "Default monospace" }),
+    fonts.map((f) => el("option", { value: f, text: f })),
+    el("option", { value: "__custom", text: "Other…" }));
+  const fontCustom = el("input", { type: "text", size: 24, placeholder: "Font name" });
+  if (!c.fontFamily) fontSel.value = "";
+  else if (fonts.includes(c.fontFamily)) fontSel.value = c.fontFamily;
+  else { fontSel.value = "__custom"; fontCustom.value = c.fontFamily; }
+  const size = el("input", { type: "number", min: 6, max: 40, value: c.fontSize, style: "width:70px" });
+  const preview = el("div", { class: "font-preview", text: "int main(void) {\n   printf(\"Hello, Propeller %d\\n\", 0x1F);\n}" });
+  const theme = el("select", null,
+    el("option", { value: "light", text: "Light (black on white)" }),
+    el("option", { value: "dark", text: "Dark (white on black)" }));
+  theme.value = c.theme;
+  const toolbar = el("select", null,
+    el("option", { value: "both", text: "Icons and text" }),
+    el("option", { value: "icons", text: "Icons only" }));
+  toolbar.value = S.ui.toolbar;
+  const num = (v, min, max) => el("input", { type: "number", min, max, value: v, style: "width:70px" });
+  const tabSize = num(c.tabSize, 1, 16);
+  const indentWidth = num(c.indentWidth, 1, 16);
+  const longLine = num(c.longLine, 0, 400);
+  const useTabs = el("select", null, el("option", { value: "0", text: "Spaces" }), el("option", { value: "1", text: "Tabs" }));
+  useTabs.value = c.useTabs ? "1" : "0";
+  const check = (key, label) => {
+    const box = el("input", { type: "checkbox", checked: c[key] });
+    box.dataset.key = key;
+    return el("label", { style: "text-align:left" }, box, " " + label);
+  };
+  const checks = el("div", { style: "display:grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; grid-column: 2" },
+    check("lineNumbers", "Show line numbers"), check("foldMargin", "Show fold margin"),
+    check("whitespace", "Show white space"), check("activeLine", "Highlight current line"),
+    check("wrap", "Line wrapping"), check("closeBrackets", "Auto-close brackets and quotes"));
+  const terminal = el("input", { type: "text", size: 50, value: (S.prefs && S.prefs.terminal) || "" });
+
+  const fontName = () => (fontSel.value === "__custom" ? fontCustom.value.trim() : fontSel.value);
+  const updatePreview = () => {
+    const f = fontName();
+    preview.style.fontFamily = f ? `"${f}", monospace` : "Consolas, 'DejaVu Sans Mono', Menlo, monospace";
+    preview.style.fontSize = (+size.value || 13) + "px";
+    fontCustom.style.display = fontSel.value === "__custom" ? "" : "none";
+  };
+  for (const x of [fontSel, fontCustom, size]) x.addEventListener("input", updatePreview);
+  fontSel.addEventListener("change", updatePreview);
+  updatePreview();
+
+  const form = el("div", { class: "form" },
+    el("label", { text: "Color scheme:" }), theme,
+    el("label", { text: "Editor font:" }), el("div", { class: "filedlg-path" }, fontSel, fontCustom),
+    el("label", { text: "Font size:" }), size,
+    el("label", { class: "top", text: "Preview:" }), preview,
+    el("label", { text: "Toolbar:" }), toolbar,
+    el("label", { text: "Indent with:" }), useTabs,
+    el("label", { text: "Indent width:" }), indentWidth,
+    el("label", { text: "Tab width:" }), tabSize,
+    el("label", { text: "Long line marker:" }), longLine,
+    el("div", { class: "hint", text: "Column for the vertical marker line, or 0 for none." }),
+    el("label", { class: "top", text: "Show:" }), checks,
+    el("label", { text: "Terminal command:" }), terminal,
+    el("div", { class: "hint", text: "Used for commands that run in their own window. %c is the script to run." }));
+  const r = await modal("Preferences", [form], ["Cancel", "OK"], "OK", {
+    onOpen: () => { if (focus === "font") fontSel.focus(); },
+  });
+  if (r !== "OK") return;
+  const changes = {
+    theme: theme.value, fontFamily: fontName(), fontSize: Math.max(6, Math.min(40, +size.value || 13)),
+    useTabs: useTabs.value === "1", indentWidth: Math.max(1, +indentWidth.value || 4),
+    tabSize: Math.max(1, +tabSize.value || 8), longLine: Math.max(0, Math.floor(+longLine.value || 0)),
+  };
+  for (const box of checks.querySelectorAll("input[type=checkbox]")) changes[box.dataset.key] = box.checked;
+  if (changes.longLine) S.lastLongLine = changes.longLine;
+  S.ui.toolbar = toolbar.value;
+  setSettings(changes);
+  if (S.prefs && terminal.value.trim() && terminal.value !== S.prefs.terminal) {
+    S.prefs = await api("PUT", "/api/prefs", { terminal: terminal.value.trim() }).catch((e) => {
+      errorMessage(e.message); return S.prefs;
+    });
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -1469,6 +1670,7 @@ function onKey(e) {
   if (ctrl && !e.shiftKey && (k === "w" || k === "W")) return run(() => closeDoc(S.active));
   if (ctrl && e.shiftKey && (k === "w" || k === "W")) return run(closeAll);
   if (ctrl && (k === "l" || k === "L")) return run(goToLine);
+  if (ctrl && e.altKey && (k === "p" || k === "P")) return run(() => preferences());
   if (ctrl && (k === "=" || k === "+")) return run(() => zoom(1));
   if (ctrl && k === "-") return run(() => zoom(-1));
   if (ctrl && k === "0") return run(() => zoom(0));
@@ -1493,6 +1695,7 @@ function onKey(e) {
 // ---------------------------------------------------------------------
 
 async function start() {
+  S.settings = Object.assign({}, CE.defaultSettings);
   view = CE.createView($("editor-host"), {
     onChange: onDocChange,
     onCursor: updateStatus,
@@ -1522,6 +1725,11 @@ async function start() {
 
   S.info = await api("GET", "/api/info");
   S.prefs = await api("GET", "/api/prefs");
+  Object.assign(S.settings, S.prefs.editor || {});
+  Object.assign(S.ui, S.prefs.ui || {});
+  if (S.settings.longLine) S.lastLongLine = S.settings.longLine;
+  applyTheme();
+  CE.reconfigure(view, S.settings);
   message("Catalina IDE " + S.info.version + " on " + S.info.platform +
           (S.info.lccdir ? " (LCCDIR=" + nativePath(S.info.lccdir) + ")" : " (LCCDIR is not set)"));
   await loadMenu();

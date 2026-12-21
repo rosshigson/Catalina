@@ -1,9 +1,10 @@
 codemirror.js is built from source/catalina_ide/editor and bundles these
 packages, all released under the MIT licence:
 
-  @codemirror/commands, @codemirror/lang-cpp, @codemirror/language,
+  @codemirror/autocomplete, @codemirror/commands, @codemirror/lang-cpp, @codemirror/language,
   @codemirror/legacy-modes, @codemirror/lint, @codemirror/search,
-  @codemirror/state, @codemirror/streamparser, @codemirror/view,
+  @codemirror/state, @codemirror/streamparser, @codemirror/theme-one-dark,
+  @codemirror/view,
   @lezer/common, @lezer/cpp, @lezer/highlight, @lezer/lr,
   @marijn/find-cluster-break, crelt, style-mod, w3c-keyname
 
