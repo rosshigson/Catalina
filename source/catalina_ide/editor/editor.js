@@ -21,7 +21,7 @@ import {
 } from "@codemirror/language";
 import {
   search, searchKeymap, highlightSelectionMatches, openSearchPanel,
-  gotoLine,
+  gotoLine, SearchCursor,
 } from "@codemirror/search";
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
@@ -298,7 +298,37 @@ function symbols(state, lang) {
   return out;
 }
 
+// find the next (or previous) match of text from the cursor, wrapping
+// around the document, as Geany's toolbar search box does. Returns true
+// if a match was found.
+function findText(view, text, backwards) {
+  if (!text) return false;
+  const state = view.state;
+  const lower = text === text.toLowerCase();    // smart case
+  const norm = lower ? (s) => s.toLowerCase() : undefined;
+  const sel = state.selection.main;
+  const matches = [];
+  const cursor = new SearchCursor(state.doc, text, 0, state.doc.length, norm);
+  while (!cursor.next().done) {
+    matches.push({ from: cursor.value.from, to: cursor.value.to });
+    if (matches.length > 100000) break;
+  }
+  if (!matches.length) return false;
+  let m;
+  if (backwards) {
+    m = [...matches].reverse().find((x) => x.from < sel.from) || matches[matches.length - 1];
+  } else {
+    m = matches.find((x) => x.from > sel.from || (x.from === sel.from && sel.empty)) || matches[0];
+  }
+  view.dispatch({
+    selection: { anchor: m.from, head: m.to },
+    effects: EditorView.scrollIntoView(m.from, { y: "center" }),
+  });
+  return true;
+}
+
 window.CatalinaEditor = {
+  findText,
   languages,
   languageFor,
   createState,

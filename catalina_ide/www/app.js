@@ -1172,6 +1172,8 @@ function menuDefs() {
       { label: "Toolbar", items: [
         { label: "Icons and Text", radio: true, checked: S.ui.toolbar !== "icons", action: () => setUi({ toolbar: "both" }) },
         { label: "Icons Only", radio: true, checked: S.ui.toolbar === "icons", action: () => setUi({ toolbar: "icons" }) },
+        "-",
+        { label: "Customize Toolbar…", action: customizeToolbar },
       ] },
       "-",
       { label: "Show Line Numbers", checked: cfg.lineNumbers, action: () => setSettings({ lineNumbers: !cfg.lineNumbers }) },
@@ -1262,7 +1264,6 @@ function rebuildMenu(menu, label) {
   menu.replaceChild(renderMenuItems(def.items), menu.lastChild);
 }
 
-const toolbarButtons = {};
 
 // toolbar icons (24 x 24, drawn with strokes; "fill" parts are solid)
 const ICONS = {
@@ -1289,49 +1290,248 @@ function icon(name) {
   return svg;
 }
 
+// Toolbar items after the fixed file buttons (New ... Close). They can be
+// changed with View -> Customize Toolbar and are kept in prefs.ui.toolbarItems.
+//   { type: "build", id: "FT_00", label, icon }   a Build menu command
+//   { type: "action", action: "stop", label, icon } another command
+//   { type: "search" }, { type: "goto" }, { type: "sep" }
+const DEFAULT_TOOLBAR = [
+  { type: "sep" },
+  { type: "build", id: "FT_00", label: "Compile", icon: "compile" },
+  { type: "build", id: "FT_01", label: "Build", icon: "build" },
+  { type: "build", id: "NF_00", label: "Make", icon: "make" },
+  { type: "build", id: "EX_00", label: "Download", icon: "download" },
+  { type: "build", id: "EX_01", label: "Interact", icon: "interact" },
+  { type: "action", action: "stop", label: "Stop", icon: "stop" },
+  { type: "sep" },
+  { type: "action", action: "props", label: "Properties", icon: "props" },
+  { type: "sep" },
+  { type: "search" },
+  { type: "goto" },
+];
+
+// commands other than build commands that can go on the toolbar
+const TOOL_ACTIONS = {
+  stop: { label: "Stop", icon: "stop", title: "Stop the running command", run: () => stopJob(),
+          enabled: () => !!S.job },
+  props: { label: "Properties", icon: "props", title: "Project properties", run: () => projectProperties(),
+           enabled: () => !!S.project },
+  prefs: { label: "Preferences", icon: "gear", title: "Preferences", run: () => preferences() },
+  find: { label: "Find", icon: "search", title: "Find and replace (Ctrl+F)", run: () => CE.openSearch(view),
+          enabled: () => !!S.active },
+  reload: { label: "Reload", icon: "reload", title: "Reload the current file from disk", run: () => reloadDoc(),
+            enabled: () => !!(S.active && S.active.path) },
+  newproj: { label: "New Project", icon: "newproj", title: "Create a new project", run: () => newProject() },
+  openproj: { label: "Open Project", icon: "openproj", title: "Open a project", run: () => openProjectDialog() },
+  addfiles: { label: "Add Files", icon: "plus", title: "Add files to the project", run: () => addFilesDialog(),
+              enabled: () => !!S.project },
+  sidebar: { label: "Sidebar", icon: "sidebar", title: "Show or hide the sidebar (F6)", run: () => toggleSidebar() },
+  messages: { label: "Messages", icon: "panel", title: "Show or hide the message window (F7)", run: () => toggleBottom() },
+  theme: { label: "Theme", icon: "moon", title: "Switch between the light and dark colour schemes",
+           run: () => setSettings({ theme: S.settings.theme === "dark" ? "light" : "dark" }) },
+  zoomin: { label: "Zoom In", icon: "zoomin", title: "Larger text (Ctrl++)", run: () => zoom(1) },
+  zoomout: { label: "Zoom Out", icon: "zoomout", title: "Smaller text (Ctrl+-)", run: () => zoom(-1) },
+  quit: { label: "Quit", icon: "power", title: "Stop the IDE server", run: () => quit() },
+};
+
+Object.assign(ICONS, {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/>',
+  newproj: '<path d="M3 6.5h6l2 2h9.5v11H3z"/><path d="M12 11.5v5M9.5 14h5"/>',
+  openproj: '<path d="M3 6.5h6l2 2h9.5v11H3z"/><circle cx="12" cy="14" r="2.2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  sidebar: '<path d="M3 4.5h18v15H3z"/><path d="M9 4.5v15"/>',
+  panel: '<path d="M3 4.5h18v15H3z"/><path d="M3 14h18"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  zoomin: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M10.5 8v5M8 10.5h5"/>',
+  zoomout: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>',
+  power: '<path d="M12 3v8"/><path d="M7 6a7.5 7.5 0 1 0 10 0"/>',
+  bug: '<path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M9.5 6.5L8 4.5M14.5 6.5L16 4.5M12 9v10M4 13h4M16 13h4M5 8.5l3 1.5M19 8.5l-3 1.5M5 18l3-2M19 18l-3-2"/>',
+  broom: '<path d="M14 3l-4 9"/><path d="M6 12h8l2 9H4z"/>',
+  play: '<path d="M7 4.5l13 7.5-13 7.5z"/>',
+  tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19l-3 1 1-3 7.5-7.5"/><path d="M4 20l5-5"/>',
+});
+
+function toolbarItems() {
+  const items = S.ui.toolbarItems;
+  return Array.isArray(items) && items.length ? items : DEFAULT_TOOLBAR;
+}
+
+let toolbarEntries = [];   // [{ item, el }] for updateToolbar
+
 function buildToolbar() {
   const bar = $("toolbar");
   bar.textContent = "";
+  toolbarEntries = [];
   const add = (key, iconName, label, title, action) => {
     const b = el("button", {
       title, "aria-label": label,
       onclick: () => Promise.resolve(action()).catch((e) => errorMessage(e.message)),
     }, icon(iconName), el("span", { class: "label", text: label }));
-    toolbarButtons[key] = b;
     bar.appendChild(b);
+    return b;
   };
-  const sep = () => bar.appendChild(el("span", { class: "sep" }));
-  add("new", "new", "New", "New file (Ctrl+N)", newFile);
-  add("open", "open", "Open", "Open a file (Ctrl+O)", openFileDialog);
-  add("save", "save", "Save", "Save the current file (Ctrl+S)", () => saveDoc(S.active));
-  add("saveall", "saveall", "Save All", "Save all files (Ctrl+Shift+S)", saveAll);
-  add("close", "close", "Close", "Close the current file (Ctrl+W)", () => closeDoc(S.active));
-  sep();
-  const tb = [["FT_00", "compile", "Compile"], ["FT_01", "build", "Build"], ["NF_00", "make", "Make"],
-              ["EX_00", "download", "Download"], ["EX_01", "interact", "Interact"]];
-  for (const [id, iconName, short] of tb) {
-    const it = menuItem(id);
-    if (!it || !it.command) continue;
-    const label = it.label.replace(/_/g, "");
-    add(id, iconName, short, label + (BUILD_KEYS[id] ? " (" + BUILD_KEYS[id] + ")" : "") + "\n" + it.command,
-        () => runBuild(id));
+  const fixed = (key, iconName, label, title, action) => {
+    toolbarEntries.push({ item: { type: "fixed", key }, el: add(key, iconName, label, title, action) });
+  };
+  fixed("new", "new", "New", "New file (Ctrl+N)", newFile);
+  fixed("open", "open", "Open", "Open a file (Ctrl+O)", openFileDialog);
+  fixed("save", "save", "Save", "Save the current file (Ctrl+S)", () => saveDoc(S.active));
+  fixed("saveall", "saveall", "Save All", "Save all files (Ctrl+Shift+S)", saveAll);
+  fixed("close", "close", "Close", "Close the current file (Ctrl+W)", () => closeDoc(S.active));
+  let lastSep = false;
+  for (const item of toolbarItems()) {
+    if (item.type === "sep") {
+      if (!lastSep) bar.appendChild(el("span", { class: "sep" }));
+      lastSep = true;
+      continue;
+    }
+    lastSep = false;
+    if (item.type === "build") {
+      const it = menuItem(item.id);
+      if (!it || !it.command) continue;   // not defined for this project
+      const full = it.label.replace(/_/g, "");
+      const title = full + (BUILD_KEYS[item.id] ? " (" + BUILD_KEYS[item.id] + ")" : "") + "\n" + it.command;
+      toolbarEntries.push({ item, el: add(item.id, item.icon || "play", item.label || full, title,
+                                          () => runBuild(item.id)) });
+    } else if (item.type === "action") {
+      const a = TOOL_ACTIONS[item.action];
+      if (!a) continue;
+      toolbarEntries.push({ item, el: add(item.action, item.icon || a.icon, item.label || a.label, a.title, a.run) });
+    } else if (item.type === "search") {
+      const box = el("input", { type: "search", class: "tb-search", placeholder: "Search",
+        title: "Find the next match (Enter), or the previous one (Shift+Enter)" });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (!S.active) return;
+          const found = CE.findText(view, box.value, e.shiftKey);
+          box.classList.toggle("notfound", !found && box.value !== "");
+        } else if (e.key === "Escape") {
+          view.focus();
+        }
+      });
+      box.addEventListener("input", () => box.classList.remove("notfound"));
+      bar.appendChild(el("span", { class: "tb-box" }, box, el("span", { class: "label", text: "Search" })));
+    } else if (item.type === "goto") {
+      const box = el("input", { type: "text", inputmode: "numeric", class: "tb-goto", placeholder: "Line",
+        title: "Go to line (Enter)" });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const n = parseInt(box.value, 10);
+          if (S.active && n > 0) CE.gotoLine(view, n);
+        } else if (e.key === "Escape") {
+          view.focus();
+        }
+      });
+      bar.appendChild(el("span", { class: "tb-box" }, box, el("span", { class: "label", text: "Line" })));
+    }
   }
-  add("stop", "stop", "Stop", "Stop the running command", stopJob);
-  sep();
-  add("props", "props", "Properties", "Project properties", projectProperties);
   updateToolbar();
 }
 
 function updateToolbar() {
   const has = !!S.active;
-  const set = (k, on) => { if (toolbarButtons[k]) toolbarButtons[k].disabled = !on; };
-  set("save", has);
-  set("saveall", has);
-  set("close", has);
-  for (const it of S.menu) set(it.id, !S.job && !!it.command && (!needsFile(it) || has));
-  set("stop", !!S.job);
-  set("props", !!S.project);
+  for (const { item, el: b } of toolbarEntries) {
+    let on = true;
+    if (item.type === "fixed") {
+      on = item.key === "new" || item.key === "open" || has;
+    } else if (item.type === "build") {
+      const it = menuItem(item.id);
+      on = !S.job && !!it && !!it.command && (!needsFile(it) || has);
+    } else if (item.type === "action") {
+      const a = TOOL_ACTIONS[item.action];
+      on = !a.enabled || a.enabled();
+    }
+    b.disabled = !on;
+  }
   $("stop-job").disabled = !S.job;
+}
+
+// View -> Customize Toolbar
+async function customizeToolbar() {
+  let items = toolbarItems().map((x) => Object.assign({}, x));
+  const choices = [
+    { value: "sep", text: "── Separator ──" },
+    { value: "search", text: "Search box" },
+    { value: "goto", text: "Go to line box" },
+    ...S.menu.filter((m) => m.command).map((m) => ({
+      value: "build:" + m.id, text: "Build: " + m.label.replace(/_/g, "") + " (" + m.id + ")",
+    })),
+    ...Object.entries(TOOL_ACTIONS).map(([k, a]) => ({ value: "action:" + k, text: a.label })),
+  ];
+  // build commands not defined for the current project still keep their place
+  for (const it of items) {
+    if (it.type === "build" && !choices.some((c) => c.value === "build:" + it.id)) {
+      choices.push({ value: "build:" + it.id, text: "Build: " + it.id + " (not defined)" });
+    }
+  }
+  const valueOf = (it) => (it.type === "build" ? "build:" + it.id : it.type === "action" ? "action:" + it.action : it.type);
+  const defaultLabel = (v) => {
+    if (v.startsWith("action:")) return TOOL_ACTIONS[v.slice(7)].label;
+    if (v.startsWith("build:")) { const m = menuItem(v.slice(6)); return m ? m.label.replace(/_/g, "").split(" ")[0] : ""; }
+    return "";
+  };
+  const defaultIcon = (v) => (v.startsWith("action:") ? TOOL_ACTIONS[v.slice(7)].icon : "play");
+  const iconNames = Object.keys(ICONS);
+  const table = el("table", { class: "build" });
+  const render = () => {
+    table.textContent = "";
+    table.appendChild(el("tr", null, el("th"), el("th", { text: "Item" }), el("th", { text: "Label" }),
+                         el("th", { text: "Icon" }), el("th")));
+    items.forEach((it, i) => {
+      const sel = el("select", null, choices.map((c) => el("option", { value: c.value, text: c.text })));
+      sel.value = valueOf(it);
+      const isButton = it.type === "build" || it.type === "action";
+      const lbl = el("input", { type: "text", class: "lbl", value: it.label || "", disabled: !isButton });
+      const ic = el("select", { disabled: !isButton }, iconNames.map((n) => el("option", { value: n, text: n })));
+      ic.value = it.icon || (isButton ? defaultIcon(sel.value) : "play");
+      const preview = el("span", { class: "icon-preview" }, isButton ? icon(ic.value) : null);
+      sel.addEventListener("change", () => {
+        const v = sel.value;
+        if (v.startsWith("build:")) items[i] = { type: "build", id: v.slice(6), label: defaultLabel(v), icon: defaultIcon(v) };
+        else if (v.startsWith("action:")) items[i] = { type: "action", action: v.slice(7), label: defaultLabel(v), icon: defaultIcon(v) };
+        else items[i] = { type: v };
+        render();
+      });
+      lbl.addEventListener("input", () => { it.label = lbl.value; });
+      ic.addEventListener("change", () => { it.icon = ic.value; render(); });
+      const move = (d) => {
+        const j = i + d;
+        if (j < 0 || j >= items.length) return;
+        [items[i], items[j]] = [items[j], items[i]];
+        render();
+      };
+      table.appendChild(el("tr", null,
+        el("td", { style: "white-space:nowrap" },
+          el("button", { class: "small", text: "▲", title: "Move up", disabled: i === 0, onclick: () => move(-1) }),
+          el("button", { class: "small", text: "▼", title: "Move down", disabled: i === items.length - 1, onclick: () => move(1) })),
+        el("td", null, sel), el("td", null, isButton ? lbl : null),
+        el("td", { style: "white-space:nowrap" }, isButton ? [preview, " ", ic] : null),
+        el("td", null, el("button", { class: "small", text: "✕", title: "Remove",
+          onclick: () => { items.splice(i, 1); render(); } }))));
+    });
+  };
+  render();
+  const addBtn = el("button", { text: "Add Item", onclick: () => {
+    items.push({ type: "action", action: "prefs", label: "Preferences", icon: "gear" });
+    render();
+  } });
+  const resetBtn = el("button", { text: "Reset to Defaults", onclick: () => {
+    items = DEFAULT_TOOLBAR.map((x) => Object.assign({}, x));
+    render();
+  } });
+  const r = await modal("Customize Toolbar", [
+    el("div", { class: "hint", style: "margin:0", text:
+      "These items follow New, Open, Save, Save All and Close. A Build item runs that Build menu " +
+      "command; change the commands themselves in Project → Properties → Build." }),
+    table, el("div", { style: "display:flex; gap:6px" }, addBtn, resetBtn),
+  ], ["Cancel", "OK"], "OK");
+  if (r !== "OK") return;
+  setUi({ toolbarItems: items });
+  buildToolbar();
 }
 
 // ---------------------------------------------------------------------

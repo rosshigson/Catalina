@@ -33,6 +33,13 @@ window (Compiler output and Messages) and a status bar.
   brackets, the indent type and width, the tab width and the long line
   column. **Edit → Preferences** has all of these in one place, plus the
   terminal command. They are saved in the preferences file.
+- **The toolbar** has Geany's search box (Enter finds the next match,
+  Shift+Enter the previous one) and go-to-line box. Everything after the
+  file buttons can be changed with **View → Toolbar → Customize
+  Toolbar…**: any Build menu command, other commands (Stop, Properties,
+  Preferences, Find, Reload, projects, zoom, theme and so on), the two
+  boxes and separators, each with its own label and icon. This is saved
+  in the preferences file.
 - **File → Quit** stops the server.
 
 ## Running it

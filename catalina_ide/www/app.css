@@ -111,6 +111,17 @@ textarea { font-family: var(--mono); resize: vertical; }
 #toolbar svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.7;
   stroke-linecap: round; stroke-linejoin: round; }
 #toolbar svg .fill { fill: currentColor; stroke: none; }
+#toolbar .tb-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 0 4px; font-size: 11px;
+}
+#toolbar .tb-search { width: 170px; }
+#toolbar .tb-goto { width: 64px; }
+#toolbar.icons-only .tb-box .label { display: none; }
+#toolbar input.notfound { background: #ffd7d7; color: #1e1e1e; }
+.icon-preview svg { width: 20px; height: 20px; vertical-align: middle; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.icon-preview svg .fill { fill: currentColor; stroke: none; }
 #toolbar .run { color: var(--ok); }
 #toolbar .stop { color: var(--error); }
 #toolbar button:disabled .run, #toolbar button:disabled .stop { color: inherit; }
