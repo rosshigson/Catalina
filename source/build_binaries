@@ -36,6 +36,8 @@ cd ../lcc
 ./build_all
 cd ../openspin
 ./build_all
+cd ../catalina_ide
+./build_all
 cd ..
 #
 echo "Done!"

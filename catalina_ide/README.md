@@ -5,7 +5,9 @@ It runs a small server on your own computer, and you use it from Firefox
 or Chrome. The server uses your local copy of Catalina to compile programs,
 and `payload` to download them to a Propeller connected by USB.
 
-**Status:** steps 1 and 2 of 4 (the server and the Geany-style front end).
+It is built by `source/build_binaries` (and `build_all`) with the other
+Catalina binaries, and installed as `bin/catalina_ide_host`. Start it with
+`catalina_ide` (or the "Catalina Browser IDE" shortcut).
 
 ## Using the front end
 
@@ -91,6 +93,15 @@ Payload's `-I` option, which runs an external terminal emulator (such
 as `vt100`, which starts Comms on Windows and minicom on Linux), works
 from the message pane on Windows. On Linux, minicom needs a terminal, so
 a command that uses `-Ivt100` should have `_TM=true`.
+
+## Using a simulator instead of a board
+
+The IDE does not talk to the Propeller itself: everything that touches the
+hardware is an `EX` build command (by default `payload`, `payloadi` and
+`blackbox`). To use a simulated Propeller, such as a future Propeller Bench
+add-on, change those commands in Project -> Properties -> Build (for one
+project) or in the `build_menu` preference (for all projects). No change to
+the IDE is needed.
 
 ## Preferences
 

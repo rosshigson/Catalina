@@ -12,6 +12,8 @@ cd ..\lcc
 call clean_all
 cd ..\openspin
 call clean_all
+cd ..\catalina_ide
+call clean_all
 cd ..\lib
 call clean_all
 cd ..

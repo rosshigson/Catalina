@@ -6,4 +6,4 @@ set path=.;%PATH%
 
 make clean -f Makefile.mgw
 make all -f Makefile.mgw
-make install -f Makefile.mgw BINDIR=..\..\bin
+make install -f Makefile.mgw

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Catalina Browser IDE
+Comment=Catalina's browser-based IDE (runs a local server and opens it in your browser)
+Exec=/opt/catalina/bin/catalina_ide
+Path=/opt/catalina/demos
+Icon=/opt/catalina/Catalina.ico
+Terminal=true
+Type=Application

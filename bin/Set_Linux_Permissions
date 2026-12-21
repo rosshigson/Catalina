@@ -40,6 +40,7 @@ chmod -R a+rwx target/p1
 chmod -R a+rwx minimal
 chmod -R a+rwx embedded
 chmod -R a+rwx source
+chmod -R a+rx catalina_ide
 #
 # then, any "build" scripts or other special files ...
 #

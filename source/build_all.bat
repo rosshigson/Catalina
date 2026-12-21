@@ -33,6 +33,8 @@ cd ..\lcc
 call build_all
 cd ..\openspin
 call build_all
+cd ..\catalina_ide
+call build_all
 cd ..\lib
 call build_all
 cd ..
