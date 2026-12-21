@@ -240,10 +240,11 @@ program to the Propeller and open a terminal window to see the output from it.
 
 The browser IDE is an alternative to Geany that runs in Firefox or Chrome.
 Its server program (catalina_ide_host.exe) is built by build_binaries along
-with the other Catalina binaries. It can also be built on its own:
+with the other Catalina binaries. It can also be built on its own (add
+the option 'editor' to also rebuild the editor bundle, which needs Node.js):
 
-   cd %LCCDIR%\source\catalina_ide
-   build_all
+   cd %LCCDIR%\source
+   build_ide
 
 Start it and open the "hello_world" project from a Catalina command-line
 window:
@@ -434,10 +435,11 @@ to the Propeller and open a terminal window to see the output from it.
 
 The browser IDE is an alternative to Geany that runs in Firefox or Chrome.
 Its server program (catalina_ide_host) is built by build_binaries along
-with the other Catalina binaries. It can also be built on its own:
+with the other Catalina binaries. It can also be built on its own (add
+the option 'editor' to also rebuild the editor bundle, which needs Node.js):
 
-   cd $LCCDIR/source/catalina_ide
-   ./build_all
+   cd $LCCDIR/source
+   ./build_ide
 
 Start it and open the "hello_world" project:
 
