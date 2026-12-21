@@ -694,12 +694,22 @@ function refreshSymbols() {
     list.appendChild(el("li", { class: "empty", text: "No symbols found" }));
     return;
   }
-  syms.sort((a, b) => a.name.localeCompare(b.name));
-  for (const s of syms) {
-    list.appendChild(el("li", {
-      title: s.kind + " " + s.name + ", line " + s.line,
-      onclick: () => CE.gotoLine(view, s.line),
-    }, el("span", { class: "kind", text: s.kind }), s.name));
+  // grouped by kind, as in Geany's symbol list
+  const GROUPS = [["function", "Functions"], ["macro", "Macros"], ["struct", "Structs"],
+    ["union", "Unions"], ["enum", "Enums"], ["typedef", "Typedefs"], ["variable", "Variables"],
+    ["extern", "Extern Variables"], ["label", "Labels"]];
+  const known = new Set(GROUPS.map((g) => g[0]));
+  for (const s of syms) if (!known.has(s.kind)) { known.add(s.kind); GROUPS.push([s.kind, s.kind]); }
+  for (const [kind, heading] of GROUPS) {
+    const these = syms.filter((s) => s.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
+    if (!these.length) continue;
+    list.appendChild(el("li", { class: "group", text: heading }));
+    for (const s of these) {
+      list.appendChild(el("li", {
+        class: "sym", title: s.kind + " " + s.name + ", line " + s.line,
+        onclick: () => CE.gotoLine(view, s.line),
+      }, s.name));
+    }
   }
 }
 

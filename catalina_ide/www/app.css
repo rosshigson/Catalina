@@ -170,6 +170,9 @@ textarea { font-family: var(--mono); resize: vertical; }
 .list li.dir::before { content: "📁 "; }
 .list li.file::before { content: "📄 "; }
 .list li.project::before { content: "⚙ "; }
+.list li.group { font-weight: 600; color: var(--muted); font-size: 11px; padding-top: 6px; cursor: default; }
+.list li.group:hover { background: none; }
+.list li.sym { padding-left: 18px; }
 .list li.empty { color: var(--muted); font-style: italic; }
 
 /* editor */

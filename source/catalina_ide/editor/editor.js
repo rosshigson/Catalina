@@ -247,6 +247,32 @@ function setMarkers(view, markers) {
   view.dispatch(setDiagnostics(view.state, diags));
 }
 
+// the identifier a declarator declares, or null if it declares nothing
+// (or declares a function, i.e. it is a prototype)
+const DECLARATORS = new Set(["InitDeclarator", "PointerDeclarator", "ArrayDeclarator",
+  "ParenthesizedDeclarator", "ReferenceDeclarator"]);
+function declaratorName(node, typedef) {
+  for (let depth = 0; node && depth < 20; depth++) {
+    const n = node.name;
+    if (n === "Identifier" || (typedef && n === "TypeIdentifier")) return node;
+    if (n === "FunctionDeclarator") {
+      // f(int) is a prototype; (*f)(int) is a pointer to a function
+      const inner = node.firstChild;
+      if (!inner || inner.name !== "ParenthesizedDeclarator") return null;
+      node = inner;
+      continue;
+    }
+    if (!DECLARATORS.has(n)) return null;
+    let next = null;
+    for (let c = node.firstChild; c; c = c.nextSibling) {
+      if (c.name === "Identifier" || c.name === "TypeIdentifier" || c.name === "FunctionDeclarator" ||
+          DECLARATORS.has(c.name)) { next = c; break; }
+    }
+    node = next;
+  }
+  return null;
+}
+
 // functions and other symbols, for the sidebar
 function symbols(state, lang) {
   const out = [];
@@ -272,14 +298,34 @@ function symbols(state, lang) {
                        line: doc.lineAt(node.from).number });
           }
         }
-        if (t === "PreprocDirective" || t === "PreprocDefine" ||
-            t === "PreprocFunctionDef") {
+        if (t === "PreprocDirective") {
+          // #define NAME ... or #define NAME(args) ...
+          const first = node.node.firstChild;
           const id = node.node.getChild("Identifier");
-          if (id && (t === "PreprocDefine" || t === "PreprocFunctionDef")) {
+          if (first && first.name === "#define" && id) {
             out.push({ kind: "macro", name: doc.sliceString(id.from, id.to),
                        line: doc.lineAt(node.from).number });
           }
           return false;
+        }
+        if (t === "Declaration" || t === "TypeDefinition") {
+          // variables (and typedefs) declared outside any function.
+          // Function prototypes are left out, as Geany does.
+          const kind = t === "TypeDefinition" ? "typedef"
+            : node.node.getChild("extern") ? "extern" : "variable";
+          const line = doc.lineAt(node.from).number;
+          let sawType = false;
+          for (let c = node.node.firstChild; c; c = c.nextSibling) {
+            // the first type name is the base type, not a declared name
+            if (!sawType && /^(PrimitiveType|SizedTypeSpecifier|TypeIdentifier|ScopedTypeIdentifier|StructSpecifier|UnionSpecifier|EnumSpecifier)$/.test(c.name)) {
+              sawType = true;
+              continue;
+            }
+            const id = declaratorName(c, kind === "typedef");
+            if (id) out.push({ kind, name: doc.sliceString(id.from, id.to), line });
+          }
+          // a struct, union or enum defined inside the declaration
+          return undefined;
         }
         return undefined;
       },
