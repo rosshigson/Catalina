@@ -30,6 +30,15 @@ cd %LCCDIR%\source
 cd catalina_ide
 call build_all
 if /I NOT "%1"=="editor" goto built
+where npm >nul 2>&1
+if NOT ERRORLEVEL 1 goto have_npm
+echo.
+echo   The editor bundle was not rebuilt: it needs Node.js (with npm), from
+echo   https://nodejs.org. The bundle in catalina_ide\www is already up to date
+echo   unless you have changed source\catalina_ide\editor.
+echo.
+goto built
+:have_npm
 cd editor
 call npm install
 call npm run build

@@ -27,9 +27,17 @@ source ../use_catalina
 cd catalina_ide
 ./build_all
 if [[ "$1" == "editor" ]] ; then
-   cd editor
-   npm install && npm run build
-   cd ..
+   if command -v npm >/dev/null 2>&1 ; then
+      cd editor
+      npm install && npm run build
+      cd ..
+   else
+      echo ""
+      echo "The editor bundle was not rebuilt: it needs Node.js (with npm), from"
+      echo "https://nodejs.org. The bundle in catalina_ide/www is already up to date"
+      echo "unless you have changed source/catalina_ide/editor."
+      echo ""
+   fi
 fi
 cd ..
 #
