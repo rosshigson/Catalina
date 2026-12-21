@@ -105,6 +105,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   font-size: 11px; color: var(--text);
 }
 #toolbar.icons-only button { min-width: 0; padding: 4px 5px; }
+#toolbar .label { white-space: nowrap; }
 #toolbar.icons-only .label { display: none; }
 #toolbar button:hover:not(:disabled) { border-color: var(--border); background: var(--base); }
 #toolbar .sep { width: 1px; background: var(--border); margin: 4px 5px; }

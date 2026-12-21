@@ -90,6 +90,9 @@ const lightTheme = EditorView.theme({
 
 const darkExtras = EditorView.theme({
   "&": { "--cm-ruler-color": "#3b4048" },
+  // One Dark's current line is very faint, so make it easier to see
+  ".cm-activeLine": { backgroundColor: "#3a404b" },
+  ".cm-activeLineGutter": { backgroundColor: "#3a404b", color: "#d7dae0" },
 }, { dark: true });
 
 const baseTheme = EditorView.baseTheme({
@@ -104,7 +107,7 @@ const baseTheme = EditorView.baseTheme({
 
 function themeExt(s) {
   return s.theme === "dark"
-    ? [oneDark, darkExtras]
+    ? [darkExtras, oneDark]
     : [lightTheme, syntaxHighlighting(defaultHighlightStyle, { fallback: true })];
 }
 
