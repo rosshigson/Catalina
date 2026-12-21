@@ -28,7 +28,7 @@ http.mime = {
   html = "text/html; charset=utf-8", htm = "text/html; charset=utf-8",
   js = "text/javascript; charset=utf-8", mjs = "text/javascript; charset=utf-8",
   css = "text/css; charset=utf-8", json = "application/json",
-  png = "image/png", ico = "image/x-icon", svg = "image/svg+xml",
+  png = "image/png", ico = "image/x-icon", svg = "image/svg+xml", pdf = "application/pdf",
   txt = "text/plain; charset=utf-8", woff2 = "font/woff2",
 }
 

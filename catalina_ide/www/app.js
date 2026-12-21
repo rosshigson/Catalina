@@ -1270,6 +1270,8 @@ function menuDefs() {
     ] },
     { label: "Build", items: buildItems },
     { label: "Help", items: [
+      { label: "Getting Started with the Catalina IDE", action: () => openDocument("Getting Started with the Catalina IDE.pdf") },
+      "-",
       { label: "About Catalina IDE", action: about },
     ] },
   ];
@@ -1623,6 +1625,13 @@ function toggleBottom(show) {
   const hide = show === undefined ? !b.classList.contains("hidden") : !show;
   b.classList.toggle("hidden", hide);
   $("bottom-splitter").classList.toggle("hidden", hide);
+}
+
+// open a PDF document from the IDE's folder (or Catalina's documents
+// folder) in a new browser tab
+function openDocument(name) {
+  const w = window.open("/docs/" + encodeURIComponent(name), "_blank");
+  if (!w) errorMessage("The browser blocked the new tab. Allow pop-ups for this page and try again.");
 }
 
 async function about() {

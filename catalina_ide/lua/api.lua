@@ -427,6 +427,34 @@ local function origin_ok(req)
   return false
 end
 
+-- documents for the Help menu: /docs/<name>.pdf is looked for in the
+-- IDE's own folder, then in Catalina's documents folder
+local function document(req)
+  local name = req.path:sub(7)
+  if name == "" or name:find("[/\\:%z]") or name:find("..", 1, true)
+     or not name:lower():match("%.pdf$") then
+    return http.error_response(404)
+  end
+  local dirs = { util.dirname(cfg.www_dir) }
+  local lccdir = os.getenv("LCCDIR")
+  if lccdir and lccdir ~= "" then dirs[#dirs + 1] = util.join(lccdir, "documents") end
+  for _, dir in ipairs(dirs) do
+    local path = util.join(dir, name)
+    local st = ide.stat(path)
+    if st and not st.dir then
+      local data = util.read_file(path)
+      if data then
+        return {
+          status = 200,
+          headers = { ["Content-Type"] = "application/pdf" },
+          body = data,
+        }
+      end
+    end
+  end
+  return http.error_response(404, "document not found: " .. name)
+end
+
 function api.handle(req)
   if not host_ok(req) then
     return http.error_response(403, "bad host")
@@ -435,6 +463,7 @@ function api.handle(req)
     if req.method ~= "GET" and req.method ~= "HEAD" then
       return http.error_response(405)
     end
+    if req.path:sub(1, 6) == "/docs/" then return document(req) end
     return static(req)
   end
   if not origin_ok(req) then
