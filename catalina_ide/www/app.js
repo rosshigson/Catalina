@@ -148,7 +148,9 @@ function errorMessage(text) {
 }
 
 // compiler output: lines are parsed for file:line references
-const ERROR_RE = /^((?:[A-Za-z]:)?[^:\n]*?[^:\s\n][^:\n]*?\.[A-Za-z0-9]+):(\d+)(?::(\d+))?(?::|\s)\s*(.*)$/;
+// file:line[:col][:] message, optionally after a program name such as
+// "cpp: " (Catalina's preprocessor) or "main.c: " (lcc, for an included file)
+const ERROR_RE = /^(?:[\w.+-]+:\s+)*((?:[A-Za-z]:)?[^:\n]*?[^:\s\n][^:\n]*?\.[A-Za-z0-9]+):(\d+)(?::(\d+))?(?::|\s|$)\s*(.*)$/;
 const LCC_RE = /^(?:catalina:\s*)?(?:error|warning)?[: ]*(?:file\s+)?"?([^"\s]+\.[A-Za-z0-9]+)"?,?\s+line\s+(\d+):?\s*(.*)$/i;
 
 const compiler = {
