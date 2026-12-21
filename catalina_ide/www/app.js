@@ -365,9 +365,28 @@ function onDocChange() {
   scheduleSymbols();
 }
 
+// files being opened, so that two quick clicks open only one tab
+const opening = new Map();
+
 async function openFile(path, opts = {}) {
   path = norm(path);
   if (/\.geany$/i.test(path) && !opts.asText) return openProject(path);
+  const key = S.info && S.info.platform === "windows" ? path.toLowerCase() : path;
+  if (opening.has(key)) {
+    const doc = await opening.get(key);
+    if (doc && opts.line) { activate(doc); CE.gotoLine(view, opts.line, opts.col); }
+    return doc;
+  }
+  const pending = openFileNow(path, opts);
+  opening.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    opening.delete(key);
+  }
+}
+
+async function openFileNow(path, opts) {
   let doc = findDoc(path);
   if (!doc) {
     let f;
@@ -598,8 +617,14 @@ function renderProject() {
       class: "file" + (S.selectedMember && samePath(S.selectedMember, m) ? " selected" : ""),
       title: nativePath(m),
       text: relPath(m, S.project.base_dir),
-      onclick: () => { S.selectedMember = m; renderProject(); },
-      ondblclick: () => openFile(m),
+      // one click selects the file and opens it (redrawing the list here
+      // would swallow a double click)
+      onclick: (e) => {
+        S.selectedMember = m;
+        for (const x of list.children) x.classList.toggle("selected", x === e.currentTarget);
+        $("proj-remove").disabled = false;
+        openFile(m);
+      },
     });
     list.appendChild(li);
   }
@@ -805,7 +830,10 @@ async function removeFromProject() {
 
 async function addFilesDialog() {
   const paths = await fileDialog({ title: "Add Files to Project", mode: "multi", dir: defaultDir() });
-  if (paths && paths.length) await addFilesToProject(paths);
+  if (paths && paths.length) {
+    await addFilesToProject(paths);
+    for (const p of paths) await openFile(p);
+  }
 }
 
 // Project → Properties, after Geany's project dialog (with Catalina's
