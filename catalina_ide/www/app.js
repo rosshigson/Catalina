@@ -643,6 +643,7 @@ async function showDir(path) {
   }
   S.filesDir = d.path;
   $("files-head").textContent = nativePath(d.path);
+  fillFilesPlaces();
   const list = $("files-list");
   list.textContent = "";
   list.appendChild(el("li", { class: "dir", text: "..", ondblclick: () => showDir(d.parent) }));
@@ -656,6 +657,25 @@ async function showDir(path) {
       ondblclick: () => (e.dir ? showDir(full) : openFile(full)),
     }));
   }
+}
+
+// the drive and folder list at the top of the Files tab
+let filesPlaces = null;
+async function fillFilesPlaces() {
+  const sel = $("files-places");
+  if (!filesPlaces) {
+    filesPlaces = [];
+    try { filesPlaces = (await api("GET", "/api/places")).places; } catch (e) { /* none */ }
+    sel.addEventListener("change", () => { if (sel.value) showDir(sel.value); });
+  }
+  const list = filesPlaces.slice();
+  if (S.project && S.project.base_dir) {
+    list.unshift({ path: norm(S.project.base_dir), name: "Project", kind: "project" });
+  }
+  sel.textContent = "";
+  sel.appendChild(el("option", { value: "", text: "Go to…" }));
+  for (const p of list) sel.appendChild(el("option", { value: p.path, text: p.name + "  " + nativePath(p.path) }));
+  sel.value = "";
 }
 
 let symbolTimer = null;
@@ -1768,6 +1788,7 @@ function fileDialog({ title, mode, dir, name, filter }) {
   const pathInput = el("input", { type: "text" });
   const nameInput = el("input", { type: "text", value: name || "", size: 40 });
   const list = el("ul", { class: "list filedlg-list" });
+  const places = el("ul", { class: "list filedlg-places" });
   const showAll = el("input", { type: "checkbox", checked: !filter });
   let current = norm(dir);
   let selected = new Set();
@@ -1785,6 +1806,7 @@ function fileDialog({ title, mode, dir, name, filter }) {
     }
     current = d.path;
     pathInput.value = nativePath(d.path);
+    markPlace();
     selected = new Set();
     entries = d.entries;
     render(d);
@@ -1820,6 +1842,41 @@ function fileDialog({ title, mode, dir, name, filter }) {
     }
   }
 
+  // the Places list on the left: the project folder, home, Catalina and
+  // the drives (Windows) or mounted media (Linux), as in Geany's dialogs
+  function markPlace() {
+    let best = null;
+    for (const li of places.children) {
+      const p = li.dataset.path;
+      if (!p) continue;
+      const pre = p.endsWith("/") ? p : p + "/";
+      const cur = current.endsWith("/") ? current : current + "/";
+      const inside = S.info && S.info.platform === "windows"
+        ? cur.toLowerCase().startsWith(pre.toLowerCase()) : cur.startsWith(pre);
+      if (inside && (!best || p.length > best.dataset.path.length)) best = li;
+    }
+    for (const li of places.children) li.classList.toggle("selected", li === best);
+  }
+  async function loadPlaces() {
+    let list = [];
+    try { list = (await api("GET", "/api/places")).places; } catch (e) { /* none */ }
+    if (S.project && S.project.base_dir) {
+      list.unshift({ path: norm(S.project.base_dir), name: "Project", kind: "project" });
+    }
+    places.textContent = "";
+    let lastKind = null;
+    for (const p of list) {
+      const drive = !["project", "home", "catalina"].includes(p.kind);
+      if (drive && lastKind !== "drive") places.appendChild(el("li", { class: "sep" }));
+      lastKind = drive ? "drive" : p.kind;
+      const li = el("li", { class: "place place-" + p.kind, text: p.name, title: nativePath(p.path),
+        onclick: () => load(p.path) });
+      li.dataset.path = norm(p.path);
+      places.appendChild(li);
+    }
+    markPlace();
+  }
+
   pathInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); load(pathInput.value); }
   });
@@ -1832,12 +1889,13 @@ function fileDialog({ title, mode, dir, name, filter }) {
         const n = await promptDialog("New Folder", "Folder name:", "");
         if (n) { await api("POST", "/api/mkdir", { path: join(current, n) }).catch((e) => errorMessage(e.message)); load(current); }
       } })),
-    list,
+    el("div", { class: "filedlg-body" }, places, list),
     mode === "save" ? el("div", { class: "filedlg-path" }, el("label", { text: "Name: " }), nameInput) : null,
     filter ? el("label", null, showAll, " Show all files") : null,
     mode === "multi" ? el("div", { class: "hint", style: "margin:0", text: "Ctrl+click to choose several files." }) : null,
   ];
   load(current);
+  loadPlaces();
   const okLabel = mode === "save" ? "Save" : mode === "dir" ? "Choose" : "Open";
   return modal(title, content, ["Cancel", okLabel], okLabel, {
     onOpen: (finish) => { finishFn = (v) => finish(v === "OK" ? okLabel : v); },

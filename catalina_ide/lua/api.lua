@@ -125,6 +125,40 @@ route("PUT", "/api/prefs", function(req)
   return http.json_response(prefs)
 end)
 
+-- places for the file dialog: drives on Windows; the root folder and
+-- mounted media on Linux; plus the home and Catalina folders
+route("GET", "/api/places", function(req)
+  local places, seen = {}, {}
+  local function add(path, name, kind)
+    if path and path ~= "" and not seen[path] and ide.stat(path) then
+      seen[path] = true
+      places[#places + 1] = { path = util.normpath(path), name = name, kind = kind }
+    end
+  end
+  add(os.getenv("USERPROFILE") or os.getenv("HOME"), "Home", "home")
+  add(os.getenv("LCCDIR"), "Catalina", "catalina")
+  if util.windows then
+    for _, d in ipairs(ide.drives()) do
+      local name = d.path:sub(1, 2)
+      if d.label then name = d.label .. " (" .. name .. ")" end
+      places[#places + 1] = { path = d.path, name = name, kind = d.type }
+    end
+  else
+    add("/", "File System", "fixed")
+    local user = os.getenv("USER") or ""
+    for _, base in ipairs({ "/media/" .. user, "/run/media/" .. user, "/media", "/mnt" }) do
+      local entries = ide.listdir(base)
+      for _, e in ipairs(entries or {}) do
+        local full = base .. "/" .. e.name
+        if e.dir and e.name:sub(1, 1) ~= "." and full ~= "/media/" .. user then
+          add(full, e.name, "removable")
+        end
+      end
+    end
+  end
+  return http.json_response({ places = json.array(places) })
+end)
+
 -- list a directory
 route("GET", "/api/dir", function(req)
   local path = abs(req.query.path) or cfg.start_dir

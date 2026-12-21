@@ -24,6 +24,8 @@
  *    ide.sleep(ms)
  *    ide.clock_ms()            -> monotonic milliseconds
  *    ide.platform()            -> "windows" | "linux"
+ *    ide.drives()              -> array of {path=, type=, label=} (Windows
+ *                                 drive letters; empty on Linux)
  *    ide.random_hex(n)         -> n random bytes as hex
  *
  * Everything else (HTTP, the API, build commands) is written in Lua, in
@@ -923,6 +925,62 @@ static int l_platform(lua_State *L) {
    return 1;
 }
 
+/*
+ * List the drives on Windows, for the file dialog's Places list. The
+ * volume label is only read for fixed drives, because asking a removable,
+ * network or CD drive can take a long time (or wait for a disk).
+ */
+static int l_drives(lua_State *L) {
+   lua_newtable(L);
+#ifdef _WIN32
+   {
+      DWORD mask = GetLogicalDrives();
+      int i, n = 0;
+      for (i = 0; i < 26; i++) {
+         wchar_t root[4];
+         char path[4];
+         const char *type;
+         UINT t;
+         if (!(mask & (1u << i))) continue;
+         root[0] = (wchar_t)(L'A' + i); root[1] = L':'; root[2] = L'\\'; root[3] = 0;
+         path[0] = (char)('A' + i); path[1] = ':'; path[2] = '/'; path[3] = 0;
+         t = GetDriveTypeW(root);
+         switch (t) {
+            case DRIVE_REMOVABLE: type = "removable"; break;
+            case DRIVE_FIXED:     type = "fixed"; break;
+            case DRIVE_REMOTE:    type = "network"; break;
+            case DRIVE_CDROM:     type = "cdrom"; break;
+            case DRIVE_RAMDISK:   type = "ram"; break;
+            default:              type = "unknown"; break;
+         }
+         if (t == DRIVE_NO_ROOT_DIR) continue;
+         lua_newtable(L);
+         lua_pushstring(L, path);
+         lua_setfield(L, -2, "path");
+         lua_pushstring(L, type);
+         lua_setfield(L, -2, "type");
+         if (t == DRIVE_FIXED || t == DRIVE_RAMDISK) {
+            wchar_t label[MAX_PATH + 1];
+            UINT old = SetErrorMode(SEM_FAILCRITICALERRORS);
+            if (GetVolumeInformationW(root, label, MAX_PATH + 1,
+                                      NULL, NULL, NULL, NULL, 0)
+                && label[0] != 0) {
+               char *s = wide_to_utf8(label);
+               if (s != NULL) {
+                  lua_pushstring(L, s);
+                  lua_setfield(L, -2, "label");
+                  free(s);
+               }
+            }
+            SetErrorMode(old);
+         }
+         lua_rawseti(L, -2, ++n);
+      }
+   }
+#endif
+   return 1;
+}
+
 static int l_random_hex(lua_State *L) {
    int n = (int)luaL_optinteger(L, 1, 16);
    unsigned char buf[64];
@@ -971,6 +1029,7 @@ static const luaL_Reg ide_funcs[] = {
    {"sleep", l_sleep},
    {"clock_ms", l_clock_ms},
    {"platform", l_platform},
+   {"drives", l_drives},
    {"random_hex", l_random_hex},
    {NULL, NULL}
 };

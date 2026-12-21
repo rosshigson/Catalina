@@ -153,6 +153,8 @@ textarea { font-family: var(--mono); resize: vertical; }
 .pane { display: none; flex: 1; min-height: 0; overflow: auto; }
 .pane.active { display: flex; flex-direction: column; }
 .pane-head { padding: 5px 8px; font-weight: 600; border-bottom: 1px solid var(--sep); }
+.pane-head.places { padding: 4px 6px; font-weight: normal; }
+.pane-head.places select { width: 100%; }
 .pane-head.path { font-weight: normal; font-size: 12px; color: var(--muted); word-break: break-all; }
 .pane-actions { display: flex; gap: 3px; padding: 4px 6px; border-bottom: 1px solid var(--sep); }
 .pane-actions button { font-size: 12px; padding: 1px 6px; }
@@ -233,9 +235,24 @@ textarea { font-family: var(--mono); resize: vertical; }
 
 .filedlg-path { display: flex; gap: 5px; }
 .filedlg-path input { flex: 1; }
+.filedlg-body { display: flex; gap: 6px; }
 .filedlg-list {
-  height: 300px; width: 560px; max-width: 80vw; border: 1px solid var(--border); background: var(--base);
+  height: 300px; width: 560px; max-width: 65vw; border: 1px solid var(--border); background: var(--base);
 }
+.filedlg-places {
+  height: 300px; width: 170px; flex: none; border: 1px solid var(--border); background: var(--panel);
+}
+.filedlg-places li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filedlg-places li.sep { height: 0; padding: 0; margin: 4px 6px; border-top: 1px solid var(--border); cursor: default; }
+.filedlg-places li.sep:hover { background: none; }
+.filedlg-places li.place-project::before { content: "⚙ "; }
+.filedlg-places li.place-home::before { content: "🏠 "; }
+.filedlg-places li.place-catalina::before { content: "📁 "; }
+.filedlg-places li.place-fixed::before, .filedlg-places li.place-ram::before { content: "💽 "; }
+.filedlg-places li.place-removable::before { content: "💾 "; }
+.filedlg-places li.place-network::before { content: "🌐 "; }
+.filedlg-places li.place-cdrom::before { content: "💿 "; }
+.filedlg-places li.place-unknown::before { content: "💽 "; }
 
 table.build { border-collapse: collapse; font-size: 12px; }
 table.build th { text-align: left; font-weight: 600; padding: 3px 4px; background: var(--panel); }
