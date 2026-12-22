@@ -13,6 +13,8 @@ cd ../lcc
 ./clean_all
 cd ../openspin
 ./clean_all
+cd ../catalina_ide
+./clean_all
 cd ../lib
 ./clean_all
 cd ..

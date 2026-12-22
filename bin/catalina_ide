@@ -1,0 +1,29 @@
+#!/bin/bash
+##!/bin/bash -login
+#
+# Start the Catalina browser-based IDE. Usage:
+#
+#    catalina_ide [options] [project | file | directory]
+#
+# If "project.geany" exists, "catalina_ide project" opens it (as for
+# catalina_geany). Use "catalina_ide -h" to see the options.
+#
+
+TMP_LCCDIR=$LCCDIR
+if [[ "$TMP_LCCDIR" == "" ]] ; then
+   TMP_LCCDIR=/opt/catalina
+fi
+#
+if [[ ! -e "$TMP_LCCDIR/bin/catalina_env" ]] ; then
+   clear
+   echo ""
+   echo "ERROR: Catalina does not appear to be installed in $TMP_LCCDIR"
+   echo "";
+   echo "Set the environment variable LCCDIR to where Catalina is installed.";
+   echo "";
+   exit
+fi
+
+source "$TMP_LCCDIR"/use_catalina
+
+"$TMP_LCCDIR"/bin/catalina_ide_host -L "$TMP_LCCDIR"/catalina_ide/lua "$@"

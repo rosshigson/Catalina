@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="ide-token" content="{{IDE_TOKEN}}">
+<title>Catalina IDE</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="menubar" role="menubar"></div>
+<div id="toolbar" role="toolbar"></div>
+<div id="main">
+  <aside id="sidebar">
+    <div class="tabbar" id="side-tabs">
+      <button data-pane="project" class="active">Project</button>
+      <button data-pane="files">Files</button>
+      <button data-pane="symbols">Symbols</button>
+    </div>
+    <div class="pane active" id="pane-project">
+      <div class="pane-head" id="project-head">No project open</div>
+      <div class="pane-actions" id="project-actions">
+        <button id="proj-add-current" title="Add the current file to the project">+ Current</button>
+        <button id="proj-add-files" title="Add files to the project">+ Files…</button>
+        <button id="proj-remove" title="Remove the selected file from the project">Remove</button>
+      </div>
+      <ul class="list" id="project-list"></ul>
+    </div>
+    <div class="pane" id="pane-files">
+      <div class="pane-head places"><select id="files-places" title="Go to a drive or folder"></select></div>
+      <div class="pane-head path" id="files-head"></div>
+      <ul class="list" id="files-list"></ul>
+    </div>
+    <div class="pane" id="pane-symbols">
+      <ul class="list" id="symbols-list"></ul>
+    </div>
+  </aside>
+  <div class="splitter v" id="side-splitter"></div>
+  <section id="editor-area">
+    <div class="tabbar doc-tabs" id="doc-tabs"></div>
+    <div id="editor-host"></div>
+    <div id="welcome">
+      <h1>Catalina IDE</h1>
+      <p>Open a project with <b>Project → Open</b>, or a file with <b>File → Open</b>.</p>
+      <div id="welcome-recent"></div>
+    </div>
+  </section>
+</div>
+<div class="splitter h" id="bottom-splitter"></div>
+<div id="bottom">
+  <div class="tabbar" id="bottom-tabs">
+    <button data-pane="compiler" class="active">Compiler</button>
+    <button data-pane="messages">Messages</button>
+    <span class="spacer"></span>
+    <button id="stop-job" class="small" disabled title="Stop the running command">■ Stop</button>
+    <button id="clear-output" class="small" title="Clear">Clear</button>
+  </div>
+  <div class="pane active output" id="pane-compiler"></div>
+  <div class="pane output" id="pane-messages"></div>
+</div>
+<div id="statusbar">
+  <span id="st-pos"></span>
+  <span id="st-lang"></span>
+  <span id="st-mode"></span>
+  <span class="spacer"></span>
+  <span id="st-job"></span>
+  <span id="st-project"></span>
+</div>
+<div id="menu-backdrop"></div>
+<script src="codemirror.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

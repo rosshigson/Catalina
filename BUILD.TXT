@@ -235,6 +235,30 @@ Build->Build File command to build the program.
 Finally, use the Build -> Download and Interact command to download the
 program to the Propeller and open a terminal window to see the output from it.
 
+7. Test the Catalina Browser IDE
+================================
+
+The browser IDE is an alternative to Geany that runs in Firefox or Chrome.
+Its server program (catalina_ide_host.exe) is built by build_binaries along
+with the other Catalina binaries. It can also be built on its own (add
+the option 'editor' to also rebuild the editor bundle, which needs Node.js):
+
+   cd %LCCDIR%\source
+   build_ide
+
+Start it and open the "hello_world" project from a Catalina command-line
+window:
+
+   cd %LCCDIR%\demos
+   catalina_ide hello_world
+
+This starts a small server (which only accepts connections from the local
+computer) and opens the IDE in your default browser. It uses the same
+project files as Geany, and works the same way: use Project -> Properties
+to set the Catalina options, then the Build menu to build, download and
+interact. Close the command window (or use File -> Quit in the IDE) to stop
+the server. See catalina_ide\README.md for more details.
+
 
 Linux
 =====
@@ -405,6 +429,31 @@ catalina_geany/catalina_geany_source.zip.
 
 Finally, use the Build -> Download and Interact command to download the program
 to the Propeller and open a terminal window to see the output from it.
+
+6. Test the Catalina Browser IDE
+================================
+
+The browser IDE is an alternative to Geany that runs in Firefox or Chrome.
+Its server program (catalina_ide_host) is built by build_binaries along
+with the other Catalina binaries. It can also be built on its own (add
+the option 'editor' to also rebuild the editor bundle, which needs Node.js):
+
+   cd $LCCDIR/source
+   ./build_ide
+
+Start it and open the "hello_world" project:
+
+   cd $LCCDIR/demos
+   catalina_ide hello_world
+
+This starts a small server (which only accepts connections from the local
+computer) and opens the IDE in your default browser. It uses the same
+project files as Geany, and works the same way: use Project -> Properties
+to set the Catalina options, then the Build menu to build, download and
+interact. Interactive commands (such as Download and Interact) open in a
+new terminal window, using x-terminal-emulator by default. Press Ctrl+C in
+the terminal where catalina_ide was started (or use File -> Quit in the
+IDE) to stop the server. See catalina_ide/README.md for more details.
 
 
 Raspberry Pi OS
@@ -643,8 +692,8 @@ Simply copy them from the bin directory to your Desktop as follows:
 
    cp ~/Catalina/bin/*.desktop ~/Desktop
 
-Two icons should appear on your desktop, labelled "Catalina Command Line"
-and "Catalina Geany".
+Three icons should appear on your desktop, labelled "Catalina Command Line",
+"Catalina Geany" and "Catalina Browser IDE".
 
 When you click on the "Catalina Command Line" icon, you may see a dialog box
 saying "This text file 'Catalina Command Line' seems to be an executable

@@ -1,0 +1,13 @@
+# Makefile for the Catalina browser-based IDE host program (Windows).
+# Build with MinGW under MSYS2, or cross-compile from Linux with
+#    make -f Makefile.mgw CC=x86_64-w64-mingw32-gcc
+
+CC=gcc
+CFLAGS=-O2 -Wall
+LIBS=-lws2_32 -ladvapi32 -static
+E=.exe
+O=.o
+OBJDIR=obj_win
+RM=rm -f
+
+include Makefile.common
