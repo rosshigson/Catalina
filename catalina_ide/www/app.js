@@ -468,6 +468,7 @@ async function saveDoc(doc, opts = {}) {
       path: doc.path, content: text.toString(), mtime: opts.force ? undefined : doc.mtime,
     });
     doc.mtime = r.mtime;
+    refreshFiles();
   } catch (e) {
     if (e.status === 409) {
       if (confirm(doc.name + " has been changed on disk by another program.\n\nSave anyway and overwrite those changes?")) {
@@ -597,7 +598,7 @@ function showSide(pane) {
   for (const p of ["project", "files", "symbols"]) {
     $("pane-" + p).classList.toggle("active", p === pane);
   }
-  if (pane === "files" && !S.filesDir) showDir(defaultDir());
+  if (pane === "files") { if (S.filesDir) refreshFiles(); else showDir(defaultDir()); }
   if (pane === "symbols") refreshSymbols();
 }
 
@@ -645,12 +646,22 @@ function renderProject() {
   $("proj-remove").disabled = !S.selectedMember;
 }
 
-async function showDir(path) {
+// list the Files tab's folder again (after a build, a save, or when the
+// window gets the focus back), keeping the scroll position
+async function refreshFiles() {
+  if (!S.filesDir || !$("pane-files").classList.contains("active")) return;
+  const list = $("files-list");
+  const top = list.scrollTop;
+  await showDir(S.filesDir, true);
+  list.scrollTop = top;
+}
+
+async function showDir(path, quiet) {
   let d;
   try {
     d = await api("GET", "/api/dir?path=" + q(path || ""));
   } catch (e) {
-    errorMessage("Cannot list " + nativePath(path) + ": " + e.message);
+    if (!quiet) errorMessage("Cannot list " + nativePath(path) + ": " + e.message);
     return;
   }
   S.filesDir = d.path;
@@ -1108,6 +1119,7 @@ function endJob(status) {
   $("st-job").textContent = status;
   $("st-job").classList.remove("running");
   updateToolbar();
+  refreshFiles();
 }
 
 async function stopJob() {
@@ -2024,6 +2036,7 @@ async function start() {
   for (const b of $("side-tabs").querySelectorAll("button")) {
     b.addEventListener("click", () => showSide(b.dataset.pane));
   }
+  window.addEventListener("focus", () => refreshFiles());
   for (const b of $("bottom-tabs").querySelectorAll("button[data-pane]")) {
     b.addEventListener("click", () => showBottom(b.dataset.pane));
   }
