@@ -97,10 +97,25 @@ function dirname(p) {
   const d = n.slice(0, i);
   return /^[A-Za-z]:$/.test(d) ? d + "/" : d;
 }
+// remove "." and ".." parts from a path, so that "dir/./x.h" and
+// "dir/sub/../x.h" are both seen as "dir/x.h"
+function cleanPath(p) {
+  p = norm(p);
+  const m = p.match(/^([A-Za-z]:)?\//);
+  const root = m ? m[0] : "";
+  const out = [];
+  for (const part of p.slice(root.length).split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === ".." && out.length && out[out.length - 1] !== "..") out.pop();
+    else if (part !== ".." || !root) out.push(part);
+  }
+  const r = root + out.join("/");
+  return r || (root ? root : ".");
+}
 function join(a, b) {
-  if (/^([A-Za-z]:)?\//.test(norm(b))) return norm(b);
+  if (/^([A-Za-z]:)?\//.test(norm(b))) return cleanPath(b);
   a = norm(a);
-  return a.endsWith("/") ? a + b : a + "/" + b;
+  return cleanPath(a.endsWith("/") ? a + b : a + "/" + b);
 }
 const isAbs = (p) => /^([A-Za-z]:)?\//.test(norm(p));
 function samePath(a, b) {
@@ -180,7 +195,7 @@ const compiler = {
       this.addRaw(line);
       return;
     }
-    const path = isAbs(file) ? norm(file) : join(this.dir || ".", file);
+    const path = isAbs(file) ? cleanPath(file) : join(this.dir || ".", file);
     const warn = /warning/i.test(line) && !/error/i.test(line);
     const div = el("div", {
       class: warn ? "warn" : "err",
@@ -381,7 +396,7 @@ function onDocChange() {
 const opening = new Map();
 
 async function openFile(path, opts = {}) {
-  path = norm(path);
+  path = cleanPath(path);
   if (/\.geany$/i.test(path) && !opts.asText) return openProject(path);
   const key = S.info && S.info.platform === "windows" ? path.toLowerCase() : path;
   if (opening.has(key)) {
