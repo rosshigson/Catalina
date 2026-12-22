@@ -188,7 +188,9 @@ textarea { font-family: var(--mono); resize: vertical; }
   border: 0; background: transparent; padding: 0 4px; line-height: 1; border-radius: 3px; color: var(--muted);
 }
 .doc-tab .close:hover { background: var(--hover); color: var(--text); }
-#editor-host { flex: 1; min-height: 0; }
+/* isolation keeps the editor's own layers (its search panel has z-index 300)
+   inside the editor, below the menus and dialogs */
+#editor-host { flex: 1; min-height: 0; isolation: isolate; }
 #editor-host.hidden { display: none; }
 #welcome { flex: 1; padding: 40px; color: var(--muted); }
 #welcome.hidden { display: none; }
