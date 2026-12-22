@@ -1263,6 +1263,8 @@ function menuDefs() {
       { label: "Tab Width", items: [2, 4, 8].map((n) => ({
         label: String(n), radio: true, checked: cfg.tabSize === n, action: () => setSettings({ tabSize: n }),
       })) },
+      { label: "File Statistics…", enabled: hasDoc, action: fileStatistics },
+      "-",
       { label: "Long Line Marker Column…", action: async () => {
         const v = await promptDialog("Long Line Marker", "Column (0 for none):", String(cfg.longLine || 0));
         if (v !== null && +v >= 0) { if (+v) S.lastLongLine = +v; setSettings({ longLine: Math.floor(+v) }); }
@@ -1278,10 +1280,13 @@ function menuDefs() {
         action: () => addFilesToProject([S.active.path]) },
       { label: "Add Files…", enabled: hasProj, action: addFilesDialog },
       "-",
+      { label: "Project Statistics…", enabled: hasProj, action: projectStatistics },
+      "-",
       { label: "Properties", enabled: hasProj, action: projectProperties },
     ] },
     { label: "Build", items: buildItems },
     { label: "Help", items: [
+      { label: "Keyboard Shortcuts…", key: "Ctrl+F1", action: keyboardShortcuts },
       { label: "Getting Started with the Catalina IDE", action: () => openDocument("Getting Started with the Catalina IDE.pdf") },
       "-",
       { label: "About Catalina IDE", action: about },
@@ -1637,6 +1642,141 @@ function toggleBottom(show) {
   const hide = show === undefined ? !b.classList.contains("hidden") : !show;
   b.classList.toggle("hidden", hide);
   $("bottom-splitter").classList.toggle("hidden", hide);
+}
+
+// ---------------------------------------------------------------------
+// help: keyboard shortcuts
+// ---------------------------------------------------------------------
+
+const SHORTCUTS = [
+  ["File", [
+    ["Ctrl+N", "New file"], ["Ctrl+O", "Open file"], ["Ctrl+S", "Save"], ["Ctrl+Shift+S", "Save all"],
+    ["Ctrl+W", "Close file"], ["Ctrl+Shift+W", "Close all files"],
+    ["Ctrl+Tab, Ctrl+PageDown", "Next tab"], ["Ctrl+Shift+Tab, Ctrl+PageUp", "Previous tab"],
+  ]],
+  ["Editing", [
+    ["Ctrl+Z", "Undo"], ["Ctrl+Y, Ctrl+Shift+Z", "Redo"], ["Ctrl+X / Ctrl+C / Ctrl+V", "Cut / copy / paste"],
+    ["Ctrl+A", "Select all"], ["Tab / Shift+Tab", "Indent / unindent the selected lines"],
+    ["Ctrl+/", "Comment or uncomment the selected lines"],
+    ["Alt+Up / Alt+Down", "Move the current line up / down"],
+    ["Shift+Alt+Up / Shift+Alt+Down", "Copy the current line up / down"],
+    ["Ctrl+Shift+K", "Delete the current line"],
+    ["Ctrl+Shift+[ / Ctrl+Shift+]", "Fold / unfold the current block"],
+    ["Ctrl+Alt+P", "Preferences"],
+  ]],
+  ["Search", [
+    ["Ctrl+F", "Find and replace"], ["F3 / Shift+F3", "Find next / previous (with the search panel open)"],
+    ["Ctrl+L", "Go to line"], ["Escape", "Close the search panel"],
+  ]],
+  ["Build", [
+    ["F8", "Compile File"], ["F9", "Build File"], ["Shift+F9", "Make"], ["F5", "Download and Execute"],
+    ["F4 / Shift+F4", "Next / previous compiler error"],
+  ]],
+  ["View", [
+    ["F6", "Show or hide the sidebar"], ["F7", "Show or hide the message window"],
+    ["Ctrl++ / Ctrl+- / Ctrl+0", "Zoom in / out / normal size"],
+  ]],
+  ["Help", [["Ctrl+F1", "Keyboard shortcuts (this list)"]]],
+];
+
+async function keyboardShortcuts() {
+  const table = el("table", { class: "info" });
+  for (const [group, keys] of SHORTCUTS) {
+    table.appendChild(el("tr", null, el("td", { class: "group", colspan: "2", text: group })));
+    for (const [k, what] of keys) {
+      table.appendChild(el("tr", null, el("td", { class: "key", text: k }), el("td", { text: what })));
+    }
+  }
+  await modal("Keyboard Shortcuts", [el("div", { class: "info-scroll" }, table)], ["Close"], "Close");
+}
+
+// ---------------------------------------------------------------------
+// file and project statistics
+// ---------------------------------------------------------------------
+
+// path relative to a folder, if it is inside it
+function relativeTo(path, base) {
+  const p = norm(path), b = norm(base).replace(/\/$/, "") + "/";
+  const inside = S.info && S.info.platform === "windows"
+    ? p.toLowerCase().startsWith(b.toLowerCase()) : p.startsWith(b);
+  return inside ? nativePath(p.slice(b.length)) : nativePath(p);
+}
+
+function textStats(text) {
+  const lines = text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+  let blank = 0;
+  for (const l of text.split("\n")) if (!l.trim()) blank++;
+  if (text.endsWith("\n")) blank--;           // the empty "line" after the last newline
+  const words = (text.match(/\S+/g) || []).length;
+  const chars = [...text].length;
+  const bytes = new TextEncoder().encode(text).length;
+  return { lines, blank: Math.max(0, blank), words, chars, bytes };
+}
+
+function statsTable(rows, total) {
+  const n = (v) => v.toLocaleString();
+  const table = el("table", { class: "info stats" },
+    el("tr", null, ...["File", "Lines", "Blank", "Words", "Characters", "Bytes"].map((h) => el("th", { text: h }))));
+  for (const r of rows) {
+    table.appendChild(el("tr", null, el("td", { text: r.name, title: r.title || "" }),
+      ...(r.error ? [el("td", { colspan: "5", class: "err", text: r.error })]
+        : [r.lines, r.blank, r.words, r.chars, r.bytes].map((v) => el("td", { class: "num", text: n(v) })))));
+  }
+  if (total) {
+    table.appendChild(el("tr", { class: "total" }, el("td", { text: total.name }),
+      ...[total.lines, total.blank, total.words, total.chars, total.bytes].map((v) => el("td", { class: "num", text: n(v) }))));
+  }
+  return table;
+}
+
+async function fileStatistics() {
+  if (!S.active) return;
+  const doc = S.active;
+  const text = (doc === S.active ? view.state.doc : doc.state.doc).toString();
+  const st = textStats(text);
+  const sel = view.state.selection.main;
+  const rows = [Object.assign({ name: doc.name, title: doc.path ? nativePath(doc.path) : "" }, st)];
+  if (!sel.empty) {
+    rows.push(Object.assign({ name: "(selection)" }, textStats(view.state.sliceDoc(sel.from, sel.to))));
+  }
+  const content = [statsTable(rows)];
+  if (doc.dirty) content.push(el("p", { class: "hint", text: "Includes changes that have not been saved yet." }));
+  await modal("File Statistics", content, ["Close"], "Close");
+}
+
+async function projectStatistics() {
+  const members = projectMembers();
+  if (!S.project) return;
+  if (!members.length) {
+    await modal("Project Statistics", [el("p", { text: "This project has no files. Use Project → Add Files… to add some." })], ["Close"], "Close");
+    return;
+  }
+  const rows = [];
+  const total = { name: "Total (" + members.length + " files)", lines: 0, blank: 0, words: 0, chars: 0, bytes: 0 };
+  let unsaved = false;
+  for (const m of members) {
+    const name = relativeTo(m, S.project.base_dir);
+    const open = S.docs.find((d) => d.path && samePath(d.path, m));
+    let text = null, error = null;
+    if (open) {
+      text = (open === S.active ? view.state.doc : open.state.doc).toString();
+      if (open.dirty) unsaved = true;
+    } else {
+      try {
+        const r = await api("GET", "/api/file?recent=0&path=" + q(m));
+        text = r.content;
+      } catch (e) {
+        error = e.message;
+      }
+    }
+    if (text === null) { rows.push({ name, title: nativePath(m), error }); continue; }
+    const st = textStats(text);
+    for (const k of ["lines", "blank", "words", "chars", "bytes"]) total[k] += st[k];
+    rows.push(Object.assign({ name, title: nativePath(m) }, st));
+  }
+  const content = [el("div", { class: "info-scroll" }, statsTable(rows, total))];
+  if (unsaved) content.push(el("p", { class: "hint", text: "Open files include changes that have not been saved yet." }));
+  await modal("Project Statistics: " + S.project.name, content, ["Close"], "Close");
 }
 
 // open a PDF document from the IDE's folder (or Catalina's documents
@@ -2018,6 +2158,7 @@ function onKey(e) {
   if (k === "F9" && e.shiftKey) return run(() => runBuild("NF_00"));
   if (k === "F5" && !ctrl) return run(() => runBuild("EX_00"));
   if (k === "F4") return run(() => jumpError(e.shiftKey ? -1 : 1));
+  if (ctrl && k === "F1") return run(keyboardShortcuts);
   if (k === "F6") return run(toggleSidebar);
   if (k === "F7") return run(() => toggleBottom());
   if (k === "Escape") closeMenus();
