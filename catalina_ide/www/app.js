@@ -1060,6 +1060,35 @@ function needsFile(item) {
   return /%[fed]/.test(item.command);
 }
 
+// the open file that file commands (Compile File, Build File ...) apply
+// to: the current tab, if it is a C or PASM source file
+function activeSourceFile() {
+  const d = S.active;
+  if (!d) return null;
+  if (!d.path) return d.dirty ? d : null;          // unsaved: Save As first
+  return ["c", "pasm"].includes(CE.languageFor(d.name)) ? d : null;
+}
+
+// The Catalina IDE only does C projects, so when no C file is open (or
+// the current tab is not one), file commands use the project's main C
+// file: <project>.c if there is one, else the first .c file (or failing
+// that, the first .h file) in the project, then in the project folder.
+async function assumedCFile() {
+  if (!S.project) return null;
+  const want = (S.project.name || "").toLowerCase() + ".c";
+  const pick = (paths) =>
+    paths.find((p) => basename(p).toLowerCase() === want) ||
+    paths.find((p) => /\.c$/i.test(p)) || paths.find((p) => /\.h$/i.test(p)) || null;
+  let found = pick(projectMembers());
+  if (!found) {
+    try {
+      const d = await api("GET", "/api/dir?path=" + q(S.project.base_dir));
+      found = pick(d.entries.filter((e) => !e.dir).map((e) => join(d.path, e.name)));
+    } catch (e) { /* no folder listing */ }
+  }
+  return found;
+}
+
 async function runBuild(id) {
   const item = menuItem(id);
   if (!item || !item.command) return;
@@ -1067,11 +1096,24 @@ async function runBuild(id) {
     errorMessage("A command is already running. Stop it first.");
     return;
   }
-  if (needsFile(item) && !(S.active && (S.active.path || S.active.dirty))) {
-    errorMessage("'" + item.label.replace(/_/g, "") + "' needs a file to be open.");
-    return;
+  let file = S.active && S.active.path ? S.active.path : undefined;
+  let assumed = null;
+  if (needsFile(item)) {
+    const src = activeSourceFile();
+    if (src) {
+      file = src.path;
+    } else {
+      file = await assumedCFile();
+      if (!file) {
+        errorMessage("'" + item.label.replace(/_/g, "") + "' needs a C file. Open one, or add one to the project.");
+        return;
+      }
+      assumed = (S.active ? "The current file is not a C file" : "No project files currently open") +
+        " - C project assumed, using " + basename(file) + ".";
+    }
   }
   if (!(await saveAll())) return;
+  if (!file && S.active && S.active.path) file = S.active.path;   // after Save As
   let extra;
   if (id === "NF_01") {
     extra = await promptDialog("Make Custom Target", "Enter custom options or targets for make:", "");
@@ -1079,8 +1121,8 @@ async function runBuild(id) {
   }
   const body = {
     id, project: S.project ? S.project.file : undefined,
-    file: S.active && S.active.path ? S.active.path : undefined,
-    line: S.active ? CE.cursorInfo(view.state).line : undefined,
+    file,
+    line: S.active && !assumed ? CE.cursorInfo(view.state).line : undefined,
     extra,
   };
   let job;
@@ -1091,6 +1133,7 @@ async function runBuild(id) {
     return;
   }
   followJob(job);
+  if (assumed) compiler.addRaw(assumed, "info");
 }
 
 function followJob(job) {
@@ -1197,7 +1240,7 @@ function menuDefs() {
     buildItems.push({
       label: it.label.replace(/_/g, ""),
       key: BUILD_KEYS[it.id],
-      enabled: !!it.command && !S.job && (!needsFile(it) || hasDoc),
+      enabled: !!it.command && !S.job && (!needsFile(it) || hasDoc || hasProj),
       action: () => runBuild(it.id),
     });
   }
@@ -1520,7 +1563,7 @@ function updateToolbar() {
       on = item.key === "new" || item.key === "open" || has;
     } else if (item.type === "build") {
       const it = menuItem(item.id);
-      on = !S.job && !!it && !!it.command && (!needsFile(it) || has);
+      on = !S.job && !!it && !!it.command && (!needsFile(it) || has || !!S.project);
     } else if (item.type === "action") {
       const a = TOOL_ACTIONS[item.action];
       on = !a.enabled || a.enabled();
