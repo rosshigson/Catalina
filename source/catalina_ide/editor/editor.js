@@ -83,16 +83,26 @@ const comps = {
 
 const lightTheme = EditorView.theme({
   ".cm-gutters": { backgroundColor: "#f4f4f4", borderRight: "1px solid #ddd", color: "#888" },
-  ".cm-activeLine": { backgroundColor: "#f2f6fc" },
+  // The current line colour must be see-through: it is drawn over the
+  // selection, so a solid colour hides the selected text on that line
+  // (and on every line of a rectangular selection).
+  ".cm-activeLine": { backgroundColor: "rgba(30, 90, 200, 0.06)" },
   ".cm-activeLineGutter": { backgroundColor: "#e6ecf5" },
+  ".cm-selectionBackground": { backgroundColor: "#d9d9d9" },
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: "#b3d4fc" },
   "&": { "--cm-ruler-color": "#e2e2e2" },
 }, { dark: false });
 
 const darkExtras = EditorView.theme({
   "&": { "--cm-ruler-color": "#3b4048" },
   // One Dark's current line is very faint, so make it easier to see
-  ".cm-activeLine": { backgroundColor: "#3a404b" },
+  // (see-through, so that the selection shows through it)
+  ".cm-activeLine": { backgroundColor: "rgba(255, 255, 255, 0.07)" },
   ".cm-activeLineGutter": { backgroundColor: "#3a404b", color: "#d7dae0" },
+  // and One Dark's selection is close to the current line colour, so make
+  // the selection stronger
+  ".cm-selectionBackground": { backgroundColor: "#3e4451" },
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: "#4b6aa0" },
 }, { dark: true });
 
 const baseTheme = EditorView.baseTheme({
